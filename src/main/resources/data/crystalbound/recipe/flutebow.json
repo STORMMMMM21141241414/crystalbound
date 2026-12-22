@@ -1,0 +1,30 @@
+{
+  "type": "crystalbound:pile",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crystalbound:hollow_reed",
+      "count": 8
+    },
+    {
+      "item": "crystalbound:chime_stone",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:bone",
+      "count": 4
+    },
+    {
+      "item": "#crystalbound:essences",
+      "count": 8
+    },
+    {
+      "item": "minecraft:bow",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "crystalbound:flutebow",
+    "count": 1
+  }
+}

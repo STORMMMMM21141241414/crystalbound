@@ -1,0 +1,14 @@
+{
+  "element": "neutral",
+  "health": 38,
+  "attack": 9,
+  "speed": 0.2,
+  "role": "shooter",
+  "secondary": "bone",
+  "abilities": [
+    "sonic_pulse",
+    "gale"
+  ],
+  "realm": "chime_hollows",
+  "part": "hollow_reed"
+}

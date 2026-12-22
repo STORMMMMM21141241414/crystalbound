@@ -1,0 +1,30 @@
+{
+  "type": "crystalbound:pile",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crystalbound:foam_mane",
+      "count": 8
+    },
+    {
+      "item": "crystalbound:song_shell",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:hide",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:water_essence",
+      "count": 8
+    },
+    {
+      "item": "minecraft:copper_spear",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "crystalbound:foamlance",
+    "count": 1
+  }
+}

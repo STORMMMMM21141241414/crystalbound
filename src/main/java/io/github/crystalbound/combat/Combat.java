@@ -293,7 +293,11 @@ public final class Combat {
 			level.playSound(null, victim, SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.PLAYERS, 0.8F, 0.8F);
 		}
 		if (victim.isAlive()) {
+			boolean stood = enemy((Mob) victim).staggered <= 0;
 			hurtPosture((Mob) victim, (heavy ? kind.heavyPosture : finisher ? kind.posture * 2 : kind.posture) * postureBonus(player));
+			if (stood && enemy((Mob) victim).staggered > 0) {
+				GearEffects.broken(player, (Mob) victim);
+			}
 		}
 	}
 

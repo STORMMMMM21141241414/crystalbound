@@ -46,8 +46,8 @@ public final class RareSurface {
 						SurfaceRules.ifTrue(SurfaceRules.not(SurfaceRules.yBlockCheck(VerticalAnchor.absolute(63), 0)),
 								SurfaceRules.ifTrue(SurfaceRules.noiseCondition(Noises.SWAMP, 0), SurfaceRules.state(Blocks.WATER.defaultBlockState()))))));
 			}
-			rules.add(SurfaceRules.ifTrue(SurfaceRules.ON_FLOOR, SurfaceRules.ifTrue(SurfaceRules.waterBlockCheck(-1, 0), SurfaceRules.sequence(
-					SurfaceRules.ifTrue(patches, state(ground.patch())), state(ground.top())))));
+			RuleSource top = SurfaceRules.sequence(SurfaceRules.ifTrue(patches, state(ground.patch())), state(ground.top()));
+			rules.add(SurfaceRules.ifTrue(SurfaceRules.ON_FLOOR, ground.sea() ? top : SurfaceRules.ifTrue(SurfaceRules.waterBlockCheck(-1, 0), top)));
 			rules.add(SurfaceRules.ifTrue(SurfaceRules.UNDER_FLOOR, state(ground.under())));
 			all.add(SurfaceRules.ifTrue(SurfaceRules.isBiome(realm.biome()), SurfaceRules.sequence(rules.toArray(RuleSource[]::new))));
 		}

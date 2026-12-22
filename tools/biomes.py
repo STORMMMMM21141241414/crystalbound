@@ -69,7 +69,7 @@ LANDMARKS = {
 }
 
 ALL_LANDMARKS = LANDMARKS | realms.LANDMARKS
-SEA = {"sunken_kingdom", "storm_reef"}
+SEA = {"sunken_kingdom", "storm_reef"} | {r.id for r in realms.REALMS if r.climate == "sea"}
 ORES = ("dirt gravel granite_upper granite_lower diorite_upper diorite_lower andesite_upper andesite_lower tuff coal_upper coal_lower iron_upper "
         "iron_middle iron_small gold gold_lower redstone redstone_lower diamond diamond_medium diamond_large diamond_buried lapis lapis_buried copper")
 MONSTERS = {"spider": (100, 4), "zombie": (95, 4), "skeleton": (100, 4), "creeper": (100, 4), "slime": (100, 4), "enderman": (10, 4), "witch": (5, 1)}
@@ -77,7 +77,7 @@ MORE_MONSTERS = {"glacier_crown": {"stray": (320, 4)}, "titan_boneyard": {"husk"
                  "void_rift": {"enderman": (120, 4)}, "echo_canyon": {"husk": (80, 4)}}
 TAGS = {
     "is_overworld": list(BIOMES),
-    "is_ocean": sorted(SEA),
+    "is_ocean": ["storm_reef", "sunken_kingdom"],
     "is_forest": ["elder_grove", "crystal_forest"],
     "is_mountain": ["glacier_crown"],
     "allows_surface_slime_spawns": ["mist_marsh"],
@@ -138,7 +138,7 @@ def biome_file(name):
         "features": [
             [], mc("lake_lava_underground"), mc("amethyst_geode"), mc("monster_room monster_room_deep"), landmarks, [],
             mc(" ".join("ore_" + o for o in ORES.split()) + " underwater_magma disk_sand disk_clay disk_gravel"),
-            [], mc("spring_water spring_lava"), mc("glow_lichen " + plants), mc("freeze_top_layer"),
+            [], mc("spring_water spring_lava"), mc(("glow_lichen " + plants).strip()), mc("freeze_top_layer"),
         ],
         "has_precipitation": rain,
         "spawn_costs": {},
@@ -169,7 +169,7 @@ def main():
     for kind, names in VILLAGES.items():
         write(RES / f"data/minecraft/tags/worldgen/biome/has_structure/village_{kind}.json", {"values": mc(names)})
     write(DATA / "biome_danger/rare.json", {"crystalbound:" + n: b[2] for n, b in (BIOMES | realms.BIOMES).items()})
-    write(DATA / "biome_level/crystalbound.json", {"crystalbound:" + r.id: {"climate": r.climate, "levels": list(r.level)} for r in realms.REALMS})
+    write(DATA / "biome_level/crystalbound.json", {"crystalbound:" + r.id: {"climate": r.climate, "levels": list(r.level), **({"zone": "warm mild cold"} if r.climate == "sea" else {})} for r in realms.REALMS})
     lang_file = RES / "assets/crystalbound/lang/en_us.json"
     lang = json.loads(lang_file.read_text())
     lang |= {f"biome.crystalbound.{n}": n.replace("_", " ").title() for n in BIOMES | realms.BIOMES}

@@ -38,7 +38,7 @@ public final class Movement {
 		if (player.tickCount - fighter.dodgedAt <= DODGE_TICKS) {
 			if (!fighter.dodgeRewarded) {
 				fighter.dodgeRewarded = true;
-				Combat.addFocus(player, CombatMath.FOCUS_DODGE);
+				Combat.addFocus(player, CombatMath.FOCUS_DODGE + GearEffects.dodgeFocus(player));
 				player.level().playSound(null, player, SoundEvents.PLAYER_ATTACK_NODAMAGE, SoundSource.PLAYERS, 1, 1.6F);
 				player.level().sendParticles(ParticleTypes.END_ROD, player.getX(), player.getY(0.5), player.getZ(), 10, 0.3, 0.4, 0.3, 0.05);
 			}

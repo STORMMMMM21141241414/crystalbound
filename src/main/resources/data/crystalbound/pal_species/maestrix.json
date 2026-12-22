@@ -1,0 +1,14 @@
+{
+  "element": "lightning",
+  "health": 78,
+  "attack": 11,
+  "speed": 0.27,
+  "role": "alpha",
+  "secondary": "core_dust",
+  "abilities": [
+    "chain_spark",
+    "static_burst"
+  ],
+  "realm": "chime_hollows",
+  "part": "conductors_fork"
+}

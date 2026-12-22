@@ -4,6 +4,7 @@ import io.github.crystalbound.ModComponents.Weapon;
 import io.github.crystalbound.ModEntities;
 import io.github.crystalbound.ModItems;
 import io.github.crystalbound.core.Element;
+import io.github.crystalbound.gear.Gear;
 import java.util.function.Consumer;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -33,6 +34,7 @@ public class Bolt extends ThrowableItemProjectile {
 	private Weapon weapon;
 	private float damage;
 	private boolean charged;
+	private boolean grows;
 	private Element element = Element.NEUTRAL;
 	/** Done to whoever a spell hits. */
 	private Consumer<LivingEntity> effect;
@@ -54,6 +56,7 @@ public class Bolt extends ThrowableItemProjectile {
 		Bolt bolt = create(player, weapon.element(), damage);
 		bolt.weapon = weapon;
 		bolt.charged = charged;
+		bolt.grows = Gear.is(player.getMainHandItem(), "lunar_rod");
 		bolt.setPos(player.getEyePosition().add(player.getLookAngle().scale(0.4)).add(0, -0.15, 0));
 		bolt.shootFromRotation(player, player.getXRot(), player.getYRot(), 0, charged ? 1.3F : 1.8F, 0);
 		player.level().addFreshEntity(bolt);
@@ -118,7 +121,7 @@ public class Bolt extends ThrowableItemProjectile {
 	public void tick() {
 		super.tick();
 		if (level() instanceof ServerLevel level) {
-			level.sendParticles(trail(element), getX(), getY() + 0.1, getZ(), charged ? 6 : 2, charged ? 0.25 : 0.06, charged ? 0.25 : 0.06, charged ? 0.25 : 0.06, 0.01);
+			level.sendParticles(trail(element), getX(), getY() + 0.1, getZ(), (int) ((charged ? 6 : 2) * (grown() * 4 - 3)), charged ? 0.25 : 0.06, charged ? 0.25 : 0.06, charged ? 0.25 : 0.06, 0.01);
 			if (tickCount > LIFE) {
 				discard();
 			}
@@ -139,8 +142,13 @@ public class Bolt extends ThrowableItemProjectile {
 		}
 	}
 
+	/** The bolts of the Lunar Rod are stronger the farther they have flown. */
+	private float grown() {
+		return grows ? 1 + Math.min(0.5F, tickCount * 0.04F) : 1;
+	}
+
 	private void strike(ServerLevel level, Entity target) {
-		if (target.hurtServer(level, getOwner() instanceof Mob mob ? damageSources().mobProjectile(this, mob) : damageSources().thrown(this, getOwner()), damage)
+		if (target.hurtServer(level, getOwner() instanceof Mob mob ? damageSources().mobProjectile(this, mob) : damageSources().thrown(this, getOwner()), damage * grown())
 				&& effect != null && target instanceof LivingEntity living) {
 			effect.accept(living);
 		}

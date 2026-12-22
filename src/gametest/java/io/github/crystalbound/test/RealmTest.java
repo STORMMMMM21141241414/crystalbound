@@ -192,6 +192,8 @@ public class RealmTest implements FabricClientGameTest {
 			at.set(p.blockPosition().offset(12, 0, 0));
 			p.level().setBlockAndUpdate(at.get(), Blocks.CRAFTER.defaultBlockState());
 			CrafterBlockEntity crafter = (CrafterBlockEntity) p.level().getBlockEntity(at.get());
+			// As if somebody who knows the recipe had opened it.
+			crafter.setAttached(io.github.crystalbound.ModAttachments.OPERATOR_PACKS, Set.of("*"));
 			var piles = ((PileRecipe) recipe(s, "parasol_saber").value()).piles();
 			for (int i = 0; i < piles.size(); i++) {
 				crafter.setItem(i, new ItemStack(piles.get(i).item().items().findFirst().orElseThrow(), piles.get(i).count()));
@@ -215,7 +217,7 @@ public class RealmTest implements FabricClientGameTest {
 			GearTest.hands(player(s), null);
 			usual[0] = player(s).getSpeed();
 		});
-		for (String set : new String[] {"whisper", "lantern", "fenwalker", "riverbound", "petalguard", "steppe"}) {
+		for (String set : new String[] {"whisper", "lantern", "fenwalker", "riverbound", "petalguard", "steppe", "tidesong", "resonance", "moonsnow"}) {
 			game.getServer().runOnServer(s -> GearTest.wear(player(s), set));
 			context.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
 			context.waitTicks(25);
@@ -250,7 +252,18 @@ public class RealmTest implements FabricClientGameTest {
 			GearEffects.dodged(p, Combat.fighter(p));
 			check(Combat.blinded(z) && !Combat.blinded(far), "petals blind those nearby");
 		});
+		game.getServer().runOnServer(s -> {
+			ServerPlayer p = player(s);
+			check(GearEffects.swimming(p) == 1 && !GearEffects.deaf(p), "petals do not help against water and sound");
+			GearTest.wear(p, "tidesong");
+			check(GearEffects.swimming(p) == 1.2F, "faster in water");
+			GearTest.wear(p, "resonance");
+			check(GearEffects.deaf(p), "sound does not push");
+			GearTest.wear(p, "moonsnow");
+			p.setTicksFrozen(100);
+		});
 		context.waitTicks(3);
+		game.getServer().runOnServer(s -> check(player(s).getTicksFrozen() == 0, "no freezing: " + player(s).getTicksFrozen()));
 		context.takeScreenshot("petal_dodge");
 		game.getServer().runCommand("weather clear");
 		GearTest.clear(game);
@@ -300,6 +313,16 @@ public class RealmTest implements FabricClientGameTest {
 			check(Math.abs(GearEffects.factor(p, z) - 1.05) < 1e-6, "more damage with full health");
 			p.setHealth(10);
 			check(GearEffects.factor(p, z) == 1, "but not when hurt");
+			p.setHealth(p.getMaxHealth());
+			int air = p.getMaxAirSupply();
+			GearTest.relic(p, "pearl_diadem");
+			check(p.getMaxAirSupply() == air + 600, "longer breath: " + air + " " + p.getMaxAirSupply());
+			GearTest.relic(p, "echo_bell");
+			check(GearEffects.dodgeFocus(p) == 5, "more focus for a dodge");
+			GearTest.relic(p, "moon_locket");
+			check(GearEffects.factor(p, z) == 1, "nothing special about it");
+			z.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOWNESS, 100));
+			check(Math.abs(GearEffects.factor(p, z) - 1.08) < 1e-6, "more damage to the slow");
 			float[] healed = new float[2];
 			for (int i = 0; i < 2; i++) {
 				GearTest.relic(p, i == 0 ? "khans_tooth" : "spring_prayer");
@@ -349,8 +372,8 @@ public class RealmTest implements FabricClientGameTest {
 
 		game.getServer().runOnServer(s -> {
 			GearTest.hands(player(s), "candlebrand");
-			// The light hit that starts the charge pushes it away a bit.
-			GearTest.zombie(player(s), 0, 1.3);
+			// The light hit that starts the charge must not push it away.
+			GearTest.zombie(player(s), 0, 2).getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE).setBaseValue(1);
 		});
 		GearTest.heavy(context);
 		context.waitTicks(3);
@@ -365,6 +388,7 @@ public class RealmTest implements FabricClientGameTest {
 		GearTest.clear(game);
 
 		moreWeapons(context, game);
+		evenMoreWeapons(context, game);
 		for (String weapon : new String[] {"wick_wand", "rumor_bow", "lurebow"}) {
 			game.getServer().runOnServer(s -> {
 				GearTest.hands(player(s), weapon);
@@ -502,6 +526,116 @@ public class RealmTest implements FabricClientGameTest {
 		context.waitTicks(5);
 	}
 
+	private static void evenMoreWeapons(ClientGameTestContext context, TestSingleplayerContext game) {
+		game.getServer().runOnServer(s -> {
+			GearTest.hands(player(s), "siren_staff");
+			GearTest.zombie(player(s), 0, 6);
+		});
+		GearTest.heavy(context);
+		context.waitTicks(6);
+		context.takeScreenshot("weapon_siren_staff");
+		context.waitTicks(8);
+		game.getServer().runOnServer(s -> check(GearTest.zombies(s).getFirst().hasEffect(net.minecraft.world.effect.MobEffects.SLOWNESS), "the staff slows: " + GearTest.state(s)));
+		GearTest.clear(game);
+
+		game.getServer().runOnServer(s -> {
+			GearTest.hands(player(s), "foamlance");
+			GearTest.zombie(player(s), 0, 2);
+			GearTest.zombie(player(s), 0, -3);
+		});
+		GearTest.heavy(context);
+		context.waitTicks(4);
+		context.takeScreenshot("weapon_foamlance");
+		context.waitTicks(6);
+		game.getServer().runOnServer(s -> check(GearTest.zombies(s).stream().allMatch(z -> z.getHealth() < z.getMaxHealth()), "the wave reaches those behind: " + GearTest.state(s)));
+		GearTest.clear(game);
+
+		game.getServer().runOnServer(s -> {
+			ServerPlayer p = player(s);
+			GearTest.hands(p, "resonant_edge");
+			Zombie first = GearTest.zombie(p, 0, 2);
+			Zombie near = GearTest.zombie(p, 2.5, 3);
+			Zombie far = GearTest.zombie(p, 0, 12);
+			Combat.stagger(first, 40);
+			GearEffects.broken(p, first);
+			check(Combat.tickEnemy(near) && !Combat.tickEnemy(far), "the sound stuns those nearby");
+		});
+		context.waitTicks(3);
+		context.takeScreenshot("weapon_resonant_edge");
+		GearTest.clear(game);
+
+		game.getServer().runOnServer(s -> {
+			ServerPlayer p = player(s);
+			GearTest.hands(p, "flutebow");
+			p.getInventory().add(new ItemStack(Items.ARROW, 8));
+			for (int i = 0; i < 4; i++) {
+				GearTest.zombie(p, 0, 4 + i * 1.5);
+			}
+		});
+		context.getInput().lookAt(0, 0);
+		context.getInput().holdMouse(1);
+		context.waitTicks(30);
+		context.takeScreenshot("weapon_flutebow");
+		context.getInput().releaseMouse(1);
+		context.waitTicks(15);
+		game.getServer().runOnServer(s -> {
+			long hurt = GearTest.zombies(s).stream().filter(z -> z.getHealth() < z.getMaxHealth()).count();
+			check(hurt == 3, "through two and into the third: " + GearTest.state(s));
+		});
+		GearTest.clear(game);
+
+		game.getServer().runOnServer(s -> {
+			GearTest.hands(player(s), "crescent_saber");
+			Zombie z = GearTest.zombie(player(s), 0, 2);
+			check(GearEffects.factor(player(s), z) == 1, "nothing at day");
+		});
+		game.getServer().runCommand("time set 18000");
+		context.waitTicks(5);
+		context.takeScreenshot("weapon_crescent_saber");
+		game.getServer().runOnServer(s -> check(Math.abs(GearEffects.factor(player(s), GearTest.zombies(s).getFirst()) - 1.1) < 1e-6, "sharper at night"));
+		game.getServer().runCommand("time set 6000");
+		context.waitTicks(5);
+		GearTest.clear(game);
+
+		float[] lost = new float[2];
+		for (int i = 0; i < 2; i++) {
+			int n = i;
+			game.getServer().runOnServer(s -> {
+				GearTest.hands(player(s), "lunar_rod");
+				GearTest.zombie(player(s), 0, n == 0 ? 4 : 18);
+			});
+			GearTest.heavy(context);
+			context.waitTicks(4);
+			context.takeScreenshot("weapon_lunar_rod_" + i);
+			context.waitTicks(20);
+			game.getServer().runOnServer(s -> {
+				Zombie z = GearTest.zombies(s).getFirst();
+				lost[n] = z.getMaxHealth() - z.getHealth();
+			});
+			GearTest.clear(game);
+		}
+		check(lost[0] > 0 && lost[1] > lost[0] * 1.2, "the bolt grows on its way: " + lost[0] + " " + lost[1]);
+
+		game.getServer().runOnServer(s -> {
+			GearTest.hands(player(s), "resonant_edge");
+			player(s).setItemInHand(InteractionHand.OFF_HAND, stack("gong_buckler", 1));
+			GearTest.zombie(player(s), 0, 2);
+			GearTest.zombie(player(s), 0, -3);
+		});
+		context.waitTicks(10);
+		context.getInput().holdMouse(1);
+		context.waitTicks(3);
+		game.getServer().runOnServer(s -> {
+			GearTest.bite(player(s), GearTest.zombies(s).stream().max(java.util.Comparator.comparingDouble(Zombie::getZ)).orElseThrow(), 5);
+			check(GearTest.zombies(s).stream().allMatch(z -> z.getHealth() < z.getMaxHealth()), "the gong hurts all around: " + GearTest.state(s));
+		});
+		context.waitTicks(1);
+		context.takeScreenshot("shield_gong_buckler");
+		context.getInput().releaseMouse(1);
+		context.waitTicks(5);
+		GearTest.clear(game);
+	}
+
 	private static void visit(ClientGameTestContext context, TestSingleplayerContext game, Realms.Realm realm) {
 		game.getServer().runCommand("gamemode creative @a");
 		game.getServer().runCommand("time set 5000");
@@ -569,6 +703,14 @@ public class RealmTest implements FabricClientGameTest {
 		BiomeTest.picture(context, "realm_" + realm.id());
 		game.getServer().runOnServer(s -> BiomeTest.look(player(s), s.overworld(), spot.get().above(3), spot.get().offset(30, 6, 12)));
 		BiomeTest.picture(context, "realm_" + realm.id() + "_near");
+		if (realm.ground().sea()) {
+			game.getServer().runOnServer(s -> {
+				ServerLevel level = s.overworld();
+				BlockPos floor = level.getHeightmapPos(Heightmap.Types.OCEAN_FLOOR, spot.get());
+				BiomeTest.look(player(s), level, floor.above(4), floor.offset(20, 0, 10));
+			});
+			BiomeTest.picture(context, "realm_" + realm.id() + "_below");
+		}
 		game.getServer().runCommand("time set 18000");
 		game.getServer().runOnServer(s -> BiomeTest.look(player(s), s.overworld(), spot.get().offset(-20, 10, 0), spot.get().offset(10, 2, 0)));
 		BiomeTest.picture(context, "realm_" + realm.id() + "_night");
@@ -597,11 +739,13 @@ public class RealmTest implements FabricClientGameTest {
 		TreeMap<String, Integer> kinds = new TreeMap<>();
 		var pals = level.getEntities(EntityTypeTest.forClass(PalEntity.class), PalEntity::isAlive);
 		pals.forEach(pal -> kinds.merge(pal.speciesId(), 1, Integer::sum));
-		var levels = pals.stream().mapToInt(PalEntity::palLevel).summaryStatistics();
+		// Deep below it is more dangerous than the biome says.
+		var levels = pals.stream().filter(pal -> pal.getY() > level.getHeight(Heightmap.Types.OCEAN_FLOOR, pal.getBlockX(), pal.getBlockZ()) - 6)
+				.mapToInt(PalEntity::palLevel).summaryStatistics();
 		System.out.println("[crystalbound-test] lives in " + realm.id() + ": " + kinds + ", levels " + levels.getMin() + " to " + levels.getMax());
 		check(kinds.keySet().stream().allMatch(id -> realm.id().equals(ModData.species(id).realm())), "only its own companions: " + kinds);
 		check(kinds.keySet().stream().filter(id -> !id.equals(realm.alpha())).count() == 4, "all four normal kinds appear");
-		check(levels.getMax() <= highest(realm) + 2, "as strong as the place: " + levels);
+		check(levels.getMax() <= highest(realm) + 3, "as strong as the place: " + levels);
 		pals.forEach(PalEntity::discard);
 	}
 

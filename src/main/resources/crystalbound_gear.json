@@ -101,6 +101,24 @@
       "level": 12,
       "material": "steppe_amber",
       "realm": "amber_steppe"
+    },
+    {
+      "id": "tidesong",
+      "level": 7,
+      "material": "song_shell",
+      "realm": "shellsong_coast"
+    },
+    {
+      "id": "resonance",
+      "level": 13,
+      "material": "chime_stone",
+      "realm": "chime_hollows"
+    },
+    {
+      "id": "moonsnow",
+      "level": 14,
+      "material": "moon_frost",
+      "realm": "moonsnow_fields"
     }
   ],
   "weapons": [
@@ -287,6 +305,54 @@
       "element": "earth",
       "material": "steppe_amber",
       "realm": "amber_steppe"
+    },
+    {
+      "id": "siren_staff",
+      "kind": "staff",
+      "level": 7,
+      "element": "water",
+      "material": "song_shell",
+      "realm": "shellsong_coast"
+    },
+    {
+      "id": "foamlance",
+      "kind": "spear",
+      "level": 7,
+      "element": "water",
+      "material": "song_shell",
+      "realm": "shellsong_coast"
+    },
+    {
+      "id": "resonant_edge",
+      "kind": "sword",
+      "level": 13,
+      "element": "earth",
+      "material": "chime_stone",
+      "realm": "chime_hollows"
+    },
+    {
+      "id": "flutebow",
+      "kind": "bow",
+      "level": 13,
+      "element": "neutral",
+      "material": "chime_stone",
+      "realm": "chime_hollows"
+    },
+    {
+      "id": "crescent_saber",
+      "kind": "sword",
+      "level": 14,
+      "element": "water",
+      "material": "moon_frost",
+      "realm": "moonsnow_fields"
+    },
+    {
+      "id": "lunar_rod",
+      "kind": "staff",
+      "level": 14,
+      "element": "neutral",
+      "material": "moon_frost",
+      "realm": "moonsnow_fields"
     }
   ],
   "accessories": [
@@ -357,6 +423,18 @@
     {
       "id": "khans_tooth",
       "realm": "amber_steppe"
+    },
+    {
+      "id": "pearl_diadem",
+      "realm": "shellsong_coast"
+    },
+    {
+      "id": "echo_bell",
+      "realm": "chime_hollows"
+    },
+    {
+      "id": "moon_locket",
+      "realm": "moonsnow_fields"
     }
   ],
   "shields": [
@@ -394,6 +472,13 @@
       "level": 9,
       "material": "bound_water",
       "realm": "ribbon_rivers"
+    },
+    {
+      "id": "gong_buckler",
+      "kind": "buckler",
+      "level": 13,
+      "material": "chime_stone",
+      "realm": "chime_hollows"
     }
   ]
 }

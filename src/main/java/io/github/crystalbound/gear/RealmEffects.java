@@ -156,6 +156,12 @@ final class RealmEffects {
 			slow(player, victim, 1, Blocks.HONEY_BLOCK);
 		} else if (!melee && Gear.is(weapon, "honeyed_bow")) {
 			slow(player, victim, 2, Blocks.HONEYCOMB_BLOCK);
+		} else if (!melee && Gear.is(weapon, "siren_staff")) {
+			slow(player, victim, 1, Blocks.TUBE_CORAL_BLOCK);
+		} else if (heavy && melee && Gear.is(weapon, "foamlance") && Combat.fighter(player).foam != player.tickCount) {
+			// Once for a stab, however many it goes through.
+			Combat.fighter(player).foam = player.tickCount;
+			GearEffects.wave(player, 4.5, 0.4);
 		} else if (Gear.is(weapon, "river_crook")) {
 			for (LivingEntity friend : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(FRIENDS), e -> e != player && e.isAlive()
 					&& (e instanceof ServerPlayer other && !other.isSpectator() || e instanceof OwnableEntity pet && pet.getOwner() == player))) {
@@ -225,6 +231,14 @@ final class RealmEffects {
 		if (Gear.is(player.getUseItem(), "mask_buckler") && source.getEntity() instanceof Mob mob && !Combat.isBoss(mob)) {
 			Combat.blind(mob, BLIND);
 			burst(player, mob.getEyePosition(), ParticleTypes.SQUID_INK, 24, 0.25);
+		}
+		if (Gear.is(player.getUseItem(), "gong_buckler")) {
+			Vec3 at = player.position().add(0, 1, 0);
+			burst(player, at, ParticleTypes.WAX_ON, 60, 1.6);
+			player.level().playSound(null, player, ModSounds.VESPERGONG_CALL, SoundSource.PLAYERS, 0.7F, 1.4F);
+			for (LivingEntity enemy : Abilities.around(player, at, 4.5)) {
+				Abilities.hurt(player, enemy, Element.EARTH, 0.6, 12);
+			}
 		}
 	}
 }

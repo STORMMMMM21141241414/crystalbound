@@ -22,7 +22,7 @@ public final class LandmarkFeature extends Feature<LandmarkFeature.Config> {
 	private static final int ARENA_RADIUS = 118;
 
 	public enum Shape implements StringRepresentable {
-		SPIRE, ARCH, TREE, MUSHROOM, RIBS, FISSURE, COLUMNS, REEDS, DANDELION, PARASOL, LANTERN_TREE, CANDLES, RIBBON, TORII, AMBER, STANDARD;
+		SPIRE, ARCH, TREE, MUSHROOM, RIBS, FISSURE, COLUMNS, REEDS, DANDELION, PARASOL, LANTERN_TREE, CANDLES, RIBBON, TORII, AMBER, STANDARD, ISLE, CONCH, PIPES, HOLLOW, MOON, CRESCENT;
 
 		static final Codec<Shape> CODEC = StringRepresentable.fromEnum(Shape::values);
 
@@ -76,6 +76,12 @@ public final class LandmarkFeature extends Feature<LandmarkFeature.Config> {
 			case TORII -> brush.torii(size);
 			case AMBER -> brush.amber(size);
 			case STANDARD -> brush.standard(size);
+			case ISLE -> brush.isle(size);
+			case CONCH -> brush.conch(size);
+			case PIPES -> brush.pipes(size);
+			case HOLLOW -> brush.hollow(size);
+			case MOON -> brush.moon(size);
+			case CRESCENT -> brush.crescent(size);
 		}
 		return true;
 	}
@@ -542,6 +548,195 @@ public final class LandmarkFeature extends Feature<LandmarkFeature.Config> {
 			int dz = (int) Math.floor(z + 0.5);
 			if (Math.max(Math.abs(dx), Math.abs(dz)) <= REACH && level.getBlockState(origin.offset(dx, dy, dz)).getBlock() == config.main.getBlock()) {
 				put(dx, dy, dz, state, true);
+			}
+		}
+
+		/** A sandbank that rises from the floor of the sea to just above the water, with some shells on it. */
+		private void isle(int radius) {
+			int surface = level.getSeaLevel() - origin.getY();
+			if (surface < 2 || surface > 40) {
+				return;
+			}
+			double stretch = 0.7 + random.nextDouble() * 0.3;
+			double phase = random.nextDouble() * 6;
+			for (int x = -REACH; x <= REACH; x++) {
+				for (int z = -REACH; z <= REACH; z++) {
+					double angle = Math.atan2(z, x);
+					double far = Math.hypot(x, z / stretch) / (radius * (1 + 0.12 * Math.sin(angle * 3 + phase)));
+					int bottom = ground(x, z);
+					int top = (int) Math.round(surface + 1.4 - far * far * 4 - Math.max(0, far - 1) * 14);
+					for (int y = bottom - 1; y <= top; y++) {
+						put(x, y, z, y < top - 2 ? config.second : config.main, false);
+					}
+				}
+			}
+			for (int n = 0; n < 2; n++) {
+				int x = random.nextInt(9) - 4;
+				int z = random.nextInt(9) - 4;
+				int y = ground(x, z);
+				if (y > surface) {
+					ball(x, y, z, 1.2, Blocks.CALCITE.defaultBlockState());
+					put(x, y + 1, z, config.light, true);
+				}
+			}
+		}
+
+		/** A shell as high as a house: turns that get smaller, one on top of the other, and a wide mouth in which it shines. */
+		private void conch(int height) {
+			double angle = random.nextDouble() * Math.PI * 2;
+			double lean = 0.25 + random.nextDouble() * 0.2;
+			double wide = height * 0.3;
+			for (int n = 0; n <= 160; n++) {
+				double t = n / 160.0;
+				double size = wide * Math.pow(1 - t, 0.9) * 0.62 + 0.7;
+				double around = angle + t * Math.PI * 7;
+				double far = wide * (1 - t) * 0.5;
+				double y = height * t * 0.95 + size * 0.4;
+				double x = Math.cos(around) * far + Math.cos(angle) * lean * y * 0.5;
+				double z = Math.sin(around) * far + Math.sin(angle) * lean * y * 0.5;
+				ball(x, y, z, size, n % 8 < 3 ? config.second : config.main);
+			}
+			// The mouth
+			double mouth = wide * 0.55;
+			for (double r = 0; r <= mouth; r += 0.7) {
+				for (double a = 0; a < Math.PI * 2; a += 0.25) {
+					double side = Math.cos(a) * r * 0.7;
+					double up = Math.sin(a) * r + mouth;
+					for (double deep = 0; deep < 4; deep++) {
+						double out = wide * 1.12 - deep;
+						put(Math.cos(angle) * out - Math.sin(angle) * side, up, Math.sin(angle) * out + Math.cos(angle) * side,
+								deep == 3 ? config.light : origin.getY() + up <= level.getSeaLevel() - 1 ? Blocks.WATER.defaultBlockState() : Blocks.AIR.defaultBlockState(), true);
+					}
+				}
+			}
+		}
+
+		/** The pipes of an organ in a bow, hollow and with a slot near the foot. */
+		private void pipes(int height) {
+			double angle = random.nextDouble() * Math.PI * 2;
+			int count = 5 + random.nextInt(3);
+			for (int n = 0; n < count; n++) {
+				double turn = angle + (n - (count - 1) / 2.0) * 0.42;
+				int x = (int) Math.round(Math.cos(turn) * 10);
+				int z = (int) Math.round(Math.sin(turn) * 10);
+				int bottom = ground(x, z);
+				int top = Math.max(4, (int) (height * (1 - Math.abs(n - (count - 1) / 2.0) / count * 1.3)));
+				int slotX = Math.abs(Math.cos(turn)) > Math.abs(Math.sin(turn)) ? -(int) Math.signum(Math.cos(turn)) : 0;
+				int slotZ = slotX != 0 ? 0 : -(int) Math.signum(Math.sin(turn));
+				for (int y = bottom - 3; y <= bottom + top; y++) {
+					int high = y - bottom;
+					for (int i = -1; i <= 1; i++) {
+						for (int k = -1; k <= 1; k++) {
+							boolean ring = high == 1 || high == top - 1 || high == 5;
+							if (i == 0 && k == 0 && high > 2) {
+								if (high == 3) {
+									put(x, y, z, config.light, false);
+								}
+							} else if (!(i == slotX && k == slotZ && (high == 3 || high == 4))) {
+								put(x + i, y, z + k, ring ? config.second : config.main, false);
+							}
+						}
+					}
+				}
+			}
+		}
+
+		/** A rock with great round holes, through which the wind blows. */
+		private void hollow(int size) {
+			double[][] holes = new double[5][];
+			for (int n = 0; n < holes.length; n++) {
+				double turn = random.nextDouble() * Math.PI;
+				holes[n] = new double[] {Math.cos(turn), Math.sin(turn), (random.nextDouble() - 0.5) * size, size * (0.15 + 0.22 * n), 1.4 + random.nextDouble() * 1.8};
+			}
+			for (int x = -size; x <= size; x++) {
+				for (int z = -size; z <= size; z++) {
+					for (int y = -4; y <= size * 1.5; y++) {
+						double high = Math.max(0, y) / (size * 1.5);
+						double radius = size * (0.86 - 0.5 * high * high) * (1 + 0.1 * Math.sin(y * 0.9 + x * 0.3));
+						if (x * x + z * z > radius * radius) {
+							continue;
+						}
+						boolean open = false;
+						boolean rim = false;
+						for (double[] hole : holes) {
+							double aside = -hole[1] * x + hole[0] * z - hole[2] * 0.6;
+							double far = Math.hypot(aside, y - hole[3]);
+							open |= far < hole[4];
+							rim |= far < hole[4] + 1;
+						}
+						if (!open) {
+							put(x, y, z, rim ? random.nextInt(24) == 0 ? config.light : config.second : config.main, false);
+						}
+					}
+				}
+			}
+		}
+
+		/** A small moon that has fallen down, in the crater it has made. */
+		private void moon(int radius) {
+			int crater = radius + 4;
+			for (int x = -crater - 2; x <= crater + 2; x++) {
+				for (int z = -crater - 2; z <= crater + 2; z++) {
+					double far = Math.hypot(x, z);
+					int y = ground(x, z);
+					if (Math.abs(y) > 8 || far > crater + 2) {
+						continue;
+					}
+					if (far > crater - 1) {
+						put(x, y, z, Blocks.SNOW_BLOCK.defaultBlockState(), false);
+					} else {
+						int depth = (int) Math.round(2.5 * (1 - far * far / (crater * crater)));
+						for (int i = 1; i <= depth; i++) {
+							put(x, y - i, z, Blocks.AIR.defaultBlockState(), true);
+						}
+						put(x, y - depth - 1, z, Blocks.PACKED_ICE.defaultBlockState(), true);
+					}
+				}
+			}
+			double[][] spots = new double[7][];
+			for (int n = 0; n < spots.length; n++) {
+				double up = random.nextDouble() * 1.6 - 0.6;
+				double turn = random.nextDouble() * Math.PI * 2;
+				double flat = Math.sqrt(Math.max(0, 1 - up * up));
+				spots[n] = new double[] {Math.cos(turn) * flat * radius, up * radius, Math.sin(turn) * flat * radius, 1 + random.nextDouble() * radius * 0.35};
+			}
+			for (int x = -radius; x <= radius; x++) {
+				for (int y = -radius; y <= radius; y++) {
+					for (int z = -radius; z <= radius; z++) {
+						double far = Math.sqrt(x * x + y * y + z * z);
+						if (far > radius + 0.3) {
+							continue;
+						}
+						boolean spot = false;
+						for (double[] s : spots) {
+							spot |= Math.sqrt((x - s[0]) * (x - s[0]) + (y - s[1]) * (y - s[1]) + (z - s[2]) * (z - s[2])) < s[3];
+						}
+						if (!(spot && far > radius - 0.7)) {
+							put(x, y + radius - 3, z, spot ? config.second : random.nextInt(9) == 0 ? config.light : config.main, true);
+						}
+					}
+				}
+			}
+		}
+
+		/** A sickle that stands in the snow with its horns up. */
+		private void crescent(int radius) {
+			double angle = random.nextDouble() * Math.PI;
+			double tilt = (random.nextDouble() - 0.5) * 0.9;
+			for (double u = -radius; u <= radius; u += 0.5) {
+				for (double y = -radius; y <= radius; y += 0.5) {
+					double x = Math.cos(tilt) * u - Math.sin(tilt) * y;
+					double h = Math.sin(tilt) * u + Math.cos(tilt) * y;
+					double inner = Math.hypot(x, h - radius * 0.42);
+					if (Math.hypot(x, h) > radius || inner < radius * 0.8) {
+						continue;
+					}
+					double thick = Math.min(2.2, (inner - radius * 0.8) * 0.5 + 0.4);
+					for (double k = -thick; k <= thick; k += 0.5) {
+						put(Math.cos(angle) * u - Math.sin(angle) * k, y + radius - 3, Math.sin(angle) * u + Math.cos(angle) * k,
+								random.nextInt(60) == 0 ? config.light : inner < radius * 0.88 ? config.second : config.main, false);
+					}
+				}
 			}
 		}
 

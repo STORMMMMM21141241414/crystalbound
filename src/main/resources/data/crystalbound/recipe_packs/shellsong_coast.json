@@ -1,0 +1,14 @@
+{
+  "icon": "crystalbound:song_shell",
+  "level": 3,
+  "cost": 2,
+  "recipes": [
+    "crystalbound:siren_staff",
+    "crystalbound:foamlance",
+    "crystalbound:tidesong_helmet",
+    "crystalbound:tidesong_chestplate",
+    "crystalbound:tidesong_leggings",
+    "crystalbound:tidesong_boots",
+    "crystalbound:pearl_diadem"
+  ]
+}

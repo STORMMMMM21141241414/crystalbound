@@ -36,6 +36,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
@@ -74,6 +75,9 @@ public final class GearEffects {
 			if (set.equals("matron")) {
 				player.removeEffect(MobEffects.POISON);
 			}
+		}
+		if (player.getTicksFrozen() > 0 && Gear.fullSet(player).equals("moonsnow")) {
+			player.setTicksFrozen(0);
 		}
 		if (player.tickCount % 5 == 0 && Accessories.wears(player, "sixth_eye")) {
 			for (LivingEntity enemy : Abilities.around(player, player.position().add(0, 1, 0), 12)) {
@@ -129,6 +133,12 @@ public final class GearEffects {
 		};
 		if (player.getHealth() >= player.getMaxHealth() && Accessories.wears(player, "khans_tooth")) {
 			factor *= 1.05;
+		}
+		if (player.level().isDarkOutside() && Gear.is(player.getMainHandItem(), "crescent_saber")) {
+			factor *= 1.1;
+		}
+		if (victim.hasEffect(MobEffects.SLOWNESS) && Accessories.wears(player, "moon_locket")) {
+			factor *= 1.08;
 		}
 		Vec3 way = player.position().subtract(victim.position()).multiply(1, 0, 1).normalize();
 		return Accessories.wears(player, "sixth_eye") && way.dot(weakSide(victim)) > 0.64 ? factor * 1.25 : factor;
@@ -253,6 +263,40 @@ public final class GearEffects {
 		return player.isBlocking() && Gear.is(player.getUseItem(), "keystone_shield");
 	}
 
+	/** Whether the push of a sound does nothing. */
+	public static boolean deaf(LivingEntity victim) {
+		return victim instanceof ServerPlayer player && Gear.fullSet(player).equals("resonance");
+	}
+
+	/** Focus for a dodge at the very last moment. */
+	public static int dodgeFocus(ServerPlayer player) {
+		return Accessories.wears(player, "echo_bell") ? 5 : 0;
+	}
+
+	/** How fast somebody swims compared to usual. Asked on both sides. */
+	public static float swimming(Player player) {
+		return Gear.fullSet(player).equals("tidesong") ? 1.2F : 1;
+	}
+
+	/** Ticks somebody can dive longer. Asked on both sides. */
+	public static int breath(Player player) {
+		return Accessories.wears(player, "pearl_diadem") ? 600 : 0;
+	}
+
+	/** After somebody has lost their balance through a blow of the player. */
+	public static void broken(ServerPlayer player, Mob mob) {
+		if (Gear.is(player.getMainHandItem(), "resonant_edge")) {
+			Vec3 at = mob.getBoundingBox().getCenter();
+			player.level().sendParticles(ParticleTypes.SONIC_BOOM, at.x, at.y, at.z, 1, 0, 0, 0, 0);
+			player.level().playSound(null, mob, ModSounds.VESPERGONG_CALL, SoundSource.PLAYERS, 0.8F, 1.5F);
+			for (LivingEntity enemy : Abilities.around(player, at, 5)) {
+				if (enemy != mob && enemy instanceof Mob other && enemy instanceof Enemy && !Combat.isBoss(enemy)) {
+					Combat.stagger(other, 40);
+				}
+			}
+		}
+	}
+
 	public static int cooldown(ServerPlayer player, int ticks) {
 		return player.level().isRainingAt(player.blockPosition().above()) && Gear.fullSet(player).equals("riverbound") ? ticks * 9 / 10 : ticks;
 	}
@@ -308,7 +352,7 @@ public final class GearEffects {
 		return true;
 	}
 
-	private static void wave(ServerPlayer player, double radius, double factor) {
+	static void wave(ServerPlayer player, double radius, double factor) {
 		ServerLevel level = player.level();
 		for (int i = 0; i < 48; i++) {
 			double angle = Math.PI * 2 * i / 48;

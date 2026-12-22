@@ -1,0 +1,30 @@
+{
+  "type": "crystalbound:pile",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crystalbound:phase_wing",
+      "count": 8
+    },
+    {
+      "item": "crystalbound:moon_frost",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:silk",
+      "count": 4
+    },
+    {
+      "item": "#crystalbound:essences",
+      "count": 8
+    },
+    {
+      "item": "minecraft:iron_ingot",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "crystalbound:lunar_rod",
+    "count": 1
+  }
+}

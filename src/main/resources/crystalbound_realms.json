@@ -22,6 +22,7 @@
     "alpha": "windmother",
     "ground": {
       "pools": false,
+      "sea": false,
       "top": "minecraft:grass_block",
       "under": "minecraft:dirt",
       "patch": "minecraft:pale_moss_block"
@@ -51,6 +52,7 @@
     "alpha": "lampbearer",
     "ground": {
       "pools": false,
+      "sea": false,
       "top": "minecraft:grass_block",
       "under": "minecraft:dirt",
       "patch": "minecraft:podzol"
@@ -79,6 +81,7 @@
     "alpha": "wickfather",
     "ground": {
       "pools": true,
+      "sea": false,
       "top": "minecraft:mud",
       "under": "minecraft:mud",
       "patch": "minecraft:grass_block"
@@ -108,6 +111,7 @@
     "alpha": "springsovereign",
     "ground": {
       "pools": true,
+      "sea": false,
       "top": "minecraft:grass_block",
       "under": "minecraft:dirt",
       "patch": "minecraft:moss_block"
@@ -136,6 +140,7 @@
     "alpha": "hanamori",
     "ground": {
       "pools": false,
+      "sea": false,
       "top": "minecraft:grass_block",
       "under": "minecraft:dirt",
       "patch": "minecraft:moss_block"
@@ -164,9 +169,98 @@
     "alpha": "khanhoof",
     "ground": {
       "pools": false,
+      "sea": false,
       "top": "minecraft:grass_block",
       "under": "minecraft:dirt",
       "patch": "minecraft:coarse_dirt"
+    }
+  },
+  {
+    "id": "shellsong_coast",
+    "material": "song_shell",
+    "parts": [
+      "choir_pearl",
+      "foam_mane",
+      "castle_heart",
+      "ghost_sail",
+      "empress_pearl"
+    ],
+    "gear": [
+      "siren_staff",
+      "foamlance",
+      "tidesong_helmet",
+      "tidesong_chestplate",
+      "tidesong_leggings",
+      "tidesong_boots",
+      "pearl_diadem"
+    ],
+    "boss": "",
+    "alpha": "pearlempress",
+    "ground": {
+      "pools": false,
+      "sea": true,
+      "top": "minecraft:sand",
+      "under": "minecraft:sand",
+      "patch": "minecraft:gravel"
+    }
+  },
+  {
+    "id": "chime_hollows",
+    "material": "chime_stone",
+    "parts": [
+      "gong_plate",
+      "hollow_reed",
+      "twin_half",
+      "drumskin",
+      "conductors_fork"
+    ],
+    "gear": [
+      "resonant_edge",
+      "flutebow",
+      "resonance_helmet",
+      "resonance_chestplate",
+      "resonance_leggings",
+      "resonance_boots",
+      "echo_bell",
+      "gong_buckler"
+    ],
+    "boss": "vespergong",
+    "alpha": "maestrix",
+    "ground": {
+      "pools": false,
+      "sea": false,
+      "top": "minecraft:grass_block",
+      "under": "minecraft:tuff",
+      "patch": "minecraft:dripstone_block"
+    }
+  },
+  {
+    "id": "moonsnow_fields",
+    "material": "moon_frost",
+    "parts": [
+      "crater_fur",
+      "phase_wing",
+      "silent_snow",
+      "tide_fang",
+      "moon_throne"
+    ],
+    "gear": [
+      "crescent_saber",
+      "lunar_rod",
+      "moonsnow_helmet",
+      "moonsnow_chestplate",
+      "moonsnow_leggings",
+      "moonsnow_boots",
+      "moon_locket"
+    ],
+    "boss": "",
+    "alpha": "selenarch",
+    "ground": {
+      "pools": false,
+      "sea": false,
+      "top": "minecraft:snow_block",
+      "under": "minecraft:snow_block",
+      "patch": "minecraft:packed_ice"
     }
   }
 ]

@@ -79,7 +79,7 @@ class LevelMapTest {
 	/** Nobody should have to search for the new biomes for hours. */
 	@Test
 	void newBiomesAreNotFarAway() {
-		for (String id : List.of("whisperfield", "lanternwood", "candlefen", "ribbon_rivers", "petalfall_vale", "amber_steppe")) {
+		for (String id : List.of("whisperfield", "lanternwood", "candlefen", "ribbon_rivers", "petalfall_vale", "amber_steppe", "shellsong_coast", "chime_hollows", "moonsnow_fields")) {
 			List<Integer> far = worlds(seed -> {
 				World world = World.of(seed);
 				for (int r = 0; r < 6000; r += 64) {
@@ -194,8 +194,8 @@ class LevelMapTest {
 					BiomeLevels.Entry chosen = table.choose(found, level, level + patch % 3 - 1, patch);
 					assertTrue(chosen.fits(level) && chosen.climate().equals(found.climate()), found.id() + " at " + level + " becomes " + chosen);
 					assertTrue(chosen == found || chosen.fill(), chosen.id());
-					if (found.climate().equals("sea")) {
-						assertEquals(found.zone(), chosen.zone(), "the water keeps its temperature");
+					if (found.isNormal() && found.climate().equals("sea")) {
+						assertTrue(chosen.inZone(found.zone()), "the water keeps its temperature");
 					}
 				}
 			}
@@ -210,8 +210,7 @@ class LevelMapTest {
 	void newBiomesNeedOnlyAnEntry() throws IOException {
 		String file = """
 				{"crystalbound:one": {"climate": "cold", "levels": [9, 14]}, "crystalbound:two": {"climate": "cold", "levels": [12, 17]}}""";
-		BiomeLevels more = BiomeLevels.parse(List.of(JsonParser.parseString(file),
-				levels("minecraft"), levels("crystalbound")));
+		BiomeLevels more = BiomeLevels.parse(List.of(JsonParser.parseString(file), levels("minecraft")));
 		int[] counts = new int[4];
 		for (long i = 0; i < 10_000; i++) {
 			long patch = WorldLevel.mix(i, 5);

@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "pipes",
+    "main": {
+      "Name": "minecraft:polished_tuff"
+    },
+    "second": {
+      "Name": "minecraft:waxed_cut_copper"
+    },
+    "light": {
+      "Name": "minecraft:ochre_froglight"
+    },
+    "min": 9,
+    "max": 24
+  }
+}

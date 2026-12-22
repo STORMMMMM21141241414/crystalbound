@@ -1,5 +1,6 @@
 package io.github.crystalbound.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.sugar.Local;
 import io.github.crystalbound.combat.Combat;
@@ -8,6 +9,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -38,6 +40,12 @@ abstract class LivingEntityMixin {
 		if ((Object) this instanceof ServerPlayer player && (Combat.steadfast(player) || GearEffects.rooted(player))) {
 			info.cancel();
 		}
+	}
+
+	/** Tidesong Set. The client moves its own player, so both sides ask. */
+	@ModifyExpressionValue(method = "travelInWater", at = @At(value = "CONSTANT", args = "floatValue=0.02F"))
+	private float crystalbound$swim(float speed) {
+		return (Object) this instanceof Player player ? speed * GearEffects.swimming(player) : speed;
 	}
 
 	@ModifyReturnValue(method = "applyItemBlocking", at = @At("RETURN"))

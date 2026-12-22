@@ -1,0 +1,14 @@
+{
+  "element": "water",
+  "health": 34,
+  "attack": 8,
+  "speed": 0.34,
+  "role": "swarm",
+  "secondary": "claw",
+  "abilities": [
+    "pounce",
+    "water_jet"
+  ],
+  "realm": "moonsnow_fields",
+  "part": "tide_fang"
+}

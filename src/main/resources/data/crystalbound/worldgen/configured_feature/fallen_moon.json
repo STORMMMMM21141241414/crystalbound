@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "moon",
+    "main": {
+      "Name": "minecraft:smooth_quartz"
+    },
+    "second": {
+      "Name": "minecraft:diorite"
+    },
+    "light": {
+      "Name": "minecraft:pearlescent_froglight"
+    },
+    "min": 3,
+    "max": 7
+  }
+}

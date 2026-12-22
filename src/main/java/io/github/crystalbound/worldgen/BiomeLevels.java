@@ -49,6 +49,11 @@ public final class BiomeLevels {
 			return level >= min - 0.5 && level < max + 0.5;
 		}
 
+		/** Zones are words like warm and frozen. A new biome with some of them replaces only biomes in one of them. */
+		public boolean inZone(String other) {
+			return List.of(zone.split(" ")).contains(other);
+		}
+
 		static Entry parse(String id, JsonObject json) {
 			var levels = json.getAsJsonArray("levels");
 			Entry entry = new Entry(id, json.get("climate").getAsString(), levels.get(0).getAsInt(), levels.get(1).getAsInt(),
@@ -116,11 +121,11 @@ public final class BiomeLevels {
 		Entry best = null;
 		double highest = -1;
 		// Of the new ones the one that ends first has better chances, because it finds no place later on.
-		int first = of.stream().filter(e -> !e.isNormal() && e.fits(level)).mapToInt(Entry::max).min().orElse(0);
+		int first = of.stream().filter(e -> !e.isNormal() && e.fits(level) && (e.zone.isEmpty() || e.inZone(found.zone))).mapToInt(Entry::max).min().orElse(0);
 		for (Entry entry : of) {
-			if (entry.fits(level)) {
+			if (entry.fits(level) && (entry.isNormal() || entry.zone.isEmpty() || entry.inZone(found.zone))) {
 				double score = WorldLevel.unit(WorldLevel.mix(patch, entry.id.hashCode()));
-				score += (entry.fits(soft) ? 4 : 0) + (!entry.zone.isEmpty() && entry.zone.equals(found.zone) ? 2 : 0) + (entry.max == first ? 0.5 : 0);
+				score += (entry.fits(soft) ? 4 : 0) + (!entry.zone.isEmpty() && entry.inZone(found.zone) ? 2 : 0) + (entry.max == first ? 0.5 : 0);
 				if (score > highest) {
 					highest = score;
 					best = entry;

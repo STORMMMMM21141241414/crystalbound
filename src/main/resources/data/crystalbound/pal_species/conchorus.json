@@ -1,0 +1,14 @@
+{
+  "element": "water",
+  "health": 24,
+  "attack": 4,
+  "speed": 0.22,
+  "role": "disruptor",
+  "secondary": "shell",
+  "abilities": [
+    "sonic_pulse",
+    "water_jet"
+  ],
+  "realm": "shellsong_coast",
+  "part": "choir_pearl"
+}

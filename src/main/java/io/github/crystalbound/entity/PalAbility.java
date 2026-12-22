@@ -1,5 +1,6 @@
 package io.github.crystalbound.entity;
 
+import io.github.crystalbound.gear.GearEffects;
 import java.util.List;
 import java.util.Locale;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -163,7 +164,7 @@ public enum PalAbility {
 				level.sendParticles(ParticleTypes.SONIC_BOOM, s.pal().getX() + s.way().x * d, s.pal().getY(0.6), s.pal().getZ() + s.way().z * d, 1, 0, 0, 0, 0);
 			}
 			for (LivingEntity enemy : s.hits()) {
-				if (pal.strike(level, enemy, 1.8)) {
+				if (pal.strike(level, enemy, 1.8) && !GearEffects.deaf(enemy)) {
 					push(pal, enemy, 1);
 				}
 			}

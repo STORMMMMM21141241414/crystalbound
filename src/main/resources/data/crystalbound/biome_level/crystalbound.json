@@ -40,5 +40,27 @@
       7,
       12
     ]
+  },
+  "crystalbound:shellsong_coast": {
+    "climate": "sea",
+    "levels": [
+      3,
+      7
+    ],
+    "zone": "warm mild cold"
+  },
+  "crystalbound:chime_hollows": {
+    "climate": "mountain",
+    "levels": [
+      9,
+      13
+    ]
+  },
+  "crystalbound:moonsnow_fields": {
+    "climate": "cold",
+    "levels": [
+      9,
+      14
+    ]
   }
 }

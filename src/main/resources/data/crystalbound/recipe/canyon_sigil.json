@@ -1,19 +1,30 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "crystalbound:pile",
   "category": "misc",
-  "key": {
-    "C": "minecraft:copper_ingot",
-    "S": "minecraft:red_sandstone",
-    "M": "minecraft:amethyst_shard",
-    "L": "minecraft:note_block"
-  },
-  "pattern": [
-    "CSC",
-    "MLM",
-    "CSC"
+  "ingredients": [
+    {
+      "item": "crystalbound:gong_plate",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:hollow_reed",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:twin_half",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:drumskin",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:conductors_fork",
+      "count": 4
+    }
   ],
   "result": {
-    "count": 1,
-    "id": "crystalbound:canyon_sigil"
+    "id": "crystalbound:canyon_sigil",
+    "count": 1
   }
 }

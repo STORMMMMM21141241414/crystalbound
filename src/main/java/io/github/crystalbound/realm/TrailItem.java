@@ -80,7 +80,7 @@ final class TrailItem extends Item {
 				continue;
 			}
 			BlockPos pos = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
-			if (level.getFluidState(pos.below()).isEmpty() && level.noCollision(type.getSpawnAABB(x + 0.5, pos.getY(), z + 0.5))) {
+			if ((realm.ground().sea() || level.getFluidState(pos.below()).isEmpty()) && level.noCollision(type.getSpawnAABB(x + 0.5, pos.getY(), z + 0.5))) {
 				return (PalEntity) type.spawn(level, pos, EntitySpawnReason.EVENT);
 			}
 		}

@@ -111,6 +111,30 @@ PICTURES = {
     "grass_scale": lambda x, y: ("G" if abs(x) < .7 and y > -3 or y < -2 and int(x + 20) % 2 == 0 else lit(x, y)) if abs(x) < 5 * (1 - (max(0, y) / 7) ** 1.8) and y > (-3 if abs(x) > 3.4 else -5.4 if int(x + 20) % 2 else -7) and y < 7 else None,
     "khan_banner": lambda x, y: "e" if abs(x + 4.6) < .8 and abs(y) < 7.4 else "t" if ball(x + 4.6, y + 7, 1.4) else ("G" if abs(x - .6) + abs(y + 1.6) < 2 else "h" if y < -4 else "b") if -4 < x < 6 and -5.6 < y < 2.4 + (int(x + 20) * 5 % 3) * 1.4 else None,
     "khans_tooth": lambda x, y: ("w" if x < -.8 and y > -1 else "b") if abs(x + (y - 1) ** 2 * .06 - 1) < (6.8 - y) * .34 and -1.6 < y < 6.8 else "G" if ball(x, y + 2.6, 1.3) else "t" if -3.4 < y <= -1.6 and abs(x) < 3 else "T" if 2 < (x * x + (y + 5.4) ** 2) ** .5 < 3.2 and y < -3 else None,
+    # Shellsong Coast
+    "song_shell": lambda x, y: ("d" if abs(math.sin(math.atan2(x, 6 - y) * 9)) < .3 else lit(x, y)) if x * x + (y - 6) ** 2 < 150 and abs(x) < (7.4 - y) * .62 and y < 6 else "h" if 5 <= y < 7 and abs(x) < 2.4 else None,
+    "choir_pearl": lambda x, y: ("w" if ball(x + 1.6, y + 2.2, 1.4) else "G" if y > 1 and ball(x, y - 1, 1.8) else lit(x, y)) if ball(x, y, 5) else "G" if ball(x, y, 7) and not ball(x, y, 6) and x > 3 else None,
+    "foam_mane": lambda x, y: ("w" if y < -2 + abs((x + 20) % 3 - 1.5) else "h" if y < 1 else "b") if abs(y - 3 * math.sin(x * .5) - 1) < 3.2 and abs(x) < 6.6 else None,
+    "castle_heart": lambda x, y: ("G" if (abs(x) - 1.3) ** 2 + (y - .6) ** 2 < 2 or y > .6 and abs(x) < 3.4 - y * .9 + .4 else lit(x, y)) if abs(x) < 5.4 and -3 < y < 6 else "h" if -6 < y <= -3 and int(x + 21) % 4 < 2 and abs(x) < 6 else None,
+    "ghost_sail": lambda x, y: "e" if abs(x + 4) < .8 and abs(y) < 7.4 or abs(y - 5) < .6 and -4 < x < 5 else ("d" if (x * 2 + y) % 7 < 1 else lit(x, y)) if x > -3.4 and x < (y + 7) * .8 - 3 and y < 4.4 and not ball(x - 1, y - 1, 1.2) else None,
+    "empress_pearl": lambda x, y: ("w" if ball(x + 1.4, y + 2.4, 1.3) else lit(x, y + 1)) if ball(x, y + 1, 4) else "G" if y > 1.4 and x * x + (y - 1) ** 2 < 42 and y < 6.4 - abs(math.sin(x * 1.2)) else None,
+    "pearl_diadem": lambda x, y: ("w" if ball(x + .8, y + 3.4, .9) else "G") if ball(x, y + 2.6, 2.2) else "t" if abs(y - 2.4 - x * x * .05) < 1.1 and abs(x) < 6.8 else "T" if -2 < y < 2.4 and abs(abs(x) - 4) < .8 else "G" if ball(abs(x) - 4, y + 2.6, 1.1) else None,
+    # Chime Hollows
+    "chime_stone": lambda x, y: ("e" if ball(x + 1.6, y + 1.4, 1.6) or ball(x - 2.2, y - 1.6, 1.4) or ball(x + 1, y - 4, 1) or ball(x - 2, y + 4, 1) else lit(x, y)) if abs(x) + abs(y) * .6 < 6.6 and abs(x) < 5.4 and abs(y) < 6.6 else None,
+    "gong_plate": lambda x, y: ("G" if ball(x, y - .8, 1.8) else "h" if ball(x, y - .8, 3.2) else "d" if not ball(x, y - .8, 5) else "b") if ball(x, y - .8, 6) else "e" if y < -5 and abs(x) < 3 and abs(y + 5.8 + abs(x) * .3) < .7 else None,
+    "hollow_reed": lambda x, y: ("e" if abs((x - y) % 4.6 - 2.3) < .8 and abs(x + y) < 1 else "h" if x + y < 0 else "b") if abs(x + y) < 2.6 and abs(x - y) < 12 else None,
+    "twin_half": lambda x, y: "G" if abs(x - 1) < .7 and abs(y) < 6 else ("o" if abs(x + 2) < .8 and abs(y + 1.4) < 1.2 or abs(y - 2.6) < .5 and -3 < x < .4 else lit(x, y)) if x < .4 and (x / 5.6) ** 2 + (y / 6.4) ** 2 < 1 else None,
+    "drumskin": lambda x, y: ("G" if ball(x, y, 1.6) else "h" if ball(x, y, 4) else "b") if ball(x, y, 5) else "t" if ball(x, y, 6.6) and (int(math.atan2(y, x) * 3 + 20) % 2) else "T" if ball(x, y, 6.2) else None,
+    "conductors_fork": lambda x, y: "G" if ball(x, y + 6.4, 1) or ball(x, y + 3, .8) else ("h" if x < 0 else "b") if -6.6 < y < 0 and 1.6 < abs(x) < 3.2 or 0 <= y < 1.8 and abs(x) < 3.2 - y * .5 or 1.8 <= y < 5 and abs(x) < .9 or ball(x, y - 5.8, 1.4) else None,
+    "echo_bell": lambda x, y: "T" if ball(x, y + 6, 1.6) and not ball(x, y + 6, .7) else "G" if ball(x, y - 5, 1.2) else ("t" if 2.4 < y < 3.8 else lit(x, y)) if -4.6 < y < 3.8 and abs(x) < 2 + max(0, y + 3) ** 1.5 * .2 + .6 else None,
+    # Moonsnow Fields
+    "moon_frost": lambda x, y: ("G" if min(abs(x), abs(y), abs(abs(x) - abs(y))) < .5 and ball(x, y, 4) else lit(x, y)) if ball(x, y, 5.8) and not ball(x - 3.4, y + 3, 2.6) else "w" if ball(x - 3.6, y + 3.2, 1.2) else None,
+    "crater_fur": lambda x, y: ("d" if ball(x + 2, y + 1.4, 1.5) or ball(x - 2, y - .4, 1.8) or ball(x + 1.4, y - 3.4, 1.1) else lit(x, y)) if abs(x) < 5.4 + math.sin(y * 2.4) * .7 and abs(y) < 5.6 + math.sin(x * 2.4) * .8 else None,
+    "phase_wing": lambda x, y: ("G" if ball(x - .6, y + 1, 2.6) and not ball(x + .8, y + 2, 2.2) else "h" if ball(x + 3, y - 3, 1) else "b") if (x + 5) ** 2 * .5 + (y - 5) ** 2 * .5 < 82 and x > -6 + max(0, -y) * .5 and y < 6 - max(0, x) * .7 and y > -6.6 else None,
+    "silent_snow": lambda x, y: ("e" if abs(y - 1) < .5 and abs(x) < 3.4 or abs(y - 1) < 1.6 and abs(x) % 2.2 < .7 and abs(x) < 3 else lit(x, y)) if ball(x, y, 6) else None,
+    "tide_fang": lambda x, y: ("w" if x < -.4 + (y + 7) * .1 else "h" if y > -2 else "b") if abs(x - (y + 1) ** 2 * .05 + 1) < (7 - y) * .3 and -3 < y < 7 else "G" if -5.6 < y <= -3 and abs(x + .4) < 4 + math.sin(x * 2) * .5 else None,
+    "moon_throne": lambda x, y: "G" if ball(x, y + 2.4, 1.6) and abs(x) + abs(y + 2.4) < 1.8 else lit(x, y) if ball(x, y, 6.6) and not ball(x, y + 3, 5.2) else None,
+    "moon_locket": lambda x, y: "T" if y < -2 and abs(abs(x) - (6 - (y + 7) * .8)) < .8 else ("G" if ball(x + .6, y - 2.4, 2.8) and not ball(x - .8, y - 1.6, 2.4) else "b") if ball(x, y - 2.4, 3.8) else "t" if ball(x, y - 2.4, 4.8) else None,
     "vigil_candle": lambda x, y: ("G" if y < -1 else "w") if flame(x * 1.6, y * 1.4 + 3.4) and y < -.4 else "b" if abs(x) < 2 and -.4 <= y < 3 else "t" if 3 <= y < 4.2 and abs(x) < 5.6 else "T" if 4.2 <= y < 6 and abs(x) < 3.6 or abs(((x - 5.6) ** 2 + (y - 4) ** 2) ** .5 - 1.6) < .6 else None,
 }
 
@@ -166,7 +190,7 @@ REALMS = [
     Realm("ribbon_rivers", (4, 9), "temperate", ("bound_water", "Bound Water", (70, 168, 226)),
           (.7, True, "7ac4f0 c4e6f4 2ec0f0 0c4a70 6cbc58 5aae50", ("falling_water", .0012), "flower_default patch_grass_plain patch_sugar_cane patch_firefly_bush_near_water seagrass_river", {}),
           {"top": GRASS, "under": DIRT, "patch": "minecraft:moss_block", "pools": True},
-          {"river_ribbon": ("ribbon", "crystalbound:hanging_water", "smooth_stone", "sea_lantern", 14, 26, 1), "great_ribbon": ("ribbon", "crystalbound:hanging_water", "mossy_stone_bricks", "sea_lantern", 30, 44, 5)},
+          {"river_ribbon": ("ribbon", "crystalbound:hanging_water", "smooth_stone", "sea_lantern", 14, 26, 4), "great_ribbon": ("ribbon", "crystalbound:hanging_water", "mossy_stone_bricks", "sea_lantern", 30, 44, 14)},
           [Kind("ribboneel", "water", "flyer", 28, 6, .31, "water_jet gale", "water_ribbon", "Water Ribbon", "silk", (110, 194, 238), None, "light gills"),
            Kind("pebblepriest", "earth", "disruptor", 30, 5, .24, "rock_throw sonic_pulse", "prayer_pebble", "Prayer Pebble", "core_dust", (158, 164, 168), None),
            Kind("bridgeback", "earth", "breaker", 48, 7, .19, "ground_slam rock_throw", "keystone", "Keystone", "shell", (160, 154, 140), None, "gills"),
@@ -196,7 +220,7 @@ REALMS = [
     Realm("amber_steppe", (7, 12), "warm", ("steppe_amber", "Steppe Amber", (242, 156, 50)),
           (1.2, False, "f0c070 f4dca0 5a9a98 1e3c3c e0b448 c89a3c", ("white_ash", .001), "patch_tall_grass flower_warm patch_grass_savanna patch_dead_bush", {}),
           {"top": GRASS, "under": DIRT, "patch": "minecraft:coarse_dirt"},
-          {"amber_sleeper": ("amber", "orange_stained_glass", "bone_block", "ochre_froglight", 5, 9, 2), "khan_standard": ("standard", "stripped_dark_oak_wood", "orange_wool", "red_wool", 10, 18, 5)},
+          {"amber_sleeper": ("amber", "orange_stained_glass", "bone_block", "ochre_froglight", 5, 9, 6), "khan_standard": ("standard", "stripped_dark_oak_wood", "orange_wool", "red_wool", 10, 18, 9)},
           [Kind("sunstrider", "fire", "charger", 44, 8, .3, "ram heat_wave", "sunwheel_spoke", "Sunwheel Spoke", "hide", (240, 190, 70), None, "fire"),
            Kind("amberborn", "earth", "breaker", 54, 8, .22, "ground_slam rock_throw", "amber_limb", "Amber Limb", "shell", (150, 170, 96), None),
            Kind("dustdjinn", "neutral", "disruptor", 34, 7, .28, "gale void_blink", "djinn_horn", "Djinn Horn", "core_dust", (142, 92, 58), None, "light"),
@@ -206,14 +230,60 @@ REALMS = [
            ("resin_blade", "Resin Blade", "sword", "Its hits slow enemies down", ((244, 164, 58), (108, 74, 42), (255, 226, 140)), "")],
           ("steppe", "Steppe Set", "Sprinting costs only half the hunger", ((176, 122, 70), (212, 158, 62), (250, 186, 80))),
           ("khans_tooth", "Khan's Tooth", "5% more damage while you have full health", ((240, 230, 206), (206, 150, 62), (255, 160, 50)))),
+    Realm("shellsong_coast", (3, 7), "sea", ("song_shell", "Song Shell", (240, 178, 166)),
+          (.8, True, "8cd4f0 d8f0f0 38d0d0 107080 88c070 77ab2f", ("bubble_column_up", .0004), "seagrass_warm", {}),
+          {"top": "minecraft:sand", "under": "minecraft:sand", "patch": "minecraft:gravel", "sea": True},
+          {"song_isle": ("isle", "sand", "sandstone", "pearlescent_froglight", 9, 14, 3), "song_conch": ("conch", "calcite", "pink_terracotta", "pearlescent_froglight", 16, 30, 5)},
+          [Kind("conchorus", "water", "disruptor", 24, 4, .22, "sonic_pulse water_jet", "choir_pearl", "Choir Pearl", "shell", (238, 214, 226), None),
+           Kind("foamfoal", "water", "charger", 28, 5, .32, "ram tidal_wave", "foam_mane", "Foam Mane", "hide", (130, 206, 226), None),
+           Kind("sandwright", "earth", "breaker", 40, 6, .2, "ground_slam rock_throw", "castle_heart", "Castle Heart", "claw", (226, 200, 140), None),
+           Kind("gullwraith", "neutral", "flyer", 22, 5, .3, "gale sonic_pulse", "ghost_sail", "Ghost Sail", "feather", (216, 208, 184), None, "light"),
+           Kind("pearlempress", "water", "alpha", 52, 7, .25, "tidal_wave water_jet", "empress_pearl", "Empress Pearl", "shell", (250, 236, 240), None)],
+          [("siren_staff", "Siren Staff", "staff", "Its bolts slow enemies", ((214, 168, 190), (238, 214, 200), (150, 240, 236)), ""),
+           ("foamlance", "Foamlance", "spear", "A heavy stab leaves a wave that washes enemies away", ((196, 236, 246), (240, 120, 104), (255, 255, 255)), "")],
+          ("tidesong", "Tidesong Set", "You swim 20% faster", ((92, 178, 190), (240, 178, 166), (255, 244, 236))),
+          ("pearl_diadem", "Pearl Diadem", "You can dive 30 seconds longer", ((250, 236, 240), (226, 186, 96), (244, 208, 230))),
+          tags="is_ocean"),
+    Realm("chime_hollows", (9, 13), "mountain", ("chime_stone", "Chime Stone", (172, 160, 142)),
+          (.6, True, "a8c0d8 d0d4d4 4a8aa0 1c3c50 8a9a68 7c8c5c", ("trial_spawner_detection", .0002), "patch_tall_grass_2 patch_grass_plain", {}),
+          {"top": GRASS, "under": "minecraft:tuff", "patch": "minecraft:dripstone_block"},
+          {"organ_pipes": ("pipes", "polished_tuff", "waxed_cut_copper", "ochre_froglight", 9, 24, 4), "hollow_rock": ("hollow", "dripstone_block", "tuff", "ochre_froglight", 8, 13, 5)},
+          [Kind("gongling", "earth", "breaker", 58, 9, .21, "ground_slam sonic_pulse", "gong_plate", "Gong Plate", "core_dust", (206, 140, 64), None),
+           Kind("fluteworm", "neutral", "shooter", 38, 9, .2, "sonic_pulse gale", "hollow_reed", "Hollow Reed", "bone", (210, 184, 122), None),
+           Kind("echotwin", "neutral", "stalker", 36, 9, .33, "void_blink pounce", "twin_half", "Twin Half", "silk", (208, 212, 230), None),
+           Kind("drumgolem", "earth", "charger", 56, 9, .24, "ram ground_slam", "drumskin", "Drumskin", "hide", (240, 220, 180), None),
+           Kind("maestrix", "lightning", "alpha", 78, 11, .27, "chain_spark static_burst", "conductors_fork", "Conductor's Fork", "core_dust", (186, 198, 220), None, "light")],
+          [("resonant_edge", "Resonant Edge", "sword", "When you break somebody's posture, all enemies around are stunned as well", ((210, 146, 72), (104, 72, 48), (255, 226, 140)), ""),
+           ("flutebow", "Flutebow", "bow", "Its arrows go through two enemies", ((212, 186, 122), (216, 154, 60), (160, 236, 255)), "")],
+          ("resonance", "Resonance Set", "Sound does not push you back", ((150, 136, 120), (206, 140, 64), (255, 214, 120))),
+          ("echo_bell", "Echo Bell", "A perfect dodge gives 5 more focus", ((214, 160, 80), (150, 98, 46), (160, 236, 255))),
+          {"gong_buckler": ("Gong Buckler", "buckler", 0, "A perfect block hurts all enemies around you", ((206, 140, 64), (110, 72, 40), (255, 216, 130)),
+                            lambda x, y: "G" if ball(x, y, 1.6) else "h" if ball(x, y, 2.6) else "d" if ball(x, y, 3.4) else None)},
+          boss="vespergong"),
+    Realm("moonsnow_fields", (9, 14), "cold", ("moon_frost", "Moon Frost", (176, 200, 244)),
+          (.0, True, "5a6cb4 a8b4e4 3a5cb8 14204c 8c9cc8 8494c0", ("end_rod", .0004), "",
+           {"sky_light_color": "#b4c4ff", "sky_light_factor": .75, "star_brightness": .6, "fog_end_distance": 420.0}),
+          {"top": "minecraft:snow_block", "under": "minecraft:snow_block", "patch": "minecraft:packed_ice"},
+          {"fallen_moon": ("moon", "smooth_quartz", "diorite", "pearlescent_froglight", 3, 7, 4), "moon_sickle": ("crescent", "smooth_quartz", "calcite", "pearlescent_froglight", 9, 14, 8)},
+          [Kind("craterkit", "water", "charger", 46, 9, .33, "ram frost_breath", "crater_fur", "Crater Fur", "hide", (188, 198, 228), None, "cold"),
+           Kind("moonmoth", "neutral", "flyer", 40, 8, .31, "gale spore_cloud", "phase_wing", "Phase Wing", "silk", (72, 84, 148), None, "light cold"),
+           Kind("snowmute", "water", "disruptor", 44, 8, .24, "frost_breath void_blink", "silent_snow", "Silent Snow", "core_dust", (228, 238, 255), None, "cold"),
+           Kind("tidewolf", "water", "swarm", 34, 8, .34, "pounce water_jet", "tide_fang", "Tide Fang", "claw", (234, 240, 250), None, "cold"),
+           Kind("selenarch", "neutral", "alpha", 82, 11, .27, "gale sonic_pulse", "moon_throne", "Moon Throne", "feather", (250, 236, 176), None, "light cold")],
+          [("crescent_saber", "Crescent Saber", "sword", "10% more damage at night", ((210, 220, 250), (70, 82, 140), (255, 244, 180)), ""),
+           ("lunar_rod", "Lunar Rod", "staff", "Its bolts grow on their way: up to 50% more damage from afar", ((110, 122, 176), (190, 200, 230), (255, 244, 180)), "")],
+          ("moonsnow", "Moonsnow Set", "You never freeze", ((188, 204, 240), (84, 96, 156), (255, 246, 196))),
+          ("moon_locket", "Moon Locket", "8% more damage to slowed enemies", ((84, 96, 160), (206, 212, 230), (255, 244, 180)))),
 ]
 
-ACCENTS = {"prayer_pebble": (92, 180, 216), "keystone": (92, 190, 232), "still_drop": (214, 246, 255), "source_stone": (110, 206, 246), "dancing_petal": (255, 216, 96), "charged_pollen": (120, 190, 255),
+ACCENTS = {"choir_pearl": (242, 150, 140), "castle_heart": (216, 92, 62), "empress_pearl": (226, 140, 176), "gong_plate": (255, 224, 150), "twin_half": (108, 184, 255), "drumskin": (184, 72, 56),
+           "conductors_fork": (140, 200, 255), "phase_wing": (255, 246, 200), "tide_fang": (92, 140, 200), "moon_throne": (140, 152, 224), "moon_frost": (240, 248, 255),
+           "prayer_pebble": (92, 180, 216), "keystone": (92, 190, 232), "still_drop": (214, 246, 255), "source_stone": (110, 206, 246), "dancing_petal": (255, 216, 96), "charged_pollen": (120, 190, 255),
            "sworn_thorn": (208, 68, 104), "blossom_tea": (250, 170, 196), "shrine_branch": (248, 172, 204), "sunwheel_spoke": (255, 130, 40), "amber_limb": (242, 156, 50), "djinn_horn": (222, 168, 72),
            "grass_scale": (246, 230, 156), "khan_banner": (250, 180, 66),
            "living_loam": (122, 184, 74), "carved_mask": (184, 67, 46), "spark_belly": (255, 228, 92), "moss_visor": (110, 150, 62), "reed_hex": (200, 70, 160)}
 # In the form pals.py and biomes.py use for everything else. New companions have no dish, so no favourite food.
-SPECIES = {k.id: (k.element, k.health, k.attack, k.speed, "", k.abilities, "land", k.flags) for r in REALMS for k in r.kinds}
+SPECIES = {k.id: (k.element, k.health, k.attack, k.speed, "", k.abilities, "water" if r.climate == "sea" else "land", k.flags) for r in REALMS for k in r.kinds}
 EXTRAS = {k.id: (k.secondary, k.role) for r in REALMS for k in r.kinds}
 HOMES = {"crystalbound:" + r.id: " ".join(k.id for k in r.kinds) for r in REALMS}
 BIOMES = {r.id: (*r.look[:2], r.level[1], *r.look[2:]) for r in REALMS}
@@ -323,4 +393,4 @@ def recipes(write, data):
 def registry(path):
     """What the mod itself has to know when it starts."""
     path.write_text(json.dumps([{"id": r.id, "material": r.material[0], "parts": [k.part for k in r.kinds], "gear": gear_ids(r), "boss": r.boss, "alpha": r.kinds[4].id,
-                                 "ground": {"pools": False, **r.ground}} for r in REALMS], indent=2) + "\n")
+                                 "ground": {"pools": False, "sea": False, **r.ground}} for r in REALMS], indent=2) + "\n")

@@ -742,5 +742,125 @@
     "habitat": "land",
     "fire_immune": false,
     "alpha": true
+  },
+  {
+    "id": "conchorus",
+    "width": 0.65,
+    "height": 0.9,
+    "habitat": "water",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "foamfoal",
+    "width": 0.7,
+    "height": 1.35,
+    "habitat": "water",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "sandwright",
+    "width": 1.05,
+    "height": 1.3,
+    "habitat": "water",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "gullwraith",
+    "width": 1.5,
+    "height": 1.35,
+    "habitat": "water",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "pearlempress",
+    "width": 0.9,
+    "height": 1.45,
+    "habitat": "water",
+    "fire_immune": false,
+    "alpha": true
+  },
+  {
+    "id": "gongling",
+    "width": 0.65,
+    "height": 1.15,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "fluteworm",
+    "width": 0.95,
+    "height": 1.85,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "echotwin",
+    "width": 0.7,
+    "height": 1.35,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "drumgolem",
+    "width": 0.7,
+    "height": 1.2,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "maestrix",
+    "width": 0.95,
+    "height": 1.8,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": true
+  },
+  {
+    "id": "craterkit",
+    "width": 0.8,
+    "height": 1.05,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "moonmoth",
+    "width": 1.1,
+    "height": 1.55,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "snowmute",
+    "width": 0.7,
+    "height": 1.3,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "tidewolf",
+    "width": 0.7,
+    "height": 0.95,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "selenarch",
+    "width": 0.85,
+    "height": 1.85,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": true
   }
 ]

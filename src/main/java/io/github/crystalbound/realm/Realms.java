@@ -22,8 +22,8 @@ import net.minecraft.world.level.biome.Biome;
 
 /** The new biomes, each with five companions of its own and what they leave. The list is made by tools/realms.py. */
 public final class Realms {
-	/** Blocks of the surface, with {@code pools} some water at the height of the sea. */
-	public record Ground(String top, String under, String patch, boolean pools) {
+	/** Blocks of the surface, with {@code pools} some water at the height of the sea. {@code sea} is for the floor of an ocean. */
+	public record Ground(String top, String under, String patch, boolean pools, boolean sea) {
 	}
 
 	/**

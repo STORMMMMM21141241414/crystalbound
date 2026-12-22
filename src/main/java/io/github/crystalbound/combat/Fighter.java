@@ -49,6 +49,8 @@ public final class Fighter {
 
 	/** Hits of the Candlebrand that still burn. */
 	public int candle;
+	/** When the Foamlance has left its last wave. */
+	public int foam = -1;
 
 	public double posture = CombatMath.MAX_POSTURE;
 	public int lastBlock = -1000;

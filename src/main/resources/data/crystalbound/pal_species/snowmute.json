@@ -1,0 +1,14 @@
+{
+  "element": "water",
+  "health": 44,
+  "attack": 8,
+  "speed": 0.24,
+  "role": "disruptor",
+  "secondary": "core_dust",
+  "abilities": [
+    "frost_breath",
+    "void_blink"
+  ],
+  "realm": "moonsnow_fields",
+  "part": "silent_snow"
+}

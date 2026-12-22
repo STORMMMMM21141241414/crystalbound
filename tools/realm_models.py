@@ -931,3 +931,418 @@ def khanhoof(p):
         p.box(f"thread{n}", (-.9, 0, -.5), (2, 12 - abs(n * 2 - 5), 1), amber if n % 2 else cloth)
     p.part("tail", (0, 9.5, 10.8), (-1.0, 0, 0), None, ("sway", 0, 1))
     p.box("tail", (-1, -1, 0), (2, 2, 11), M("3a281c", "5c3e26"))
+
+
+# ---- Shellsong Coast ----
+@pal
+def conchorus(p):
+    looks = ((0, 0, M("f0b8a8", "f8d4c8", "d08c80"), 0), (-5.4, 1.5, M("b8a0d8", "d4c4ec", "8c74b0"), .35), (5.4, 1.5, M("a0d0c8", "c4e8e0", "70a49c"), -.35))
+    pearl, dark = M("fff4ea", "ffffff", "e4d0c4"), M("5a2c3c")
+    p.part("body", (0, 21, 0), anim=("pulse", 0, .8))
+    p.box("body", (-6, -1, -4), (12, 3, 8), M("d8c4a8", "ecdcc4", "a89478").spots("b8a084", .12))
+    for n, (x, z, shell, turn) in enumerate(looks):
+        name = f"singer{n}"
+        tall = 9 if n == 0 else 6
+        p.part(name, (x, -.5, z), (-.1, -turn, turn * .5), "body", ("nod", n * 2.1, 1.2))
+        p.box(name, (-3, -tall, -3), (6, tall, 6), shell.stripes("fff4ea", 1, 3))
+        p.box(name, (-2.4, -tall + 1, -3.6), (5, tall - 2, 1), pearl, Eyes(1, 2, "3a2438", (1, 1), "3a2438"))
+        # A mouth that is open for a song
+        p.part(f"mouth{n}", (0, -tall + 5 if n == 0 else -tall + 3.8, -3.8), (0, 0, 0), name, ("pulse", n * 2.1, 3))
+        p.box(f"mouth{n}", (-1, -.5, -.5), (2, 2 if n == 0 else 1, 1), dark)
+        p.part(f"spire{n}", (0, -tall + .3, .5), (.2, 0, turn), name)
+        p.box(f"spire{n}", (-2, -3, -2), (4, 3, 4), shell)
+        p.box(f"spire{n}", (-1, -5, -1), (2, 2, 2), shell)
+        for s, side in sides():
+            p.box(name, (3 if s > 0 else -4, -tall + 2, -1.5), (1, 2, 1), pearl)
+    for n, (x, z) in enumerate(((-4, -3), (0, -3.6), (4, -3), (-4, 3), (4, 3))):
+        p.part(f"foot{n}", (x, 22, z), anim=("scuttle", n * 1.9, .8))
+        p.box(f"foot{n}", (-1, 0, -1), (2, 2, 2), M("e89a88", "f4b8a8"))
+
+
+@pal
+def foamfoal(p):
+    sea, foam, coral = M("7cc8dc", "b4e6f0", "5aa4c0").high("e4f8fc", 2, 2), M("f4fdff", "ffffff", "cce8f0"), M("f07868", "ff9c88", "c05448")
+    quad(p, (7, 7, 11), sea, (2, 8, 2), M("a0dcea").low("f07868", 3), (4, 5, 7), sea, Eyes(1, 2, "ffffff", (1, 2), "1c4a64"), lift=6)
+    p.box("head", (-1.5, -.5, -9), (3, 3, 2), foam)
+    ears(p, foam, 1.4, -3.2, -1, (1, 3, 1), .25)
+    p.part("neck", (0, 11, -4.5), (.5, 0, 0))
+    p.box("neck", (-1.5, -6, -2), (3, 9, 4), sea)
+    # A mane that breaks like a wave
+    for n in range(4):
+        p.part(f"mane{n}", (0, -6 + n * 2.2, 1.4), (-.5 - n * .16, 0, 0), "neck", ("nod", n * .8, 1.6))
+        p.box(f"mane{n}", (-1.5, -1.5, 0), (3, 2, 4), foam)
+        p.box(f"mane{n}", (-1, -2.4, 2.6), (2, 2, 2), foam)
+    for n in ("leg_br", "leg_bl", "leg_fr", "leg_fl"):
+        p.box(n, (-1.5, 6, -1.5), (3, 2, 3), coral)
+        p.box(n, (.5, 4, -.5), (1, 2, 1), coral)
+    tail(p, foam, 11, 5, (3, 3, 4), -.5, None, (((4, 4, 4), .3, foam), ((2, 2, 3), .4, foam)))
+
+
+@pal
+def sandwright(p):
+    sand, dark, red = M("e4cc94", "f4e0b0", "c0a468").spots("ccb27c", .14), M("6a5030", "80643e"), M("d8603c", "f0805a", "a84428")
+    p.part("body", (0, 18, 0), anim=("nod", 0, .3))
+    p.box("body", (-7, -1, -5), (14, 4, 10), red)
+    # The castle: walls, four towers and a keep with a flag
+    p.box("body", (-6, -6, -4), (12, 5, 9), sand)
+    p.box("body", (-1.5, -4, -4.6), (3, 3, 1), dark)
+    for x, z in ((-7.5, -5), (4.5, -5), (-7.5, 3), (4.5, 3)):
+        p.box("body", (x, -9, z), (3, 8, 3), sand)
+        for a, b in ((0, 0), (2, 0), (0, 2), (2, 2)):
+            p.box("body", (x + a, -10, z + b), (1, 1, 1), sand)
+        p.box("body", (x + 1, -7.4, z - .4 if z < 0 else z + 2.4), (1, 2, 1), dark)
+    p.box("body", (-3, -12, -2), (6, 6, 5), sand)
+    p.box("body", (-.5, -10, -2.4), (1, 2, 1), dark)
+    for x in (-3, -.5, 2):
+        for z in (-2, 2):
+            p.box("body", (x, -13, z), (1, 1, 1), sand)
+    p.box("body", (-.5, -18, 0), (1, 6, 1), dark)
+    p.part("flag", (.5, -17.6, .5), (0, .3, 0), "body", ("sway", 0, 1.6))
+    p.box("flag", (0, 0, -.5), (5, 3, 1), M("3aa0b8", "5cc4d8"))
+    for s, side in sides():
+        p.part("eye_" + side, (s * 2.4, 18.4, -5), (.3, 0, s * .2), None, ("nod", s, 1.2))
+        p.box("eye_" + side, (-.5, -3, -.5), (1, 3, 1), red)
+        p.box("eye_" + side, (-1, -5, -1), (2, 2, 2), M("fff8e8"), Eyes(0, 0, "20140c", (1, 1), "20140c"))
+        p.part("claw_" + side, (s * 7, 19, -3.4), (0, s * -.5, s * .1), None, ("arm", PI if s < 0 else 0, .4))
+        p.box("claw_" + side, (-1.5, -1.5, -5), (3, 3, 6), red)
+        p.box("claw_" + side, (-2.5, -2.5, -9), (5, 2, 5), red)
+        p.part("jaw_" + side, (0, 1, -5), (.3, 0, 0), "claw_" + side, ("nod", s, 1.6))
+        p.box("jaw_" + side, (-1.5, -.5, -4), (3, 2, 4), red)
+        for n, z in enumerate((-1.5, 1.2, 3.8)):
+            name = f"leg_{side}{n}"
+            p.part(name, (s * 6.4, 20, z), (0, 0, -s * .5), None, ("scuttle", n * PI + (0 if s < 0 else PI), 1))
+            p.box(name, (-1, 0, -.5), (2, 5, 1), red)
+
+
+@pal
+def gullwraith(p):
+    p.hover = 9
+    sail, rope, glow = M("d8d0b8", "ece6d0", "b0a68c").spots("bcb298", .12), M("a8824e", "c49e66", "7c5e36").stripes("7c5e36", 2, 2), M("8cf0e0", "d0fff4").glow()
+    # Coiled rope, with gaps in which something shines
+    p.part("body", (0, 14, 0), (.1, 0, 0), None, ("nod", 0, .5))
+    for n, (w, z) in enumerate(((5, -5), (6, -2.5), (6, 0), (5, 2.5), (3, 5))):
+        p.box("body", (-w / 2, -w / 2, z), (w, w, 2), rope)
+    p.box("body", (-1.5, -1.5, -5), (3, 3, 11), glow)
+    p.part("head", (0, 12.6, -5), anim=("look", 0, 1))
+    p.box("head", (-2.5, -4, -4), (5, 5, 5), sail, Eyes(1, 3, "8cf0e0", (1, 1), "3ab0a0"))
+    p.box("head", (-1, -1.4, -8), (2, 2, 4), M("7a5a3a", "96724c"))
+    p.box("head", (-.5, .4, -8), (1, 2, 1), M("7a5a3a"))
+    p.box("head", (-3, -4.6, -4.4), (6, 1, 6), M("3c4a5c", "566880"))
+    # Wings of old canvas on yards
+    for s, side in sides():
+        name = "wing_" + side
+        p.part(name, (s * 2.4, 12.4, -2), (0, 0, s * .15), None, ("flap", 0 if s < 0 else PI, .8))
+        p.box(name, (-11 if s < 0 else 0, -1, -1), (11, 1, 1), M("7a5a3a", "96724c"))
+        p.box(name, (-10 if s < 0 else 0, -.5, 0), (10, 1, 7), sail.back("a89c80", 1))
+        p.part(name + "2", (s * 10.6, -.4, 0), (0, 0, s * .3), name, ("flap", .8 if s < 0 else PI + .8, .7))
+        p.box(name + "2", (-9 if s < 0 else 0, -.5, -1), (9, 1, 1), M("7a5a3a", "96724c"))
+        p.box(name + "2", (-8 if s < 0 else 0, 0, 0), (8, 1, 5), sail.back("a89c80", 2))
+        for k in range(2):
+            p.part(f"end_{side}{k}", (s * (3 + k * 5), 0, 7), (0, 0, -s * .1), name, ("dangle", k + s, 1.2))
+            p.box(f"end_{side}{k}", (-.5, 0, -.5), (1, 4, 1), rope)
+    p.part("tail", (0, 13.4, 6.4), (.15, 0, 0), None, ("sway", 0, 1))
+    p.box("tail", (-3, -.5, 0), (6, 1, 5), sail)
+    p.part("anchor", (0, 16, 2), (0, 0, 0), None, ("dangle", 0, .8))
+    p.box("anchor", (-.5, 0, -.5), (1, 6, 1), rope)
+    p.box("anchor", (-2.5, 5, -.5), (5, 1, 1), M("4a5058", "666e78"))
+
+
+@pal
+def pearlempress(p):
+    p.hover = 5
+    shell, lip, skin = M("e8b4c8", "f8d4e0", "c48aa4").stripes("f8dce8", 0, 4).low("fff0f4", 1), M("fff4f4", "ffffff", "ecd0dc"), M("f4d4c4", "fce4d8")
+    scale, hair, gold = M("4ab8b4", "7cdcd0", "2c8c90").spots("a0f0e4", .15), M("8c58b8", "a878d0", "6a3e94"), M("f0c458", "ffe08c").glow()
+    p.part("lower", (0, 21, 0), anim=("nod", 0, .3))
+    p.box("lower", (-9, -1, -7), (18, 3, 14), shell)
+    p.box("lower", (-7, 2, -5), (14, 2, 10), shell)
+    p.box("lower", (-8, -1.6, -6), (16, 1, 12), lip)
+    p.part("upper", (0, 20, 6.5), (-1.15, 0, 0), None, ("nod", 1, .6))
+    p.box("upper", (-9, -2, -14), (18, 3, 14), shell)
+    p.box("upper", (-7, -4, -12), (14, 2, 10), shell)
+    p.box("upper", (-8, .8, -13), (16, 1, 12), lip)
+    p.part("pearls", (0, 19.4, 0), (0, .3, 0))
+    for x, z, w in ((-6, -4, 2), (5, -3, 3), (4, 3, 2), (-6, 2, 3)):
+        p.box("pearls", (x - w / 2, -w + .4, z - w / 2), (w, w, w), M("fffaf4", "ffffff", "e8dce8"))
+    # She sits in it, the tail curled in front.
+    p.part("body", (0, 18.6, 1), anim=("nod", 0, .5))
+    p.box("body", (-2.5, -8, -1.5), (5, 5, 3), skin)
+    p.box("body", (-3, -7.4, -2), (6, 2, 4), M("e8b4c8", "f8d4e0"))
+    p.box("body", (-3, -3.4, -2), (6, 5, 4), scale)
+    p.part("tail", (0, 18.4, -1), (.1, .7, 0), None, ("sway", 0, .4))
+    p.box("tail", (-2.5, -2, -5), (5, 4, 6), scale)
+    p.part("tail2", (0, 0, -4.6), (0, .9, 0), "tail", ("sway", 1, .6))
+    p.box("tail2", (-1.5, -1.5, -5), (3, 3, 6), scale)
+    p.part("fin", (0, 0, -5), (-.5, 0, 0), "tail2", ("sway", 2, 1))
+    p.box("fin", (-4, -.5, -4), (8, 1, 4), M("8ceae0", "c4fff4").front("ffffff", 1))
+    p.part("head", (0, 10.6, 1), anim=("look", 0, .8))
+    p.box("head", (-2.5, -5, -2.5), (5, 5, 5), skin, Eyes(2, 1, "3ab0c0", (1, 2), "1c5c70", mouth="d87a88"))
+    p.box("head", (-3, -6, -2.4), (6, 3, 6), hair)
+    p.box("head", (-3.4, -4, .4), (7, 9, 3), hair)
+    p.box("head", (-3, -7, -2.8), (6, 1, 5), gold)
+    for x in (-2.5, -.5, 1.5):
+        p.box("head", (x, -9 if x == -.5 else -8, -2.8), (1, 2 if x == -.5 else 1, 1), gold)
+    p.box("head", (-1, -8.6, -3.4), (2, 2, 1), M("fffaf4", "ffffff").glow())
+    for s, side in sides():
+        p.part("arm_" + side, (s * 3.3, 11.4, 1), (-.5, 0, -s * .5), None, ("arm", PI if s < 0 else 0, .6))
+        p.box("arm_" + side, (-1, -1, -1), (2, 7, 2), skin)
+        p.box("arm_" + side, (-1.5, 3, -1.5), (3, 1, 3), gold)
+
+
+# ---- Chime Hollows ----
+@pal
+def gongling(p):
+    bronze, rim, dark = M("c8883c", "e4ac5c", "94602a").spots("a86c2c", .08), M("8c5a28", "ac7638", "64401c"), M("4a3424", "644a34")
+    p.part("body", (0, 12, 0), (.05, 0, 0), None, ("sway", 0, .4))
+    # A round disc out of slabs
+    for y, w in ((-8, 6), (-7, 10), (-5, 13), (-3, 15), (3, 13), (5, 10), (7, 6)):
+        p.box("body", (-w / 2, y, -1), (w, 2, 2), rim if abs(y + 1) > 5 else bronze)
+    p.box("body", (-8, -1, -1), (16, 4, 2), bronze)
+    p.box("body", (-4, -4, -1.6), (8, 8, 1), M("e4ac5c", "f8cc80"), Eyes(2, 2, "4a2c14", (2, 2), "2a1408", mouth="6a4018"))
+    p.box("body", (-2, -6, -1.4), (4, 1, 1), M("f8cc80"))
+    p.box("body", (-3, -3, .8), (6, 6, 1), M("e4ac5c"))
+    for s, side in sides():
+        p.part("leg_" + side, (s * 3, 19, 0), anim=("leg", 0 if s < 0 else PI, 1))
+        p.box("leg_" + side, (-1, 0, -1), (2, 4, 2), dark)
+        p.box("leg_" + side, (-1.5, 4, -2.5), (3, 1, 4), rim)
+        p.part("arm_" + side, (s * 8.4, 11, 0), (-1.0, 0, -s * .3), None, ("arm", PI if s < 0 else 0, .7))
+        p.box("arm_" + side, (-1, -1, -1), (2, 6, 2), dark)
+        # The mallets it beats itself with
+        p.part("mallet_" + side, (0, 4.6, 0), (-.7, 0, s * .5), "arm_" + side)
+        p.box("mallet_" + side, (-.5, -.5, -8), (1, 1, 9), M("a8784a", "c49464"))
+        p.box("mallet_" + side, (-2, -2, -11), (4, 4, 4), M("d8c8b0", "f0e4d0").stripes("b84838", 2, 5, 1, 2))
+
+
+@pal
+def fluteworm(p):
+    reed, hole, brass = M("d0b878", "e8d49c", "a48c50").stripes("b89c5c", 2, 6, 1), M("3a2a18"), M("d89a3c", "f4c468")
+    p.part("base", (0, 24, 2), (0, 0, 0))
+    p.box("base", (-4, -2, -4), (8, 2, 8), M("8a8478", "a49e90").spots("6e685c", .15))
+    last, pivot, bends = "base", (0, -1.5, 0), (-.25, .35, .45, -.1)
+    for n, bend in enumerate(bends):
+        name = f"tube{n}"
+        w, long = (5, 7) if n < 2 else (4, 6)
+        p.part(name, pivot, (bend, 0, .1 if n % 2 else -.1), last, ("wave", n * .9, .9))
+        p.box(name, (-w / 2, -long, -w / 2), (w, long, w), M("d0b878", "e8d49c", "a48c50").stripes("b89c5c", 1, 7))
+        for k in range(2):
+            p.box(name, (-1, -long + 1 + k * 3, -w / 2 - .4), (2, 2, 1), hole)
+        last, pivot = name, (0, -long + .4, 0)
+    p.box("tube1", (-3, -1, -3), (6, 1, 6), brass)
+    p.box("tube3", (-2.5, -1, -2.5), (5, 1, 5), brass)
+    p.part("head", pivot, (.6, 0, 0), last, ("look", 0, .8))
+    p.box("head", (-3, -4, -5), (6, 5, 7), reed, Eyes(1, 4, "c8f4ff", (1, 2), "306078"))
+    p.box("head", (-2, -2, -8), (4, 4, 3), brass)
+    p.box("head", (-1, -1, -8.4), (2, 2, 1), hole)
+    for s, side in sides():
+        p.part("key_" + side, (s * 2.6, -3, 0), (0, 0, s * .8), "head", ("twitch", s, 2))
+        p.box("key_" + side, (-.5, -4, -.5), (1, 4, 1), brass)
+        p.box("key_" + side, (-1, -5.4, -1), (2, 2, 2), brass)
+    for n in range(3):
+        p.part(f"note{n}", (0, -8, -4), (0, n * 2.1, 0), "head", ("spin_y", 0, 1))
+        p.box(f"note{n}", (6, -n * 2 - 1, 0), (2, 2, 1), M("a0ecff", "e0faff").glow())
+        p.box(f"note{n}", (7, -n * 2 - 5, 0), (1, 4, 1), M("a0ecff", "e0faff").glow())
+
+
+@pal
+def echotwin(p):
+    p.hover = 3
+    # Two halves, each with one half of a face
+    for s, side in sides():
+        robe = M("343c5c", "4c5680", "242a42").low("7c8cc8", 1) if s < 0 else M("d0d4e4", "eceef8", "a4a8bc").low("7c8cc8", 1)
+        face = M("eceef8", "ffffff", "c4c8d8") if s < 0 else M("343c5c", "4c5680", "242a42")
+        ink = "6cb8ff"
+        b, h = "body_" + side, "head_" + side
+        p.part(b, (s * 1.2, 15, s * 1.5), (0, 0, s * .06), None, ("nod", 0 if s < 0 else PI, 1))
+        p.box(b, (-4 if s < 0 else 0, -5, -2), (4, 9, 4), robe)
+        p.box(b, (-5 if s < 0 else 0, 3, -2.5), (5, 5, 5), robe)
+        p.part(h, (s * 1.2, 9.4, s * 1.5), (0, 0, s * .1), None, ("look", 0 if s < 0 else 2, .8))
+        p.box(h, (-4 if s < 0 else 0, -7, -3.5), (4, 7, 7), face)
+        p.box(h, (-3 if s < 0 else 1, -5, -3.8), (2, 2, 1), M(ink, "c8e8ff").glow())
+        p.box(h, (-3 if s < 0 else 0, -2, -3.8), (3, 1, 1), M(ink, "c8e8ff").glow())
+        p.box(h, (-4.6 if s < 0 else 0, -8, -4), (5 if s < 0 else 5, 2, 8), robe)
+        # The cut is bright.
+        p.box(h, (-.4 if s < 0 else -.6, -6, -3), (1, 6, 6), M(ink, "c8e8ff").glow())
+        p.box(b, (-.4 if s < 0 else -.6, -4, -1.5), (1, 11, 3), M(ink, "c8e8ff").glow())
+        p.part("arm_" + side, (s * 5.8, 11.4, s * 1.5), (-.4, 0, -s * .5), None, ("arm", PI if s < 0 else 0, .8))
+        p.box("arm_" + side, (-1, -1, -1), (2, 6, 2), robe)
+        p.box("arm_" + side, (-1.5, 4, -1.5), (3, 3, 3), face)
+
+
+@pal
+def drumgolem(p):
+    stone, skin, rope = M("7c7468", "968e80", "5c564c").spots("6a6256", .15), M("f0dcb4", "fcecd0", "ccb488"), M("b84838", "d86450", "8c3024")
+    biped(p, (10, 9, 8), stone, (4, 5, 4), None, (4, 9, 4), stone, (6, 5, 6), stone, Eyes(2, 2, "ffc860", (1, 1), "ffa030"))
+    # The drum it has for a chest
+    for y, w in ((-5, 6), (-4, 9), (3, 9), (4, 6)):
+        p.box("body", (-w / 2, y - 1, -6), (w, 1, 3), rope)
+    p.box("body", (-5.5, -4, -6), (11, 7, 3), rope)
+    p.box("body", (-3.5, -4.4, -6.5), (7, 7, 1), skin)
+    p.box("body", (-4.5, -3.4, -6.4), (9, 5, 1), skin)
+    p.box("body", (-1, -1.8, -6.8), (2, 2, 1), rope)
+    for x in (-6, -2.5, 1.5, 5):
+        p.box("body", (x, -4, -5.4), (1, 7, 1), skin)
+    p.box("head", (-4, -6, -3.5), (8, 2, 7), stone)
+    p.box("head", (-1, -9, -1), (2, 3, 2), M("7aa050", "98c066"))
+    for side in "rl":
+        p.box("arm_" + side, (-2.5, 6, -2.5), (5, 4, 5), M("d8c8b0", "f0e4d0"))
+        p.box("arm_" + side, (-2.5, -2, -2.5), (5, 3, 5), stone)
+
+
+@pal
+def maestrix(p):
+    steel, coat, trim = M("b8c4d8", "e0e8f4", "8490a8"), M("3a2c5c", "54427c", "281e42").low("f0c458", 1), M("f0c458", "ffe08c")
+    volt = M("8cc8ff", "e0f4ff").glow()
+    p.part("skirt", (0, 15, 0), anim=("sway", 0, .3))
+    p.box("skirt", (-3, -1, -2.5), (6, 3, 5), coat)
+    p.box("skirt", (-4, 2, -3.5), (8, 3, 7), coat)
+    p.box("skirt", (-5, 5, -4.5), (10, 4, 9), coat)
+    p.part("body", (0, 14.4, 0), (-.06, 0, 0), None, ("nod", 0, .5))
+    p.box("body", (-3, -8, -2), (6, 8, 4), coat)
+    for y in (-6.4, -4.2, -2):
+        p.box("body", (-.5, y, -2.4), (1, 1, 1), trim)
+    p.box("body", (-1.5, -8.4, -2.4), (3, 2, 1), M("ffffff"))
+    # A head like a tuning fork
+    p.part("head", (0, -8, 0), (0, 0, 0), "body", ("look", 0, .9))
+    p.box("head", (-1, -2, -1), (2, 2, 2), steel)
+    p.box("head", (-3, -7, -2.5), (6, 5, 5), steel, Eyes(1, 2, "8cc8ff", (1, 2), "3c78d0"))
+    for s, side in sides():
+        p.box("head", (-3 if s < 0 else 1, -15, -1), (2, 8, 2), steel)
+        p.box("head", (-2.5 if s < 0 else 1.5, -16, -.5), (1, 1, 1), volt)
+    p.part("spark", (0, -11.5, 0), (0, 0, 0), "head", ("pulse", 0, 4))
+    p.box("spark", (-1, -1.5, -.5), (2, 1, 1), volt)
+    p.box("spark", (-1, 1.5, -.5), (2, 1, 1), volt)
+    # Six arms, each of them a fork that rings
+    for s, side in sides():
+        for n, (y, up) in enumerate(((-7, -2.2), (-5, -1.45), (-3, -.75))):
+            name = f"arm_{side}{n}"
+            p.part(name, (s * 3, y, 0), (-.35 + n * .1, 0, s * up), "body", ("nod", n * 1.3 + (0 if s < 0 else PI), 2))
+            p.box(name, (-.5, 0, -.5), (1, 7, 1), steel)
+            p.part(name + "b", (0, 6.6, 0), (-.7, 0, s * (.7 - n * .5)), name, ("nod", n * 1.3 + 1, 2))
+            p.box(name + "b", (-.5, 0, -.5), (1, 3, 1), steel)
+            p.box(name + "b", (-1.5, 3, -.5), (3, 1, 1), steel)
+            for x in (-1.5, .5):
+                p.box(name + "b", (x, 4, -.5), (1, 5, 1), steel)
+            p.box(name + "b", (-.5, 6, -.5), (1, 1, 1), volt)
+
+
+# ---- Moonsnow Fields ----
+@pal
+def craterkit(p):
+    fur, crater, pale = M("c4cce4", "e4e8f8", "98a2c4").spots("8c96bc", .06, 2), M("8088b0", "6a729c", "8088b0"), M("f4f6ff", "ffffff")
+    quad(p, (6, 5, 10), fur, (2, 5, 2), M("c4cce4").low("5c648c", 2), (6, 5, 5), fur, Eyes(1, 2, "fff4b0", (1, 2), "38407c"), lift=1, snout=(2, 2, 2), snout_mat=pale)
+    ears(p, fur.high("5c648c", 1), 2, -3.4, -2, (2, 4, 1), .25)
+    p.box("body", (-1.5, -3, -3), (3, 1, 3), crater)
+    p.box("body", (1.4, -3, 2), (2, 1, 2), crater)
+    for x in (-3.4, 2.4):
+        p.box("body", (x, -1.4, 0), (1, 2, 2), crater)
+    # The tail floats behind it: moons in a row, no bone between them
+    p.part("tail", (0, 14.4, 7), (.5, 0, 0), None, ("sway", 0, 1))
+    for n, w in enumerate((3, 5, 6, 4)):
+        name = f"moon{n}"
+        p.part(name, (0, 0, (1, 5, 11, 17)[n] - .5), (0, 0, 0), "tail", ("nod", n * 1.1, 1))
+        p.box(name, (-w / 2, -w / 2, -w / 2), (w, w, w), M("eef0ff", "ffffff", "bcc4e4").spots("a4acd0", .14, 2).glow() if n == 2 else fur)
+
+
+@pal
+def moonmoth(p):
+    p.hover = 10
+    fluff, night, moon = M("e8ecff", "ffffff", "c0c8e8"), M("2c3464", "444e88", "1c2248").spots("8c98e0", .05), M("fff8d0", "ffffff", "f0e4a0").glow()
+    p.part("body", (0, 13, 0), (.2, 0, 0), None, ("nod", 0, .8))
+    p.box("body", (-2, -2, -4), (4, 4, 5), fluff)
+    p.box("body", (-1.5, -1.5, 1), (3, 3, 6), night.stripes("c0c8e8", 2, 2))
+    p.part("head", (0, 12, -4), anim=("look", 0, 1))
+    p.box("head", (-2.5, -3, -4), (5, 5, 4), fluff, Eyes(1, 1, "2c3464", (2, 2), "181c3c"))
+    for s, side in sides():
+        p.part("feeler_" + side, (s * 1, -3, -3), (-.5, 0, s * .5), "head", ("twitch", s, 1.5))
+        p.box("feeler_" + side, (-.5, -5, -.5), (1, 5, 1), fluff)
+        p.box("feeler_" + side, (-1.5 if s < 0 else -.5, -5, -.5), (2, 2, 1), fluff)
+        # Upper wing with the full moon, lower one with the crescent
+        w = "wing_" + side
+        p.part(w, (s * 1.8, 11.4, -2), (0, s * -.15, s * -.2), None, ("flap", 0 if s < 0 else PI, 1))
+        p.box(w, (-12 if s < 0 else 0, -.5, -5), (12, 1, 9), night.outer("8c98e0", 1))
+        p.box(w, (-9.5 if s < 0 else 4.5, -.9, -3), (5, 2, 5), moon)
+        p.box(w, (-3 if s < 0 else 1, -.8, -2), (2, 2, 3), moon)
+        v = "hind_" + side
+        p.part(v, (s * 1.8, 12.4, 2), (0, s * -.5, s * .05), None, ("flap", .7 if s < 0 else PI + .7, .8))
+        p.box(v, (-8 if s < 0 else 0, -.5, 0), (8, 1, 7), night.outer("8c98e0", 1))
+        p.box(v, (-6 if s < 0 else 2, -.9, 2), (4, 2, 1), moon)
+        p.box(v, (-6 if s < 0 else 5, -.9, 2), (1, 2, 4), moon)
+        p.box(v, (-6 if s < 0 else 2, -.9, 5), (4, 2, 1), moon)
+
+
+@pal
+def snowmute(p):
+    snow, shade_, thread = M("f0f6ff", "ffffff", "c4d4ec").spots("d4e2f6", .15), M("a8bce0", "c4d4f0", "8498c0"), M("4a3a6c", "644e90")
+    p.part("body", (0, 24, 0), anim=("pulse", 0, .8))
+    p.box("body", (-5, -5, -4), (10, 5, 8), snow)
+    p.box("body", (-4, -10, -3), (8, 5, 6), snow)
+    p.box("body", (-4.5, -6, -3.5), (9, 1, 7), shade_)
+    p.part("head", (0, 14, 0), anim=("look", 0, .9))
+    p.box("head", (-4, -8, -4), (8, 8, 8), snow, Eyes(3, 2, "8cb4ff", (2, 1), "3c5ca8"))
+    p.box("head", (-3, -9, -3), (6, 1, 6), snow)
+    # Seven stitches keep its mouth shut.
+    p.box("head", (-3, -2.6, -4.3), (6, 1, 1), thread)
+    for x in (-2.5, -.5, 1.5):
+        p.box("head", (x, -3.6, -4.4), (1, 3, 1), thread)
+    p.part("needle", (3, -2, -4.6), (0, 0, .8), "head", ("dangle", 0, 1))
+    p.box("needle", (-.5, 0, 0), (1, 5, 1), M("d8dce8", "ffffff"))
+    p.box("head", (-5, -9.6, -5), (10, 2, 10), shade_)
+    p.part("hood", (0, -9, 1), (-.5, 0, 0), "head", ("nod", 0, .6))
+    p.box("hood", (-3, -4, -2), (6, 4, 5), shade_)
+    p.part("hood2", (0, -3.6, 1), (-.8, 0, 0), "hood", ("dangle", 0, .8))
+    p.box("hood2", (-1.5, -4, -1.5), (3, 4, 3), shade_)
+    for s, side in sides():
+        # One finger before its lips, the other hand hangs down
+        p.part("arm_" + side, (s * 4.6, 15.6, -.5), (-1.7 if s < 0 else -.2, s * .7 if s < 0 else 0, -s * .3), None, ("nod", s, .8))
+        p.box("arm_" + side, (-1.5, -1, -1.5), (3, 7, 3), snow)
+        p.box("arm_" + side, (-.5, 6, -.5), (1, 2, 1), snow)
+
+
+@pal
+def tidewolf(p):
+    fur, foam, deep = M("5c8cc8", "88b4e4", "3c649c").high("e0f0ff", 1, 1), M("eaf6ff", "ffffff", "bcd8f0"), M("2c4878", "3e5e94")
+    quad(p, (6, 6, 12), fur, (2, 6, 2), M("4a78b4").low("eaf6ff", 2), (6, 6, 5), fur, Eyes(2, 2, "ffffff", (1, 1), "a0e0ff"), lift=1, snout=(3, 3, 4), snout_mat=foam)
+    ears(p, deep, 2.2, -3.8, -1.5, (2, 3, 1), .15)
+    p.box("head", (-1, -.4, -9.4), (2, 1, 1), M("1c2c4c"))
+    p.box("head", (-3.6, -2, -1), (7, 5, 3), foam)
+    # Its back is a wave that is about to break.
+    for n, (z, h, w) in enumerate(((-5, 3, 5), (-1.6, 4, 4), (2, 3, 4))):
+        p.part(f"crest{n}", (0, -2.4, z), (.55, 0, 0), "body", ("nod", n * 1.2, 1.4))
+        p.box(f"crest{n}", (-w / 2, -h, 0), (w, h, 3), fur)
+        p.box(f"crest{n}", (-w / 2, -h - 1, -2), (w, 2, 3), foam)
+    tail(p, fur, 13, 6, (3, 3, 5), .3, None, (((4, 4, 4), -.4, foam),))
+
+
+@pal
+def selenarch(p):
+    p.hover = 5
+    plume, pale, moon = M("48507c", "6a74a4", "30365a").spots("a8b4e8", .08), M("e4e8fc", "ffffff", "bcc4e4").spots("9ca4cc", .12), M("fff4c0", "ffffff", "e8d48c").spots("e0cc84", .1, 2).glow("fff4c0")
+    # A crescent for a throne: thick below, thin at its horns
+    p.part("throne", (0, 17, 1), (0, 0, 0), None, ("sway", 0, .25))
+    for x, y, w, h in ((-7, 2, 14, 5), (-10, 0, 6, 5), (4, 0, 6, 5), (-12, -4, 4, 6), (8, -4, 4, 6), (-12.6, -8, 3, 5), (9.6, -8, 3, 5), (-12, -11, 2, 3), (10, -11, 2, 3)):
+        p.box("throne", (x, y, -2), (w, h, 5), moon)
+    p.box("throne", (-5, 1, -2.6), (10, 2, 6), M("8c98e0", "a8b4f0"))
+    p.part("star_r", (-11, -11.6, 0), (0, 0, 0), "throne", ("pulse", 0, 3))
+    p.box("star_r", (-1, -2, -.5), (2, 2, 2), M("ffffff").glow())
+    p.part("star_l", (11, -11.6, 0), (0, 0, 0), "throne", ("pulse", 2, 3))
+    p.box("star_l", (-1, -2, -.5), (2, 2, 2), M("ffffff").glow())
+    p.part("body", (0, 18, 0), anim=("nod", 0, .4))
+    p.box("body", (-5, -12, -4), (10, 12, 8), plume)
+    p.box("body", (-4, -11, -4.6), (8, 10, 1), pale)
+    p.part("head", (0, 6.6, -.5), anim=("look", 0, 1.2))
+    p.box("head", (-5.5, -8, -4.5), (11, 8, 9), plume)
+    # Two pale discs around great eyes
+    for s, side in sides():
+        p.box("head", (-5 if s < 0 else 0, -7, -5), (5, 6, 1), pale)
+        p.box("head", (-4 if s < 0 else 1, -5.6, -5.6), (3, 3, 1), M("ffd860", "ffec9c").glow())
+        p.box("head", (-3 if s < 0 else 2, -4.6, -6), (1, 1, 1), M("181c3c"))
+        p.part("tuft_" + side, (s * 4.4, -7.4, -2), (.2, 0, s * .6), "head", ("twitch", s, 1))
+        p.box("tuft_" + side, (-1, -5, -1), (2, 5, 2), plume)
+        p.part("wing_" + side, (s * 5, 7.4, 0), (.1, 0, -s * .1), None, ("flap", 0 if s < 0 else PI, .25))
+        p.box("wing_" + side, (-2 if s < 0 else 0, 0, -3.5), (2, 10, 8), plume.low("a8b4e8", 2))
+        p.box("wing_" + side, (-1.6 if s < 0 else .6, 9, -1), (1, 3, 5), pale)
+        p.box("body", (-3 if s < 0 else 1, -.4, -5), (2, 2, 3), M("d8a848", "f0c870"))
+    p.box("head", (-1, -3.4, -6.4), (2, 3, 2), M("d8a848", "f0c870"))
+    p.part("crown", (0, -8.2, -2), (0, 0, 0), "head", ("nod", 0, .8))
+    p.box("crown", (-2.5, -1, -.5), (5, 1, 1), moon)
+    p.box("crown", (-2.5, -3, -.5), (1, 2, 1), moon)
+    p.box("crown", (1.5, -3, -.5), (1, 2, 1), moon)

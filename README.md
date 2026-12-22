@@ -50,7 +50,7 @@ Weitere Befehle: `/crystalbound reset` (Fortschritt löschen), `/crystalbound re
 
 ## Was neu ist seit 0.8.1
 
-- **Companions sind Gegner.** Man fängt sie nicht mehr. Jede der 93 Arten hat eine von acht Rollen und kämpft entsprechend. Bis Level 4 greifen sie nur an, wenn man sie angreift.
+- **Companions sind Gegner.** Man fängt sie nicht mehr. Jede der 108 Arten hat eine von acht Rollen und kämpft entsprechend. Bis Level 4 greifen sie nur an, wenn man sie angreift.
 - **Neuer Kampf** mit Schlagfolgen, schweren Schlägen, Haltung und Fokus.
 - **Fünf Skill-Bäume** mit 50 Skills.
 - **Reinforcing Forge** statt Verzaubern.
@@ -154,6 +154,9 @@ Ein Mist Marsh liegt immer in der Nähe des Starts. Die Kampffläche ist überal
 | Ribbon Rivers | 4–9 | zwischen Ebenen und Wäldern | Ribboneel, Pebblepriest, Bridgeback, Droplancer | **Springsovereign** |
 | Petalfall Vale | 5–10 | in Bergen und auf Bergwiesen | Petaldancer, Pollenmonk, Thornsworn, Cherubrook | **Hanamori** |
 | Amber Steppe | 7–12 | wo sonst Savannen und Wüsten sind | Sunstrider, Amberborn, Dustdjinn, Grassserpent | **Khanhoof** |
+| Shellsong Coast | 3–7 | im Meer, mit Sandbänken und riesigen Muscheln | Conchorus, Foamfoal, Sandwright, Gullwraith | **Pearlempress** |
+| Chime Hollows | 9–13 | in Bergen und auf Bergwiesen | Gongling, Fluteworm, Echotwin, Drumgolem | **Maestrix** |
+| Moonsnow Fields | 9–14 | wo sonst Taiga und Schnee sind | Craterkit, Moonmoth, Snowmute, Tidewolf | **Selenarch** |
 
 | Biom | Set | Waffen | Accessoire |
 |---|---|---|---|
@@ -163,6 +166,9 @@ Ein Mist Marsh liegt immer in der Nähe des Starts. Die Kampffläche ist überal
 | Ribbon Rivers | **Riverbound**: Skills im Regen 10 % schneller wieder bereit | **Ribbon Rapier**: der dritte Treffer reicht 1,5 Blöcke weiter. **River Crook**: jeder Treffer heilt Mitspieler und Haustiere in der Nähe um 4 %. Dazu der Schild **Keystone Shield**: kein Rückstoß beim Blocken | **Spring Band**: Ausweichen löscht Feuer |
 | Petalfall Vale | **Petalguard**: Ausweichen hinterlässt Blüten, die Gegner 2 Sekunden blenden | **Bloom Foil**: schlägt 20 % schneller. **Honeyed Bow**: Pfeile verlangsamen | **Spring Prayer**: Nahrung heilt 20 % mehr |
 | Amber Steppe | **Steppe**: Sprinten macht nur halb so hungrig | **Sunwheel Spear**: jeder dritte Stich zündet an. **Resin Blade**: Treffer verlangsamen | **Khan's Tooth**: 5 % mehr Schaden bei vollem Leben |
+| Shellsong Coast | **Tidesong**: 20 % schneller schwimmen | **Siren Staff**: Kugeln verlangsamen. **Foamlance**: ein schwerer Stich hinterlässt eine Welle, die Gegner wegspült | **Pearl Diadem**: 30 Sekunden länger tauchen |
+| Chime Hollows | **Resonance**: Schall stößt dich nicht zurück | **Resonant Edge**: bricht die Haltung eines Gegners, sind alle um ihn herum auch betäubt. **Flutebow**: Pfeile gehen durch zwei Gegner. Dazu der Schild **Gong Buckler**: ein perfekter Block verletzt alle um dich herum | **Echo Bell**: perfektes Ausweichen gibt 5 Fokus mehr |
+| Moonsnow Fields | **Moonsnow**: Du erfrierst nie | **Crescent Saber**: nachts 10 % mehr Schaden. **Lunar Rod**: Kugeln wachsen im Flug, bis zu 50 % mehr Schaden aus der Ferne | **Moon Locket**: 8 % mehr Schaden gegen verlangsamte Gegner |
 
 In den Ribbon Rivers fliegen Flüsse in Bögen durch die Luft. Man kann in ihnen hinaufschwimmen.
 
@@ -170,7 +176,7 @@ In den Ribbon Rivers fliegen Flüsse in Bögen durch die Luft. Man kann in ihnen
 - Die **Recipe Scroll** eines Bioms lehrt alle seine Rezepte. Companions dort lassen sie selten fallen, ihr Alpha viel öfter. Man kann die Rezepte auch im Buch für 2 Punkte lernen.
 - Neue Rezepte brauchen **ganze Stapel**: Alle Teile einer Zutat liegen in einem Feld. Das Rezeptbuch legt sie von selbst richtig hin.
 - Die **Alpha Trail** verkauft der Hunter im Dorf für 6 Smaragde. In einem neuen Biom führt sie zum Alpha, sonst zeigt sie den Weg zum nächsten neuen Biom.
-- Das **Bog Sigil** für Gulgrath besteht jetzt aus Teilen der fünf Arten im Candlefen.
+- Das **Bog Sigil** für Gulgrath besteht jetzt aus Teilen der fünf Arten im Candlefen, das **Canyon Sigil** für Vespergong aus denen der Chime Hollows.
 
 ## Dörfer
 
@@ -196,7 +202,7 @@ Jeder Boss wird mit seinem Sigil am Altarblock in der Mitte der Arena gerufen, b
 | Sigil | Rezeptpaket | Zutaten |
 |---|---|---|
 | Bog Sigil | Bog Sigil | je 4 Teile der fünf Arten im Candlefen |
-| Canyon Sigil | Canyon Sigil | 4 Kupferbarren, 2 roter Sandstein, 2 Amethystscherben, 1 Notenblock |
+| Canyon Sigil | Canyon Sigil | je 4 Teile der fünf Arten in den Chime Hollows |
 | Ash Sigil | Ash Sigil | 4 Eisenbarren, 2 Kohle, 2 Basalt, 1 Feuer-Essenz |
 | Spore Sigil | Spore Sigil | 4 Eisenbarren, 2 rote Pilze, 2 braune Pilze, 1 Pflanzen-Essenz |
 | Crystal Sigil | Crystal Sigil | 4 Goldbarren, 2 Spinnennetze, 2 Amethystscherben, 1 Amethystblock |
@@ -310,7 +316,7 @@ Nach dem großen Angriff ist jeder von ihnen erschöpft und nimmt mehr Schaden. 
 
 ## Noch offen
 
-1. 34 weitere Biome mit je fünf Companions und ihrer Ausrüstung
+1. 31 weitere Biome mit je fünf Companions und ihrer Ausrüstung
 
 ## Werte ändern
 
