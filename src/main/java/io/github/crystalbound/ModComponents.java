@@ -56,6 +56,9 @@ public final class ModComponents {
 	private static final Map<Item, Integer> SPEARS = Map.of(Items.WOODEN_SPEAR, 1, Items.GOLDEN_SPEAR, 4, Items.STONE_SPEAR, 5, Items.COPPER_SPEAR, 8,
 			Items.IRON_SPEAR, 15, Items.DIAMOND_SPEAR, 30, Items.NETHERITE_SPEAR, 45);
 
+	/** Enemies right in front can be hit, too. */
+	public static final AttackRange SPEAR_RANGE = new AttackRange(0, 4.5F, 0, 6.5F, 0.125F, 0.5F);
+
 	/** Attacks per second. */
 	private static final double SWORD_SPEED = 1.8;
 	private static final double SPEAR_SPEED = 1.3;
@@ -95,9 +98,9 @@ public final class ModComponents {
 			});
 			SPEARS.forEach((item, level) -> {
 				Weapon weapon = new Weapon(WeaponKind.SPEAR, level, Element.NEUTRAL);
-				// The right mouse button belongs to the shield, and enemies right in front can be hit, too.
+				// The right mouse button belongs to the shield.
 				context.modify(item, builder -> builder.set(WEAPON, weapon).set(DataComponents.ATTRIBUTE_MODIFIERS, attributes(weapon))
-						.set(DataComponents.KINETIC_WEAPON, null).set(DataComponents.ATTACK_RANGE, new AttackRange(0, 4.5F, 0, 6.5F, 0.125F, 0.5F)));
+						.set(DataComponents.KINETIC_WEAPON, null).set(DataComponents.ATTACK_RANGE, SPEAR_RANGE));
 			});
 			context.modify(Items.BOW, builder -> builder.set(WEAPON, new Weapon(WeaponKind.BOW, 10, Element.NEUTRAL)));
 			context.modify(Items.CROSSBOW, builder -> builder.set(WEAPON, new Weapon(WeaponKind.BOW, 20, Element.NEUTRAL)));

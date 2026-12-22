@@ -8,6 +8,7 @@ import io.github.crystalbound.core.Element;
 import io.github.crystalbound.core.WeaponKind;
 import io.github.crystalbound.entity.PalEntity;
 import io.github.crystalbound.forge.Fitting;
+import io.github.crystalbound.gear.Gear;
 import io.github.crystalbound.skill.BogCoreItem;
 import io.github.crystalbound.worldgen.RareBiome;
 import java.io.IOException;
@@ -50,6 +51,7 @@ public final class ModItems {
 	private static final Map<Element, Item> ESSENCES = new EnumMap<>(Element.class);
 	private static final Map<Element, Item> STAFFS = new EnumMap<>(Element.class);
 	public static final Item MEMORY_SHARD;
+	public static final Item CROWN_FRAGMENT;
 	public static final TagKey<Item> ESSENCE_TAG = TagKey.create(Registries.ITEM, Crystalbound.id("essences"));
 	/** What the last steps at the Reinforcing Forge take. */
 	public static final TagKey<Item> RARE_PARTS_TAG = TagKey.create(Registries.ITEM, Crystalbound.id("rare_parts"));
@@ -79,6 +81,7 @@ public final class ModItems {
 			item(fitting.item(), Item::new, new Item.Properties().stacksTo(16).component(DataComponents.LORE, info(fitting.item())));
 		}
 		item("reinforcing_forge", p -> new BlockItem(ModBlocks.REINFORCING_FORGE, p), new Item.Properties().useBlockDescriptionPrefix());
+		CROWN_FRAGMENT = item("crown_fragment", Item::new, new Item.Properties().rarity(Rarity.EPIC).stacksTo(16).component(DataComponents.LORE, info("crown_fragment")));
 		MEMORY_SHARD = item("memory_shard", Item::new, new Item.Properties().rarity(Rarity.UNCOMMON));
 	}
 
@@ -141,7 +144,7 @@ public final class ModItems {
 				String.format("%d:%02d", seconds / 60, seconds % 60)).withStyle(style -> style.withColor(ChatFormatting.BLUE).withItalic(false));
 	}
 
-	private static Item item(String name, Function<Item.Properties, Item> factory, Item.Properties properties) {
+	public static Item item(String name, Function<Item.Properties, Item> factory, Item.Properties properties) {
 		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, Crystalbound.id(name));
 		Item item = Registry.register(BuiltInRegistries.ITEM, key, factory.apply(properties.setId(key)));
 		ALL.add(item);
@@ -154,6 +157,7 @@ public final class ModItems {
 	}
 
 	static void register() {
+		Gear.register();
 		for (Dish dish : Dish.read()) {
 			dish.register();
 		}

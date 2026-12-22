@@ -17,6 +17,23 @@ public enum BossTrophy {
 		this.material = material;
 	}
 
+	/** The accessory that only this boss leaves. */
+	public String relic() {
+		return switch (this) {
+			case GULGRATH -> "lantern_rod";
+			case VESPERGONG -> "silent_chime";
+			case CINDRAK -> "living_slag";
+			case MYCELIA -> "spore_child";
+			case PRISMARA -> "sixth_eye";
+			case OSSURON -> "still_heart";
+			case KARKATHEL -> "tiny_temple";
+			case HRIMGARD -> "frozen_breath";
+			case NIHILEX -> "fifth_hand";
+			case SOLARETH -> "halo_shard";
+			case NOCTYRR -> "bolt_prong";
+		};
+	}
+
 	public String id() {
 		return name().toLowerCase(Locale.ROOT);
 	}

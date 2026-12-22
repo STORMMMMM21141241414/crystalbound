@@ -38,7 +38,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /** What happens when an ability is used with its key. Damage grows with the level like that of weapons. */
-final class Abilities {
+public final class Abilities {
 	private static final double AIM = 24;
 
 	private Abilities() {
@@ -83,7 +83,7 @@ final class Abilities {
 	}
 
 	/** Lets {@code factor} be the strength compared to a normal hit. */
-	static boolean hurt(ServerPlayer player, LivingEntity target, Element element, double factor, double posture) {
+	public static boolean hurt(ServerPlayer player, LivingEntity target, Element element, double factor, double posture) {
 		if (!target.isAlive()) {
 			return false;
 		}
@@ -104,7 +104,7 @@ final class Abilities {
 		}
 	}
 
-	static List<LivingEntity> around(ServerPlayer player, Vec3 center, double radius) {
+	public static List<LivingEntity> around(ServerPlayer player, Vec3 center, double radius) {
 		return Heavy.victims(player, center, radius, e -> e.getBoundingBox().distanceToSqr(center) < radius * radius);
 	}
 
@@ -403,7 +403,7 @@ final class Abilities {
 	}
 
 	/** A jagged line. */
-	private static void bolt(ServerPlayer player, Vec3 from, Vec3 to) {
+	public static void bolt(ServerPlayer player, Vec3 from, Vec3 to) {
 		Vec3 last = from;
 		for (int i = 1; i <= 5; i++) {
 			Vec3 next = from.lerp(to, i / 5.0);

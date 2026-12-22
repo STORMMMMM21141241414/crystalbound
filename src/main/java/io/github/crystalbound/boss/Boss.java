@@ -4,6 +4,7 @@ import io.github.crystalbound.ModItems;
 import io.github.crystalbound.ModSounds;
 import io.github.crystalbound.Progression;
 import io.github.crystalbound.core.BossTrophy;
+import io.github.crystalbound.gear.GearEffects;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -250,6 +251,12 @@ public abstract class Boss extends Monster {
 			give(level, player, ModItems.byName(trophy.core), 1);
 			give(level, player, ModItems.byName(trophy.material), 3 + random.nextInt(3));
 			give(level, player, ModItems.MEMORY_SHARD, 3 + random.nextInt(3));
+			if (GearEffects.lucky(player, false, trophy.id())) {
+				give(level, player, ModItems.CROWN_FRAGMENT, 1);
+			}
+			if (GearEffects.lucky(player, true, trophy.id())) {
+				give(level, player, ModItems.byName(trophy.relic()), 1);
+			}
 		}
 	}
 

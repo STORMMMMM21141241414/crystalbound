@@ -1,0 +1,62 @@
+{
+  "sets": [
+    {
+      "id": "bogmaw",
+      "level": 10,
+      "material": "bog_maw_tongue",
+      "boss": true
+    },
+    {
+      "id": "sunfire",
+      "level": 55,
+      "material": "sun_feather",
+      "boss": true
+    },
+    {
+      "id": "stormlord",
+      "level": 55,
+      "material": "storm_scale",
+      "boss": true
+    }
+  ],
+  "weapons": [
+    {
+      "id": "tonguelash",
+      "kind": "spear",
+      "level": 10,
+      "element": "water",
+      "material": "bog_maw_tongue",
+      "boss": true
+    },
+    {
+      "id": "daybreak",
+      "kind": "bow",
+      "level": 55,
+      "element": "fire",
+      "material": "sun_feather",
+      "boss": true
+    },
+    {
+      "id": "nightbolt",
+      "kind": "sword",
+      "level": 55,
+      "element": "lightning",
+      "material": "storm_scale",
+      "boss": true
+    }
+  ],
+  "accessories": [
+    {
+      "id": "lantern_rod",
+      "boss": true
+    },
+    {
+      "id": "halo_shard",
+      "boss": true
+    },
+    {
+      "id": "bolt_prong",
+      "boss": true
+    }
+  ]
+}

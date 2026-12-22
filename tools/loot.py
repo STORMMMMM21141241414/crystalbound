@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 
 import forge
+import gear
 import skills
 from make_textures import sprite
 
@@ -191,6 +192,7 @@ def generate(res, species, colors, lang):
         lang[f"item.crystalbound.{material}"] = title
     skills.lang(lang)
     forge.generate(write, assets, data, lang, item)
+    gear.generate(write, assets, data, lang, item)
     write(data / "tags/item/parts.json", {"values": [f"crystalbound:{m}" for m in MATERIALS]})
     write(data / "tags/item/rare_parts.json", {"values": [f"crystalbound:{trophy[2]}" for trophy in TROPHIES.values()]})
     write(data / "tags/item/essences.json", {"values": [f"crystalbound:{e}_essence" for e in ESSENCES]})

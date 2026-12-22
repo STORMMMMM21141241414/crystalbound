@@ -207,7 +207,9 @@ public class LevelMapTest implements FabricClientGameTest {
 
 	private static void otherDimension(ClientGameTestContext context, TestSingleplayerContext game, ResourceKey<Level> dimension, int low, int high) {
 		game.getServer().runOnServer(s -> fly(player(s), s.getLevel(dimension), new BlockPos(500, 70, 500), 0, 20));
-		context.waitTicks(60);
+		for (int i = 0; i < 60 && !game.getServer().computeOnServer(s -> s.getLevel(dimension).isPositionEntityTicking(new BlockPos(500, 70, 500))); i++) {
+			context.waitTicks(20);
+		}
 		game.getServer().runOnServer(s -> {
 			int level = mobLevel(s.getLevel(dimension), new BlockPos(500, 70, 500));
 			check(level >= low && level <= high, dimension.identifier() + " has level " + level);

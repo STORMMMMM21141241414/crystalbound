@@ -5,6 +5,7 @@ import io.github.crystalbound.combat.Combat;
 import io.github.crystalbound.combat.Fighter;
 import io.github.crystalbound.core.CombatMath;
 import io.github.crystalbound.core.Skill;
+import io.github.crystalbound.gear.GearEffects;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -26,7 +27,7 @@ public final class Movement {
 	}
 
 	static void register() {
-		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> !(entity instanceof ServerPlayer player) || !avoids(player, source));
+		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> !(entity instanceof ServerPlayer player) || !avoids(player, source) && !GearEffects.ignores(player, source, amount));
 	}
 
 	private static boolean avoids(ServerPlayer player, DamageSource source) {
@@ -56,6 +57,7 @@ public final class Movement {
 				if (Skills.has(player, Skill.DASH) && player.tickCount - fighter.dodgedAt >= DODGE_COOLDOWN - 4 && (player.onGround() || Skills.has(player, Skill.AIR_DASH))) {
 					fighter.dodgedAt = player.tickCount;
 					fighter.dodgeRewarded = false;
+					GearEffects.dodged(player, fighter);
 					player.resetFallDistance();
 					level.sendParticles(ParticleTypes.CLOUD, player.getX(), player.getY() + 0.2, player.getZ(), 10, 0.3, 0.1, 0.3, 0.03);
 					level.playSound(null, player, SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 0.5F, 1.7F);

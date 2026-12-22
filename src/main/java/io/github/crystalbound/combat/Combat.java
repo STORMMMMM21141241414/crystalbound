@@ -16,6 +16,7 @@ import io.github.crystalbound.core.Skill;
 import io.github.crystalbound.core.WeaponKind;
 import io.github.crystalbound.entity.PalEntity;
 import io.github.crystalbound.forge.Reinforced;
+import io.github.crystalbound.gear.GearEffects;
 import io.github.crystalbound.skill.Movement;
 import io.github.crystalbound.skill.Skills;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
@@ -125,7 +126,7 @@ public final class Combat {
 
 	/** What does not depend on the weapon. */
 	private static double bonuses(ServerPlayer player, Fighter fighter, LivingEntity victim, boolean heavy) {
-		double factor = 1;
+		double factor = GearEffects.factor(player, victim);
 		if (player.tickCount - fighter.dodgedAt <= Movement.MOMENTUM_TICKS && Skills.has(player, Skill.MOMENTUM)) {
 			factor *= 1.15;
 		}
@@ -252,6 +253,11 @@ public final class Combat {
 		// Not for those the blow reaches besides the first.
 		if (melee && !heavy && !fighter.cleaving) {
 			cleave(player, fighter, victim);
+		}
+		if (!fighter.cleaving) {
+			ItemStack used = melee || source.getDirectEntity() instanceof Bolt ? player.getMainHandItem() : source.getDirectEntity().getWeaponItem();
+			// What the gear does to others must not end or start a combo.
+			GearEffects.afterHit(player, victim, used, element(player), finisher, heavy, melee);
 		}
 		if (finisher) {
 			if (Skills.has(player, Skill.BLEED)) {

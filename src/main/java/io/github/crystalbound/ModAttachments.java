@@ -7,6 +7,7 @@ import io.github.crystalbound.combat.Fighter;
 import io.github.crystalbound.core.PlayerProgress;
 import io.github.crystalbound.core.Skill;
 import io.github.crystalbound.core.SkillBook;
+import io.github.crystalbound.gear.BossLuck;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
@@ -16,6 +17,7 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.world.item.ItemStack;
 
 public final class ModAttachments {
 	private static final Codec<Set<String>> STRINGS = Codec.STRING.listOf().xmap(LinkedHashSet::new, List::copyOf);
@@ -86,6 +88,13 @@ public final class ModAttachments {
 
 	/** On chunks whose biomes were chosen by the level of the place. Older ones keep the level of their biome. */
 	public static final AttachmentType<Boolean> LEVEL_MAP = AttachmentRegistry.createPersistent(Crystalbound.id("level_map"), Codec.BOOL);
+
+	/** What the player wears besides armour. The server sends it with the slots of the inventory. */
+	public static final AttachmentType<List<ItemStack>> ACCESSORIES = AttachmentRegistry.create(Crystalbound.id("accessories"), b -> b
+			.persistent(ItemStack.OPTIONAL_CODEC.listOf()).copyOnDeath());
+
+	public static final AttachmentType<BossLuck> BOSS_LUCK = AttachmentRegistry.create(Crystalbound.id("boss_luck"), b -> b
+			.persistent(BossLuck.CODEC).copyOnDeath());
 
 	private ModAttachments() {
 	}

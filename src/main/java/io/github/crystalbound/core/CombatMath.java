@@ -37,6 +37,15 @@ public final class CombatMath {
 	}
 
 	/** About six hits defeat a normal enemy of the same level. */
+	/** Armour of a full set. Between copper, iron, diamond and netherite of the levels where they belong, and a little better. */
+	public static double armor(int level) {
+		return level <= 30 ? 9 + 0.4 * level : 21 + 0.15 * (level - 30);
+	}
+
+	public static double toughness(int level) {
+		return level <= 10 ? 0 : 0.3 * (level - 10);
+	}
+
 	public static double weaponDamage(int level) {
 		return 5 + 0.22 * level;
 	}

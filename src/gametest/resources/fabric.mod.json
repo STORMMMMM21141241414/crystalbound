@@ -13,6 +13,7 @@
       "io.github.crystalbound.test.WildTest",
       "io.github.crystalbound.test.BiomeTest",
       "io.github.crystalbound.test.ForgeTest",
+      "io.github.crystalbound.test.GearTest",
       "io.github.crystalbound.test.ArenaTest",
       "io.github.crystalbound.test.BossTest",
       "io.github.crystalbound.test.GulgrathTest",

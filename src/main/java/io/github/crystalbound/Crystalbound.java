@@ -2,6 +2,7 @@ package io.github.crystalbound;
 
 import io.github.crystalbound.combat.Combat;
 import io.github.crystalbound.forge.NoEnchanting;
+import io.github.crystalbound.gear.GearEffects;
 import io.github.crystalbound.entity.CompanionSpawner;
 import io.github.crystalbound.skill.Passives;
 import io.github.crystalbound.worldgen.WorldGen;
@@ -31,6 +32,7 @@ public class Crystalbound implements ModInitializer {
 		RecipeLock.register();
 		Loot.register();
 		NoEnchanting.register();
+		GearEffects.register();
 		Combat.register();
 		Passives.register();
 		CompanionSpawner.register();

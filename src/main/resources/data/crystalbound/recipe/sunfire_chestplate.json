@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "M": "crystalbound:sun_feather",
+    "C": "crystalbound:crown_fragment"
+  },
+  "pattern": [
+    "M M",
+    "MCM",
+    "M M"
+  ],
+  "result": {
+    "id": "crystalbound:sunfire_chestplate",
+    "count": 1
+  }
+}

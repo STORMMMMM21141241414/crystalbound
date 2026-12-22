@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "M": "crystalbound:bog_maw_tongue"
+  },
+  "pattern": [
+    "M M",
+    "M M",
+    "M M"
+  ],
+  "result": {
+    "id": "crystalbound:bogmaw_boots",
+    "count": 1
+  }
+}

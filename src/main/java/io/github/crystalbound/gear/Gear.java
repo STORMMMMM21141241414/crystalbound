@@ -1,0 +1,145 @@
+package io.github.crystalbound.gear;
+
+import com.google.gson.Gson;
+import io.github.crystalbound.Crystalbound;
+import io.github.crystalbound.ModComponents;
+import io.github.crystalbound.ModItems;
+import io.github.crystalbound.core.CombatMath;
+import io.github.crystalbound.core.Element;
+import io.github.crystalbound.core.WeaponKind;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.Reader;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.BowItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Rarity;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.world.item.component.ItemLore;
+import net.minecraft.world.item.equipment.ArmorType;
+import net.minecraft.world.item.equipment.EquipmentAssets;
+import net.minecraft.world.item.equipment.Equippable;
+
+/** Sets, weapons and accessories out of what companions and bosses leave. The list is made by tools/gear.py, what they do is in {@link GearEffects}. */
+public final class Gear {
+	private record ArmorSet(String id, int level, String material, boolean boss) {
+	}
+
+	private record Arms(String id, String kind, int level, String element, String material, boolean boss) {
+	}
+
+	private record Accessory(String id, boolean boss) {
+	}
+
+	private record Everything(List<ArmorSet> sets, List<Arms> weapons, List<Accessory> accessories) {
+	}
+
+	private static final List<ArmorType> PARTS = List.of(ArmorType.HELMET, ArmorType.CHESTPLATE, ArmorType.LEGGINGS, ArmorType.BOOTS);
+	private static final Map<Item, String> SETS = new HashMap<>();
+
+	private Gear() {
+	}
+
+	private static Everything read() {
+		try (Reader reader = new InputStreamReader(Gear.class.getResourceAsStream("/crystalbound_gear.json"), StandardCharsets.UTF_8)) {
+			return new Gson().fromJson(reader, Everything.class);
+		} catch (IOException e) {
+			throw new UncheckedIOException(e);
+		}
+	}
+
+	public static void register() {
+		Everything all = read();
+		for (Arms arms : all.weapons) {
+			ModComponents.Weapon weapon = new ModComponents.Weapon(WeaponKind.parse(arms.kind), arms.level, Element.parse(arms.element));
+			Item.Properties properties = properties(arms.level, arms.boss).durability(250 + 40 * arms.level).repairable(ModItems.byName(arms.material))
+					.component(ModComponents.WEAPON, weapon).component(DataComponents.LORE, lore(info("item.crystalbound." + arms.id + ".info")));
+			if (weapon.kind() != WeaponKind.BOW) {
+				properties.attributes(ModComponents.attributes(weapon));
+			}
+			if (weapon.kind() == WeaponKind.SPEAR) {
+				properties.component(DataComponents.ATTACK_RANGE, ModComponents.SPEAR_RANGE);
+			}
+			Function<Item.Properties, Item> factory = weapon.kind() == WeaponKind.BOW ? BowItem::new : Item::new;
+			ModItems.item(arms.id, factory, properties);
+		}
+		for (ArmorSet set : all.sets) {
+			for (ArmorType part : PARTS) {
+				Item item = ModItems.item(set.id + "_" + part.getName(), Item::new, properties(set.level, set.boss)
+						.durability(part.getDurability(Math.round(12 + 0.6F * set.level))).repairable(ModItems.byName(set.material))
+						.attributes(attributes(part, set.level))
+						.component(DataComponents.EQUIPPABLE, Equippable.builder(part.getSlot()).setEquipSound(SoundEvents.ARMOR_EQUIP_DIAMOND)
+								.setAsset(ResourceKey.create(EquipmentAssets.ROOT_ID, Crystalbound.id(set.id))).build())
+						.component(DataComponents.LORE, lore(Component.translatable("set.crystalbound." + set.id).withStyle(style -> style.withColor(ChatFormatting.GOLD).withItalic(false)),
+								info("set.crystalbound." + set.id + ".info"))));
+				SETS.put(item, set.id);
+			}
+		}
+		for (Accessory accessory : all.accessories) {
+			ModItems.item(accessory.id, AccessoryItem::new, new Item.Properties().stacksTo(1).rarity(accessory.boss ? Rarity.EPIC : Rarity.RARE)
+					.component(DataComponents.LORE, lore(info("item.crystalbound." + accessory.id + ".info"))));
+		}
+	}
+
+	private static Item.Properties properties(int level, boolean boss) {
+		return new Item.Properties().rarity(boss ? Rarity.EPIC : level >= 30 ? Rarity.RARE : Rarity.UNCOMMON);
+	}
+
+	private static Component info(String key) {
+		return Component.translatable(key).withStyle(style -> style.withColor(ChatFormatting.GRAY).withItalic(false));
+	}
+
+	private static ItemLore lore(Component... lines) {
+		return new ItemLore(List.of(lines));
+	}
+
+	private static ItemAttributeModifiers attributes(ArmorType part, int level) {
+		double share = switch (part) {
+			case CHESTPLATE -> 0.4;
+			case LEGGINGS -> 0.3;
+			default -> 0.15;
+		};
+		Identifier id = Identifier.withDefaultNamespace("armor." + part.getName());
+		EquipmentSlotGroup slot = EquipmentSlotGroup.bySlot(part.getSlot());
+		return ItemAttributeModifiers.builder()
+				.add(Attributes.ARMOR, new AttributeModifier(id, round(CombatMath.armor(level) * share), AttributeModifier.Operation.ADD_VALUE), slot)
+				.add(Attributes.ARMOR_TOUGHNESS, new AttributeModifier(id, round(CombatMath.toughness(level) / 4), AttributeModifier.Operation.ADD_VALUE), slot).build();
+	}
+
+	private static double round(double value) {
+		return Math.round(value * 10) / 10.0;
+	}
+
+	/** The set of which this wears all four parts, or an empty text. */
+	public static String fullSet(LivingEntity wearer) {
+		String result = null;
+		for (ArmorType part : PARTS) {
+			String set = SETS.get(wearer.getItemBySlot(part.getSlot()).getItem());
+			if (set == null || result != null && !result.equals(set)) {
+				return "";
+			}
+			result = set;
+		}
+		return result;
+	}
+
+	public static boolean is(ItemStack stack, String id) {
+		return stack != null && !stack.isEmpty() && stack.is(ModItems.byName(id));
+	}
+}

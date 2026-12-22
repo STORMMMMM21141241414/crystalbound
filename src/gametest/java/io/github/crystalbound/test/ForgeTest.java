@@ -247,20 +247,25 @@ public class ForgeTest implements FabricClientGameTest {
 
 	private static void trades(MinecraftServer server, ServerLevel level, BlockPos pos) {
 		int offers = 0;
+		int essence = 0;
 		for (String job : new String[] {"librarian", "armorer", "weaponsmith", "fletcher", "fisherman"}) {
-			for (int i = 0; i < 6; i++) {
+			for (int i = 0; i < 30; i++) {
 				var villager = EntityType.VILLAGER.create(level, EntitySpawnReason.COMMAND);
 				villager.setPos(Vec3.atBottomCenterOf(pos));
 				var profession = server.registryAccess().lookupOrThrow(Registries.VILLAGER_PROFESSION).getOrThrow(ResourceKey.create(Registries.VILLAGER_PROFESSION, Identifier.withDefaultNamespace(job)));
-				villager.setVillagerData(villager.getVillagerData().withProfession(profession).withLevel(5));
+				villager.setVillagerData(villager.getVillagerData().withProfession(profession).withLevel(1 + i % 5));
 				for (var offer : villager.getOffers()) {
 					offers++;
+					essence += offer.getResult().is(ModItems.ESSENCE_TAG) ? 1 : 0;
+					if (offer.getResult().is(ModItems.ESSENCE_TAG) && offer.getCostA().getCount() < 8) {
+						throw new AssertionError("too cheap: " + offer.getResult() + " for " + offer.getCostA());
+					}
 					if (EnchantmentHelper.hasAnyEnchantments(offer.getResult())) {
 						throw new AssertionError(job + " sells " + offer.getResult());
 					}
 				}
 			}
 		}
-		check(offers > 40, "nor among " + offers + " offers of villagers");
+		check(offers > 150 && essence > 3, "nor among " + offers + " offers of villagers, " + essence + " of them sell essence");
 	}
 }
