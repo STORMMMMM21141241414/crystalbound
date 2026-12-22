@@ -1,6 +1,7 @@
 package io.github.crystalbound.worldgen;
 
 import io.github.crystalbound.Crystalbound;
+import io.github.crystalbound.worldgen.arena.EchoBells;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.levelgen.structure.StructureType;
@@ -17,7 +18,8 @@ public final class WorldGen {
 	private WorldGen() {
 	}
 
-	/** Loads this class, which registers everything. */
+	/** Loading this class registers everything else. */
 	public static void register() {
+		EchoBells.register();
 	}
 }

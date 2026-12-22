@@ -19,7 +19,7 @@ import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfigur
 public final class LandmarkFeature extends Feature<LandmarkFeature.Config> {
 	/** A feature may only touch the neighbouring chunks. */
 	private static final int REACH = 15;
-	private static final int ARENA_RADIUS = 92;
+	private static final int ARENA_RADIUS = 118;
 
 	public enum Shape implements StringRepresentable {
 		SPIRE, ARCH, TREE, MUSHROOM, RIBS, FISSURE, COLUMNS, REEDS;

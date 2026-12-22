@@ -3,6 +3,7 @@ package io.github.crystalbound.worldgen;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import io.github.crystalbound.worldgen.arena.ArenaSite;
 import java.util.Arrays;
 import java.util.Locale;
 import java.util.Optional;
@@ -38,7 +39,18 @@ public final class ArenaStructure extends Structure {
 			return Optional.empty();
 		}
 		int floor = biome.sea ? LOWEST_FLOOR + 2 : Math.clamp(middleHeight(context, x, z), LOWEST_FLOOR, HIGHEST_FLOOR);
-		return Optional.of(new GenerationStub(new BlockPos(x, floor, z), pieces -> pieces.addPiece(new ArenaPiece(biome, x, floor, z))));
+		return Optional.of(new GenerationStub(new BlockPos(x, floor, z), pieces -> pieces.addPiece(new ArenaPiece(new ArenaSite(biome, x, floor, z, rim(context, x, floor, z))))));
+	}
+
+	/** Roads and slopes end at these heights. In the sea they go down to its ground. */
+	private int[] rim(GenerationContext context, int x, int floor, int z) {
+		int[] rim = new int[ArenaSite.SAMPLES];
+		for (int i = 0; i < rim.length; i++) {
+			double angle = Math.PI * 2 * i / rim.length;
+			rim[i] = context.chunkGenerator().getFirstOccupiedHeight(x + (int) Math.rint(Math.cos(angle) * ArenaSite.REACH), z + (int) Math.rint(Math.sin(angle) * ArenaSite.REACH),
+					biome.sea ? Heightmap.Types.OCEAN_FLOOR_WG : Heightmap.Types.WORLD_SURFACE_WG, context.heightAccessor(), context.randomState()) - floor;
+		}
+		return rim;
 	}
 
 	/** The median keeps cuts and walls of earth small on hilly ground. */
