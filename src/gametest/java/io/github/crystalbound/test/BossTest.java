@@ -420,13 +420,13 @@ public class BossTest implements FabricClientGameTest {
 		check(wild.stream().noneMatch(source -> source.endsWith("dragon")), kind.id() + " spares wild creatures, other damage: " + wild);
 	}
 
-	/** The attack that has just begun, by how many degrees it looks past somebody and how far away they are. The tail is for those behind. */
+	/** The attack that has just begun, by how many degrees it looks past somebody and how far away they are. The tail is for those behind, and inside the dragon there is no direction. */
 	private String aim(Entity whom) {
 		double yaw = Math.toDegrees(Math.atan2(dragon.getX() - whom.getX(), whom.getZ() - dragon.getZ()));
 		double off = Math.abs(Mth.wrapDegrees(yaw - dragon.getYRot()));
 		double distance = dragon.position().subtract(whom.position()).horizontalDistance();
 		boolean tail = (dragon.move() == DragonMove.TAIL_WHIP || dragon.move() == DragonMove.TAIL_SWEEP) && distance < 15;
-		return dragon.move() + " " + Math.round(off) + " degrees " + Math.round(distance) + " blocks " + (off < 30 || tail ? "ok" : "missed");
+		return dragon.move() + " " + Math.round(off) + " degrees " + Math.round(distance) + " blocks " + (off < 30 || tail || distance < 3 ? "ok" : "missed");
 	}
 
 	/** Every attack that began after a pause during {@link #fight}, and whether it was towards the player. */
