@@ -50,7 +50,7 @@ Weitere Befehle: `/crystalbound reset` (Fortschritt löschen), `/crystalbound re
 
 ## Was neu ist seit 0.8.1
 
-- **Companions sind Gegner.** Man fängt sie nicht mehr. Jede der 138 Arten hat eine von acht Rollen und kämpft entsprechend. Bis Level 4 greifen sie nur an, wenn man sie angreift.
+- **Companions sind Gegner.** Man fängt sie nicht mehr. Jede der 153 Arten hat eine von acht Rollen und kämpft entsprechend. Bis Level 4 greifen sie nur an, wenn man sie angreift.
 - **Neuer Kampf** mit Schlagfolgen, schweren Schlägen, Haltung und Fokus.
 - **Fünf Skill-Bäume** mit 50 Skills.
 - **Reinforcing Forge** statt Verzaubern.
@@ -163,6 +163,9 @@ Ein Mist Marsh liegt immer in der Nähe des Starts. Die Kampffläche ist überal
 | Mirror Lakes | 24–28 | wo sonst Wiesen und Wälder sind | Reflectra, Prismhart, Undertwin, Silverknight | **Narcissara** |
 | Aurora Shelf | 26–31 | wo sonst Taiga und Schnee sind | Curtainwraith, Icevalkyr, Glimmerseal, Runeglacier | **Borealis** |
 | Saffron Mesas | 28–34 | wo sonst Savannen und Wüsten sind | Dyedervish, Vulturoyal, Stackskull, Spicewyrm | **Caravanghost** |
+| Giant's Garden | 29–33 | wo sonst Wiesen und Wälder sind | Aphidlancer, Weedtyrant, Pumpqueen, Snailmason | **Scarecolossus** |
+| Cloudstep Peaks | 30–35 | wo sonst Berge sind | Nimbusmonk, Skyscale, Peakoracle, Stairgolem | **Jadegryph** |
+| Abyss Gardens | 31–37 | im Meer | Anemoknight, Lanternbride, Hydrocherub, Trenchwyrm | **Gardenmaw** |
 
 | Biom | Set | Waffen | Accessoire |
 |---|---|---|---|
@@ -181,6 +184,9 @@ Ein Mist Marsh liegt immer in der Nähe des Starts. Die Kampffläche ist überal
 | Mirror Lakes | **Reflection**: jedes zehnte Geschoss prallt ab | **Mirrorblade**: ein Spiegelbild wiederholt den letzten Schlag der Combo mit halber Kraft. **Prism Bow**: ein voll gespannter Schuss trifft zwei weitere Gegner | **Hand Mirror**: ein Treffer mit einem anderen Element als dem letzten gibt 10 Fokus, höchstens alle 2 Sekunden |
 | Aurora Shelf | **Aurora**: jedes zehnte Geschoss eines Companions fliegt zurück | **Aurora Staff**: die Geschosse wechseln im Flug ihr Element. **Valkyr Lance**: ein schwerer Stich friert ein, der nächste Treffer lässt das Eis zerspringen | **Northern Tiara**: Eis aus deinen Skills hält 2 Sekunden länger. Dazu der Schild **Runeblock**: wer ihn trifft, wird langsamer |
 | Saffron Mesas | **Saffron**: je weniger Leben du hast, desto weniger Schaden nimmst du, bis zu 20 % | **Dervish Sword**: die Combo endet in einer Drehung, die alle um dich herum trifft. **Vulture Bow**: 20 % mehr Schaden an Gegnern unter halbem Leben | **Gilded Coin**: Dörfer zahlen 15 % mehr Smaragde |
+| Giant's Garden | **Garden**: Blocken kostet 20 % weniger Haltung | **Needle Spear**: ein Stich geht durch und trifft zwei weitere Gegner in der Reihe. **Tyrant Sword**: ein Sieg gibt 8 Sekunden lang 15 % mehr Schaden | **Giant's Thimble**: 4 Herzen mehr |
+| Cloudstep Peaks | **Cloudstep**: Wall Run hält 2 Sekunden länger | **Nimbus Pole**: wächst beim schweren Stich und reicht 3 Blöcke weiter. **Skybow**: je weiter der Schuss, desto mehr Schaden, bis zu 40 % ab 40 Blöcken | **Summit Medal**: 10 % mehr Schaden an Gegnern, die tiefer stehen |
+| Abyss Gardens | **Abyssal**: du kannst unter Wasser atmen | **Coral Saber**: der letzte Schlag der Combo vergiftet. **Bridal Staff**: die Geschosse kreisen erst um dich und fliegen dann mit 15 % mehr Schaden dorthin, wo du hinsiehst | **Abyss Lure**: Alphas erscheinen in deiner Nähe mehr als doppelt so oft |
 
 In den Ribbon Rivers fliegen Flüsse in Bögen durch die Luft. Man kann in ihnen hinaufschwimmen.
 
@@ -188,7 +194,7 @@ In den Ribbon Rivers fliegen Flüsse in Bögen durch die Luft. Man kann in ihnen
 - Die **Recipe Scroll** eines Bioms lehrt alle seine Rezepte. Companions dort lassen sie selten fallen, ihr Alpha viel öfter. Man kann die Rezepte auch im Buch für 2 Punkte lernen.
 - Neue Rezepte brauchen **ganze Stapel**: Alle Teile einer Zutat liegen in einem Feld. Das Rezeptbuch legt sie von selbst richtig hin.
 - Die **Alpha Trail** verkauft der Hunter im Dorf für 6 Smaragde. In einem neuen Biom führt sie zum Alpha, sonst zeigt sie den Weg zum nächsten neuen Biom.
-- Das **Bog Sigil** für Gulgrath besteht jetzt aus Teilen der fünf Arten im Candlefen, das **Canyon Sigil** für Vespergong aus denen der Chime Hollows und das **Crystal Sigil** für Prismara aus denen der Mirror Lakes.
+- Das **Bog Sigil** für Gulgrath besteht jetzt aus Teilen der fünf Arten im Candlefen, das **Canyon Sigil** für Vespergong aus denen der Chime Hollows und das **Crystal Sigil** für Prismara aus denen der Mirror Lakes und das **Titan Sigil** für Ossuron aus denen von Giant's Garden.
 
 ## Dörfer
 
@@ -218,7 +224,7 @@ Jeder Boss wird mit seinem Sigil am Altarblock in der Mitte der Arena gerufen, b
 | Ash Sigil | Ash Sigil | 4 Eisenbarren, 2 Kohle, 2 Basalt, 1 Feuer-Essenz |
 | Spore Sigil | Spore Sigil | 4 Eisenbarren, 2 rote Pilze, 2 braune Pilze, 1 Pflanzen-Essenz |
 | Crystal Sigil | Crystal Sigil | je 4 Teile der fünf Arten in den Mirror Lakes |
-| Titan Sigil | Titan Sigil | 4 Goldbarren, 2 Knochen, 2 Knochenblöcke, 1 Erd-Essenz |
+| Titan Sigil | Titan Sigil | je 4 Teile der fünf Arten in Giant's Garden |
 | Abyss Sigil | Abyss Sigil | 4 Goldbarren, 2 Nautilusschalen, 2 Prismarinkristalle, 1 Wasser-Essenz |
 | Glacier Sigil | Glacier Sigil | 4 Goldbarren, 2 Diamanten, 2 Blaueis, 1 Eimer Pulverschnee |
 | Void Sigil | Void Sigil | 4 Goldbarren, 2 weinender Obsidian, 2 Enderperlen, 1 Enderauge |
@@ -328,7 +334,7 @@ Nach dem großen Angriff ist jeder von ihnen erschöpft und nimmt mehr Schaden. 
 
 ## Noch offen
 
-1. 25 weitere Biome mit je fünf Companions und ihrer Ausrüstung
+1. 22 weitere Biome mit je fünf Companions und ihrer Ausrüstung
 
 ## Werte ändern
 

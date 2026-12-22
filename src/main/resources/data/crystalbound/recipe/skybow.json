@@ -1,0 +1,30 @@
+{
+  "type": "crystalbound:pile",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crystalbound:sky_scale",
+      "count": 8
+    },
+    {
+      "item": "crystalbound:cloud_stone",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:hide",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:water_essence",
+      "count": 8
+    },
+    {
+      "item": "minecraft:bow",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "crystalbound:skybow",
+    "count": 1
+  }
+}

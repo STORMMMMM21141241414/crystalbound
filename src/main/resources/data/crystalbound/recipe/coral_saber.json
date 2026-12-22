@@ -1,0 +1,30 @@
+{
+  "type": "crystalbound:pile",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crystalbound:stinging_crest",
+      "count": 8
+    },
+    {
+      "item": "crystalbound:abyss_bloom",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:shell",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:water_essence",
+      "count": 8
+    },
+    {
+      "item": "minecraft:netherite_sword",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "crystalbound:coral_saber",
+    "count": 1
+  }
+}

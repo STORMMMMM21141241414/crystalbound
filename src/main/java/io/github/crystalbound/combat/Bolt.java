@@ -8,6 +8,7 @@ import io.github.crystalbound.gear.Gear;
 import io.github.crystalbound.gear.GearEffects;
 import io.github.crystalbound.gear.RealmEffects;
 import io.github.crystalbound.gear.RealmEffectsC;
+import io.github.crystalbound.gear.RealmEffectsD;
 import java.util.function.Consumer;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -33,6 +34,7 @@ import net.minecraft.world.phys.Vec3;
 public class Bolt extends ThrowableItemProjectile {
 	private static final int LIFE = 50;
 	private static final double BLAST = 3;
+	private static final int CIRCLE = 16;
 
 	private Weapon weapon;
 	private float damage;
@@ -40,6 +42,8 @@ public class Bolt extends ThrowableItemProjectile {
 	private boolean grows;
 	private boolean writes;
 	private boolean shifts;
+	/** Ticks this one still circles around its owner. */
+	private int circling;
 	private Vec3 from = Vec3.ZERO;
 	private Element element = Element.NEUTRAL;
 	/** Done to whoever a spell hits. */
@@ -69,6 +73,10 @@ public class Bolt extends ThrowableItemProjectile {
 		bolt.setPos(player.getEyePosition().add(player.getLookAngle().scale(0.4)).add(0, -0.15, 0));
 		bolt.shootFromRotation(player, player.getXRot(), player.getYRot(), 0, charged ? 1.3F : 1.8F, 0);
 		bolt.from = bolt.position();
+		if (RealmEffectsD.circles(player)) {
+			bolt.circling = CIRCLE;
+			bolt.damage *= 1.15F;
+		}
 		player.level().addFreshEntity(bolt);
 		player.level().playSound(null, player, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.2F, charged ? 0.6F : 1.3F);
 	}
@@ -144,15 +152,41 @@ public class Bolt extends ThrowableItemProjectile {
 		};
 	}
 
+	/** Around the owner, then to where they look by now. */
+	private void circle(ServerLevel level, ServerPlayer player) {
+		circling--;
+		double angle = Math.toRadians(player.getYRot()) + (CIRCLE - circling) * Math.PI * 2 / CIRCLE;
+		Vec3 at = player.getEyePosition().add(Math.cos(angle) * 1.7, -0.3, Math.sin(angle) * 1.7);
+		if (circling == 0) {
+			setPos(player.getEyePosition().add(player.getLookAngle().scale(0.4)).add(0, -0.15, 0));
+			shootFromRotation(player, player.getXRot(), player.getYRot(), 0, charged ? 1.4F : 2, 0);
+			from = position();
+			level.playSound(null, player, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1, 1.7F);
+		} else {
+			setDeltaMovement(at.subtract(position()));
+			setPos(at);
+		}
+		needsSync = true;
+		level.sendParticles(trail(element), getX(), getY() + 0.1, getZ(), 2, 0.05, 0.05, 0.05, 0.01);
+	}
+
 	@Override
 	public void tick() {
+		if (circling > 0 && level() instanceof ServerLevel level) {
+			if (getOwner() instanceof ServerPlayer player && player.isAlive() && player.level() == level) {
+				circle(level, player);
+			} else {
+				discard();
+			}
+			return;
+		}
 		super.tick();
 		if (level() instanceof ServerLevel level) {
 			level.sendParticles(trail(element), getX(), getY() + 0.1, getZ(), (int) ((charged ? 6 : 2) * (grown() * 4 - 3)), charged ? 0.25 : 0.06, charged ? 0.25 : 0.06, charged ? 0.25 : 0.06, 0.01);
 			if (shifts && tickCount % 3 == 0) {
 				shift();
 			}
-			if (tickCount > LIFE) {
+			if (tickCount > LIFE + CIRCLE) {
 				write(null);
 				discard();
 			}

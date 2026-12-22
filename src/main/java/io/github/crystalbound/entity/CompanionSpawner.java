@@ -4,6 +4,7 @@ import io.github.crystalbound.ModData;
 import io.github.crystalbound.ModEntities;
 import io.github.crystalbound.core.Role;
 import java.util.List;
+import io.github.crystalbound.gear.RealmEffectsD;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -115,7 +116,7 @@ public final class CompanionSpawner {
 		List<EntityType<?>> kinds = java.util.stream.Stream.of(MobCategory.CREATURE, MobCategory.AMBIENT)
 				.flatMap(category -> settings.getMobs(category).unwrap().stream()).map(Weighted::value)
 				.<EntityType<?>>map(MobSpawnSettings.SpawnerData::type).filter(ModEntities.PALS::contains).toList();
-		boolean alpha = random.nextDouble() < ALPHA_CHANCE
+		boolean alpha = random.nextDouble() < ALPHA_CHANCE * RealmEffectsD.alphas(level, pos)
 				&& level.getEntitiesOfClass(PalEntity.class, new AABB(pos).inflate(AROUND * 2), pal -> pal.species().alpha()).isEmpty();
 		List<EntityType<?>> wanted = kinds.stream().filter(type -> role(type) == Role.ALPHA == alpha).toList();
 		if (!wanted.isEmpty()) {

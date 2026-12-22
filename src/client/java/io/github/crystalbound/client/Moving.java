@@ -4,6 +4,7 @@ import io.github.crystalbound.Network.Action;
 import io.github.crystalbound.core.Skill;
 import io.github.crystalbound.core.SkillBook;
 import io.github.crystalbound.skill.Movement;
+import io.github.crystalbound.gear.RealmEffectsD;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
@@ -138,7 +139,7 @@ public final class Moving {
 	}
 
 	private static boolean wallRun(LocalPlayer player, SkillBook book, Input keys, boolean jump) {
-		if (!book.has(Skill.WALL_RUN) || !keys.forward() || keys.shift() || wallTicks >= WALL_TICKS || player.horizontalCollision && wallTicks == 0 && !beside(player, 1) && !beside(player, -1)) {
+		if (!book.has(Skill.WALL_RUN) || !keys.forward() || keys.shift() || wallTicks >= WALL_TICKS + RealmEffectsD.wallRun(player) || player.horizontalCollision && wallTicks == 0 && !beside(player, 1) && !beside(player, -1)) {
 			return false;
 		}
 		int side = beside(player, 1) ? 1 : beside(player, -1) ? -1 : 0;

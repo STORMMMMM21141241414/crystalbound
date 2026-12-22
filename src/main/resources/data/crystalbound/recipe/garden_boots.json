@@ -1,0 +1,30 @@
+{
+  "type": "crystalbound:pile",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crystalbound:ember_pip",
+      "count": 5
+    },
+    {
+      "item": "crystalbound:giant_fiber",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:sap",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:fire_essence",
+      "count": 4
+    },
+    {
+      "item": "minecraft:diamond_boots",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "crystalbound:garden_boots",
+    "count": 1
+  }
+}

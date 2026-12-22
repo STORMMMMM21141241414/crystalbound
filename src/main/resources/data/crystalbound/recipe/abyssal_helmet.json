@@ -1,0 +1,30 @@
+{
+  "type": "crystalbound:pile",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crystalbound:wet_halo",
+      "count": 5
+    },
+    {
+      "item": "crystalbound:abyss_bloom",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:feather",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:water_essence",
+      "count": 4
+    },
+    {
+      "item": "minecraft:netherite_helmet",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "crystalbound:abyssal_helmet",
+    "count": 1
+  }
+}

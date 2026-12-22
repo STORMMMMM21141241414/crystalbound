@@ -1,0 +1,14 @@
+{
+  "element": "plant",
+  "health": 100,
+  "attack": 20,
+  "speed": 0.32,
+  "role": "charger",
+  "secondary": "claw",
+  "abilities": [
+    "ram",
+    "pounce"
+  ],
+  "realm": "giants_garden",
+  "part": "lancer_pennant"
+}

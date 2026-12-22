@@ -1,0 +1,14 @@
+{
+  "element": "earth",
+  "health": 156,
+  "attack": 22,
+  "speed": 0.18,
+  "role": "breaker",
+  "secondary": "shell",
+  "abilities": [
+    "ground_slam",
+    "rock_throw"
+  ],
+  "realm": "cloudstep_peaks",
+  "part": "loose_step"
+}

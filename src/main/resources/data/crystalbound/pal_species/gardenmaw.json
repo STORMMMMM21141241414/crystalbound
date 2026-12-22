@@ -1,0 +1,14 @@
+{
+  "element": "water",
+  "health": 202,
+  "attack": 25,
+  "speed": 0.23,
+  "role": "alpha",
+  "secondary": "sap",
+  "abilities": [
+    "tidal_wave",
+    "water_jet"
+  ],
+  "realm": "abyss_gardens",
+  "part": "garden_lure"
+}

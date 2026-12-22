@@ -1,0 +1,30 @@
+{
+  "type": "crystalbound:pile",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crystalbound:oracle_moss",
+      "count": 5
+    },
+    {
+      "item": "crystalbound:cloud_stone",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:core_dust",
+      "count": 3
+    },
+    {
+      "item": "#crystalbound:essences",
+      "count": 4
+    },
+    {
+      "item": "minecraft:diamond_boots",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "crystalbound:cloudstep_boots",
+    "count": 1
+  }
+}

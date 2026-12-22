@@ -1,0 +1,14 @@
+{
+  "element": "plant",
+  "health": 188,
+  "attack": 23,
+  "speed": 0.25,
+  "role": "alpha",
+  "secondary": "feather",
+  "abilities": [
+    "spore_cloud",
+    "root_snare"
+  ],
+  "realm": "giants_garden",
+  "part": "crowstuffed_heart"
+}

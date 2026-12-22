@@ -1,0 +1,14 @@
+{
+  "icon": "crystalbound:giant_fiber",
+  "level": 29,
+  "cost": 2,
+  "recipes": [
+    "crystalbound:needle_spear",
+    "crystalbound:tyrant_sword",
+    "crystalbound:garden_helmet",
+    "crystalbound:garden_chestplate",
+    "crystalbound:garden_leggings",
+    "crystalbound:garden_boots",
+    "crystalbound:giants_thimble"
+  ]
+}

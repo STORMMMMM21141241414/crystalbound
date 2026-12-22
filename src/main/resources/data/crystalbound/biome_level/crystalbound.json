@@ -105,5 +105,27 @@
       28,
       34
     ]
+  },
+  "crystalbound:giants_garden": {
+    "climate": "temperate",
+    "levels": [
+      29,
+      33
+    ]
+  },
+  "crystalbound:cloudstep_peaks": {
+    "climate": "mountain",
+    "levels": [
+      30,
+      35
+    ]
+  },
+  "crystalbound:abyss_gardens": {
+    "climate": "sea",
+    "levels": [
+      31,
+      37
+    ],
+    "zone": "warm mild cold"
   }
 }

@@ -1,0 +1,14 @@
+{
+  "icon": "crystalbound:abyss_bloom",
+  "level": 31,
+  "cost": 2,
+  "recipes": [
+    "crystalbound:coral_saber",
+    "crystalbound:bridal_staff",
+    "crystalbound:abyssal_helmet",
+    "crystalbound:abyssal_chestplate",
+    "crystalbound:abyssal_leggings",
+    "crystalbound:abyssal_boots",
+    "crystalbound:abyss_lure"
+  ]
+}

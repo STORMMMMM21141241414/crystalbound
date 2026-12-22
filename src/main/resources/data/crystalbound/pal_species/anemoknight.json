@@ -1,0 +1,14 @@
+{
+  "element": "water",
+  "health": 160,
+  "attack": 22,
+  "speed": 0.19,
+  "role": "breaker",
+  "secondary": "shell",
+  "abilities": [
+    "ground_slam",
+    "tidal_wave"
+  ],
+  "realm": "abyss_gardens",
+  "part": "stinging_crest"
+}

@@ -437,5 +437,92 @@
       "under": "minecraft:orange_terracotta",
       "patch": "minecraft:yellow_terracotta"
     }
+  },
+  {
+    "id": "giants_garden",
+    "material": "giant_fiber",
+    "parts": [
+      "lancer_pennant",
+      "tyrant_mane",
+      "ember_pip",
+      "garden_brick",
+      "crowstuffed_heart"
+    ],
+    "gear": [
+      "needle_spear",
+      "tyrant_sword",
+      "garden_helmet",
+      "garden_chestplate",
+      "garden_leggings",
+      "garden_boots",
+      "giants_thimble"
+    ],
+    "boss": "ossuron",
+    "alpha": "scarecolossus",
+    "ground": {
+      "pools": false,
+      "sea": false,
+      "top": "minecraft:grass_block",
+      "under": "minecraft:dirt",
+      "patch": "minecraft:coarse_dirt"
+    }
+  },
+  {
+    "id": "cloudstep_peaks",
+    "material": "cloud_stone",
+    "parts": [
+      "nimbus_bead",
+      "sky_scale",
+      "oracle_moss",
+      "loose_step",
+      "gryph_talon"
+    ],
+    "gear": [
+      "nimbus_pole",
+      "skybow",
+      "cloudstep_helmet",
+      "cloudstep_chestplate",
+      "cloudstep_leggings",
+      "cloudstep_boots",
+      "summit_medal"
+    ],
+    "boss": "",
+    "alpha": "jadegryph",
+    "ground": {
+      "pools": false,
+      "sea": false,
+      "top": "minecraft:grass_block",
+      "under": "minecraft:stone",
+      "patch": "minecraft:calcite"
+    }
+  },
+  {
+    "id": "abyss_gardens",
+    "material": "abyss_bloom",
+    "parts": [
+      "stinging_crest",
+      "glowing_veil",
+      "wet_halo",
+      "third_jaw",
+      "garden_lure"
+    ],
+    "gear": [
+      "coral_saber",
+      "bridal_staff",
+      "abyssal_helmet",
+      "abyssal_chestplate",
+      "abyssal_leggings",
+      "abyssal_boots",
+      "abyss_lure"
+    ],
+    "boss": "",
+    "alpha": "gardenmaw",
+    "ground": {
+      "pools": false,
+      "sea": true,
+      "top": "minecraft:mud",
+      "under": "minecraft:clay",
+      "patch": "minecraft:moss_block"
+    }
   }
 ]

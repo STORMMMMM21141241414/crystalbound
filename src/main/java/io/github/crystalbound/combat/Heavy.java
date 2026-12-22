@@ -5,6 +5,7 @@ import io.github.crystalbound.ModComponents;
 import io.github.crystalbound.ModComponents.Weapon;
 import io.github.crystalbound.core.CombatMath;
 import io.github.crystalbound.core.WeaponKind;
+import io.github.crystalbound.gear.RealmEffectsD;
 import io.github.crystalbound.mixin.AbstractArrowAccessor;
 import java.util.List;
 import java.util.function.Predicate;
@@ -139,16 +140,17 @@ public final class Heavy {
 
 	private static void lunge(ServerPlayer player) {
 		Vec3 way = Vec3.directionFromRotation(0, player.getYRot());
-		hit(player, victims(player, LUNGE, e -> {
+		double reach = RealmEffectsD.lunge(player, LUNGE);
+		hit(player, victims(player, reach, e -> {
 			Vec3 to = e.position().subtract(player.position());
 			double along = to.dot(way);
-			return along > -0.5 && along < LUNGE + e.getBbWidth() / 2 && Math.abs(to.x * way.z - to.z * way.x) < 0.9 + e.getBbWidth() / 2 && Math.abs(to.y) < 3;
+			return along > -0.5 && along < reach + e.getBbWidth() / 2 && Math.abs(to.x * way.z - to.z * way.x) < 0.9 + e.getBbWidth() / 2 && Math.abs(to.y) < 3;
 		}), WeaponKind.SPEAR.heavy, 0.5);
 		player.setDeltaMovement(way.x * 1.3, Math.max(0.1, player.getDeltaMovement().y), way.z * 1.3);
 		player.hurtMarked = true;
 		ServerLevel level = player.level();
 		for (int i = 1; i <= 10; i++) {
-			Vec3 at = player.position().add(way.scale(i * LUNGE / 10));
+			Vec3 at = player.position().add(way.scale(i * reach / 10));
 			level.sendParticles(ParticleTypes.CRIT, at.x, at.y + 1.1, at.z, 2, 0.05, 0.05, 0.05, 0.02);
 		}
 		level.playSound(null, player, SoundEvents.SPEAR_ATTACK.value(), SoundSource.PLAYERS, 1, 0.7F);

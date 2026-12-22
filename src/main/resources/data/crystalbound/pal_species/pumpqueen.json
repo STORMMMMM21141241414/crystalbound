@@ -1,0 +1,14 @@
+{
+  "element": "fire",
+  "health": 98,
+  "attack": 21,
+  "speed": 0.22,
+  "role": "shooter",
+  "secondary": "sap",
+  "abilities": [
+    "ember_spit",
+    "heat_wave"
+  ],
+  "realm": "giants_garden",
+  "part": "ember_pip"
+}

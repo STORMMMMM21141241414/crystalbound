@@ -60,6 +60,7 @@ public final class GearEffects {
 			Accessories.tick(player);
 			String set = Gear.fullSet(player);
 			RealmEffects.tick(player, set);
+			RealmEffectsD.tick(player, set);
 			modify(player, "whisper", RealmEffects.onGrass(player) ? set : "", Attributes.MOVEMENT_SPEED, 0.05, Operation.ADD_MULTIPLIED_BASE);
 			modify(player, "bloom_foil", Gear.is(player.getMainHandItem(), "bloom_foil") ? "bloom_foil" : "", Attributes.ATTACK_SPEED, 0.2, Operation.ADD_MULTIPLIED_BASE);
 			reach(player);
@@ -109,7 +110,7 @@ public final class GearEffects {
 		return new Vec3(Math.cos(angle), 0, Math.sin(angle));
 	}
 
-	private static void modify(ServerPlayer player, String wanted, String set, Holder<Attribute> attribute, double amount, Operation operation) {
+	static void modify(ServerPlayer player, String wanted, String set, Holder<Attribute> attribute, double amount, Operation operation) {
 		AttributeInstance instance = player.getAttribute(attribute);
 		if (instance == null) {
 			return;
@@ -147,7 +148,7 @@ public final class GearEffects {
 		if (victim.hasEffect(MobEffects.SLOWNESS) && Accessories.wears(player, "moon_locket")) {
 			factor *= 1.08;
 		}
-		factor *= RealmEffectsC.factor(player, victim);
+		factor *= RealmEffectsC.factor(player, victim) * RealmEffectsD.factor(player, victim);
 		Vec3 way = player.position().subtract(victim.position()).multiply(1, 0, 1).normalize();
 		return Accessories.wears(player, "sixth_eye") && way.dot(weakSide(victim)) > 0.64 ? factor * 1.25 : factor;
 	}
@@ -355,7 +356,7 @@ public final class GearEffects {
 	/** How much posture a block costs compared to one without gear. */
 	public static double posture(ServerPlayer player) {
 		String set = Gear.fullSet(player);
-		return set.equals("drowned_keep") ? 0.67 : set.equals("antlerguard") ? 1 / 1.15 : 1;
+		return set.equals("drowned_keep") ? 0.67 : set.equals("antlerguard") ? 1 / 1.15 : RealmEffectsD.posture(set);
 	}
 
 	public static double recovery(ServerPlayer player) {
@@ -433,6 +434,7 @@ public final class GearEffects {
 		special(player, victim, weapon, third, heavy, melee);
 		RealmEffects.afterHit(player, victim, weapon, third, heavy, melee);
 		RealmEffectsC.afterHit(player, victim, weapon, element, third, heavy, melee);
+		RealmEffectsD.afterHit(player, victim, weapon, element, third, heavy, melee);
 		if (third && Gear.is(weapon, "nightbolt")) {
 			strike(player, victim, 0.5);
 		}
@@ -440,6 +442,7 @@ public final class GearEffects {
 
 	/** After an enemy was defeated in any way. */
 	public static void defeated(ServerPlayer player) {
+		RealmEffectsD.defeated(player);
 		if (Gear.fullSet(player).equals("matron")) {
 			player.heal(4);
 			burst(player, player.position().add(0, 1, 0), ParticleTypes.HAPPY_VILLAGER, 10, 0.4);

@@ -155,6 +155,24 @@
       "level": 34,
       "material": "saffron_stone",
       "realm": "saffron_mesas"
+    },
+    {
+      "id": "garden",
+      "level": 33,
+      "material": "giant_fiber",
+      "realm": "giants_garden"
+    },
+    {
+      "id": "cloudstep",
+      "level": 35,
+      "material": "cloud_stone",
+      "realm": "cloudstep_peaks"
+    },
+    {
+      "id": "abyssal",
+      "level": 37,
+      "material": "abyss_bloom",
+      "realm": "abyss_gardens"
     }
   ],
   "weapons": [
@@ -485,6 +503,54 @@
       "element": "neutral",
       "material": "saffron_stone",
       "realm": "saffron_mesas"
+    },
+    {
+      "id": "needle_spear",
+      "kind": "spear",
+      "level": 33,
+      "element": "plant",
+      "material": "giant_fiber",
+      "realm": "giants_garden"
+    },
+    {
+      "id": "tyrant_sword",
+      "kind": "sword",
+      "level": 33,
+      "element": "plant",
+      "material": "giant_fiber",
+      "realm": "giants_garden"
+    },
+    {
+      "id": "nimbus_pole",
+      "kind": "spear",
+      "level": 35,
+      "element": "lightning",
+      "material": "cloud_stone",
+      "realm": "cloudstep_peaks"
+    },
+    {
+      "id": "skybow",
+      "kind": "bow",
+      "level": 35,
+      "element": "water",
+      "material": "cloud_stone",
+      "realm": "cloudstep_peaks"
+    },
+    {
+      "id": "coral_saber",
+      "kind": "sword",
+      "level": 37,
+      "element": "water",
+      "material": "abyss_bloom",
+      "realm": "abyss_gardens"
+    },
+    {
+      "id": "bridal_staff",
+      "kind": "staff",
+      "level": 37,
+      "element": "neutral",
+      "material": "abyss_bloom",
+      "realm": "abyss_gardens"
     }
   ],
   "accessories": [
@@ -591,6 +657,18 @@
     {
       "id": "gilded_coin",
       "realm": "saffron_mesas"
+    },
+    {
+      "id": "giants_thimble",
+      "realm": "giants_garden"
+    },
+    {
+      "id": "summit_medal",
+      "realm": "cloudstep_peaks"
+    },
+    {
+      "id": "abyss_lure",
+      "realm": "abyss_gardens"
     }
   ],
   "shields": [

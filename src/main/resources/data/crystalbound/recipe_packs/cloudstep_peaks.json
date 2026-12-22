@@ -1,0 +1,14 @@
+{
+  "icon": "crystalbound:cloud_stone",
+  "level": 30,
+  "cost": 2,
+  "recipes": [
+    "crystalbound:nimbus_pole",
+    "crystalbound:skybow",
+    "crystalbound:cloudstep_helmet",
+    "crystalbound:cloudstep_chestplate",
+    "crystalbound:cloudstep_leggings",
+    "crystalbound:cloudstep_boots",
+    "crystalbound:summit_medal"
+  ]
+}

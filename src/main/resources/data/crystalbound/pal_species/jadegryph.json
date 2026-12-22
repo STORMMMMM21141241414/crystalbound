@@ -1,0 +1,14 @@
+{
+  "element": "lightning",
+  "health": 194,
+  "attack": 24,
+  "speed": 0.31,
+  "role": "alpha",
+  "secondary": "feather",
+  "abilities": [
+    "gale",
+    "lightning_leap"
+  ],
+  "realm": "cloudstep_peaks",
+  "part": "gryph_talon"
+}

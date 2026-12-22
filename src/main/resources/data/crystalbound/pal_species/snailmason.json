@@ -1,0 +1,14 @@
+{
+  "element": "earth",
+  "health": 150,
+  "attack": 21,
+  "speed": 0.17,
+  "role": "breaker",
+  "secondary": "shell",
+  "abilities": [
+    "ground_slam",
+    "rock_throw"
+  ],
+  "realm": "giants_garden",
+  "part": "garden_brick"
+}

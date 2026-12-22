@@ -1,0 +1,30 @@
+{
+  "type": "crystalbound:pile",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crystalbound:tyrant_mane",
+      "count": 8
+    },
+    {
+      "item": "crystalbound:giant_fiber",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:sap",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:plant_essence",
+      "count": 8
+    },
+    {
+      "item": "minecraft:diamond_sword",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "crystalbound:tyrant_sword",
+    "count": 1
+  }
+}

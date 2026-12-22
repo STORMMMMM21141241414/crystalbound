@@ -1,0 +1,14 @@
+{
+  "element": "water",
+  "health": 72,
+  "attack": 16,
+  "speed": 0.33,
+  "role": "swarm",
+  "secondary": "feather",
+  "abilities": [
+    "water_jet",
+    "pounce"
+  ],
+  "realm": "abyss_gardens",
+  "part": "wet_halo"
+}

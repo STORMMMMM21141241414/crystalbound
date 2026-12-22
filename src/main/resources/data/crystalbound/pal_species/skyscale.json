@@ -1,0 +1,14 @@
+{
+  "element": "water",
+  "health": 102,
+  "attack": 20,
+  "speed": 0.31,
+  "role": "flyer",
+  "secondary": "hide",
+  "abilities": [
+    "water_jet",
+    "gale"
+  ],
+  "realm": "cloudstep_peaks",
+  "part": "sky_scale"
+}

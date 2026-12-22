@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "steps",
+    "main": {
+      "Name": "minecraft:white_wool"
+    },
+    "second": {
+      "Name": "minecraft:light_gray_wool"
+    },
+    "light": {
+      "Name": "minecraft:pearlescent_froglight"
+    },
+    "min": 14,
+    "max": 26
+  }
+}

@@ -1,19 +1,30 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "crystalbound:pile",
   "category": "misc",
-  "key": {
-    "C": "minecraft:gold_ingot",
-    "S": "minecraft:bone",
-    "M": "minecraft:bone_block",
-    "L": "crystalbound:earth_essence"
-  },
-  "pattern": [
-    "CSC",
-    "MLM",
-    "CSC"
+  "ingredients": [
+    {
+      "item": "crystalbound:lancer_pennant",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:tyrant_mane",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:ember_pip",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:garden_brick",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:crowstuffed_heart",
+      "count": 4
+    }
   ],
   "result": {
-    "count": 1,
-    "id": "crystalbound:titan_sigil"
+    "id": "crystalbound:titan_sigil",
+    "count": 1
   }
 }
