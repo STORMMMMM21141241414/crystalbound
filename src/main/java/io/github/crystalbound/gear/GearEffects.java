@@ -60,6 +60,7 @@ public final class GearEffects {
 			Accessories.tick(player);
 			String set = Gear.fullSet(player);
 			RealmEffects.tick(player, set);
+			RealmEffectsB.tick(player, set);
 			modify(player, "whisper", RealmEffects.onGrass(player) ? set : "", Attributes.MOVEMENT_SPEED, 0.05, Operation.ADD_MULTIPLIED_BASE);
 			modify(player, "bloom_foil", Gear.is(player.getMainHandItem(), "bloom_foil") ? "bloom_foil" : "", Attributes.ATTACK_SPEED, 0.2, Operation.ADD_MULTIPLIED_BASE);
 			reach(player);
@@ -79,6 +80,7 @@ public final class GearEffects {
 				player.removeEffect(MobEffects.POISON);
 			}
 		}
+		RealmEffectsB.always(player);
 		if (player.getTicksFrozen() > 0 && Gear.fullSet(player).equals("moonsnow")) {
 			player.setTicksFrozen(0);
 		}
@@ -108,7 +110,7 @@ public final class GearEffects {
 		return new Vec3(Math.cos(angle), 0, Math.sin(angle));
 	}
 
-	private static void modify(ServerPlayer player, String wanted, String set, Holder<Attribute> attribute, double amount, Operation operation) {
+	static void modify(ServerPlayer player, String wanted, String set, Holder<Attribute> attribute, double amount, Operation operation) {
 		AttributeInstance instance = player.getAttribute(attribute);
 		if (instance == null) {
 			return;
@@ -137,6 +139,7 @@ public final class GearEffects {
 			case "hollow" -> player.tickCount - Combat.fighter(player).dodgedAt <= 40 ? 1.35 : 1;
 			default -> 1;
 		};
+		factor *= RealmEffectsB.factor(player, victim);
 		if (player.getHealth() >= player.getMaxHealth() && Accessories.wears(player, "khans_tooth")) {
 			factor *= 1.05;
 		}
@@ -167,6 +170,9 @@ public final class GearEffects {
 		}
 		if (source.is(DamageTypeTags.IS_LIGHTNING) && Accessories.wears(player, "bolt_prong") && player.invulnerableTime <= 10) {
 			Combat.addFocus(player, 50);
+		}
+		if (RealmEffectsB.ignores(player, source, damage)) {
+			return true;
 		}
 		if (damage >= 2 && player.invulnerableTime <= 10 && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) && ready(player, "tiny_temple", 600)) {
 			player.invulnerableTime = 20;
@@ -427,6 +433,7 @@ public final class GearEffects {
 		}
 		special(player, victim, weapon, third, heavy, melee);
 		RealmEffects.afterHit(player, victim, weapon, third, heavy, melee);
+		RealmEffectsB.afterHit(player, victim, weapon, heavy, melee);
 		if (third && Gear.is(weapon, "nightbolt")) {
 			strike(player, victim, 0.5);
 		}
@@ -434,6 +441,7 @@ public final class GearEffects {
 
 	/** After an enemy was defeated in any way. */
 	public static void defeated(ServerPlayer player) {
+		RealmEffectsB.defeated(player);
 		if (Gear.fullSet(player).equals("matron")) {
 			player.heal(4);
 			burst(player, player.position().add(0, 1, 0), ParticleTypes.HAPPY_VILLAGER, 10, 0.4);

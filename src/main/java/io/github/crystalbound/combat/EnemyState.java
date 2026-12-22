@@ -17,6 +17,10 @@ public final class EnemyState {
 
 	/** Until this tick of its life it sees nobody. */
 	int blind;
+	/** Ticks it can do nothing, but is not hurt more. */
+	int held;
+	/** From this tick of its life a bubble can catch it again. */
+	int bubble;
 
 	EnemyState(double max) {
 		this.max = max;

@@ -79,7 +79,7 @@ class LevelMapTest {
 	/** Nobody should have to search for the new biomes for hours. */
 	@Test
 	void newBiomesAreNotFarAway() {
-		for (String id : List.of("whisperfield", "lanternwood", "candlefen", "ribbon_rivers", "petalfall_vale", "amber_steppe", "shellsong_coast", "chime_hollows", "moonsnow_fields", "paper_isles", "witchroot_mire", "antler_forest")) {
+		for (String id : List.of("whisperfield", "lanternwood", "candlefen", "ribbon_rivers", "petalfall_vale", "amber_steppe", "shellsong_coast", "chime_hollows", "moonsnow_fields", "paper_isles", "witchroot_mire", "antler_forest", "dream_meadow", "gravewood", "idol_jungle", "bubble_marsh")) {
 			List<Integer> far = worlds(seed -> {
 				World world = World.of(seed);
 				for (int r = 0; r < 6000; r += 64) {

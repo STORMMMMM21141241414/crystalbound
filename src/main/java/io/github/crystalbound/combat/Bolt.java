@@ -7,6 +7,7 @@ import io.github.crystalbound.core.Element;
 import io.github.crystalbound.gear.Gear;
 import io.github.crystalbound.gear.GearEffects;
 import io.github.crystalbound.gear.RealmEffects;
+import io.github.crystalbound.gear.RealmEffectsB;
 import java.util.function.Consumer;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -38,6 +39,8 @@ public class Bolt extends ThrowableItemProjectile {
 	private boolean charged;
 	private boolean grows;
 	private boolean writes;
+	/** One of several at once, all of which hurt. */
+	private boolean joins;
 	private Vec3 from = Vec3.ZERO;
 	private Element element = Element.NEUTRAL;
 	/** Done to whoever a spell hits. */
@@ -57,14 +60,25 @@ public class Bolt extends ThrowableItemProjectile {
 	}
 
 	static void shoot(ServerPlayer player, Weapon weapon, double damage, boolean charged) {
-		Element element = GearEffects.bolt(player, weapon.element());
+		if (RealmEffectsB.triple(player)) {
+			int first = player.getRandom().nextInt(5);
+			for (int i = 0; i < 3; i++) {
+				shoot(player, weapon, damage * 0.4, charged, Element.values()[(first + i) % 5], (i - 1) * 6);
+			}
+		} else {
+			shoot(player, weapon, damage, charged, GearEffects.bolt(player, weapon.element()), 0);
+		}
+	}
+
+	private static void shoot(ServerPlayer player, Weapon weapon, double damage, boolean charged, Element element, float turn) {
 		Bolt bolt = create(player, element, damage);
 		bolt.weapon = element == weapon.element() ? weapon : new Weapon(weapon.kind(), weapon.level(), element);
 		bolt.writes = Gear.is(player.getMainHandItem(), "calligraph_staff");
 		bolt.charged = charged;
+		bolt.joins = RealmEffectsB.triple(player);
 		bolt.grows = Gear.is(player.getMainHandItem(), "lunar_rod");
 		bolt.setPos(player.getEyePosition().add(player.getLookAngle().scale(0.4)).add(0, -0.15, 0));
-		bolt.shootFromRotation(player, player.getXRot(), player.getYRot(), 0, charged ? 1.3F : 1.8F, 0);
+		bolt.shootFromRotation(player, player.getXRot(), player.getYRot() + turn, 0, charged ? 1.3F : 1.8F, 0);
 		bolt.from = bolt.position();
 		player.level().addFreshEntity(bolt);
 		player.level().playSound(null, player, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.2F, charged ? 0.6F : 1.3F);
@@ -156,6 +170,9 @@ public class Bolt extends ThrowableItemProjectile {
 	}
 
 	private void strike(ServerLevel level, Entity target) {
+		if (joins && target instanceof LivingEntity) {
+			target.invulnerableTime = 0;
+		}
 		if (target.hurtServer(level, getOwner() instanceof Mob mob ? damageSources().mobProjectile(this, mob) : damageSources().thrown(this, getOwner()), damage * grown())
 				&& effect != null && target instanceof LivingEntity living) {
 			effect.accept(living);

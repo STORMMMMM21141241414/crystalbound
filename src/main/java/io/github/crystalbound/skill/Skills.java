@@ -7,6 +7,7 @@ import io.github.crystalbound.Progression;
 import io.github.crystalbound.combat.Combat;
 import io.github.crystalbound.combat.Fighter;
 import io.github.crystalbound.gear.GearEffects;
+import io.github.crystalbound.gear.RealmEffectsB;
 import io.github.crystalbound.core.PlayerProgress;
 import io.github.crystalbound.core.Skill;
 import io.github.crystalbound.core.SkillBook;
@@ -130,7 +131,7 @@ public final class Skills {
 		if (player.tickCount < fighter.ready.getOrDefault(skill, 0)) {
 			return;
 		}
-		if (!player.hasInfiniteMaterials() && Combat.focus(player) < skill.focus) {
+		if (!player.hasInfiniteMaterials() && Combat.focus(player) < RealmEffectsB.focus(player, skill.focus)) {
 			player.level().playSound(null, player, SoundEvents.DISPENSER_FAIL, SoundSource.PLAYERS, 0.5F, 1.4F);
 			return;
 		}
@@ -138,7 +139,7 @@ public final class Skills {
 			return;
 		}
 		if (!player.hasInfiniteMaterials()) {
-			Combat.addFocus(player, -skill.focus);
+			Combat.addFocus(player, -RealmEffectsB.focus(player, skill.focus));
 		}
 		int rest = GearEffects.cooldown(player, skill.cooldown);
 		fighter.ready.put(skill, player.tickCount + rest);

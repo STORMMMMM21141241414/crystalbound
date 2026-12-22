@@ -6,6 +6,7 @@ import io.github.crystalbound.ModComponents.Weapon;
 import io.github.crystalbound.core.CombatMath;
 import io.github.crystalbound.core.WeaponKind;
 import io.github.crystalbound.mixin.AbstractArrowAccessor;
+import io.github.crystalbound.gear.RealmEffectsB;
 import java.util.List;
 import java.util.function.Predicate;
 import net.minecraft.core.particles.ParticleTypes;
@@ -145,6 +146,7 @@ public final class Heavy {
 			return along > -0.5 && along < LUNGE + e.getBbWidth() / 2 && Math.abs(to.x * way.z - to.z * way.x) < 0.9 + e.getBbWidth() / 2 && Math.abs(to.y) < 3;
 		}), WeaponKind.SPEAR.heavy, 0.5);
 		player.setDeltaMovement(way.x * 1.3, Math.max(0.1, player.getDeltaMovement().y), way.z * 1.3);
+		RealmEffectsB.lunge(player);
 		player.hurtMarked = true;
 		ServerLevel level = player.level();
 		for (int i = 1; i <= 10; i++) {
