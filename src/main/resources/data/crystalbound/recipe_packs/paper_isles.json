@@ -1,0 +1,14 @@
+{
+  "icon": "crystalbound:spell_paper",
+  "level": 10,
+  "cost": 2,
+  "recipes": [
+    "crystalbound:foldblade",
+    "crystalbound:calligraph_staff",
+    "crystalbound:origami_helmet",
+    "crystalbound:origami_chestplate",
+    "crystalbound:origami_leggings",
+    "crystalbound:origami_boots",
+    "crystalbound:folded_compass"
+  ]
+}

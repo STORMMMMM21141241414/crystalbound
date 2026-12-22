@@ -1,0 +1,14 @@
+{
+  "element": "plant",
+  "health": 50,
+  "attack": 9,
+  "speed": 0.22,
+  "role": "disruptor",
+  "secondary": "sap",
+  "abilities": [
+    "spore_cloud",
+    "root_snare"
+  ],
+  "realm": "witchroot_mire",
+  "part": "leech_braid"
+}

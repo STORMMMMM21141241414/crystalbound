@@ -1,0 +1,14 @@
+{
+  "element": "lightning",
+  "health": 48,
+  "attack": 11,
+  "speed": 0.29,
+  "role": "shooter",
+  "secondary": "core_dust",
+  "abilities": [
+    "chain_spark",
+    "lightning_leap"
+  ],
+  "realm": "antler_forest",
+  "part": "lit_rune"
+}

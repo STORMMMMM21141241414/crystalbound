@@ -1,0 +1,30 @@
+{
+  "type": "crystalbound:pile",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crystalbound:leech_braid",
+      "count": 7
+    },
+    {
+      "item": "crystalbound:witch_sap",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:sap",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:plant_essence",
+      "count": 6
+    },
+    {
+      "item": "minecraft:iron_leggings",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "crystalbound:hexbound_leggings",
+    "count": 1
+  }
+}

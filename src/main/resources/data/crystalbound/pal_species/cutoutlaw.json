@@ -1,0 +1,14 @@
+{
+  "element": "fire",
+  "health": 42,
+  "attack": 10,
+  "speed": 0.28,
+  "role": "shooter",
+  "secondary": "claw",
+  "abilities": [
+    "ember_spit",
+    "heat_wave"
+  ],
+  "realm": "paper_isles",
+  "part": "paper_pistol"
+}

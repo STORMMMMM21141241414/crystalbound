@@ -262,5 +262,92 @@
       "under": "minecraft:snow_block",
       "patch": "minecraft:packed_ice"
     }
+  },
+  {
+    "id": "paper_isles",
+    "material": "spell_paper",
+    "parts": [
+      "folded_fin",
+      "curse_ink",
+      "paper_pistol",
+      "bound_cover",
+      "thousandth_crane"
+    ],
+    "gear": [
+      "foldblade",
+      "calligraph_staff",
+      "origami_helmet",
+      "origami_chestplate",
+      "origami_leggings",
+      "origami_boots",
+      "folded_compass"
+    ],
+    "boss": "",
+    "alpha": "thousandfold",
+    "ground": {
+      "pools": false,
+      "sea": true,
+      "top": "minecraft:calcite",
+      "under": "minecraft:diorite",
+      "patch": "minecraft:gravel"
+    }
+  },
+  {
+    "id": "witchroot_mire",
+    "material": "witch_sap",
+    "parts": [
+      "boiling_lip",
+      "palm_eye",
+      "pinned_straw",
+      "leech_braid",
+      "triple_knot"
+    ],
+    "gear": [
+      "brewstaff",
+      "grasping_spear",
+      "hexbound_helmet",
+      "hexbound_chestplate",
+      "hexbound_leggings",
+      "hexbound_boots",
+      "hex_charm"
+    ],
+    "boss": "",
+    "alpha": "coventree",
+    "ground": {
+      "pools": true,
+      "sea": false,
+      "top": "minecraft:mud",
+      "under": "minecraft:mud",
+      "patch": "minecraft:rooted_dirt"
+    }
+  },
+  {
+    "id": "antler_forest",
+    "material": "antlerwood",
+    "parts": [
+      "hooked_tine",
+      "blood_velvet",
+      "lit_rune",
+      "pine_beard",
+      "kingly_tine"
+    ],
+    "gear": [
+      "tine_longspear",
+      "velvet_bow",
+      "antlerguard_helmet",
+      "antlerguard_chestplate",
+      "antlerguard_leggings",
+      "antlerguard_boots",
+      "hunt_horn"
+    ],
+    "boss": "",
+    "alpha": "hornfather",
+    "ground": {
+      "pools": false,
+      "sea": false,
+      "top": "minecraft:snow_block",
+      "under": "minecraft:dirt",
+      "patch": "minecraft:podzol"
+    }
   }
 ]

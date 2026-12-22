@@ -356,6 +356,11 @@ public final class Combat {
 		}
 	}
 
+	/** A wound that goes on hurting for four seconds. */
+	public static void bleed(ServerPlayer player, LivingEntity victim) {
+		Bleeding.start(player, victim);
+	}
+
 	/** It can do nothing for a while and takes more damage. */
 	public static void stagger(Mob mob, int ticks) {
 		EnemyState state = enemy(mob);

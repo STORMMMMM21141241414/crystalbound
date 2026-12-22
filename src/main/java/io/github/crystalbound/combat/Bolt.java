@@ -5,6 +5,8 @@ import io.github.crystalbound.ModEntities;
 import io.github.crystalbound.ModItems;
 import io.github.crystalbound.core.Element;
 import io.github.crystalbound.gear.Gear;
+import io.github.crystalbound.gear.GearEffects;
+import io.github.crystalbound.gear.RealmEffects;
 import java.util.function.Consumer;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -35,6 +37,8 @@ public class Bolt extends ThrowableItemProjectile {
 	private float damage;
 	private boolean charged;
 	private boolean grows;
+	private boolean writes;
+	private Vec3 from = Vec3.ZERO;
 	private Element element = Element.NEUTRAL;
 	/** Done to whoever a spell hits. */
 	private Consumer<LivingEntity> effect;
@@ -53,12 +57,15 @@ public class Bolt extends ThrowableItemProjectile {
 	}
 
 	static void shoot(ServerPlayer player, Weapon weapon, double damage, boolean charged) {
-		Bolt bolt = create(player, weapon.element(), damage);
-		bolt.weapon = weapon;
+		Element element = GearEffects.bolt(player, weapon.element());
+		Bolt bolt = create(player, element, damage);
+		bolt.weapon = element == weapon.element() ? weapon : new Weapon(weapon.kind(), weapon.level(), element);
+		bolt.writes = Gear.is(player.getMainHandItem(), "calligraph_staff");
 		bolt.charged = charged;
 		bolt.grows = Gear.is(player.getMainHandItem(), "lunar_rod");
 		bolt.setPos(player.getEyePosition().add(player.getLookAngle().scale(0.4)).add(0, -0.15, 0));
 		bolt.shootFromRotation(player, player.getXRot(), player.getYRot(), 0, charged ? 1.3F : 1.8F, 0);
+		bolt.from = bolt.position();
 		player.level().addFreshEntity(bolt);
 		player.level().playSound(null, player, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.2F, charged ? 0.6F : 1.3F);
 	}
@@ -123,6 +130,7 @@ public class Bolt extends ThrowableItemProjectile {
 		if (level() instanceof ServerLevel level) {
 			level.sendParticles(trail(element), getX(), getY() + 0.1, getZ(), (int) ((charged ? 6 : 2) * (grown() * 4 - 3)), charged ? 0.25 : 0.06, charged ? 0.25 : 0.06, charged ? 0.25 : 0.06, 0.01);
 			if (tickCount > LIFE) {
+				write(null);
 				discard();
 			}
 		}
@@ -165,7 +173,14 @@ public class Bolt extends ThrowableItemProjectile {
 				level.playSound(null, blockPosition(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 0.6F, 1.5F);
 			}
 			level.sendParticles(trail(element), getX(), getY(), getZ(), charged ? 60 : 12, charged ? 1.2 : 0.15, charged ? 1.2 : 0.15, charged ? 1.2 : 0.15, 0.08);
+			write(hit instanceof EntityHitResult entity ? entity.getEntity() : null);
 			discard();
+		}
+	}
+
+	private void write(Entity hit) {
+		if (writes && getOwner() instanceof ServerPlayer player) {
+			RealmEffects.write(player, from, position(), element, hit);
 		}
 	}
 }

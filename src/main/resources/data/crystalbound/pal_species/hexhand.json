@@ -1,0 +1,14 @@
+{
+  "element": "neutral",
+  "health": 46,
+  "attack": 11,
+  "speed": 0.32,
+  "role": "stalker",
+  "secondary": "claw",
+  "abilities": [
+    "pounce",
+    "void_blink"
+  ],
+  "realm": "witchroot_mire",
+  "part": "palm_eye"
+}

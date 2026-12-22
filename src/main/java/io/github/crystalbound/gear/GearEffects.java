@@ -5,9 +5,11 @@ import io.github.crystalbound.ModAttachments;
 import io.github.crystalbound.ModEntities;
 import io.github.crystalbound.ModItems;
 import io.github.crystalbound.ModSounds;
+import io.github.crystalbound.Progression;
 import io.github.crystalbound.boss.Sporeling;
 import io.github.crystalbound.combat.Combat;
 import io.github.crystalbound.combat.Fighter;
+import io.github.crystalbound.entity.PalEntity;
 import io.github.crystalbound.core.Element;
 import io.github.crystalbound.skill.Abilities;
 import java.util.Comparator;
@@ -61,6 +63,7 @@ public final class GearEffects {
 			modify(player, "whisper", RealmEffects.onGrass(player) ? set : "", Attributes.MOVEMENT_SPEED, 0.05, Operation.ADD_MULTIPLIED_BASE);
 			modify(player, "bloom_foil", Gear.is(player.getMainHandItem(), "bloom_foil") ? "bloom_foil" : "", Attributes.ATTACK_SPEED, 0.2, Operation.ADD_MULTIPLIED_BASE);
 			reach(player);
+			modify(player, "origami", set, Attributes.FALL_DAMAGE_MULTIPLIER, -0.3, Operation.ADD_MULTIPLIED_BASE);
 			modify(player, "bogmaw", set, Attributes.WATER_MOVEMENT_EFFICIENCY, 0.6, Operation.ADD_VALUE);
 			modify(player, "bogmaw", set, Attributes.KNOCKBACK_RESISTANCE, 0.4, Operation.ADD_VALUE);
 			modify(player, "stormlord", set, Attributes.MOVEMENT_SPEED, 0.1, Operation.ADD_MULTIPLIED_BASE);
@@ -121,6 +124,9 @@ public final class GearEffects {
 	/** Ribbon Rapier: more reach for the hit that ends a combo. */
 	static void reach(ServerPlayer player) {
 		modify(player, "ribbon_rapier", Gear.is(player.getMainHandItem(), "ribbon_rapier") && Combat.finishesNext(player) ? "ribbon_rapier" : "", Attributes.ENTITY_INTERACTION_RANGE, 1.5, Operation.ADD_VALUE);
+		String folded = !Gear.is(player.getMainHandItem(), "foldblade") ? "" : Combat.fighter(player).folded ? "fold_short" : "fold_long";
+		modify(player, "fold_long", folded, Attributes.ENTITY_INTERACTION_RANGE, 1.5, Operation.ADD_VALUE);
+		modify(player, "fold_short", folded, Attributes.ATTACK_SPEED, 0.25, Operation.ADD_MULTIPLIED_BASE);
 	}
 
 	/** Damage of any hit of the player compared to one without gear. */
@@ -263,6 +269,27 @@ public final class GearEffects {
 		return player.isBlocking() && Gear.is(player.getUseItem(), "keystone_shield");
 	}
 
+	/** What an effect becomes for this player before it starts. */
+	public static MobEffectInstance effect(ServerPlayer player, MobEffectInstance effect) {
+		return effect.is(MobEffects.POISON) && !effect.isInfiniteDuration() && Gear.fullSet(player).equals("hexbound")
+				? new MobEffectInstance(effect.getEffect(), effect.getDuration() / 2, effect.getAmplifier(), effect.isAmbient(), effect.isVisible(), effect.showIcon()) : effect;
+	}
+
+	/** Whether a companion is too weak to attack this player on its own. */
+	public static boolean frightens(ServerPlayer player, PalEntity pal) {
+		return pal.getLastHurtByMob() != player && !pal.species().alpha() && Progression.get(player).level() - pal.palLevel() >= 5 && Accessories.wears(player, "hunt_horn");
+	}
+
+	/** How much essence a companion leaves compared to usual. */
+	public static double essence(ServerPlayer player, PalEntity pal) {
+		return pal.hasEffect(MobEffects.POISON) && Accessories.wears(player, "hex_charm") ? 1.5 : 1;
+	}
+
+	/** Element of the next bolt from a staff. */
+	public static Element bolt(ServerPlayer player, Element usual) {
+		return Gear.is(player.getMainHandItem(), "brewstaff") ? Element.values()[player.getRandom().nextInt(Element.NEUTRAL.ordinal())] : usual;
+	}
+
 	/** Whether the push of a sound does nothing. */
 	public static boolean deaf(LivingEntity victim) {
 		return victim instanceof ServerPlayer player && Gear.fullSet(player).equals("resonance");
@@ -322,7 +349,8 @@ public final class GearEffects {
 
 	/** How much posture a block costs compared to one without gear. */
 	public static double posture(ServerPlayer player) {
-		return Gear.fullSet(player).equals("drowned_keep") ? 0.67 : 1;
+		String set = Gear.fullSet(player);
+		return set.equals("drowned_keep") ? 0.67 : set.equals("antlerguard") ? 1 / 1.15 : 1;
 	}
 
 	public static double recovery(ServerPlayer player) {

@@ -1,0 +1,30 @@
+{
+  "type": "crystalbound:pile",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crystalbound:pine_beard",
+      "count": 7
+    },
+    {
+      "item": "crystalbound:antlerwood",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:sap",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:plant_essence",
+      "count": 6
+    },
+    {
+      "item": "minecraft:iron_leggings",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "crystalbound:antlerguard_leggings",
+    "count": 1
+  }
+}

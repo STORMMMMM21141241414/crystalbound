@@ -4,10 +4,12 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.sugar.Local;
 import io.github.crystalbound.combat.Combat;
+import io.github.crystalbound.entity.PalEntity;
 import io.github.crystalbound.gear.GearEffects;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
@@ -26,6 +28,9 @@ abstract class LivingEntityMixin {
 	/** Smoke Bomb: nobody finds a hidden player. */
 	@ModifyReturnValue(method = "canAttack", at = @At("RETURN"))
 	private boolean crystalbound$hidden(boolean can, LivingEntity target) {
+		if (can && (Object) this instanceof PalEntity pal && target instanceof ServerPlayer player && GearEffects.frightens(player, pal)) {
+			return false;
+		}
 		return can && !Combat.blinded((LivingEntity) (Object) this) && (!Combat.hidden(target) || Combat.isBoss((LivingEntity) (Object) this));
 	}
 
@@ -40,6 +45,12 @@ abstract class LivingEntityMixin {
 		if ((Object) this instanceof ServerPlayer player && (Combat.steadfast(player) || GearEffects.rooted(player))) {
 			info.cancel();
 		}
+	}
+
+	/** Hexbound Set. */
+	@ModifyVariable(method = "addEffect(Lnet/minecraft/world/effect/MobEffectInstance;Lnet/minecraft/world/entity/Entity;)Z", at = @At("HEAD"), argsOnly = true)
+	private MobEffectInstance crystalbound$effect(MobEffectInstance effect) {
+		return (Object) this instanceof ServerPlayer player ? GearEffects.effect(player, effect) : effect;
 	}
 
 	/** Tidesong Set. The client moves its own player, so both sides ask. */

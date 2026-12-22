@@ -1,0 +1,30 @@
+{
+  "type": "crystalbound:pile",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crystalbound:paper_pistol",
+      "count": 5
+    },
+    {
+      "item": "crystalbound:spell_paper",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:claw",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:fire_essence",
+      "count": 4
+    },
+    {
+      "item": "minecraft:iron_boots",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "crystalbound:origami_boots",
+    "count": 1
+  }
+}

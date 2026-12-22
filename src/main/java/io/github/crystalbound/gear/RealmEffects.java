@@ -1,14 +1,22 @@
 package io.github.crystalbound.gear;
 
+import io.github.crystalbound.Crystalbound;
 import io.github.crystalbound.ModBlocks;
 import io.github.crystalbound.ModSounds;
+import io.github.crystalbound.Progression;
 import io.github.crystalbound.combat.Combat;
 import io.github.crystalbound.combat.Fighter;
 import io.github.crystalbound.core.Element;
 import io.github.crystalbound.entity.PalEntity;
+import io.github.crystalbound.realm.TrailItem;
 import io.github.crystalbound.skill.Abilities;
+import io.github.crystalbound.worldgen.RareBiome;
 import java.util.Comparator;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -37,7 +45,7 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.Vec3;
 
 /** What the gear of the new biomes does. Called by {@link GearEffects}. */
-final class RealmEffects {
+public final class RealmEffects {
 	private static final double CHESTS = 24;
 	private static final double WATCHED = 16;
 	private static final int BURNING_HITS = 5;
@@ -64,6 +72,69 @@ final class RealmEffects {
 		}
 		if (player.tickCount % 20 == 0 && Accessories.wears(player, "vigil_candle")) {
 			watch(level, player);
+		}
+		if (player.isShiftKeyDown() && Accessories.wears(player, "folded_compass")) {
+			compass(level, player);
+		}
+	}
+
+	/** Where the next arena is and for whom it was last looked up. Looking for one takes a moment. */
+	private record Way(BlockPos pos, RareBiome biome, int time, net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dimension) {
+	}
+
+	private static final java.util.Map<java.util.UUID, Way> WAYS = new java.util.concurrent.ConcurrentHashMap<>();
+
+	/** The strongest boss a player of that level can beat. */
+	static RareBiome goal(int level) {
+		RareBiome best = RareBiome.MIST_MARSH;
+		for (RareBiome biome : RareBiome.values()) {
+			if (biome.bossLevel() <= level + 2 && biome.bossLevel() > best.bossLevel()) {
+				best = biome;
+			}
+		}
+		return best;
+	}
+
+	private static void compass(ServerLevel level, ServerPlayer player) {
+		RareBiome goal = goal(Progression.get(player).level());
+		Way way = WAYS.get(player.getUUID());
+		int now = level.getServer().getTickCount();
+		if (way == null || way.biome != goal || way.dimension != level.dimension() || Math.abs(now - way.time) > 1200) {
+			var structure = level.registryAccess().lookupOrThrow(Registries.STRUCTURE).get(ResourceKey.create(Registries.STRUCTURE, Crystalbound.id(goal.id() + "_arena")));
+			var found = structure.map(s -> level.getChunkSource().getGenerator().findNearestMapStructure(level, HolderSet.direct(s), player.blockPosition(), 100, false)).orElse(null);
+			way = new Way(found == null ? null : found.getFirst(), goal, now, level.dimension());
+			WAYS.put(player.getUUID(), way);
+		}
+		if (way.pos == null) {
+			player.sendOverlayMessage(Component.translatable("message.crystalbound.compass_nothing"));
+			return;
+		}
+		Vec3 at = Vec3.atCenterOf(way.pos);
+		player.sendOverlayMessage(Component.translatable("message.crystalbound.compass", Component.translatable("biome.crystalbound." + goal.id()), goal.bossLevel(),
+				TrailItem.way(player, at), TrailItem.distance(player, at)));
+		Vec3 step = at.subtract(player.position()).multiply(1, 0, 1).normalize();
+		for (int i = 2; i < 7; i++) {
+			show(player, ParticleTypes.END_ROD, player.position().add(step.scale(i)).add(0, 0.5, 0), 1, 0.03);
+		}
+	}
+
+	/** Calligraph Staff: ink along the way of a bolt hurts everybody but the one it has hit. */
+	public static void write(ServerPlayer player, Vec3 from, Vec3 to, Element element, net.minecraft.world.entity.Entity hit) {
+		Vec3 way = to.subtract(from);
+		double length = way.length();
+		if (length < 0.5) {
+			return;
+		}
+		way = way.scale(1 / length);
+		for (double far = 0.5; far < length; far += 0.35) {
+			burst(player, from.add(way.scale(far)), ParticleTypes.SQUID_INK, 1, 0.03);
+		}
+		for (LivingEntity enemy : Abilities.around(player, from.add(to).scale(0.5), length / 2 + 2)) {
+			Vec3 at = enemy.getBoundingBox().getCenter().subtract(from);
+			double along = at.dot(way);
+			if (enemy != hit && along > 0 && along < length && at.subtract(way.scale(along)).length() < 1 + enemy.getBbWidth() / 2) {
+				Abilities.hurt(player, enemy, element, 0.5, 8);
+			}
 		}
 	}
 
@@ -171,6 +242,22 @@ final class RealmEffects {
 				}
 			}
 			burst(player, at, ParticleTypes.SPLASH, 20, 0.4);
+		}
+		if (heavy && melee && Gear.is(weapon, "foldblade") && Combat.fighter(player).foam != player.tickCount) {
+			Combat.fighter(player).foam = player.tickCount;
+			Combat.fighter(player).folded ^= true;
+			level.playSound(null, player, SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 1.2F, Combat.fighter(player).folded ? 1.4F : 0.7F);
+		} else if (heavy && melee && Gear.is(weapon, "grasping_spear") && !Combat.isBoss(victim)) {
+			Vec3 way = player.position().subtract(victim.position()).multiply(1, 0, 1);
+			if (way.length() > 2.2) {
+				// After the push of the stab itself
+				Combat.fighter(player).pulled.add(victim);
+			}
+		} else if (heavy && melee && Gear.is(weapon, "tine_longspear")) {
+			Combat.bleed(player, victim);
+		} else if (!melee && Gear.is(weapon, "velvet_bow") && victim instanceof Mob mob && mob.getTarget() != player && !Combat.isBoss(mob)) {
+			Combat.blind(mob, 40);
+			burst(player, mob.getEyePosition(), ParticleTypes.SQUID_INK, 6, 0.2);
 		}
 		GearEffects.reach(player);
 		if (melee && Gear.is(weapon, "candlebrand")) {

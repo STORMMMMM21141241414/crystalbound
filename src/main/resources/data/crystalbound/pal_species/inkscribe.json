@@ -1,0 +1,14 @@
+{
+  "element": "neutral",
+  "health": 46,
+  "attack": 9,
+  "speed": 0.22,
+  "role": "disruptor",
+  "secondary": "sap",
+  "abilities": [
+    "sonic_pulse",
+    "void_blink"
+  ],
+  "realm": "paper_isles",
+  "part": "curse_ink"
+}

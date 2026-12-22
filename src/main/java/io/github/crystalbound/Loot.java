@@ -1,5 +1,6 @@
 package io.github.crystalbound;
 
+import io.github.crystalbound.gear.GearEffects;
 import io.github.crystalbound.core.Element;
 import io.github.crystalbound.core.LootRules;
 import io.github.crystalbound.core.PalSpecies;
@@ -32,6 +33,10 @@ public final class Loot {
 	public static List<ItemStack> of(PalEntity pal, Player killer) {
 		double luck = killer instanceof ServerPlayer player ? Progression.get(player).bonus(PlayerStat.LOOT_LUCK) : 0;
 		List<ItemStack> loot = roll(pal.species(), pal.palLevel(), luck, pal.getRandom());
+		double more = killer instanceof ServerPlayer player ? GearEffects.essence(player, pal) : 1;
+		if (more > 1 && !loot.isEmpty() && loot.getFirst().is(ModItems.ESSENCE_TAG)) {
+			loot.getFirst().setCount((int) Math.ceil(loot.getFirst().getCount() * more));
+		}
 		if (killer != null && Skills.has(killer, Skill.SKINNER) && pal.getRandom().nextDouble() < 0.25) {
 			add(loot, secondary(pal.species()), 1);
 		}

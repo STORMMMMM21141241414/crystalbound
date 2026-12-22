@@ -24,7 +24,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 
 /** Sold in the Hunter's Lodge. In one of the new biomes it leads to its Alpha, anywhere else it tells where the nearest of them is. */
-final class TrailItem extends Item {
+public final class TrailItem extends Item {
 	private static final int SEARCH = 4000;
 	private static final int TRIES = 24;
 	private static final String[] WAYS = {"south", "south_west", "west", "north_west", "north", "north_east", "east", "south_east"};
@@ -87,12 +87,12 @@ final class TrailItem extends Item {
 		return null;
 	}
 
-	private static Component way(ServerPlayer player, Vec3 goal) {
+	public static Component way(ServerPlayer player, Vec3 goal) {
 		double angle = Math.toDegrees(Math.atan2(player.getX() - goal.x, goal.z - player.getZ()));
 		return Component.translatable("message.crystalbound.way." + WAYS[Math.floorMod((int) Math.round(angle / 45), 8)]);
 	}
 
-	private static int distance(ServerPlayer player, Vec3 goal) {
+	public static int distance(ServerPlayer player, Vec3 goal) {
 		return (int) Math.round(goal.subtract(player.position()).horizontalDistance());
 	}
 }

@@ -1,0 +1,26 @@
+{
+  "type": "crystalbound:pile",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crystalbound:thousandth_crane",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:spell_paper",
+      "count": 4
+    },
+    {
+      "item": "#crystalbound:essences",
+      "count": 12
+    },
+    {
+      "item": "minecraft:gold_ingot",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "crystalbound:folded_compass",
+    "count": 1
+  }
+}

@@ -66,6 +66,13 @@ public final class Heavy {
 		} finally {
 			fighter.heavy = false;
 		}
+		for (LivingEntity enemy : fighter.pulled) {
+			// It lands right before the player, who moves on as well.
+			Vec3 way = player.position().subtract(enemy.position()).multiply(1, 0, 1);
+			enemy.setDeltaMovement(way.normalize().scale(Math.min(1.1, (way.length() - 1) * 0.2)).add(0, 0.25, 0));
+			enemy.needsSync = true;
+		}
+		fighter.pulled.clear();
 		return true;
 	}
 

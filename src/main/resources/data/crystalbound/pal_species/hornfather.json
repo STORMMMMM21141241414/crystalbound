@@ -1,0 +1,14 @@
+{
+  "element": "earth",
+  "health": 104,
+  "attack": 14,
+  "speed": 0.25,
+  "role": "alpha",
+  "secondary": "bone",
+  "abilities": [
+    "ground_slam",
+    "rock_throw"
+  ],
+  "realm": "antler_forest",
+  "part": "kingly_tine"
+}

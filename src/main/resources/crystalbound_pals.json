@@ -862,5 +862,125 @@
     "habitat": "land",
     "fire_immune": false,
     "alpha": true
+  },
+  {
+    "id": "origamanta",
+    "width": 1.5,
+    "height": 1.15,
+    "habitat": "water",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "inkscribe",
+    "width": 1.05,
+    "height": 1.6,
+    "habitat": "water",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "cutoutlaw",
+    "width": 0.7,
+    "height": 1.5,
+    "habitat": "water",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "tomecrab",
+    "width": 1.0,
+    "height": 0.75,
+    "habitat": "water",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "thousandfold",
+    "width": 1.5,
+    "height": 1.6,
+    "habitat": "water",
+    "fire_immune": false,
+    "alpha": true
+  },
+  {
+    "id": "cauldronkin",
+    "width": 0.65,
+    "height": 1.15,
+    "habitat": "land",
+    "fire_immune": true,
+    "alpha": false
+  },
+  {
+    "id": "hexhand",
+    "width": 0.75,
+    "height": 1.2,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "poppetling",
+    "width": 0.8,
+    "height": 1.05,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "mirecrone",
+    "width": 0.75,
+    "height": 1.05,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "coventree",
+    "width": 1.35,
+    "height": 1.65,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": true
+  },
+  {
+    "id": "tinehound",
+    "width": 1.05,
+    "height": 1.2,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "velvetwight",
+    "width": 0.65,
+    "height": 1.7,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "runebuck",
+    "width": 0.95,
+    "height": 1.75,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "pinebeard",
+    "width": 0.95,
+    "height": 1.2,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "hornfather",
+    "width": 0.9,
+    "height": 1.9,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": true
   }
 ]

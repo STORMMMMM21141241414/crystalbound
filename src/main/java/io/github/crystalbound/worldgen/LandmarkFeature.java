@@ -22,7 +22,7 @@ public final class LandmarkFeature extends Feature<LandmarkFeature.Config> {
 	private static final int ARENA_RADIUS = 118;
 
 	public enum Shape implements StringRepresentable {
-		SPIRE, ARCH, TREE, MUSHROOM, RIBS, FISSURE, COLUMNS, REEDS, DANDELION, PARASOL, LANTERN_TREE, CANDLES, RIBBON, TORII, AMBER, STANDARD, ISLE, CONCH, PIPES, HOLLOW, MOON, CRESCENT;
+		SPIRE, ARCH, TREE, MUSHROOM, RIBS, FISSURE, COLUMNS, REEDS, DANDELION, PARASOL, LANTERN_TREE, CANDLES, RIBBON, TORII, AMBER, STANDARD, ISLE, CONCH, PIPES, HOLLOW, MOON, CRESCENT, FOLDS, CRANE, HAND, KETTLE, ANTLER;
 
 		static final Codec<Shape> CODEC = StringRepresentable.fromEnum(Shape::values);
 
@@ -82,6 +82,11 @@ public final class LandmarkFeature extends Feature<LandmarkFeature.Config> {
 			case HOLLOW -> brush.hollow(size);
 			case MOON -> brush.moon(size);
 			case CRESCENT -> brush.crescent(size);
+			case FOLDS -> brush.folds(size);
+			case CRANE -> brush.crane(size);
+			case HAND -> brush.hand(size);
+			case KETTLE -> brush.kettle(size);
+			case ANTLER -> brush.antler(size);
 		}
 		return true;
 	}
@@ -735,6 +740,180 @@ public final class LandmarkFeature extends Feature<LandmarkFeature.Config> {
 					for (double k = -thick; k <= thick; k += 0.5) {
 						put(Math.cos(angle) * u - Math.sin(angle) * k, y + radius - 3, Math.sin(angle) * u + Math.cos(angle) * k,
 								random.nextInt(60) == 0 ? config.light : inner < radius * 0.88 ? config.second : config.main, false);
+					}
+				}
+			}
+		}
+
+		/** An island of folded paper: ridges and valleys in straight lines, printed along the folds. It floats. */
+		private void folds(int radius) {
+			int surface = level.getSeaLevel() - origin.getY();
+			double angle = random.nextDouble() * Math.PI;
+			double fold = 5 + random.nextInt(3);
+			for (int x = -REACH; x <= REACH; x++) {
+				for (int z = -REACH; z <= REACH; z++) {
+					double u = Math.cos(angle) * x + Math.sin(angle) * z;
+					double v = -Math.sin(angle) * x + Math.cos(angle) * z;
+					// A sheet with four straight edges and cut corners
+					double edge = Math.min(radius - Math.abs(u), Math.min(radius * 0.75 - Math.abs(v), radius * 1.35 - Math.abs(u) - Math.abs(v)));
+					if (edge < 0) {
+						continue;
+					}
+					double wave = Math.abs(Math.floorMod((int) Math.round(u * 16), (int) (fold * 32)) / 16.0 - fold) / fold;
+					int top = surface + (int) Math.round(wave * Math.min(5, edge * 0.7 + 1) + Math.min(1, edge * 0.3));
+					for (int y = surface - 1; y <= top; y++) {
+						put(x, y, z, y == top && (wave > 0.86 || Math.floorMod(Math.round(v), 5) == 0 && wave > 0.3) ? config.second : config.main, true);
+					}
+					if (wave < 0.1 && edge > 2 && random.nextInt(14) == 0) {
+						put(x, top, z, config.light, true);
+					}
+				}
+			}
+		}
+
+		/** A crane of folded paper as big as a house, at sea or on land. */
+		private void crane(int size) {
+			int bottom = Math.max(level.getSeaLevel() - origin.getY(), ground(0, 0));
+			double angle = random.nextDouble() * Math.PI * 2;
+			for (double along = -size; along <= size; along += 0.4) {
+				for (double side = -size; side <= size; side += 0.4) {
+					double far = Math.abs(side) / size;
+					// Wings that rise and get narrower
+					if (Math.abs(along) < size * 0.42 * (1 - far) + 0.5 && far < 0.98) {
+						double y = size * (0.42 + far * 0.62) - Math.abs(along) * 0.25;
+						part(angle, along, bottom + y, side, far > 0.8 ? config.second : config.main);
+					}
+				}
+				// The body, a boat with a sharp keel
+				double wide = size * 0.24 * (1 - Math.abs(along) / (size * 0.6));
+				for (double side = -wide; side <= wide; side += 0.5) {
+					for (double y = Math.abs(side) * 1.4; y < size * 0.45; y += 0.6) {
+						part(angle, along, bottom + y, side, config.main);
+					}
+				}
+			}
+			for (double t = 0; t <= 1; t += 0.03) {
+				double thick = 1.1 * (1 - t) + 0.3;
+				for (double side = -thick; side <= thick; side += 0.5) {
+					for (double up = 0; up < 1 + thick * 1.4; up += 0.5) {
+						part(angle, size * (0.35 + t * 0.5), bottom + size * (0.25 + t * 0.95) + up, side, config.main);
+						part(angle, -size * (0.35 + t * 0.62), bottom + size * (0.25 + t * 0.75) + up, side, config.main);
+					}
+				}
+				// The head looks down.
+				if (t < 0.5) {
+					part(angle, size * (0.86 + t * 0.5), bottom + size * (1.2 - t * 0.5), 0, config.second);
+					part(angle, size * (0.86 + t * 0.5), bottom + size * (1.2 - t * 0.5) + 1, 0, t < 0.1 ? config.light : config.second);
+				}
+			}
+		}
+
+		private void part(double angle, double along, double y, double side, BlockState state) {
+			put(Math.cos(angle) * along - Math.sin(angle) * side, y, Math.sin(angle) * along + Math.cos(angle) * side, state, false);
+		}
+
+		/** A hand of roots that comes out of the bog, the fingers half closed around a light. */
+		private void hand(int size) {
+			double angle = random.nextDouble() * Math.PI * 2;
+			for (int y = -5; y < size * 0.4; y++) {
+				double wide = size * (0.16 + Math.max(0, y) * 0.012);
+				for (double side = -wide; side <= wide; side += 0.7) {
+					ball(Math.sin(angle) * side, y, -Math.cos(angle) * side, 1.2, random.nextInt(4) == 0 ? config.second : config.main);
+				}
+			}
+			for (int n = 0; n < 5; n++) {
+				boolean thumb = n == 4;
+				double side = thumb ? size * 0.28 : (n - 1.5) * size * 0.13;
+				double x = Math.sin(angle) * side;
+				double z = -Math.cos(angle) * side;
+				double y = size * (thumb ? 0.18 : 0.38);
+				double out = thumb ? 0.9 : (n - 1.5) * 0.16;
+				double long_ = size * (thumb ? 0.45 : n == 1 || n == 2 ? 0.72 : 0.6);
+				for (double t = 0; t <= 1; t += 0.6 / long_) {
+					double bend = t * t * 1.9;
+					y += Math.cos(bend) * 0.6;
+					x += (Math.cos(angle) * Math.sin(bend) + Math.sin(angle) * out * (1 - t)) * 0.6;
+					z += (Math.sin(angle) * Math.sin(bend) - Math.cos(angle) * out * (1 - t)) * 0.6;
+					boolean joint = Math.abs(t - 0.45) < 0.05;
+					ball(x, y, z, (1 - t) * size * 0.07 + (joint ? 1 : 0.6), t > 0.9 ? Blocks.BONE_BLOCK.defaultBlockState() : joint ? config.second : config.main);
+				}
+			}
+			ball(Math.cos(angle) * size * 0.16, size * 0.5, Math.sin(angle) * size * 0.16, 1, config.light);
+			for (int n = 0; n < 6; n++) {
+				double way = n * Math.PI / 3 + random.nextDouble();
+				for (double t = 0; t < size * 0.5; t += 0.7) {
+					ball(Math.cos(way) * (1 + t), 1.6 - t * 0.5 + Math.sin(t) * 0.6, Math.sin(way) * (1 + t), 0.6, config.second);
+				}
+			}
+		}
+
+		/** The kettle of a witch on three feet, full of brew. */
+		private void kettle(int radius) {
+			double middle = radius + 1.6;
+			for (int x = -radius - 1; x <= radius + 1; x++) {
+				for (int z = -radius - 1; z <= radius + 1; z++) {
+					for (int y = 0; y <= radius * 1.7 + 2; y++) {
+						double far = Math.sqrt(x * x + z * z + (y - middle) * (y - middle));
+						double flat = Math.hypot(x, z);
+						boolean rim = y >= middle + radius * 0.6 && y < middle + radius * 0.6 + 1;
+						if (rim && flat < radius + 1 && flat > radius - 1.2) {
+							put(x, y, z, config.main, true);
+						} else if (y < middle + radius * 0.6 && far < radius + 0.4) {
+							put(x, y, z, far > radius - 1 ? random.nextInt(40) == 0 ? config.light : config.main : y > middle + radius * 0.35 ? Blocks.AIR.defaultBlockState()
+									: y > middle + radius * 0.35 - 2 ? config.second : config.light, true);
+						}
+					}
+				}
+			}
+			for (int n = 0; n < 3; n++) {
+				double angle = n * Math.PI * 2 / 3 + 0.4;
+				double x = Math.cos(angle) * radius * 0.7;
+				double z = Math.sin(angle) * radius * 0.7;
+				for (int y = ground(x, z) - 1; y < middle - radius * 0.4; y++) {
+					ball(x, y, z, 0.8, config.main);
+				}
+			}
+			for (int n = 0; n < 4; n++) {
+				put(random.nextInt(radius) - radius / 2.0, middle + radius * 0.6 + 1 + random.nextInt(4), random.nextInt(radius) - radius / 2.0, config.second, false);
+			}
+		}
+
+		/** A tree that is an antler: a bent rod with tines on its outer side, sometimes a pair. */
+		private void antler(int height) {
+			double angle = random.nextDouble() * Math.PI * 2;
+			int rods = height > 20 || random.nextInt(3) == 0 ? 2 : 1;
+			for (int n = 0; n < rods; n++) {
+				double way = angle + n * Math.PI;
+				double x = rods == 1 ? 0 : Math.cos(way) * 1.5;
+				double z = rods == 1 ? 0 : Math.sin(way) * 1.5;
+				double y = -3;
+				int tine = 0;
+				double reach = Math.min(0.55, 9.0 / height);
+				for (double t = 0; t <= 1; t += 0.6 / height) {
+					double lean = Math.cos(t * Math.PI * 1.1) * reach;
+					x += Math.cos(way) * lean * 0.6;
+					z += Math.sin(way) * lean * 0.6;
+					y += 0.6;
+					ball(x, y, z, (1 - t) * height * 0.045 + 0.5, t < 0.16 ? config.second : config.main);
+					if (t > 0.24 + tine * 0.17 && t < 0.96) {
+						tine++;
+						double turn = way + (tine % 2 == 0 ? 0.5 : -0.5) + (random.nextDouble() - 0.5) * 0.4;
+						double long_ = height * (0.34 - tine * 0.03);
+						double tx = x;
+						double ty = y;
+						double tz = z;
+						for (double k = 0; k <= 1; k += 0.6 / long_) {
+							double up = 0.25 + k * 1.1;
+							tx += Math.cos(turn) * Math.cos(up) * 0.6;
+							tz += Math.sin(turn) * Math.cos(up) * 0.6;
+							ty += Math.sin(up) * 0.6;
+							ball(tx, ty, tz, (1 - k) * height * 0.025 + 0.3, config.main);
+						}
+						if (random.nextInt(4) == 0) {
+							// A nest with a light in it
+							ball(tx, ty + 1, tz, 1, config.second);
+							put(tx, ty + 2, tz, config.light, true);
+						}
 					}
 				}
 			}

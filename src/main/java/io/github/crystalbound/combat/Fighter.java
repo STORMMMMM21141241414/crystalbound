@@ -51,6 +51,10 @@ public final class Fighter {
 	public int candle;
 	/** When the Foamlance has left its last wave. */
 	public int foam = -1;
+	/** Whether the Foldblade is short. */
+	public boolean folded;
+	/** Whom the Grasping Spear pulls as soon as the stab is over. */
+	public final java.util.List<net.minecraft.world.entity.LivingEntity> pulled = new java.util.ArrayList<>();
 
 	public double posture = CombatMath.MAX_POSTURE;
 	public int lastBlock = -1000;

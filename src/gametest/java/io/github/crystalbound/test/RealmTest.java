@@ -217,7 +217,7 @@ public class RealmTest implements FabricClientGameTest {
 			GearTest.hands(player(s), null);
 			usual[0] = player(s).getSpeed();
 		});
-		for (String set : new String[] {"whisper", "lantern", "fenwalker", "riverbound", "petalguard", "steppe", "tidesong", "resonance", "moonsnow"}) {
+		for (String set : new String[] {"whisper", "lantern", "fenwalker", "riverbound", "petalguard", "steppe", "tidesong", "resonance", "moonsnow", "origami", "hexbound", "antlerguard"}) {
 			game.getServer().runOnServer(s -> GearTest.wear(player(s), set));
 			context.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
 			context.waitTicks(25);

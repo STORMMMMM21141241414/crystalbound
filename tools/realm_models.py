@@ -1346,3 +1346,480 @@ def selenarch(p):
     p.box("crown", (-2.5, -1, -.5), (5, 1, 1), moon)
     p.box("crown", (-2.5, -3, -.5), (1, 2, 1), moon)
     p.box("crown", (1.5, -3, -.5), (1, 2, 1), moon)
+
+
+# ---- Paper Isles ----
+@pal
+def origamanta(p):
+    p.hover = 9
+    paper, back, ink = M("f0f0ea", "ffffff", "d4d8dc"), M("5c9cd0", "84bce4", "3c74a4").stripes("a8d4f0", 0, 4), M("2c3c5c")
+    p.part("body", (0, 14, 0), (.06, 0, 0), None, ("nod", 0, .8))
+    p.box("body", (-3, -1.5, -7), (6, 3, 12), back)
+    p.box("body", (-2, 1, -6), (4, 1, 10), paper)
+    p.box("body", (-.5, -2.4, -6), (1, 1, 11), paper)
+    p.box("body", (-3.4, -1, -8.4), (7, 2, 2), back, Eyes(0, 4, "ffffff", (1, 1), "2c3c5c"))
+    for s, side in sides():
+        # The two lobes in front of the mouth
+        p.part("lobe_" + side, (s * 2.4, 0, -8), (.3, s * .3, 0), "body", ("twitch", s, 1.5))
+        p.box("lobe_" + side, (-1, -1, -4), (2, 1, 4), paper)
+        last, pivot = "body", (s * 2.8, -.6, -1)
+        for n, (w, d, fold) in enumerate(((6, 11, -.35), (5, 8, .6), (4, 4, -.5))):
+            name = f"wing_{side}{n}"
+            p.part(name, pivot, (0, 0, s * fold), last, ("flap", (0 if s < 0 else PI) + n * .7, .5))
+            p.box(name, (-w if s < 0 else 0, 0, -d / 2), (w, 1, d), back if n % 2 == 0 else paper)
+            last, pivot = name, (s * (w - .3), 0, 0)
+    tail(p, paper, 14, 4.6, (2, 1, 6), .1, None, (((1, 1, 6), -.2, back), ((3, 1, 3), .3, paper)))
+
+
+@pal
+def inkscribe(p):
+    ink, wet, paper = M("20202e", "38384c", "12121c"), M("3c3c58", "5a5a80"), M("f4ecd8", "fffaf0", "d8ccb0").stripes("6a6470", 1, 2, 1)
+    seal = M("d03c34", "f06054", "982820")
+    p.part("body", (0, 17, 0), (.05, 0, 0), None, ("pulse", 0, .7))
+    p.box("body", (-3.5, -7, -3), (7, 9, 6), ink)
+    p.box("body", (-5, 2, -4.5), (10, 3, 9), ink)
+    p.box("body", (-6.5, 5, -6), (13, 2, 12), wet)
+    p.part("head", (0, 10.4, 0), anim=("look", 0, 1))
+    p.box("head", (-3, -6, -3.5), (6, 6, 6), ink)
+    # A sheet of paper for a face
+    p.box("head", (-3.5, -7, -4.2), (7, 7, 1), M("f4ecd8", "fffaf0", "d8ccb0"), Eyes(2, 2, "20202e", (1, 2), "20202e", mouth="d03c34"))
+    p.box("head", (-4, -7.4, -3.4), (8, 2, 7), wet)
+    p.part("brush", (0, -7, 1), (-.5, 0, .3), "head", ("sway", 1, .8))
+    p.box("brush", (-.5, -8, -.5), (1, 9, 1), M("c89850", "e4b870"))
+    p.box("brush", (-1, -11, -1), (2, 3, 2), ink)
+    for s, side in sides():
+        p.part("arm_" + side, (s * 4, 11.6, 0), (-1.1, s * -.2, -s * .3), None, ("arm", PI if s < 0 else 0, .8))
+        p.box("arm_" + side, (-1, -1, -1), (2, 8, 2), ink)
+        p.box("arm_" + side, (-1.5, 6, -1.5), (3, 2, 3), wet)
+    p.part("scroll", (0, 7.4, -1.4), (.4, 0, 0), "arm_l", ("twitch", 0, 1))
+    p.box("scroll", (-4, 0, -.5), (8, 9, 1), paper)
+    p.box("scroll", (-5, -1, -1), (10, 2, 2), M("8a5a34", "aa7448"))
+    p.box("scroll", (-5, 8.4, -1), (10, 2, 2), M("8a5a34", "aa7448"))
+    p.box("scroll", (2, 6, -.8), (2, 2, 1), seal)
+    for n, (x, y, z) in enumerate(((-6, 9, 3), (6, 6, 4), (0, 3, 6))):
+        p.part(f"drop{n}", (x, y, z), anim=("nod", n * 2, 3))
+        p.box(f"drop{n}", (-1, -1, -1), (2, 2, 2), ink)
+
+
+@pal
+def cutoutlaw(p):
+    black, white, red = M("1c1a24", "302c3c", "121018"), M("f4f0e6", "ffffff", "d8d4c8"), M("d83c34", "f46458", "9c241e")
+    # All of it is only one pixel deep.
+    for s, side in sides():
+        p.part("leg_" + side, (s * 2.2, 17, 0), anim=("leg", 0 if s < 0 else PI, 1))
+        p.box("leg_" + side, (-1.5, 0, -.5), (3, 6, 1), black)
+        p.box("leg_" + side, (-2 if s > 0 else -3, 5, -.5), (5, 2, 1), black)
+    p.part("body", (0, 17, 0), anim=("sway", 0, .5))
+    p.box("body", (-4, -8, -.5), (8, 9, 1), black)
+    p.box("body", (-5, -8, -.4), (10, 3, 1), black)
+    p.box("body", (-1, -5, -.8), (2, 2, 1), white)
+    p.box("body", (-4, -1, -.8), (8, 1, 1), white)
+    p.box("body", (-1, -1.4, -1), (2, 2, 1), M("f0c040"))
+    p.box("body", (-6, 1, -.4), (12, 3, 1), black)
+    p.part("head", (0, 9, 0), anim=("look", 0, .8))
+    p.box("head", (-3.5, -7, -.5), (7, 7, 1), black)
+    for x in (-2.5, .5):
+        p.box("head", (x, -5, -.8), (2, 1, 1), M("ff8c3c", "ffc870").glow())
+    p.box("head", (-3.6, -3.4, -.9), (7, 3, 1), red)
+    p.box("head", (-7, -8, -.5), (14, 2, 1), black)
+    p.box("head", (-4, -13, -.5), (8, 5, 1), black)
+    p.box("head", (-4, -9.4, -.8), (8, 1, 1), red)
+    for s, side in sides():
+        p.part("arm_" + side, (s * 5, 10, 0), (-1.45, s * -.06, -s * .1), None, ("arm", PI if s < 0 else 0, .5))
+        p.box("arm_" + side, (-1, -1, -.5), (2, 9, 1), black)
+        # The paper pistols
+        p.box("arm_" + side, (-.5, 7, -2), (1, 6, 2), white)
+        p.box("arm_" + side, (-.5, 7, -1), (1, 2, 4), white)
+        p.box("arm_" + side, (-.4, 13, -1.8), (1, 1, 1), M("ff8c3c").glow())
+
+
+@pal
+def tomecrab(p):
+    shell, leaf, gold = M("7c2c34", "a04450", "561c24"), M("f0e4c4", "fff6dc", "d0c098").stripes("c4b48c", 1, 2, 1), M("e0b04c", "f8d47c")
+    red = M("d0604c", "ec8468", "9c4030")
+    p.part("body", (0, 19, 0), anim=("nod", 0, .4))
+    p.box("body", (-7, -1, -5), (14, 2, 11), shell)
+    p.box("body", (-6.5, -5, -4.5), (13, 4, 10), leaf)
+    p.part("cover", (0, -5, 6), (-.16, 0, 0), "body", ("nod", 1, .8))
+    p.box("cover", (-7, -2, -11), (14, 2, 11), shell)
+    for x in (-7.2, 5.2):
+        for z in (-11.2, -2):
+            p.box("cover", (x, -2.4, z), (2, 3, 2), gold)
+    p.box("cover", (-2, -2.6, -8), (4, 1, 4), gold)
+    p.box("cover", (-1, -2.9, -7), (2, 1, 2), M("70d0c0", "b0f4e8").glow())
+    p.box("body", (-7, -6, 5), (14, 6, 2), shell)
+    p.part("mark", (3, -3, -4.6), (.2, 0, 0), "body", ("twitch", 0, 2))
+    p.box("mark", (-1, 0, -1), (2, 7, 1), M("3c8cc0"))
+    for s, side in sides():
+        p.part("eye_" + side, (s * 2.4, 18, -5), (-.5, 0, 0), None, ("nod", s, 1.2))
+        p.box("eye_" + side, (-.5, -1, -3), (1, 1, 3), red)
+        p.box("eye_" + side, (-1, -2, -5), (2, 2, 2), M("fff8e8"), Eyes(0, 0, "20140c", (1, 1), "20140c"))
+        p.part("claw_" + side, (s * 7, 20, -4), (0, s * -.4, 0), None, ("arm", PI if s < 0 else 0, .4))
+        p.box("claw_" + side, (-1, -1, -4), (2, 2, 5), red)
+        p.box("claw_" + side, (-2, -2, -8), (4, 2, 4), red)
+        p.part("jaw_" + side, (0, .4, -4), (.35, 0, 0), "claw_" + side, ("nod", s, 1.6))
+        p.box("jaw_" + side, (-1.5, 0, -4), (3, 1, 4), red)
+        for n, z in enumerate((-2, 1, 4)):
+            name = f"leg_{side}{n}"
+            p.part(name, (s * 6.6, 20, z), (0, 0, -s * .6), None, ("scuttle", n * PI + (0 if s < 0 else PI), 1))
+            p.box(name, (-1, 0, -.5), (2, 5, 1), red)
+
+
+@pal
+def thousandfold(p):
+    p.hover = 5
+    folds = [M("f6f2ea", "ffffff", "d8d4cc"), M("e85c54", "ff8a7c", "b43c38"), M("f0c45c", "ffe08c", "c09438"), M("6ca8d8", "98c8ee", "4880ac")]
+    def crane(part, x, y, z, m, size=3):
+        """One of the birds it consists of."""
+        p.box(part, (x - 1, y, z - size / 2), (2, 1, size), m)
+        p.box(part, (x - .5, y - 2, z - size / 2 - 1), (1, 2, 1), m)
+        for s in (-1, 1):
+            p.box(part, (x + (-size - .5 if s < 0 else .5), y - .6, z - 1), (size, 1, 2), m)
+    widths = (6, 7, 7, 6, 5, 4, 3)
+    last, pivot, rot = None, (0, 10, -4), (-.35, 0, 0)
+    for n, w in enumerate(widths):
+        name = "body" if n == 0 else f"coil{n}"
+        p.part(name, pivot, rot, last, ("wave", n * .8, .9))
+        p.box(name, (-w / 2, -w / 2, 0), (w, w, 5), folds[0 if n % 2 == 0 else 1])
+        for k in range(3 if n < 5 else 2):
+            crane(name, (k - 1) * (w / 2) * (.9 if n < 5 else 1.4), -w / 2 - .8 + abs(k - 1) * 1.4, 2.6, folds[(n + k) % 4], 3 if n < 5 else 2)
+        last, pivot, rot = name, (0, 0, 4.7), ((.3, .3, .1, -.25, -.35, -.3, 0)[n], .1, 0)
+    p.part("head", (0, 8.4, -4.4), (.25, 0, 0), None, ("look", 0, .8))
+    p.box("head", (-3.5, -3.5, -5), (7, 6, 6), folds[0], Eyes(1, 3, "ffd060", (2, 1), "c03830"))
+    p.box("head", (-2.5, -1, -10), (5, 2, 5), folds[0])
+    p.box("head", (-2.5, 1, -9.4), (5, 1, 5), folds[1])
+    for s, side in sides():
+        p.part("horn_" + side, (s * 2, -3, 0), (-.7, 0, s * .4), "head")
+        p.box("horn_" + side, (-.5, -7, -.5), (1, 7, 1), folds[2])
+        p.box("horn_" + side, (0 if s > 0 else -2, -5, -.5), (2, 1, 1), folds[2])
+        p.part("whisker_" + side, (s * 2.4, 0, -9), (0, s * -.6, s * .2), "head", ("sway", s, 1.4))
+        p.box("whisker_" + side, (-.5, -.5, 0), (1, 1, 8), folds[1])
+        p.part("arm_" + side, (s * 3.4, 2, 3), (.5, 0, -s * .4), "body", ("nod", s, 1))
+        p.box("arm_" + side, (-1, 0, -1), (2, 5, 2), folds[0])
+        p.box("arm_" + side, (-1.5, 5, -2), (3, 1, 3), folds[2])
+    # Birds that have not found their place yet
+    for n in range(4):
+        p.part(f"stray{n}", (0, 6, 0), (0, n * PI / 2, 0), None, ("spin_y", 0, .4))
+        crane(f"stray{n}", 13, -n * 1.5, 0, folds[n], 3)
+
+
+# ---- Witchroot Mire ----
+@pal
+def cauldronkin(p):
+    iron, rim, foot = M("38383e", "505058", "26262c").spots("2c2c32", .15), M("54545e", "74747e", "38383e"), M("e8b040", "f8cc6c", "b4842c")
+    brew = M("9c50d8", "c88cff", "7030a8").spots("e0b0ff", .2).glow()
+    p.part("body", (0, 15, 0), anim=("sway", 0, .5))
+    p.box("body", (-5, -7, -5), (10, 8, 10), iron, Eyes(2, 2, "c88cff", (2, 2), "50208c", mouth="c88cff"))
+    p.box("body", (-4, 1, -4), (8, 1, 8), iron)
+    p.box("body", (-6, -9, -6), (12, 2, 12), rim)
+    p.box("body", (-5, -9.6, -5), (10, 1, 10), brew)
+    for n, (x, z, h) in enumerate(((-2, -1, 2), (2, 2, 3), (1, -3, 2))):
+        p.part(f"bubble{n}", (x, -9.6, z), (0, 0, 0), "body", ("pulse", n * 2, 4))
+        p.box(f"bubble{n}", (-h / 2, -h, -h / 2), (h, h, h), brew)
+    p.box("body", (-1, -8.4, -6.6), (3, 4, 1), brew)
+    for s, side in sides():
+        p.part("handle_" + side, (s * 6, -7, 0), (0, 0, -s * .3), "body", ("twitch", s, 2))
+        p.box("handle_" + side, (-.5, 0, -2), (1, 4, 1), rim)
+        p.box("handle_" + side, (-.5, 0, 1), (1, 4, 1), rim)
+        p.box("handle_" + side, (-.5, 3, -1), (1, 1, 2), rim)
+        # The legs of a hen
+        p.part("leg_" + side, (s * 2.6, 16, 0), anim=("leg", 0 if s < 0 else PI, 1))
+        p.box("leg_" + side, (-1.5, -1, -1.5), (3, 3, 3), M("a8744c", "c8946c"))
+        p.box("leg_" + side, (-.5, 2, -.5), (1, 5, 1), foot)
+        for x in (-2, -.5, 1):
+            p.box("leg_" + side, (x, 7, -3), (1, 1, 3), foot)
+        p.box("leg_" + side, (-.5, 7, 0), (1, 1, 2), foot)
+
+
+@pal
+def hexhand(p):
+    root, nail, moss = M("4a3c34", "64544a", "342a24").stripes("5c4a40", 1, 4, 1), M("a8a088", "c8c0a8"), M("5c7440", "7c9458")
+    p.part("wrist", (0, 24, 1), anim=("sway", 0, .4))
+    p.box("wrist", (-4, -4, -3), (8, 4, 6), root)
+    for n, (x, z, a) in enumerate(((-5, -2, .5), (5, -1, -.5), (-3, 4, .3), (4, 4, -.3))):
+        p.part(f"root{n}", (x * .6, 21, z), (.2 if z < 0 else -.5, 0, a * 2), None, ("nod", n, .5))
+        p.box(f"root{n}", (-1, -1, -1), (2, 6, 2), root)
+    p.part("body", (0, 20, 1), (.12, 0, 0), None, ("nod", 0, .9))
+    p.box("body", (-5.5, -10, -2), (11, 10, 5), root)
+    p.box("body", (-5.8, -3, 2), (5, 4, 2), moss)
+    # The eye in its palm
+    p.part("eye", (0, -5, -2), (0, 0, 0), "body", ("pulse", 0, 1.2))
+    p.box("eye", (-3.5, -2.5, -.6), (7, 5, 1), M("f0e8d0", "fff8e4"))
+    p.box("eye", (-1.5, -2.5, -1), (3, 5, 1), M("a040e0", "d080ff").glow())
+    p.box("eye", (-.5, -1.5, -1.3), (1, 3, 1), M("180820"))
+    p.box("body", (-4, -8.4, -2.8), (8, 1, 2), root)
+    p.box("body", (-4, -2.4, -2.8), (8, 1, 2), root)
+    for n, (x, long, turn) in enumerate(((-4.4, 5, -.18), (-1.5, 6, -.05), (1.5, 6, .06), (4.4, 5, .2))):
+        p.part(f"finger{n}", (x, -9.6, .4), (.2, 0, turn), "body", ("nod", n * .7, 1.6))
+        p.box(f"finger{n}", (-1.5, -long, -1.5), (3, long, 3), root)
+        p.part(f"tip{n}", (0, -long + .3, 0), (.7, 0, 0), f"finger{n}", ("nod", n * .7 + 1, 1.6))
+        p.box(f"tip{n}", (-1, -4, -1), (2, 4, 2), root)
+        p.box(f"tip{n}", (-1, -6, -.5), (2, 2, 1), nail)
+    p.part("thumb", (5, -3, 0), (.3, 0, 1.1), "body", ("nod", 3, 1.4))
+    p.box("thumb", (-1.5, -5, -1.5), (3, 5, 3), root)
+    p.part("thumb2", (0, -4.7, 0), (.4, 0, -.6), "thumb")
+    p.box("thumb2", (-1, -4, -1), (2, 4, 2), root)
+    p.box("thumb2", (-1, -5.6, -.5), (2, 2, 1), nail)
+
+
+@pal
+def poppetling(p):
+    straw, cloth, pin = M("dcc070", "f0dc98", "b0944c").stripes("c4a454", 0, 3, 1), M("8c4c74", "ac6890", "643454").spots("b87ca0", .1), M("c8d0dc", "f0f4ff")
+    biped(p, (5, 6, 4), cloth, (2, 3, 2), straw, (2, 6, 2), straw, (6, 6, 5), M("dcc070", "f0dc98", "b0944c"), None)
+    # One button and one cross for eyes, and a mouth that is sewn up
+    p.box("head", (.6, -4, -3), (2, 2, 1), M("2c2430", "483c50"))
+    for x, y in ((-2.4, -4), (-.4, -4), (-1.4, -3), (-2.4, -2), (-.4, -2)):
+        p.box("head", (x - .3, y, -2.9), (1, 1, 1), M("b83848"))
+    p.box("head", (-2, -1, -2.8), (4, 1, 1), M("4c3428").stripes("dcc070", 0, 2, 1))
+    p.box("head", (-3.4, -7, -3), (7, 2, 6), cloth)
+    p.box("head", (-2, -9, -1.5), (4, 2, 3), cloth)
+    p.box("head", (-1, -11, 0), (2, 2, 2), cloth)
+    for n, (part, x, y, z, rx, rz, head) in enumerate((("body", 1.5, -2, -2, 1.2, .3, "e84c50"), ("body", -1, 1, 2, -1.2, .2, "50a8e8"), ("head", 3, -3, 1, 0, 1.3, "58c870"), ("body", -2.4, -2, 0, .2, -1.4, "f0c040"))):
+        p.part(f"pin{n}", (x, y, z), (rx, 0, rz), part)
+        p.box(f"pin{n}", (-.5, -5, -.5), (1, 5, 1), pin)
+        p.box(f"pin{n}", (-1, -6, -1), (2, 2, 2), M(head))
+    for side in "rl":
+        p.box("arm_" + side, (-1.5, 4, -1.5), (3, 2, 3), straw)
+        p.box("arm_" + side, (-1.4, -1.4, -1.4), (3, 3, 3), cloth)
+    p.box("body", (-3, 2, -2.5), (6, 2, 5), cloth)
+
+
+@pal
+def mirecrone(p):
+    robe, skin, leech = M("4c5440", "646e54", "343a2c").low("2c3024", 2), M("9cac84", "b8c8a0", "74845c"), M("5c2c3c", "803c50", "401c28").stripes("a05068", 1, 3, 1)
+    p.part("skirt", (0, 24, 0), anim=("sway", 0, .3))
+    p.box("skirt", (-5, -4, -4.5), (10, 4, 10), robe)
+    p.box("skirt", (-4, -9, -3.5), (8, 5, 8), robe)
+    # Bent over
+    p.part("body", (0, 15.6, 1), (.75, 0, 0), None, ("nod", 0, .5))
+    p.box("body", (-4, -8, -3), (8, 9, 6), robe)
+    p.box("body", (-3, -7, 2), (6, 5, 2), M("5c4c3c", "786450"))
+    p.part("head", (0, 9.4, -5.4), (.1, 0, 0), None, ("look", 0, 1))
+    p.box("head", (-3, -4, -5), (6, 6, 6), skin, Eyes(2, 2, "f0f060", (1, 1), "f0f060", mouth="3c2c28"))
+    p.box("head", (-1, -.6, -8), (2, 2, 3), skin)
+    p.box("head", (-.5, 1, -8), (1, 2, 1), skin)
+    p.box("head", (-3.5, -5, -5.4), (7, 2, 7), leech)
+    for n, (x, z, a) in enumerate(((-3.4, -3, .2), (3.4, -3, -.2), (-3.6, 0, .3), (3.6, 0, -.3), (-2, 2, .1), (0, 2.2, 0), (2, 2, -.1))):
+        name = f"braid{n}"
+        long = 6 if n < 4 else 8
+        p.part(name, (x, -3.6, z), (.1 if n < 4 else .5, 0, a), "head", ("nod", n * 1.1, 1.8))
+        p.box(name, (-1, 0, -1), (2, long, 2), leech)
+        p.part(name + "b", (0, long - .4, 0), (-.4, 0, -a), name, ("nod", n * 1.1 + 1, 2))
+        p.box(name + "b", (-.5, 0, -.5), (1, 3, 1), leech)
+        p.box(name + "b", (-1, 2, -1), (2, 1, 2), M("f0c8c8"))
+    for s, side in sides():
+        p.part("arm_" + side, (s * 4.4, 11, -3), (-.7 if s < 0 else -1.1, 0, -s * .15), None, ("arm", PI if s < 0 else 0, .6))
+        p.box("arm_" + side, (-1.5, -1, -1.5), (3, 5, 3), robe)
+        p.box("arm_" + side, (-1, 4, -1), (2, 4, 2), skin)
+        for x in (-1, .3):
+            p.box("arm_" + side, (x, 8, -.5), (1, 2, 1), skin)
+    p.part("staff", (0, 7, 0), (.95, 0, 0), "arm_r")
+    p.box("staff", (-.5, -9, -.5), (1, 19, 1), M("3c2c24", "584438"))
+    p.box("staff", (-1.5, -12, -1.5), (3, 3, 3), M("a0f060", "d4ff98").glow())
+
+
+@pal
+def coventree(p):
+    bark, dark, leaf = M("4c4038", "685a4e", "342c26").stripes("3c322c", 0, 3, 1), M("28221e"), M("44542c", "5e7040", "303c20").spots("a878c8", .08)
+    masks = (("d8ccb4", "a0f060"), ("c4b0c8", "ff80c0"), ("b8c8b8", "60e0f0"))
+    p.part("body", (0, 24, 0), anim=("sway", 0, .2))
+    p.box("body", (-5, -12, -5), (10, 12, 10), bark)
+    p.box("body", (-4, -20, -4), (8, 8, 8), bark)
+    for n in range(6):
+        a = n * PI / 3 + .4
+        p.part(f"root{n}", (4 * math.cos(a), 21, 4 * math.sin(a)), (math.sin(a) * .9, 0, -math.cos(a) * .9), None, ("nod", n, .3))
+        p.box(f"root{n}", (-1.5, -2, -1.5), (3, 7, 3), bark)
+    # Three witches back to back
+    for n, (face, eye) in enumerate(masks):
+        name = f"witch{n}"
+        turn = n * PI * 2 / 3
+        p.part(name, (0, -14, 0), (0, turn, 0), "body", ("sway", n * 2, .25))
+        p.box(name, (-3.5, -4, -6), (7, 11, 3), bark)
+        p.part(name + "h", (0, -4, -4.4), (.12, 0, 0), name, ("nod", n * 2, 1))
+        p.box(name + "h", (-2.5, -6, -2.5), (5, 6, 5), M(face))
+        for x in (-2, 1):
+            p.box(name + "h", (x, -4, -2.8), (1, 2, 1), M(eye).glow())
+        p.box(name + "h", (-1, -1.4, -2.8), (2, 1, 1), dark)
+        p.box(name + "h", (-.5, -2.6, -4), (1, 1, 2), M(face))
+        # A hat of bark
+        p.box(name + "h", (-4, -7, -4), (8, 1, 7), dark)
+        p.box(name + "h", (-2, -10, -2), (4, 3, 4), dark)
+        p.box(name + "h", (-1, -13, -.6), (2, 3, 2), dark)
+        for s, side in sides():
+            p.part(f"{name}{side}", (s * 4, -2, -4.6), (-1.1, 0, -s * .5), name, ("nod", n * 2 + s, 1.4))
+            p.box(f"{name}{side}", (-1, 0, -1), (2, 7, 2), bark)
+            for x in (-1.4, .4):
+                p.box(f"{name}{side}", (x, 7, -.5), (1, 3, 1), bark)
+    p.part("crown", (0, -20, 0), (0, 0, 0), "body", ("sway", 1, .3))
+    for n in range(5):
+        a = n * PI * 2 / 5
+        p.part(f"branch{n}", (2 * math.cos(a), 0, 2 * math.sin(a)), (math.sin(a) * -.8, 0, math.cos(a) * .8), "crown", ("nod", n, .6))
+        p.box(f"branch{n}", (-1, -9, -1), (2, 10, 2), bark)
+        p.box(f"branch{n}", (-3, -12, -3), (6, 4, 6), leaf)
+    p.box("crown", (-3, -10, -3), (6, 4, 6), leaf)
+
+
+# ---- Antler Forest ----
+def antler(p, name, parent, at, rot, mat, long, anim=None, tines=3, side=1, thick=1):
+    """One rod with tines on it that all point up and out."""
+    p.part(name, at, rot, parent, anim)
+    p.box(name, (-thick / 2, -long, -thick / 2), (thick, long, thick), mat)
+    for n in range(tines):
+        y = -long + n * long / tines
+        w = 2 + n % 2
+        p.box(name, (0 if side > 0 else -w, y, -.5), (w, 1, 1), mat)
+        p.box(name, (w - 1 if side > 0 else -w, y - 2, -.5), (1, 2, 1), mat)
+
+
+@pal
+def tinehound(p):
+    bone, dark, eye = M("cdb891", "ead8b4", "9c8862").spots("b09a70", .12), M("5c4a38", "786450", "42342a"), M("ffb040", "ffe0a0").glow()
+    p.part("body", (0, 13.5, 0), anim=("nod", 0, .3))
+    p.box("body", (-1.5, -2, -6), (3, 3, 12), dark)
+    # Ribs that hook into each other
+    for n, z in enumerate((-5.5, -3, -.5, 2, 4.5)):
+        for s in (-1, 1):
+            w = (4, 5, 4, 4, 3)[n]
+            p.box("body", (0 if s > 0 else -w, -3 + n % 2, z), (w, 1, 1), bone)
+            p.box("body", (w - 1 if s > 0 else -w, -2 + n % 2, z), (1, 5 - n % 2, 1), bone)
+            p.box("body", (1 if s > 0 else -w, 3, z), (w - 1, 1, 1), bone)
+    for n, z in enumerate((-4, -1, 2)):
+        antler(p, f"spine{n}", "body", (0, -2, z), (-.5, 0, .25 if n % 2 else -.25), bone, 6 - n, tines=2, side=1 if n % 2 else -1)
+    for name, sx, z, phase in (("leg_br", -1, 5, 0), ("leg_bl", 1, 5, PI), ("leg_fr", -1, -4.5, PI), ("leg_fl", 1, -4.5, 0)):
+        p.part(name, (sx * 3, 13, z), (0, 0, 0), None, ("leg", phase, 1))
+        p.box(name, (-1, -1, -1), (2, 6, 2), bone)
+        p.box(name, (-.5, 5, 0), (1, 6, 1), bone)
+        p.box(name, (-1, 10, -2), (2, 1, 3), dark)
+        p.box(name, (0 if sx > 0 else -2, 1, -.5), (2, 1, 1), bone)
+        p.box(name, (1 if sx > 0 else -2, -1, -.5), (1, 2, 1), bone)
+    p.part("head", (0, 10.4, -6), anim=("look", 0, 1))
+    p.box("head", (-2.5, -3, -5), (5, 5, 6), bone)
+    p.box("head", (-1.5, -1, -10), (3, 2, 5), bone)
+    p.box("head", (-2, 1, -9.4), (4, 1, 4), M("f4ecd8").stripes("5c4a38", 0, 2, 1))
+    for x in (-2, 1):
+        p.box("head", (x, -2, -5.3), (1, 1, 1), eye)
+    for s, side in sides():
+        antler(p, "horn_" + side, "head", (s * 2, -2.6, -1), (-.6, 0, s * .6), bone, 8, tines=3, side=s)
+    tail(p, bone, 12.4, 5.6, (1, 1, 5), .5, None, (((1, 1, 4), .4, bone), ((3, 1, 1), 0, bone)))
+
+
+@pal
+def velvetwight(p):
+    p.hover = 3
+    velvet, blood, dark = M("6c3034", "8c484a", "4c2024").stripes("7c3c40", 0, 3, 1), M("a83c3c", "cc5c58", "7c2828"), M("1c1418", "2c2026")
+    bone = M("d8c8a4", "f0e4c4")
+    p.part("body", (0, 12, 0), (.05, 0, 0), None, ("nod", 0, .6))
+    p.box("body", (-4, -4, -3), (8, 8, 6), velvet)
+    p.box("body", (-5, 3, -4), (10, 4, 8), velvet)
+    # The cloak hangs down in strips like the velvet of an antler
+    for n in range(10):
+        a = n * PI / 5
+        x, z = 4.4 * math.sin(a), -3.6 * math.cos(a)
+        long = 4 + n * 7 % 4
+        p.part(f"strip{n}", (x, 6.6, z), (-math.cos(a) * -.12, 0, -math.sin(a) * .12), "body", ("nod", n * 1.3, 1.8))
+        p.box(f"strip{n}", (-1, 0, -.5), (2, long, 1), blood if n % 3 == 0 else velvet)
+        p.box(f"strip{n}", (-.5, long, -.5), (1, 2, 1), blood)
+    p.part("head", (0, 8.4, 0), anim=("look", 0, 1))
+    p.box("head", (-3, -6, -2.5), (6, 6, 5), dark)
+    for x in (-2, 1):
+        p.box("head", (x, -4, -2.8), (1, 2, 1), M("f0e8ff", "ffffff").glow())
+    p.box("head", (-4, -7, -3), (8, 2, 7), velvet)
+    p.box("head", (-4, -5, -3), (1, 5, 7), velvet)
+    p.box("head", (3, -5, -3), (1, 5, 7), velvet)
+    p.box("head", (-3, -5, 3), (6, 5, 1), velvet)
+    for s, side in sides():
+        antler(p, "horn_" + side, "head", (s * 2.6, -6.4, 0), (-.15, 0, s * .5), bone, 7, tines=2, side=s)
+        p.part("rag_" + side, (s * 1.4, -4, 0), (.15, 0, -s * .5), "horn_" + side, ("nod", s, 2))
+        p.box("rag_" + side, (-.5, 0, -1), (1, 4, 2), blood)
+        p.part("arm_" + side, (s * 4.6, 9.4, 0), (-.9, 0, -s * .3), None, ("arm", PI if s < 0 else 0, .8))
+        p.box("arm_" + side, (-1.5, -1, -1.5), (3, 6, 3), velvet)
+        p.box("arm_" + side, (-1, 5, -1), (2, 1, 2), dark)
+        for x in (-1, .4):
+            p.box("arm_" + side, (x, 6, -.5), (1, 3, 1), dark)
+
+
+@pal
+def runebuck(p):
+    fur, pale, rune = M("5c6478", "78829a", "404658"), M("c8ccd8", "e4e8f0"), M("6cd8ff", "ccf4ff").glow()
+    quad(p, (6, 7, 11), fur, (2, 9, 2), M("5c6478").low("282c38", 2), (4, 5, 6), fur, Eyes(1, 2, "6cd8ff", (1, 2), "2878b0"), lift=7, snout=(2, 2, 2), snout_mat=pale)
+    ears(p, fur, 1.8, -2.6, -.6, (2, 3, 1), 1.1)
+    p.part("neck", (0, 9.4, -4), (.35, 0, 0))
+    p.box("neck", (-1.5, -7, -2), (3, 10, 4), fur)
+    p.box("neck", (-1, -1, -2.6), (2, 4, 1), pale)
+    for x in (-3.4, 2.4):
+        for z, shape in ((-4, ((0, 0), (0, 1), (0, 2), (1, 1), (2, 0))), (1, ((0, 1), (1, 0), (1, 2), (2, 1)))):
+            for a, b in shape:
+                p.box("body", (x, -2 + b, z + a), (1, 1, 1), rune)
+    for s, side in sides():
+        antler(p, "horn_" + side, "head", (s * 1.4, -3, -2), (-.25, 0, s * .45), M("e4dcc8", "fbf4e4"), 9, tines=3, side=s)
+        # Runes hang between the tines until it shoots them off
+        for n in range(3):
+            name = f"rune_{side}{n}"
+            p.part(name, (s * (3 + n % 2), -9 + n * 3, 0), (0, 0, 0), "horn_" + side, ("pulse", n + s, 3))
+            p.box(name, (-1, -1, -.5), (2, 1, 1), rune)
+            p.box(name, (-1 if n % 2 else 0, 0, -.5), (1, 2, 1), rune)
+    p.part("tail", (0, 9.4, 5.6), (.5, 0, 0), None, ("sway", 0, 1.4))
+    p.box("tail", (-1, -1, 0), (2, 4, 2), pale)
+
+
+@pal
+def pinebeard(p):
+    skin, coat, pine = M("b08c74", "cca890", "886854"), M("5a4634", "745c48", "3e3024").low("d8d0c0", 2), M("2c5c3c", "44805a", "1c402a").high("e8f0f8", 1, 1)
+    biped(p, (11, 10, 8), coat, (4, 4, 5), M("40342a"), (4, 10, 4), coat, (9, 7, 7), skin, Eyes(2, 3, "ffffff", (1, 1), "38281c", nose="c87c64"))
+    p.box("head", (-1.5, -4, -5), (3, 2, 2), M("c88470", "dc9c88"))
+    p.box("head", (-5, -9, -4), (10, 3, 8), M("70503c", "8c684e").low("e8e0d0", 1))
+    p.box("head", (-4, -5.6, -4), (8, 1, 1), pine)
+    # The beard is a wood of small firs that hang down
+    for n, (x, z, long) in enumerate(((-3.4, -4, 7), (0, -4.6, 10), (3.4, -4, 7), (-5, -1.5, 5), (5, -1.5, 5), (-1.8, -4, 9), (1.8, -4, 9))):
+        name = f"fir{n}"
+        p.part(name, (x, -1, z), (-.12, 0, -x * .03), "head", ("nod", n * 1.2, .8))
+        p.box(name, (-.5, 0, -.5), (1, long, 1), M("5c4030"))
+        for k, w in enumerate((4, 3, 2)):
+            if k * 3 < long - 1:
+                p.box(name, (-w / 2, k * 3, -w / 2), (w, 3, w), pine)
+    for side in "rl":
+        p.box("arm_" + side, (-2.5, -2, -2.5), (5, 4, 5), pine)
+        p.box("arm_" + side, (-1.5, 8, -2), (3, 2, 4), skin)
+    p.box("body", (-6, 2, -4.5), (12, 2, 9), M("3c2c20", "543e2e"))
+    p.part("club", (0, 8.4, 0), (1.2, 0, 0), "arm_r")
+    p.box("club", (-1, -3, -1), (2, 8, 2), M("5c4030", "785640"))
+    p.box("club", (-2, 5, -2), (4, 7, 4), M("5c4030", "785640").spots("e8e0d0", .1))
+
+
+@pal
+def hornfather(p):
+    fur, mane, bone = M("4c4038", "645448", "342c26"), M("8c7c6c", "a89888", "685a4c"), M("d8c8a4", "f4e8cc", "a89870")
+    gold = M("f0c060", "ffe4a0").glow()
+    biped(p, (9, 13, 6), fur, (3, 10, 3), M("4c4038").low("1c1814", 2), (3, 12, 3), fur, None)
+    p.box("body", (-5.5, -8, -4), (11, 6, 8), mane)
+    p.box("body", (-4, -2, -3.6), (8, 5, 1), mane)
+    p.box("body", (-5, 5, -3.5), (10, 5, 7), M("5c6c48", "78885e", "425032"))
+    p.part("neck", (0, 2, -1), (.4, 0, 0), None, ("nod", 0, .5))
+    p.box("neck", (-2.5, -6, -2.5), (5, 8, 5), mane)
+    # No eyes, only a skull
+    p.part("head", (0, -3.4, -2.4), (.15, 0, 0), None, ("look", 0, .8))
+    p.box("head", (-3, -5, -4), (6, 6, 6), bone)
+    p.box("head", (-2, -2, -9), (4, 3, 5), bone)
+    p.box("head", (-1.5, 1, -8.4), (3, 1, 4), bone)
+    p.box("head", (-1.5, -2.2, -9.2), (3, 1, 1), M("3c3028"))
+    p.box("head", (-1, -4, -4.4), (2, 2, 1), gold)
+    for s, side in sides():
+        p.part("horn_" + side, (s * 2.4, -4.6, -1), (-.1, 0, s * .8), "head")
+        p.box("horn_" + side, (-1, -7, -1), (2, 7, 2), bone)
+        antler(p, f"horn_{side}2", "horn_" + side, (0, -6.6, 0), (-.1, 0, -s * .75), bone, 10, tines=4, side=s)
+        antler(p, f"horn_{side}3", "horn_" + side, (0, -3.4, 0), (.4, 0, -s * .3), bone, 6, tines=2, side=-s)
+        # Nests with somebody at home
+        p.part("nest_" + side, (s * 1.6, -7.4, 0), (0, 0, -s * .75), "horn_" + side, ("sway", s, .5))
+        p.box("nest_" + side, (-2.5, -1, -2.5), (5, 2, 5), M("7c5c3c", "9c7850", "5c4028"))
+        p.box("nest_" + side, (-1.5, -2, -1.5), (1, 1, 2), M("a8d8d0", "d0f0ea"))
+        p.box("nest_" + side, (0, -2, -.5), (2, 1, 1), M("a8d8d0", "d0f0ea"))
+    p.part("bird", (1, -2, 0), (0, .5, 0), "nest_l", ("nod", 0, 3))
+    p.box("bird", (-1, -2, -1.5), (2, 2, 3), M("d85c44", "ec8468"))
+    p.box("bird", (-.5, -1.4, -2.4), (1, 1, 1), M("f0c040"))
+    for s, side in sides():
+        p.box("arm_" + side, (-2.5, -2, -2.5), (5, 5, 5), mane)
+        p.box("arm_" + side, (-2, 10, -2), (4, 2, 4), M("342c26"))
+    p.part("staff", (0, 10.6, 0), (.25, 0, 0), "arm_l")
+    p.box("staff", (-.5, -14, -.5), (1, 20, 1), M("6c5038", "8a6a4c"))
+    antler(p, "staff_a", "staff", (0, -13, 0), (0, 0, .4), bone, 6, tines=2, side=1)
+    antler(p, "staff_b", "staff", (0, -13, 0), (0, 0, -.4), bone, 6, tines=2, side=-1)

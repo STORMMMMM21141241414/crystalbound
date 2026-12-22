@@ -1,0 +1,14 @@
+{
+  "icon": "crystalbound:antlerwood",
+  "level": 12,
+  "cost": 2,
+  "recipes": [
+    "crystalbound:tine_longspear",
+    "crystalbound:velvet_bow",
+    "crystalbound:antlerguard_helmet",
+    "crystalbound:antlerguard_chestplate",
+    "crystalbound:antlerguard_leggings",
+    "crystalbound:antlerguard_boots",
+    "crystalbound:hunt_horn"
+  ]
+}

@@ -119,6 +119,24 @@
       "level": 14,
       "material": "moon_frost",
       "realm": "moonsnow_fields"
+    },
+    {
+      "id": "origami",
+      "level": 16,
+      "material": "spell_paper",
+      "realm": "paper_isles"
+    },
+    {
+      "id": "hexbound",
+      "level": 16,
+      "material": "witch_sap",
+      "realm": "witchroot_mire"
+    },
+    {
+      "id": "antlerguard",
+      "level": 17,
+      "material": "antlerwood",
+      "realm": "antler_forest"
     }
   ],
   "weapons": [
@@ -353,6 +371,54 @@
       "element": "neutral",
       "material": "moon_frost",
       "realm": "moonsnow_fields"
+    },
+    {
+      "id": "foldblade",
+      "kind": "sword",
+      "level": 16,
+      "element": "water",
+      "material": "spell_paper",
+      "realm": "paper_isles"
+    },
+    {
+      "id": "calligraph_staff",
+      "kind": "staff",
+      "level": 16,
+      "element": "neutral",
+      "material": "spell_paper",
+      "realm": "paper_isles"
+    },
+    {
+      "id": "brewstaff",
+      "kind": "staff",
+      "level": 16,
+      "element": "fire",
+      "material": "witch_sap",
+      "realm": "witchroot_mire"
+    },
+    {
+      "id": "grasping_spear",
+      "kind": "spear",
+      "level": 16,
+      "element": "neutral",
+      "material": "witch_sap",
+      "realm": "witchroot_mire"
+    },
+    {
+      "id": "tine_longspear",
+      "kind": "spear",
+      "level": 17,
+      "element": "earth",
+      "material": "antlerwood",
+      "realm": "antler_forest"
+    },
+    {
+      "id": "velvet_bow",
+      "kind": "bow",
+      "level": 17,
+      "element": "neutral",
+      "material": "antlerwood",
+      "realm": "antler_forest"
     }
   ],
   "accessories": [
@@ -435,6 +501,18 @@
     {
       "id": "moon_locket",
       "realm": "moonsnow_fields"
+    },
+    {
+      "id": "folded_compass",
+      "realm": "paper_isles"
+    },
+    {
+      "id": "hex_charm",
+      "realm": "witchroot_mire"
+    },
+    {
+      "id": "hunt_horn",
+      "realm": "antler_forest"
     }
   ],
   "shields": [

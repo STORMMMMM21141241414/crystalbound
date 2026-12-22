@@ -1,0 +1,14 @@
+{
+  "element": "fire",
+  "health": 48,
+  "attack": 10,
+  "speed": 0.25,
+  "role": "shooter",
+  "secondary": "core_dust",
+  "abilities": [
+    "ember_spit",
+    "spore_cloud"
+  ],
+  "realm": "witchroot_mire",
+  "part": "boiling_lip"
+}

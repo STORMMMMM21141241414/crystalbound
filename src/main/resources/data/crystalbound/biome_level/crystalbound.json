@@ -62,5 +62,27 @@
       9,
       14
     ]
+  },
+  "crystalbound:paper_isles": {
+    "climate": "sea",
+    "levels": [
+      10,
+      16
+    ],
+    "zone": "warm mild cold"
+  },
+  "crystalbound:witchroot_mire": {
+    "climate": "wet",
+    "levels": [
+      11,
+      16
+    ]
+  },
+  "crystalbound:antler_forest": {
+    "climate": "cold",
+    "levels": [
+      12,
+      17
+    ]
   }
 }

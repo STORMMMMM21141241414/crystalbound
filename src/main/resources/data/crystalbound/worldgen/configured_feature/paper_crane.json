@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "crane",
+    "main": {
+      "Name": "minecraft:white_concrete"
+    },
+    "second": {
+      "Name": "minecraft:red_concrete"
+    },
+    "light": {
+      "Name": "minecraft:sea_lantern"
+    },
+    "min": 9,
+    "max": 13
+  }
+}
