@@ -81,28 +81,44 @@ def solareth():
             p.box(part, (-1.5, -1, 0), (3, 1, 11 - n), down)
         part = p.part(f"mane{n}", (0, -3.5, -3), (0.65, 0, 0), f"neck{n}", ("nod", n, 0.8))
         p.box(part, (-1.5, -1, 0), (3, 2, 10 - n), feather)
-    p.part("head", tip, (0.62, 0, 0), end, ("look", 0, 1))
-    p.box("head", (-4, -4, -8), (8, 7, 10), coat)
-    p.box("head", (-4.1, -2.4, -6.5), (1, 2, 3), M("ff5a1e", "ffd060").front("ffe9a0", 1))
-    p.box("head", (3.1, -2.4, -6.5), (1, 2, 3), M("ff5a1e", "ffd060").front("ffe9a0", 1))
-    p.box("head", (-4.4, -3.6, -7.5), (2, 1, 6), gold)
-    p.box("head", (2.4, -3.6, -7.5), (2, 1, 6), gold)
-    p.box("head", (-2.5, -1.5, -16), (5, 3, 9), coat)
-    p.box("head", (-1.5, -2.3, -15), (3, 1, 9), gold)
-    p.box("head", (-1, -2.6, -16.6), (2, 3, 1), gold)
-    p.part("jaw", (0, 2, -6), (0.3, 0, 0), "head", ("nod", 1, 0.5))
-    p.box("jaw", (-2, 0, -9), (4, 1, 10), belly)
-    p.box("jaw", (-1, -0.6, -8), (2, 1, 7), ember)
+    # Wedge-shaped head: heavy brows, narrow glowing eyes, open jaws full of teeth.
+    dark, tooth, glow = M("5c1a14", "7a261a", "3a0e0a"), M("fff6e0", "ffffff", "e0d0b0"), M("ff3a10", "ffb030").front("ffe070", 1)
+    p.part("head", tip, (0.68, 0, 0), end, ("look", 0, 1))
+    p.box("head", (-4.5, -4, -7), (9, 7, 9), coat)
+    p.box("head", (-3.5, -2.5, -13), (7, 4, 7), coat)
+    p.box("head", (-2.5, -1.8, -19), (5, 3, 7), coat)
+    p.box("head", (-1.5, -3, -14), (3, 1, 9), gold)
+    p.box("head", (-2, 0.8, -18), (4, 1, 13), dark)
+    nose = p.part("nose", (0, -1.8, -17), (-0.5, 0, 0), "head")
+    p.box(nose, (-1, -4, -1), (2, 4, 2), gold.high("fff0b0", 1))
+    p.part("jaw", (0, 2.2, -5), (0.5, 0, 0), "head", ("nod", 1, 0.5))
+    p.box("jaw", (-3, 0, -7), (6, 2, 8), coat)
+    p.box("jaw", (-2, 0, -13), (4, 2, 7), coat)
+    p.box("jaw", (-1.5, -0.5, -12), (3, 1, 11), ember)
+    chin = p.part("chin", (0, 1.5, -11), (0.9, 0, 0), "jaw")
+    p.box(chin, (-0.5, 0, 0), (1, 5, 2), gold)
     for side, s in SIDES:
-        # Branching golden antlers, swept back.
-        a = p.part("antler_" + side, (s * 2.8, -3.5, -1), (-0.75, 0, s * 0.35), "head")
-        p.box(a, (-1, -11, -1), (2, 11, 2), gold)
-        for n, (y, tilt, length) in enumerate(((-6, 0.9, 6), (-10.5, 0.75, 8), (-10.5, -0.5, 7))):
-            b = p.part(f"tine_{side}{n}", (0, y, 0), (tilt, 0, s * 0.3), a)
-            p.box(b, (-0.5, -length, -0.5), (1, length, 1), gold.high("fff0b0", 2))
+        for x, z, long in ((2, -18.7, 4), (2.2, -15, 2), (3, -12.6, 3), (3, -9.5, 2)):
+            p.box("head", (s * x - 0.5, 1, z), (1, long, 1), tooth)
+        for z, long in ((-12.7, 3), (-9.5, 2), (-6.5, 2)):
+            p.box("jaw", (s * (1.4 if z < -8 else 2.3) - 0.5, -long + 0.5, z), (1, long, 1), tooth)
+        # The brow drops towards the snout and shades the eye below it.
+        socket = p.part("socket_" + side, (s * 4, -1.6, -6.5), (0.38, 0, 0), "head")
+        p.box(socket, (-1, -1, -2), (2, 2, 6), dark)
+        p.box(socket, (-1.3 if s < 0 else -0.7, -0.3, -2.4), (2, 1, 5), glow)
+        brow = p.part("brow_" + side, (s * 3.8, -3, -6.5), (0.42, -s * 0.12, -s * 0.15), "head")
+        p.box(brow, (-1.5, -1.2, -4), (3, 2, 9), gold)
+        spike = p.part("browspike_" + side, (0, -0.5, 4), (0.35, s * 0.2, 0), brow)
+        p.box(spike, (-1, -1, 0), (2, 2, 6), gold.back("fff0b0", 2))
+        # Two pairs of horns, swept back and curving up at the end.
+        for n, (x, y, pitch, yaw, first, second) in enumerate(((2.8, -3.5, 0.5, 0.25, 10, 10), (4, -1, 0.1, 0.5, 7, 7))):
+            h = p.part(f"horn_{side}{n}", (s * x, y, 0), (pitch, s * yaw, 0), "head")
+            p.box(h, (-1.5, -1.5, 0), (3, 3, first), gold)
+            t = p.part(f"horntip_{side}{n}", (0, 0, first - 1), (0.45, -s * 0.2, 0), h)
+            p.box(t, (-1, -1, 0), (2, 2, second), gold.back("fff0b0", 3))
         for n in range(3):
-            b = p.part(f"cheek_{side}{n}", (s * 3.6, -1 + n * 1.6, 0), (0.25 - n * 0.3, s * (0.65 - n * 0.12), 0), "head", ("twitch", n, 0.8))
-            p.box(b, (-0.5, -1, 0), (1, 2, 10 - n * 2), down)
+            b = p.part(f"cheek_{side}{n}", (s * 4, 0.5 + n * 1.4, -1), (0.1 - n * 0.3, s * (0.75 - n * 0.15), 0), "head", ("twitch", n, 0.6))
+            p.box(b, (-0.5, -1, 0), (1, 2, 9 - n * 2), feather)
 
     # The sun disc floats behind the shoulders.
     p.part("sun", (0, -27, 7), (-0.1, 0, 0), "body", ("spin", 0, 0.25))
@@ -152,121 +168,136 @@ def solareth():
     return p
 
 
-# ---- Noctyrr: heavy, armoured, violet lightning ----
+# ---- Noctyrr: upright, armoured, yellow lightning ----
 def noctyrr():
     p = Pal("noctyrr")
-    hide = M("26242c", "32303a", "1a181f").spots("302d38", 0.14, 2)
-    plate = M("3a3844", "52505e", "1c1a22").low("17151c", 1)
-    bolt, core = M("a44cff", "d9a4ff", "6a24c4").spots("f0dcff", 0.12), M("d48cff", "f6e6ff").spots("ffffff", 0.2)
-    spike = M("8a3cf0", "a860ff", "5a1cb0").spots("c88cff", 0.15)
-    crystal = spike.high("d9b0ff", 2, 2)
-    bone, claw = M("8d8896", "b4b0bc", "5a5662"), "c9b8e8"
-    skin = M("46207a", "5a2c98", "341660").stripes("7a3cc4", 2, 7).spots("6a34ac", 0.08, 2)
+    hide = M("23252b", "30333b", "17181d").spots("2c2f37", 0.14, 2)
+    plate = M("3d434f", "586070", "1d2027").low("14161b", 1)
+    bolt, core = M("ffc81e", "ffe67a", "d08a10").spots("fff3b8", 0.15), M("ffe45a", "fffbd8").spots("ffffff", 0.25)
+    bone, claw = M("b9b2a0", "dcd6c4", "7c7666"), "e6dfcc"
+    blade = M("333946", "4a5262", "1d2027").low("ffc81e", 3).low("fff0a0", 1)
 
-    p.part("body", (0, -14, 0), (-0.1, 0, 0), None, ("nod", 0, 0.3))
-    p.box("body", (-11, -10, -17), (22, 20, 19), hide)
-    p.box("body", (-8.5, -7.5, 1), (17, 16, 16), hide)
-    p.box("body", (-7, 9, -15), (14, 2, 15), plate)
-    # A glowing crack in the chest between two plates.
-    p.box("body", (-9.5, -7, -19), (8, 14, 3), plate)
-    p.box("body", (1.5, -7, -19), (8, 14, 3), plate)
-    p.box("body", (-1.5, -8, -18), (3, 16, 2), core)
-    for x, y, w in ((-8, -3, 5), (3, 1, 5), (-7, 4, 4)):
-        p.box("body", (x, y, -19.4), (w, 1, 1), bolt)
-    for n, (z, w, h) in enumerate(((-16, 16, 5), (-9, 18, 5), (-2, 15, 5), (5, 13, 4))):
-        q = p.part(f"plate{n}", (0, -9 + max(0, n - 1) * 1.2, z), (0.25, 0, 0), "body")
-        p.box(q, (-w / 2, -3, 0), (w, h, 9), plate)
-        for x, tilt, high in ((0, 0, 13 - n), (-4.5, -0.35, 8 - n), (4.5, 0.35, 8 - n)):
-            c = p.part(f"crystal{n}_{x}", (x, -2, 4), (-0.5, 0, tilt), q)
-            p.box(c, (-1.5, -high, -1.5), (3, high, 3), crystal)
+    # Hips and legs: thigh forward, shin back, ankle forward, like a raptor.
+    p.part("body", (0, -14, 0), (0, 0, 0), None, ("nod", 0, 0.2))
+    p.box("body", (-9, -7, -7), (18, 13, 15), hide)
+    p.box("body", (-4, -3, -8.5), (8, 11, 2), plate)
+    for side, s in SIDES:
+        name = "leg_" + side
+        p.part(name, (s * 9, 0, 0), (-0.6, -s * 0.22, -s * 0.1), "body", ("leg", 0 if s < 0 else PI, 0.4))
+        p.box(name, (-5.5, -5, -7), (11, 20, 13), hide)
+        p.box(name, (s * 1.5 - 5, -6, -8), (10, 13, 12), plate)
+        p.part(name + "_shin", (0, 13, -1), (1.1, 0, 0), name)
+        p.box(name + "_shin", (-4, -2, -4), (8, 16, 8), hide)
+        p.box(name + "_shin", (-4.5, -4, -6), (9, 8, 4), plate)
+        p.box(name + "_shin", (-0.5, 4, -4.4), (1, 8, 1), bolt)
+        p.part(name + "_ankle", (0, 12, 1), (-0.95, 0, 0), name + "_shin")
+        p.box(name + "_ankle", (-3, -1, -3), (6, 12, 6), hide)
+        p.part(name + "_foot", (0, 9, 0), (0.45, 0, s * 0.1), name + "_ankle")
+        p.box(name + "_foot", (-5.5, 0, -11), (11, 4, 15), plate)
+        for x in (-4, 0, 4):
+            p.box(name + "_foot", (x - 1, 1, -15), (2, 3, 5), M(claw))
+        p.box(name + "_foot", (-1, 1, 3), (2, 3, 4), M(claw))
 
-    neck = [((14, 14, -9), hide, -0.8, 0), ((12, 12, -10), hide, -0.15, 0), ((11, 11, -8), hide, 0.45, 0)]
-    end, tip = chain(p, "neck", (0, -4, -14), neck, "body", 0.2)
+    # Torso widening towards the shoulders, with a storm core in the chest.
+    p.part("torso", (0, -4, 0), (0.14, 0, 0), "body", ("nod", 1, 0.3))
+    p.box("torso", (-7.5, -15, -6), (15, 17, 12), hide)
     for n in range(3):
-        q = p.part(f"collar{n}", (0, -6 + n * 0.8, -5), (0.35, 0, 0), f"neck{n}")
-        p.box(q, (-5.5 + n * 0.5, -2, 0), (11 - n, 3, 8), plate)
-        c = p.part(f"neckcrystal{n}", (0, -1, 3), (-0.6, 0, 0), q)
-        p.box(c, (-1, -7, -1), (2, 7, 2), crystal)
-    p.part("head", tip, (0.68, 0, 0), end, ("look", 0, 1))
-    p.box("head", (-6.5, -6, -9), (13, 10, 11), hide)
-    p.box("head", (-7, -7, -10), (14, 3, 10), plate)
-    p.box("head", (-6.8, -3.8, -9.4), (3, 2, 4), core)
-    p.box("head", (3.8, -3.8, -9.4), (3, 2, 4), core)
-    p.box("head", (-4.5, -3, -18), (9, 5, 10), hide)
-    p.box("head", (-3.5, -4, -18.5), (7, 2, 9), plate)
-    p.box("head", (-1, -7.5, -17), (2, 4, 3), bone)
-    p.part("jaw", (0, 2.5, -5), (0.38, 0, 0), "head", ("nod", 1, 0.6))
-    p.box("jaw", (-5, 0, -12), (10, 3, 13), plate)
-    p.box("jaw", (-3, -0.5, -10), (6, 1, 9), core)
-    for x in (-4.2, -1.8, 0.8, 3.2):
-        p.box("head", (x, 2, -17.6), (1, 2, 1), M("e8e2f0"))
-        p.box("jaw", (x, -1.8, -11.6), (1, 2, 1), M("e8e2f0"))
-    for side, s in SIDES:
-        # Bull horns: out, then forward and up.
-        h = p.part("horn_" + side, (s * 6, -4, -3), (0, s * 0.2, -s * 0.3), "head")
-        p.box(h, (0 if s > 0 else -9, -2.5, -2.5), (9, 5, 5), bone)
-        p.box(h, (3 if s > 0 else -5, -3, -3), (2, 6, 6), plate)
-        t = p.part("hornmid_" + side, (s * 8, 0, 0), (0, s * 1.0, -s * 0.15), h)
-        p.box(t, (0 if s > 0 else -13, -2, -2), (13, 4, 4), bone)
-        u = p.part("horntip_" + side, (s * 12, 0, 0), (0, s * 0.3, -s * 0.8), t)
-        p.box(u, (0 if s > 0 else -11, -1.5, -1.5), (11, 3, 3), spike)
-        for n in range(2):
-            b = p.part(f"jawspike_{side}{n}", (s * 6, 1 + n * 2, -1), (0.1, s * 0.6, 0), "head")
-            p.box(b, (-1, -1, 0), (2, 2, 7 - n * 2), bone)
+        p.box("torso", (-5.5, -13 + n * 5, -7), (11, 4, 2), plate)
+    p.part("chest", (0, -13, 0), (0.12, 0, 0), "torso")
+    p.box("chest", (-13, -17, -8), (26, 19, 17), hide)
+    p.box("chest", (-12, -15, -10), (9, 14, 3), plate)
+    p.box("chest", (3, -15, -10), (9, 14, 3), plate)
+    p.box("chest", (-2.5, -13, -9.5), (5, 10, 2), core)
+    for x, y, w in ((-7, -11, 5), (2, -7, 6), (-9, -5, 6)):
+        p.box("chest", (x, y, -10.4), (w, 1, 1), bolt)
+    for n in range(3):
+        q = p.part(f"plate{n}", (0, -14 + n * 7, 7), (-0.5, 0, 0), "chest")
+        p.box(q, (-5 + n, -3, 0), (10 - 2 * n, 7, 6), plate)
+        p.box(q, (-1, -1, 5), (2, 3, 5 - n), bolt)
 
-    # Leathery wings: panels that get wider away from the wrist, with a finger between them.
+    # Heavy arms: small upper arm, huge gauntlet, three claws.
     for side, s in SIDES:
-        a = p.part("wing_" + side, (s * 8, -8, -7), (0.4, -s * 0.05, -s * 0.95), "body", ("flap", 0 if s > 0 else PI, 0.25))
-        p.box(a, (0 if s > 0 else -22, -3, -3), (22, 6, 6), hide)
-        p.box(a, (6 if s > 0 else -18, -4, -3.5), (12, 3, 7), plate)
-        f = p.part("fore_" + side, (s * 21, 0, 0), (0, s * 0.35, s * 0.35), a)
-        p.box(f, (0 if s > 0 else -20, -2, -2), (20, 4, 4), hide)
-        w = p.part("wrist_" + side, (s * 19, 0, 0), (0, 0, s * 0.15), f)
-        p.box(w, (-3, -3, -3), (6, 6, 6), plate)
-        c = p.part("thumb_" + side, (0, -1, -2), (0.7, 0, s * 0.2), w)
-        p.box(c, (-1, -10, -1), (2, 10, 2), crystal)
-        for part, length, long in ((a, 22, 22), (f, 19, 27)):
-            p.box(part, (1 if s > 0 else -1 - length, 0, 1), (length, 1, long), skin)
-        for n in range(4):
-            angle = 0.12 + n * 0.42
-            finger = p.part(f"finger_{side}{n}", (0, 0, 0), (0, s * angle, 0), w)
-            long = 34 + n * 3
-            p.box(finger, (-1, -0.8, 0), (2, 2, long), hide)
-            p.box(finger, (-0.5, -0.5, long), (1, 1, 5), spike)
-            if n < 3:
-                web = p.part(f"web_{side}{n}", (0, 0.1 + n * 0.12, 0), (0, s * (angle + 0.21), 0), w)
-                for i, (z, wide) in enumerate(((2, 5), (10, 9), (18, 13), (26, 16))):
-                    p.box(web, (-wide / 2, i * 0.04, z), (wide, 1, 9 - (i == 3) * 2), skin)
+        a = p.part("arm_" + side, (s * 14, -12, 0), (0.25, 0, -s * 0.5), "chest", ("arm", 0 if s > 0 else PI, 0.4))
+        p.box(a, (-4, -3, -4), (8, 17, 8), hide)
+        p.box(a, (s * 1 - 6, -6, -7), (12, 9, 14), plate)
+        for n, (z, long) in enumerate(((-4, 6), (0, 9), (4, 6))):
+            q = p.part(f"shoulder_{side}{n}", (s * 3, -5, z), (0, 0, s * 0.45), a)
+            p.box(q, (-1.5, -long, -1.5), (3, long, 3), bone)
+        f = p.part("gauntlet_" + side, (0, 13, 0), (-1.25, 0, s * 0.35), a)
+        p.box(f, (-5.5, -2, -5.5), (11, 16, 11), plate)
+        p.box(f, (-4, 13, -4), (8, 5, 8), hide)
+        p.box(f, (s * 5.2 - 0.5, 1, -1), (1, 10, 2), bolt)
+        for n, (x, z) in enumerate(((-3, -3.3), (0, -3.7), (3, -3.3), (0, 3.3))):
+            q = p.part(f"claw_{side}{n}", (x, 17, z), (0.3 if n < 3 else -0.4, 0, 0), f)
+            p.box(q, (-1, 0, -1), (2, 7, 2), M(claw))
+        q = p.part("elbow_" + side, (0, -1, 4), (0.7, 0, 0), f)
+        p.box(q, (-1.5, -9, -1.5), (3, 9, 3), bone)
 
+    # Short bull neck, long horned head with a crest.
+    end, tip = chain(p, "neck", (0, -15, -3), [((13, 13, -8), hide, -0.95, 0), ((11, 11, -8), hide, 0.05, 0)], "chest", 0.15)
+    for n in range(2):
+        q = p.part(f"collar{n}", (0, -6 + n, -4), (0.45, 0, 0), f"neck{n}")
+        p.box(q, (-5 + n, -1, 0), (10 - 2 * n, 3, 8), plate)
+    p.part("head", tip, (0.72, 0, 0), end, ("look", 0, 1))
+    p.box("head", (-6, -6, -8), (12, 10, 10), hide)
+    p.box("head", (-6.5, -7, -9), (13, 3, 10), plate)
+    for s in (-1, 1):
+        p.box("head", (s * 4.7 - 1.5, -3.8, -8.5), (3, 2, 4), core)
+    p.box("head", (-4, -3, -17), (8, 5, 10), hide)
+    p.box("head", (-3, -4, -17.5), (6, 2, 10), plate)
+    p.box("head", (-2, -7, -16), (4, 3, 2), bone)
+    p.part("jaw", (0, 2.5, -5), (0.32, 0, 0), "head", ("nod", 1, 0.6))
+    p.box("jaw", (-4.5, 0, -11), (9, 3, 12), plate)
+    p.box("jaw", (-2.5, -0.5, -9), (5, 1, 8), bolt)
+    for x in (-3.8, 2.8):
+        p.box("head", (x, 2, -16.6), (1, 3, 1), M(claw))
+        p.box("jaw", (x + (1.4 if x < 0 else -1.4), -2, -10.6), (1, 2, 1), M(claw))
     for side, s in SIDES:
-        turn = 0 if s < 0 else PI
-        leg(p, "foreleg_" + side, s, 10, 3, -10, (9, 17, 10), (8, 13, 8), (10, 4, 11), hide, plate, claw, turn)
-        leg(p, "hindleg_" + side, s, 8.5, 3, 11, (9, 17, 12), (7, 13, 7), (9, 4, 11), hide, plate, claw, PI - turn)
-        for name in ("foreleg_", "hindleg_"):
-            p.box(name + side, (s * 2 - 3.5, -4, -6), (7, 9, 11), plate)
-            p.box(name + side + "_shin", (-3, 1, -5), (6, 8, 2), plate)
-            p.box(name + side + "_shin", (-0.5, 2, -5.4), (1, 6, 1), bolt)
+        h = p.part("horn_" + side, (s * 5.5, -4, -2), (0, s * 0.1, -s * 0.2), "head")
+        p.box(h, (0 if s > 0 else -8, -2.5, -2.5), (8, 5, 5), bone)
+        t = p.part("hornmid_" + side, (s * 7, 0, 0), (0, s * 0.75, -s * 0.5), h)
+        p.box(t, (0 if s > 0 else -11, -2, -2), (11, 4, 4), bone)
+        u = p.part("horntip_" + side, (s * 10, 0, 0), (0, s * 0.2, -s * 0.7), t)
+        p.box(u, (0 if s > 0 else -9, -1, -1), (9, 2, 2), bolt)
 
-    tail = [((14, 13, 9), hide, 0.0, -0.05), ((12, 11, 9), hide, 0.1, -0.12), ((10, 9, 9), hide, 0.12, -0.14), ((8, 7, 9), hide, 0.08, -0.14), ((6, 6, 8), hide, -0.05, -0.12)]
-    end, tip = chain(p, "tail", (0, -1, 15), tail, "body", 0.45)
+    # Wings of hanging blades, each broken sideways like a bolt of lightning.
+    for side, s in SIDES:
+        a = p.part("wing_" + side, (s * 7, -12, 9), (0, -s * 0.45, -s * 0.85), "chest", ("flap", 0 if s > 0 else PI, 0.2))
+        p.box(a, (0 if s > 0 else -26, -2.5, -2.5), (26, 5, 5), hide)
+        p.box(a, (5 if s > 0 else -19, -3.5, -3), (14, 4, 6), plate)
+        f = p.part("fore_" + side, (s * 25, 0, 0), (0, -s * 0.1, s * 0.5), a)
+        p.box(f, (0 if s > 0 else -30, -2, -2), (30, 4, 4), hide)
+        p.box(f, (28 if s > 0 else -36, -1, -1), (8, 2, 2), bolt)
+        p.box(f, (-3, -4, -3), (6, 8, 6), plate)
+        for n, (part, at, long, tilt) in enumerate(((a, 9, 20, 0.75), (a, 18, 26, 0.6), (f, 3, 32, 0.35), (f, 11, 34, 0.15), (f, 19, 32, -0.1), (f, 27, 27, -0.4))):
+            q = p.part(f"blade_{side}{n}", (s * at, 1, 0.3 * n - 0.7), (0.06, 0, s * tilt), part, ("twitch", n, 0.5))
+            half = long // 2
+            p.box(q, (-3.5, 0, 0), (7, half, 1), M("333946", "4a5262", "1d2027"))
+            p.box(q, (-3.5 + s * 3, half - 4, 0.15), (6, half, 1), blade)
+            p.box(q, (-2.5 + s * 5.5, 2 * half - 7, 0.3), (3, 8, 1), bolt)
+
+    # Tail: down to the ground and up again, ending in a two-pronged lightning rod.
+    tail = [((13, 12, 10), hide, -0.55, 0.05), ((11, 10, 11), hide, 0.0, 0.12), ((9, 8, 11), hide, 0.25, 0.14), ((7, 7, 11), hide, 0.3, 0.14), ((5, 5, 10), hide, 0.3, 0.12)]
+    end, tip = chain(p, "tail", (0, 0, 6), tail, "body", 0.4)
     for n in range(4):
-        q = p.part(f"tailplate{n}", (0, -5.5 + n, 1), (0.25, 0, 0), f"tail{n}")
-        p.box(q, (-5 + n * 0.7, -2, 0), (10 - n, 3, 8), plate)
-        c = p.part(f"tailcrystal{n}", (0, -1, 4), (-0.7, 0, 0), q)
-        p.box(c, (-1, -8 + n, -1), (2, 8 - n, 2), crystal)
-    # A crystal mace.
-    mace = p.part("mace", (0, 0, tip[2] + 3), (0, 0, 0), end)
-    p.box(mace, (-4.5, -4.5, -3), (9, 9, 10), plate)
-    for n, (rx, ry, long) in enumerate(((0, 0, 14), (0.75, 0, 11), (-0.75, 0, 11), (0, 0.85, 12), (0, -0.85, 12))):
-        c = p.part(f"spike{n}", (0, 0, 3), (rx, ry, 0), mace)
-        p.box(c, (-1.5, -1.5, 0), (3, 3, long), spike.back("d9b0ff", 3))
+        q = p.part(f"tailplate{n}", (0, -5.5 + n, 1), (0.3, 0, 0), f"tail{n}")
+        p.box(q, (-4.5 + n * 0.5, -2, 0), (9 - n, 3, 9), plate)
+        p.box(q, (-0.5, -4, 5), (1, 3, 4), bolt)
+    rod = p.part("rod", tip, (0, 0, 0), end)
+    p.box(rod, (-4, -3, -2), (8, 6, 6), plate)
+    p.box(rod, (-1.5, -1.5, 3), (3, 3, 5), core)
+    for s in (-1, 1):
+        q = p.part(f"prong{s}", (s * 3, 0, 2), (0, s * 0.6, 0), rod)
+        p.box(q, (-1.5, -1.5, 0), (3, 3, 10), plate)
+        t = p.part(f"prongtip{s}", (0, 0, 9), (0, -s * 0.9, 0), q)
+        p.box(t, (-1, -1, 0), (2, 2, 11), bolt)
     stand(p)
     p.paint()
     return p
 
 
 def picture(path):
-    dragons = ((solareth(), "Solareth", (74, 32, 30)), (noctyrr(), "Noctyrr", (34, 30, 62)))
+    dragons = ((solareth(), "Solareth", (74, 32, 30)), (noctyrr(), "Noctyrr", (38, 54, 74)))
     img = Image.new("RGB", (1800, 2000))
     draw = ImageDraw.Draw(img)
     for row, (dragon, name, color) in enumerate(dragons):
