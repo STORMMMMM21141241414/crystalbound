@@ -63,9 +63,6 @@ public class PalEntity extends PathfinderMob implements Enemy {
 	/** How far they notice a player on their own. */
 	private static final double SIGHT = 14;
 
-	/** The attack values stem from fights between companions; players have less health. */
-	private static final double DAMAGE = 0.6;
-
 	/** An Alpha is a small boss. */
 	private static final double ALPHA_HEALTH = 2;
 
@@ -198,7 +195,7 @@ public class PalEntity extends PathfinderMob implements Enemy {
 		PalSpecies species = species();
 		double scale = Leveling.companionScale(level);
 		getAttribute(Attributes.MAX_HEALTH).setBaseValue(species.health() * scale * (species.alpha() ? ALPHA_HEALTH : 1));
-		getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(species.attack() * DAMAGE * scale);
+		getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(species.attack() * scale);
 		getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(species.speed());
 		setHealth(getMaxHealth() * share);
 	}
