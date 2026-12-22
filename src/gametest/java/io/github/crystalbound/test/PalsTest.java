@@ -44,6 +44,7 @@ public class PalsTest implements FabricClientGameTest {
 			});
 			gallery(context, game);
 			abilities(context, game);
+			manners(context, game);
 			swimming(context, game);
 		}
 	}
@@ -90,6 +91,120 @@ public class PalsTest implements FabricClientGameTest {
 			});
 			context.waitTick();
 		}
+	}
+
+	/** Whom companions and wild creatures attack, and when they stop. */
+	private static void manners(ClientGameTestContext context, TestSingleplayerContext game) {
+		game.getServer().runCommand("gamemode survival @a");
+		game.getServer().runCommand("difficulty normal");
+		// A wild one that was hit fights back until it gets bait.
+		PalEntity[] pal = new PalEntity[1];
+		LivingEntity[] other = new LivingEntity[1];
+		game.getServer().runOnServer(s -> {
+			ServerPlayer player = player(s);
+			pal[0] = strong(player, 5);
+		});
+		context.waitTicks(5);
+		game.getServer().runOnServer(s -> {
+			ServerPlayer player = player(s);
+			pal[0].hurtServer(player.level(), player.damageSources().playerAttack(player), 1);
+		});
+		context.waitTicks(15);
+		game.getServer().runOnServer(s -> {
+			ServerPlayer player = player(s);
+			check(pal[0].getTarget() == player, "a wild creature fights back");
+			player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(io.github.crystalbound.ModItems.BAIT));
+			pal[0].mobInteract(player, net.minecraft.world.InteractionHand.MAIN_HAND);
+		});
+		context.waitTicks(15);
+		game.getServer().runOnServer(s -> {
+			check(pal[0].getTarget() == null, "bait ends the fight");
+			pal[0].hurtServer(player(s).level(), player(s).damageSources().playerAttack(player(s)), 1);
+		});
+		context.waitTicks(15);
+		game.getServer().runOnServer(s -> {
+			check(pal[0].getTarget() == player(s), "until it is hit again");
+			pal[0].setHealth(pal[0].getMaxHealth() * 0.05F);
+		});
+		context.waitTicks(10);
+		game.getServer().runOnServer(s -> {
+			check(pal[0].getTarget() == null, "a fleeing creature does not fight");
+			pal[0].discard();
+
+			// A companion helps, and stops when it has to sit.
+			player(s).setHealth(20);
+			pal[0] = strong(player(s), 3);
+			pal[0].tame(player(s));
+			other[0] = EntityType.HUSK.spawn(player(s).level(), player(s).blockPosition().offset(0, 0, 6), EntitySpawnReason.COMMAND);
+			strengthen(other[0]);
+			player(s).setLastHurtMob(other[0]);
+		});
+		context.waitTicks(40);
+		game.getServer().runOnServer(s -> {
+			check(pal[0].getTarget() == other[0] && other[0].getHealth() < 1000, "a companion attacks what its owner attacks");
+			check(other[0].getLastHurtByPlayer() == player(s), "its hits count as the owner's");
+			pal[0].setOrderedToSit(true);
+		});
+		context.waitTicks(10);
+		float[] health = new float[1];
+		game.getServer().runOnServer(s -> {
+			check(pal[0].getTarget() == null, "a companion that has to sit does not fight");
+			health[0] = other[0].getHealth();
+		});
+		context.waitTicks(60);
+		game.getServer().runOnServer(s -> {
+			check(other[0].getHealth() >= health[0], "and does not hurt anybody");
+			pal[0].setOrderedToSit(false);
+			other[0].discard();
+			player(s).setHealth(20);
+			ServerLevel level = player(s).level();
+			// Not everything the owner hits is an enemy.
+			for (EntityType<? extends LivingEntity> type : List.of(EntityType.HORSE, EntityType.WOLF, EntityType.ARMOR_STAND)) {
+				LivingEntity friend = type.create(level, EntitySpawnReason.COMMAND);
+				if (friend instanceof net.minecraft.world.entity.animal.equine.AbstractHorse horse) {
+					horse.setTamed(true);
+				}
+				if (friend instanceof net.minecraft.world.entity.TamableAnimal wolf) {
+					wolf.setTame(true, false);
+				}
+				check(!pal[0].wantsToAttack(friend, player(s)), "a companion spares " + type.toShortString());
+			}
+			var second = net.fabricmc.fabric.api.entity.FakePlayer.get(level);
+			PalEntity theirs = strong(player(s), 8);
+			theirs.tame(second);
+			level.getGameRules().set(net.minecraft.world.level.gamerules.GameRules.PVP, false, s);
+			check(!pal[0].canAttack(second) && !pal[0].canAttack(theirs), "without PvP other players and their companions are safe");
+			check(!theirs.hurtServer(level, player(s).damageSources().playerAttack(player(s)), 1), "also from the players themselves");
+			level.getGameRules().set(net.minecraft.world.level.gamerules.GameRules.PVP, true, s);
+			check(pal[0].canAttack(second), "with PvP they are not");
+			check(!pal[0].canAttack(player(s)), "the owner is always safe");
+			theirs.discard();
+			// What was hit long ago is over.
+			other[0] = EntityType.COW.spawn(level, player(s).blockPosition().offset(0, 0, 6), EntitySpawnReason.COMMAND);
+			strengthen(other[0]);
+			pal[0].setOrderedToSit(true);
+			player(s).setLastHurtMob(other[0]);
+		});
+		context.waitTicks(120);
+		game.getServer().runOnServer(s -> pal[0].setOrderedToSit(false));
+		context.waitTicks(20);
+		game.getServer().runOnServer(s -> {
+			check(pal[0].getTarget() == null, "old victims are left alone");
+			pal[0].discard();
+			other[0].discard();
+		});
+		game.getServer().runCommand("gamemode creative @a");
+	}
+
+	private static PalEntity strong(ServerPlayer player, int distance) {
+		PalEntity pal = ModEntities.MOSSBUCK.spawn(player.level(), player.blockPosition().offset(0, 0, distance), EntitySpawnReason.COMMAND);
+		strengthen(pal);
+		return pal;
+	}
+
+	private static void strengthen(LivingEntity entity) {
+		entity.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(1000);
+		entity.setHealth(1000);
 	}
 
 	private static void swimming(ClientGameTestContext context, TestSingleplayerContext game) {

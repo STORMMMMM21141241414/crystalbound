@@ -76,4 +76,16 @@ class AttackChoiceTest {
 			assertFalse(AttackChoice.reachesBehind(kind, 12, null));
 		}
 	}
+
+	@Test
+	void thereIsAnAttackForEveryDistance() {
+		for (DragonKind kind : DragonKind.values()) {
+			for (DragonMove last : DragonMove.values()) {
+				for (double distance = 0; distance < 300; distance += 0.5) {
+					assertNotNull(AttackChoice.choose(kind, distance, false, last, 0.5));
+					assertNotNull(AttackChoice.choose(kind, distance, true, last, 0.5));
+				}
+			}
+		}
+	}
 }

@@ -29,7 +29,9 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.NeutralMob;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.world.entity.TamableAnimal;
@@ -52,6 +54,8 @@ import net.minecraft.world.entity.ai.goal.target.OwnerHurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.OwnerHurtTargetGoal;
 import net.minecraft.world.entity.ai.navigation.AmphibiousPathNavigation;
 import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.animal.equine.AbstractHorse;
+import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -71,6 +75,9 @@ public class PalEntity extends TamableAnimal {
 	private static final byte ATTACK_EVENT = 4;
 	public static final int ATTACK_ANIMATION_TICKS = 10;
 	private static final int BAIT_TICKS = 600;
+	/** Bait ends a fight until somebody hits it again. */
+	private boolean calmed;
+	private int abilityPause;
 	public static final double BAIT_BONUS = 0.10;
 	/** Wild companions run once their health falls below this share. */
 	private static final float FLEE_SHARE = 0.3F;
@@ -175,7 +182,7 @@ public class PalEntity extends TamableAnimal {
 		goalSelector.addGoal(2, new PanicGoal(this, 1.4) {
 			@Override
 			protected boolean shouldPanic() {
-				return !isTame() && getHealth() < getMaxHealth() * FLEE_SHARE && getLastHurtByMob() != null;
+				return flees();
 			}
 		});
 		goalSelector.addGoal(3, new MeleeAttackGoal(this, 1.2, true));
@@ -185,7 +192,13 @@ public class PalEntity extends TamableAnimal {
 		goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 8));
 		goalSelector.addGoal(8, new RandomLookAroundGoal(this));
 		targetSelector.addGoal(1, new OwnerHurtByTargetGoal(this));
-		targetSelector.addGoal(2, new OwnerHurtTargetGoal(this));
+		targetSelector.addGoal(2, new OwnerHurtTargetGoal(this) {
+			@Override
+			public boolean canUse() {
+				// What the owner hit long ago is over, also for a companion that was called just now.
+				return getOwner() != null && getOwner().tickCount - getOwner().getLastHurtMobTimestamp() < 100 && super.canUse();
+			}
+		});
 		targetSelector.addGoal(3, new HurtByTargetGoal(this));
 	}
 
@@ -283,6 +296,10 @@ public class PalEntity extends TamableAnimal {
 		if (target instanceof PalEntity other) {
 			damage *= element().multiplierAgainst(other.element());
 		}
+		if (isTame() && getOwner() instanceof Player owner) {
+			// For the victim it counts as the owner's hit, so that it drops everything.
+			target.setLastHurtByPlayer(owner, 100);
+		}
 		return target.hurtServer(level, damageSources().mobAttack(this), (float) damage);
 	}
 
@@ -302,19 +319,45 @@ public class PalEntity extends TamableAnimal {
 
 	public List<LivingEntity> enemiesAround(Vec3 center, double radius) {
 		return level().getEntitiesOfClass(LivingEntity.class, AABB.ofSize(center, radius * 2, radius * 2, radius * 2),
-				e -> e != this && e.isAlive() && (e == getTarget() || isTame() && e instanceof Enemy));
+				e -> e != this && e.isAlive() && (e == getTarget() || isTame() && hostile(e) && hasLineOfSight(e)));
+	}
+
+	/** Endermen and the like only while they are angry. */
+	private static boolean hostile(LivingEntity e) {
+		return e instanceof Enemy && !(e instanceof NeutralMob && e instanceof Mob mob && mob.getTarget() == null);
+	}
+
+	private boolean flees() {
+		return !isTame() && getHealth() < getMaxHealth() * FLEE_SHARE && getLastHurtByMob() != null;
+	}
+
+	/** The game asks this all the time, so a fight also ends here. */
+	@Override
+	public boolean canAttack(LivingEntity target) {
+		return !(isTame() ? isOrderedToSit() || !mayHarm(target) : calmed || flees()) && super.canAttack(target);
+	}
+
+	/** Other players and their companions only where players may fight each other. */
+	private boolean mayHarm(LivingEntity target) {
+		LivingEntity other = target instanceof PalEntity pal && pal.isTame() ? pal.getOwner() : target;
+		if (other == null) {
+			return false;
+		}
+		return !(other instanceof Player player) || other != getOwner() && getOwner() instanceof Player owner && owner.canHarmPlayer(player);
 	}
 
 	@Override
 	public boolean wantsToAttack(LivingEntity target, LivingEntity owner) {
-		return !(target instanceof TamableAnimal other && other.isOwnedBy(owner));
+		return !(target instanceof ArmorStand) && !(target instanceof AbstractHorse horse && horse.isTamed())
+				&& (target instanceof PalEntity || !(target instanceof TamableAnimal pet && pet.isTame())) && canAttack(target);
 	}
 
 	@Override
 	public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
-		if (isTame() && source.getEntity() != null && source.getEntity() == getOwner()) {
+		if (isTame() && source.getEntity() instanceof Player player && !mayHarm(player)) {
 			return false;
 		}
+		calmed = false;
 		return super.hurtServer(level, source, damage);
 	}
 
@@ -323,16 +366,24 @@ public class PalEntity extends TamableAnimal {
 		super.customServerAiStep(level);
 		if (baitedTicks > 0) {
 			baitedTicks--;
+		} else {
+			calmed = false;
+		}
+		if (abilityPause > 0) {
+			abilityPause--;
 		}
 		List<String> abilities = species().abilities();
 		LivingEntity target = getTarget();
 		for (int i = 0; i < Math.min(cooldowns.length, abilities.size()); i++) {
 			if (cooldowns[i] > 0) {
 				cooldowns[i]--;
-			} else if (target != null && target.isAlive() && !isOrderedToSit() && hasLineOfSight(target)) {
+			} else if (abilityPause == 0 && target != null && target.isAlive() && canAttack(target) && hasLineOfSight(target)) {
 				PalAbility ability = PalAbility.parse(abilities.get(i));
-				double distance = distanceTo(target);
-				if (distance >= ability.minRange && distance <= ability.maxRange) {
+				// The nearest point counts, otherwise nobody would reach a flying dragon.
+				double reach = Math.sqrt(target.getBoundingBox().distanceToSqr(position()));
+				if (distanceTo(target) >= ability.minRange && reach <= ability.maxRange) {
+					// A second hit right after the first would do nothing.
+					abilityPause = 12;
 					cooldowns[i] = ability.cooldown;
 					level.broadcastEntityEvent(this, ATTACK_EVENT);
 					ability.use(this, level, target);
@@ -380,6 +431,7 @@ public class PalEntity extends TamableAnimal {
 				heal(getMaxHealth() * 0.25F);
 			} else {
 				baitedTicks = BAIT_TICKS;
+				calmed = true;
 				setTarget(null);
 				setLastHurtByMob(null);
 			}

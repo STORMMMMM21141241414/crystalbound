@@ -88,6 +88,7 @@ public class BossTest implements FabricClientGameTest {
 				() -> death(DragonKind.NOCTYRR),
 				() -> targeting(DragonKind.SOLARETH),
 				() -> targeting(DragonKind.NOCTYRR),
+				this::rules,
 				() -> altar(RareBiome.ELDER_GROVE, DragonKind.SOLARETH, ModItems.SUN_SIGIL),
 				() -> altar(RareBiome.STORM_REEF, DragonKind.NOCTYRR, ModItems.STORM_SIGIL));
 		String[] part = System.getenv().getOrDefault("BOSS", "0/1").split("/");
@@ -450,6 +451,74 @@ public class BossTest implements FabricClientGameTest {
 			});
 		}
 		return 1024 - game.getServer().computeOnServer(s -> player(s).getHealth());
+	}
+
+	// ---- Several players, death in the air, late guests ----
+	private void rules() {
+		summon(DragonKind.SOLARETH, new Vec3(0, 0, 18));
+		context.waitTicks(110);
+		server(s -> {
+			FakePlayer friend = FakePlayer.get(player(s).level());
+			dragon.fight().order(DragonMove.IDLE);
+			check(hurtBy(player(s), 10) > 0, "a first hit counts");
+			check(hurtBy(friend, 10) > 0, "the hit of a friend right after it counts too");
+			check(hurtBy(player(s), 10) == 0, "nobody can hit twice at once");
+			check(hurtBy(friend, 10) == 0, "a friend cannot either");
+			dragon.fight().order(DragonMove.PILLARS);
+		});
+		// Far away and back in the middle of the attack.
+		server(s -> ((ServerLevel) dragon.level()).setChunkForced(middle.getX() >> 4, middle.getZ() >> 4, true));
+		context.waitTicks(45);
+		server(s -> stand(player(s), new Vec3(0, 0, 600)));
+		context.waitTicks(25);
+		check(context.computeOnClient(mc -> dragons(mc).isEmpty()), "the dragon is out of sight");
+		server(s -> stand(player(s), new Vec3(0, 0, 40)));
+		for (int t = 0; t < 40 && context.computeOnClient(mc -> dragons(mc).isEmpty()); t++) {
+			context.waitTick();
+		}
+		context.waitTicks(3);
+		float real = game.getServer().computeOnServer(s -> dragon.moveTime(0));
+		DragonMove move = game.getServer().computeOnServer(s -> dragon.move());
+		float seen = context.computeOnClient(mc -> dragons(mc).getFirst().move() == move ? dragons(mc).getFirst().moveTime(0) : -99);
+		check(move == DragonMove.PILLARS && Math.abs(real - seen) < 8, "a late guest sees the move as far as it is: " + seen + " of " + real);
+		int effects = context.computeOnClient(mc -> {
+			int late = 0;
+			for (Entity e : mc.level.entitiesForRendering()) {
+				late += e instanceof BossEffect && e.tickCount > 12 ? 1 : 0;
+			}
+			return late;
+		});
+		check(effects > 0, "a late guest sees the pillars as far as they are: " + effects);
+		server(s -> ((ServerLevel) dragon.level()).setChunkForced(middle.getX() >> 4, middle.getZ() >> 4, false));
+		clear();
+
+		summon(DragonKind.SOLARETH, new Vec3(0, 0, 18));
+		context.waitTicks(110);
+		server(s -> dragon.fight().order(DragonMove.NOVA));
+		context.waitTicks(40);
+		double high = game.getServer().computeOnServer(s -> dragon.getY() - middle.getY());
+		check(high > 5, "it flies: " + high);
+		server(s -> hit(s, 100_000));
+		context.waitTicks(60);
+		double low = game.getServer().computeOnServer(s -> dragon.getY() - middle.getY());
+		check(low < 1, "a dragon killed in the air falls down: " + low);
+		clear();
+	}
+
+	private static List<DragonBoss> dragons(net.minecraft.client.Minecraft mc) {
+		List<DragonBoss> found = new ArrayList<>();
+		for (Entity e : mc.level.entitiesForRendering()) {
+			if (e instanceof DragonBoss boss) {
+				found.add(boss);
+			}
+		}
+		return found;
+	}
+
+	private float hurtBy(ServerPlayer player, float damage) {
+		float before = dragon.getHealth();
+		dragon.hurtServer(player.level(), dragon.damageSources().playerAttack(player), damage);
+		return before - dragon.getHealth();
 	}
 
 	// ---- Course of a fight ----

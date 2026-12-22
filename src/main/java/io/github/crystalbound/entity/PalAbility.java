@@ -181,7 +181,10 @@ public enum PalAbility {
 		public void use(PalEntity pal, ServerLevel level, LivingEntity target) {
 			level.sendParticles(ParticleTypes.PORTAL, pal.getX(), pal.getY(0.5), pal.getZ(), 30, 0.4, 0.4, 0.4, 0.3);
 			Vec3 behind = target.position().subtract(Vec3.directionFromRotation(0, target.getYRot()).scale(1.5));
-			pal.randomTeleport(behind.x, behind.y, behind.z, false);
+			// Not over an edge.
+			if (!level.noCollision(pal, pal.getBoundingBox().move(behind.subtract(pal.position())).expandTowards(0, -3, 0))) {
+				pal.randomTeleport(behind.x, behind.y, behind.z, false);
+			}
 			level.sendParticles(ParticleTypes.PORTAL, pal.getX(), pal.getY(0.5), pal.getZ(), 30, 0.4, 0.4, 0.4, 0.3);
 			pal.strike(level, target, 1.3);
 		}

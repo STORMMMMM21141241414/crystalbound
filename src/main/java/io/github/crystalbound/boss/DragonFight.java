@@ -13,6 +13,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LightningBolt;
@@ -58,7 +59,10 @@ public final class DragonFight {
 	/** Where the pillars of light stand, for every player on whose way they are. */
 	private final Map<Integer, List<Vec3>> stars = new java.util.LinkedHashMap<>();
 	private double altitude;
+	/** How far the body reaches ahead of where it stands when it rushes. */
+	private static final float BODY = 6.5F;
 	private LivingEntity target;
+	private boolean chooseAgain;
 	private DragonMove last = DragonMove.IDLE;
 	/** What a take-off is for. */
 	private boolean toNova;
@@ -113,7 +117,7 @@ public final class DragonFight {
 	}
 
 	private boolean near(LivingEntity entity) {
-		return home != null && Math.hypot(entity.getX() - home.x, entity.getZ() - home.z) < FIGHT_RADIUS && Math.abs(entity.getY() - home.y) < 60;
+		return home != null && entity.level() == boss.level() && Math.hypot(entity.getX() - home.x, entity.getZ() - home.z) < FIGHT_RADIUS && Math.abs(entity.getY() - home.y) < 60;
 	}
 
 	/** For tests and /crystalbound dragon: plays one move with everything that belongs to it and then waits for the next order. */
@@ -188,7 +192,7 @@ public final class DragonFight {
 		here.stream().filter(boss::canHit).forEach(p -> participants.add(p.getUUID()));
 		players = (int) Math.max(1, here.stream().filter(boss::canHit).count());
 		alone = here.isEmpty() ? alone + 1 : 0;
-		if (alone == RESET_TICKS) {
+		if (alone == RESET_TICKS || arena && level.getDifficulty() == Difficulty.PEACEFUL) {
 			if (arena) {
 				leave(level);
 				return false;
@@ -206,7 +210,8 @@ public final class DragonFight {
 	}
 
 	private void findTarget(ServerLevel level) {
-		if (target == null || !target.isAlive() || !near(target) || !boss.canHit(target)) {
+		if (target == null || !target.isAlive() || !near(target) || !boss.canHit(target) || chooseAgain) {
+			chooseAgain = false;
 			List<ServerPlayer> victims = level.getPlayers(p -> boss.canHit(p) && near(p));
 			if (!victims.isEmpty()) {
 				target = victims.get(random().nextInt(victims.size()));
@@ -228,7 +233,11 @@ public final class DragonFight {
 		if (outside) {
 			step(home.subtract(boss.position()), 0.35);
 		} else if (distance > wanted) {
-			step(target.position().subtract(boss.position()), boss.enraged() ? 0.34 : 0.24);
+			Vec3 before = boss.position();
+			step(target.position().subtract(before), boss.enraged() ? 0.34 : 0.24);
+			if (flat(boss.position().subtract(home)) > WALK_RADIUS) {
+				boss.setPos(before);
+			}
 		}
 		if (pause > 0) {
 			pause--;
@@ -311,7 +320,14 @@ public final class DragonFight {
 					rest();
 				}
 			}
-			case BITE -> again(DragonMove.BITE);
+			case BITE -> {
+				// Only if the player is still in front of it.
+				if (target != null && flat(target.position().subtract(boss.position())) < 13 && Math.abs(Mth.wrapDegrees(yawTo(target.position()) - boss.getYRot())) < 30) {
+					again(DragonMove.BITE);
+				} else {
+					rest();
+				}
+			}
 			default -> rest();
 		}
 	}
@@ -328,7 +344,7 @@ public final class DragonFight {
 
 	private void rest() {
 		// Between two attacks it may choose somebody else, but never during one.
-		target = null;
+		chooseAgain = true;
 		pause = AttackChoice.pause(boss.enraged(), random().nextDouble());
 		start(DragonMove.IDLE);
 	}
@@ -384,11 +400,13 @@ public final class DragonFight {
 
 	// ---- Solareth ----
 	private void bite(int age) {
-		if (age < 9) {
+		// The mark stays where it is, so from then on the body does too.
+		if (age <= 3) {
 			face(9);
 		}
 		if (age == 3) {
-			BossEffect.blow(boss, waveGround(ahead(8.5, 0)), 3.4F, 12, 30);
+			double distance = target == null ? 8.5 : Math.clamp(flat(target.position().subtract(boss.position())), 4, 9.5);
+			BossEffect.blow(boss, waveGround(ahead(distance, 0)), 3.4F, 12, 30);
 		}
 		if (age >= 11 && age < 15) {
 			step(forward(boss.getYRot()), 0.5);
@@ -544,7 +562,7 @@ public final class DragonFight {
 			double length = Math.max(12, exit(from, direction, WALK_RADIUS));
 			to = from.add(direction.scale(length));
 			flight = (int) Math.ceil(length / DIVE_SPEED);
-			BossEffect.line(boss, ground(from), yaw(direction), (float) length, 7, warning, 0);
+			BossEffect.line(boss, ground(from), yaw(direction), (float) length + BODY, 8.6F, warning, 0);
 		} else {
 			turn(yaw(to.subtract(from)), 16);
 			if (circling >= 44 + warning) {
@@ -597,8 +615,9 @@ public final class DragonFight {
 	// ---- Noctyrr ----
 	private void claws(int age) {
 		double side = boss.mirrored() ? -2 : 2;
-		if (age < 11 || age > 17 && age < 25 || age > 31 && age < 42) {
-			face(7);
+		// Turns and steps between the blows, but not between a mark and its blow.
+		if (age <= 4 || age > 15 && age <= 18 || age > 29 && age <= 34) {
+			face(12);
 			if (target != null && flat(target.position().subtract(boss.position())) > 6) {
 				step(forward(boss.getYRot()), 0.3);
 			}
@@ -608,9 +627,10 @@ public final class DragonFight {
 		} else if (age == 18) {
 			BossEffect.blow(boss, waveGround(ahead(6, -side)), 4.6F, 11, 24);
 		} else if (age == 34) {
-			BossEffect.circle(boss, ground(ahead(7, 0)), 5.5F, 14, 34);
+			to = ahead(7, 0);
+			BossEffect.circle(boss, ground(to), 5.5F, 14, 34);
 		} else if (age == 48) {
-			BossEffect.ring(boss, waveGround(ahead(7, 0)), 0.75F, 20, 0, 18);
+			BossEffect.ring(boss, waveGround(to), 0.75F, 20, 0, 18);
 		}
 		if (age == 12 || age == 26 || age == 44) {
 			boss.sound(ModSounds.SWIPE, 0.8F);
@@ -654,11 +674,11 @@ public final class DragonFight {
 
 	private void aimCharge(int age) {
 		if (age < 12) {
-			face(10);
+			face(15);
 		}
 		if (age == 12) {
 			Vec3 direction = forward(boss.getYRot());
-			BossEffect.line(boss, ground(boss.position()), boss.getYRot(), (float) Math.max(10, exit(boss.position(), direction, CHARGE_RADIUS)), 6, 18, 0);
+			BossEffect.line(boss, ground(boss.position()), boss.getYRot(), (float) Math.max(10, exit(boss.position(), direction, CHARGE_RADIUS)) + BODY, 7.8F, 18, 0);
 			boss.sound(ModSounds.DRAGON_ATTACK, 0.55F);
 		}
 	}
@@ -851,6 +871,12 @@ public final class DragonFight {
 		double b = x * direction.x + z * direction.z;
 		double root = b * b - (x * x + z * z - radius * radius);
 		return root < 0 ? 0 : -b + Math.sqrt(root);
+	}
+
+	/** A dragon that dies in the air falls down. */
+	void fall(int ticks) {
+		double floor = floorAt(boss.position());
+		boss.setPos(boss.getX(), Math.max(floor, boss.getY() - Math.min(1.2, ticks * 0.05)), boss.getZ());
 	}
 
 	/** Head, height above the ground and the edge of the arena, after everything else has moved. */

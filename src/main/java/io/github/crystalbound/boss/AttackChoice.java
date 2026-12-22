@@ -8,20 +8,23 @@ public final class AttackChoice {
 	private record Option(DragonMove move, int weight, double min, double max, boolean close) {
 	}
 
+	/** The stands are more than 100 blocks away from the other side of the arena. */
+	private static final double FAR = Double.MAX_VALUE;
+
 	private static final List<Option> SOLARETH = List.of(
 			new Option(DragonMove.BITE, 4, 0, 13, false),
 			new Option(DragonMove.TAIL_WHIP, 3, 0, 10, true),
 			new Option(DragonMove.BREATH, 4, 7, 34, false),
-			new Option(DragonMove.FEATHERS, 3, 9, 99, false),
-			new Option(DragonMove.PILLARS, 3, 5, 99, false),
-			new Option(DragonMove.TAKEOFF, 3, 8, 99, false));
+			new Option(DragonMove.FEATHERS, 3, 9, FAR, false),
+			new Option(DragonMove.PILLARS, 3, 5, FAR, false),
+			new Option(DragonMove.TAKEOFF, 3, 8, FAR, false));
 	private static final List<Option> NOCTYRR = List.of(
 			new Option(DragonMove.CLAWS, 5, 0, 13, false),
 			new Option(DragonMove.TAIL_SWEEP, 3, 0, 9, true),
-			new Option(DragonMove.LEAP, 3, 9, 99, false),
-			new Option(DragonMove.CHARGE_START, 3, 12, 99, false),
-			new Option(DragonMove.STORM, 3, 0, 99, false),
-			new Option(DragonMove.LANCE, 3, 10, 99, false));
+			new Option(DragonMove.LEAP, 3, 9, FAR, false),
+			new Option(DragonMove.CHARGE_START, 3, 12, FAR, false),
+			new Option(DragonMove.STORM, 3, 0, FAR, false),
+			new Option(DragonMove.LANCE, 3, 10, 45, false));
 
 	private AttackChoice() {
 	}

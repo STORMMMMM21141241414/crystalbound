@@ -5,6 +5,9 @@ import io.github.crystalbound.ModSounds;
 import io.github.crystalbound.Progression;
 import io.github.crystalbound.Teams;
 import io.github.crystalbound.entity.PalEntity;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -45,6 +48,8 @@ public final class DragonBoss extends Monster {
 	private static final float COMPANION_DAMAGE = 0.4F;
 	private static final int MOVE_BITS = 5;
 	/** Number of the move, then one bit for mirrored, then a counter, so that a repeated move starts again. */
+	/** World time at which the move began. Has to come before {@link #MOVE}, so that it is there when the move arrives. */
+	private static final EntityDataAccessor<Integer> MOVE_START = SynchedEntityData.defineId(DragonBoss.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Integer> MOVE = SynchedEntityData.defineId(DragonBoss.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Boolean> ENRAGED = SynchedEntityData.defineId(DragonBoss.class, EntityDataSerializers.BOOLEAN);
 
@@ -82,6 +87,7 @@ public final class DragonBoss extends Monster {
 	@Override
 	protected void defineSynchedData(SynchedEntityData.Builder data) {
 		super.defineSynchedData(data);
+		data.define(MOVE_START, 0);
 		data.define(MOVE, 0);
 		data.define(ENRAGED, false);
 	}
@@ -135,6 +141,7 @@ public final class DragonBoss extends Monster {
 
 	void play(DragonMove move, boolean mirrored) {
 		int counter = (entityData.get(MOVE) >> MOVE_BITS + 1) + 1 & 0xFFFF;
+		entityData.set(MOVE_START, (int) level().getGameTime());
 		entityData.set(MOVE, counter << MOVE_BITS + 1 | (mirrored ? 1 << MOVE_BITS : 0) | move.ordinal());
 	}
 
@@ -145,7 +152,9 @@ public final class DragonBoss extends Monster {
 			previous = current;
 			previousStart = currentStart;
 			current = entityData.get(MOVE);
-			currentStart = tickCount;
+			// Somebody who comes later joins in the middle of the move.
+			int late = (int) level().getGameTime() - entityData.get(MOVE_START);
+			currentStart = tickCount - (level().isClientSide() && late > 5 ? late : 0);
 		}
 	}
 
@@ -185,12 +194,29 @@ public final class DragonBoss extends Monster {
 		return move() == DragonMove.AWAKEN || !(source.getEntity() instanceof LivingEntity) || source.getEntity() == this || super.isInvulnerableTo(level, source);
 	}
 
+	private record Hit(int tick, float damage) {
+	}
+
+	private final Map<UUID, Hit> hits = new HashMap<>();
+
 	@Override
 	public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
 		if (!source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
 			damage *= AttackChoice.damageFactor(helpless(), fight.playerCount());
 		}
-		return super.hurtServer(level, source, damage);
+		if (source.is(DamageTypeTags.BYPASSES_COOLDOWN) || source.getEntity() == null) {
+			return super.hurtServer(level, source, damage);
+		}
+		// Everybody has their own pause between two hits. Otherwise friends would only take each other's hits away.
+		Hit before = hits.get(source.getEntity().getUUID());
+		boolean soon = before != null && tickCount - before.tick < 10;
+		invulnerableTime = soon ? 20 - (tickCount - before.tick) : 0;
+		lastHurt = soon ? before.damage : 0;
+		boolean hurt = super.hurtServer(level, source, damage);
+		if (hurt) {
+			hits.put(source.getEntity().getUUID(), new Hit(soon ? before.tick : tickCount, damage));
+		}
+		return hurt;
 	}
 
 	@Override
@@ -219,7 +245,8 @@ public final class DragonBoss extends Monster {
 		deathTime++;
 		if (level() instanceof ServerLevel level) {
 			bar.setProgress(0);
-			if (deathTime == 1 && move() != DragonMove.DEATH) {
+			fight.fall(deathTime);
+			if (move() != DragonMove.DEATH) {
 				play(DragonMove.DEATH, false);
 			}
 			if (deathTime == (kind == DragonKind.SOLARETH ? 73 : 83)) {
@@ -246,6 +273,9 @@ public final class DragonBoss extends Monster {
 		super.tick();
 		if (level().isClientSide()) {
 			feelWeight();
+		} else {
+			// Time stands still for it while nobody is near.
+			entityData.set(MOVE_START, (int) level().getGameTime() - (tickCount - currentStart));
 		}
 	}
 

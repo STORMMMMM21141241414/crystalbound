@@ -90,6 +90,8 @@ public class BossEffect extends Entity {
 
 	private static final Set<DragonMove> BLOWS = EnumSet.of(DragonMove.BITE, DragonMove.TAIL_WHIP, DragonMove.CLAWS, DragonMove.LEAP, DragonMove.TAIL_SWEEP);
 
+	private static final EntityDataAccessor<Integer> START = SynchedEntityData.defineId(BossEffect.class, EntityDataSerializers.INT);
+
 	private DragonBoss owner;
 	private float damage;
 	private final Map<Integer, Integer> lastHits = new HashMap<>();
@@ -161,6 +163,7 @@ public class BossEffect extends Entity {
 		data.set(YAW, yaw);
 		data.set(EXTRA, extra);
 		data.set(HARMLESS, damage <= 0);
+		data.set(START, (int) owner.level().getGameTime());
 		effect.setPos(pos);
 		owner.level().addFreshEntity(effect);
 		return effect;
@@ -177,6 +180,7 @@ public class BossEffect extends Entity {
 		data.define(EXTRA, 0F);
 		data.define(HARMLESS, false);
 		data.define(BURST, -1);
+		data.define(START, 0);
 	}
 
 	// ---- numbers for hitting and drawing ----
@@ -304,7 +308,13 @@ public class BossEffect extends Entity {
 	@Override
 	public void tick() {
 		super.tick();
+		if (level().isClientSide() && tickCount == 1 && level().getGameTime() - entityData.get(START) > 5) {
+			// Somebody who comes later sees it as far as it is, not from the beginning.
+			tickCount = (int) level().getGameTime() - entityData.get(START);
+		}
 		if (level() instanceof ServerLevel level) {
+			// Time stands still for it while nobody is near.
+			entityData.set(START, (int) level.getGameTime() - tickCount);
 			boolean stopped = owner == null || owner.isRemoved() || owner.move() == DragonMove.DEATH
 					// What has already struck may fade out, but a breath ends at once.
 					|| (owner.move() == DragonMove.STAGGER || owner.move() == DragonMove.STUNNED) && (tickCount < delay() || effectKind() == Kind.BEAM || effectKind() == Kind.TEMPEST);
