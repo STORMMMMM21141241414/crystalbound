@@ -3,7 +3,7 @@ package io.github.crystalbound.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import io.github.crystalbound.ModAttachments;
-import io.github.crystalbound.boss.DragonBoss;
+import io.github.crystalbound.boss.Boss;
 import io.github.crystalbound.core.CombatMath;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.minecraft.client.Minecraft;
@@ -30,7 +30,7 @@ public final class EnemyBars {
 
 	public static void extract(Entity entity, EntityRenderState state) {
 		Bars bars = null;
-		if (entity instanceof LivingEntity living && entity instanceof Enemy && !(entity instanceof DragonBoss) && living.isAlive() && !entity.isInvisible()
+		if (entity instanceof LivingEntity living && entity instanceof Enemy && !(entity instanceof Boss) && living.isAlive() && !entity.isInvisible()
 				&& state.distanceToCameraSq < RANGE_SQUARED && !Minecraft.getInstance().options.hideGui) {
 			int posture = living.getAttachedOrElse(ModAttachments.POSTURE, 100);
 			float health = living.getHealth() / living.getMaxHealth();

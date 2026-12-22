@@ -1,6 +1,6 @@
 package io.github.crystalbound;
 
-import io.github.crystalbound.boss.DragonBoss;
+import io.github.crystalbound.boss.Boss;
 import io.github.crystalbound.core.DangerMath;
 import java.util.Map;
 import java.util.UUID;
@@ -32,7 +32,7 @@ public final class MobScaling {
 
 	static void register() {
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
-			if (entity instanceof Mob mob && mob instanceof Enemy && !(mob instanceof EnderDragon) && !(mob instanceof WitherBoss) && !(mob instanceof DragonBoss)
+			if (entity instanceof Mob mob && mob instanceof Enemy && !(mob instanceof EnderDragon) && !(mob instanceof WitherBoss) && !(mob instanceof Boss)
 					&& !mob.hasAttached(ModAttachments.DANGER)) {
 				scale(mob, dangerAt(level, mob.blockPosition()));
 			}

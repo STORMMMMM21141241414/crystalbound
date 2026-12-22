@@ -1,6 +1,6 @@
 package io.github.crystalbound;
 
-import io.github.crystalbound.boss.DragonBoss;
+import io.github.crystalbound.boss.Boss;
 import io.github.crystalbound.core.DangerMath;
 import io.github.crystalbound.core.PlayerProgress;
 import io.github.crystalbound.core.PlayerStat;
@@ -63,8 +63,8 @@ public final class Progression {
 	}
 
 	private static void onKill(Entity killer, LivingEntity victim) {
-		// Dragons reward everybody in the fight on their own.
-		if (victim instanceof DragonBoss || !(victim instanceof Enemy)) {
+		// Bosses reward everybody in the fight on their own.
+		if (victim instanceof Boss || !(victim instanceof Enemy)) {
 			return;
 		}
 		int danger = victim instanceof PalEntity pal ? pal.palLevel() : victim.getAttachedOrElse(ModAttachments.DANGER, 0);

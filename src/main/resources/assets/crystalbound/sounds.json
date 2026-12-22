@@ -204,5 +204,109 @@
     "sounds": [
       "crystalbound:boss/tempest"
     ]
+  },
+  "boss.gulgrath_roar": {
+    "subtitle": "subtitles.crystalbound.boss.gulgrath_roar",
+    "sounds": [
+      "crystalbound:boss/gulgrath_roar1",
+      "crystalbound:boss/gulgrath_roar2"
+    ]
+  },
+  "boss.croak": {
+    "subtitle": "subtitles.crystalbound.boss.croak",
+    "sounds": [
+      "crystalbound:boss/croak1",
+      "crystalbound:boss/croak2",
+      "crystalbound:boss/croak3"
+    ]
+  },
+  "boss.gulgrath_hurt": {
+    "subtitle": "subtitles.crystalbound.boss.gulgrath_hurt",
+    "sounds": [
+      "crystalbound:boss/gulgrath_hurt1",
+      "crystalbound:boss/gulgrath_hurt2",
+      "crystalbound:boss/gulgrath_hurt3"
+    ]
+  },
+  "boss.gulgrath_death": {
+    "subtitle": "subtitles.crystalbound.boss.gulgrath_death",
+    "sounds": [
+      "crystalbound:boss/gulgrath_death"
+    ]
+  },
+  "boss.tongue": {
+    "subtitle": "subtitles.crystalbound.boss.tongue",
+    "sounds": [
+      "crystalbound:boss/tongue1",
+      "crystalbound:boss/tongue2"
+    ]
+  },
+  "boss.tongue_hit": {
+    "subtitle": "subtitles.crystalbound.boss.tongue_hit",
+    "sounds": [
+      "crystalbound:boss/tongue_hit1",
+      "crystalbound:boss/tongue_hit2"
+    ]
+  },
+  "boss.gulp": {
+    "subtitle": "subtitles.crystalbound.boss.gulp",
+    "sounds": [
+      "crystalbound:boss/gulp1",
+      "crystalbound:boss/gulp2"
+    ]
+  },
+  "boss.belly": {
+    "subtitle": "subtitles.crystalbound.boss.belly",
+    "sounds": [
+      "crystalbound:boss/belly1",
+      "crystalbound:boss/belly2"
+    ]
+  },
+  "boss.inflate": {
+    "subtitle": "subtitles.crystalbound.boss.inflate",
+    "sounds": [
+      "crystalbound:boss/inflate"
+    ]
+  },
+  "boss.spit": {
+    "subtitle": "subtitles.crystalbound.boss.spit",
+    "sounds": [
+      "crystalbound:boss/spit1",
+      "crystalbound:boss/spit2",
+      "crystalbound:boss/spit3"
+    ]
+  },
+  "boss.splat": {
+    "subtitle": "subtitles.crystalbound.boss.splat",
+    "sounds": [
+      "crystalbound:boss/splat1",
+      "crystalbound:boss/splat2",
+      "crystalbound:boss/splat3"
+    ]
+  },
+  "boss.bog_warning": {
+    "subtitle": "subtitles.crystalbound.boss.bog_warning",
+    "sounds": [
+      "crystalbound:boss/bog_warning1",
+      "crystalbound:boss/bog_warning2"
+    ]
+  },
+  "boss.dig": {
+    "subtitle": "subtitles.crystalbound.boss.dig",
+    "sounds": [
+      "crystalbound:boss/dig"
+    ]
+  },
+  "boss.burrow": {
+    "subtitle": "subtitles.crystalbound.boss.burrow",
+    "sounds": [
+      "crystalbound:boss/burrow"
+    ]
+  },
+  "boss.erupt": {
+    "subtitle": "subtitles.crystalbound.boss.erupt",
+    "sounds": [
+      "crystalbound:boss/erupt"
+    ]
   }
 }

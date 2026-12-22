@@ -88,4 +88,25 @@ class AttackChoiceTest {
 			}
 		}
 	}
+
+	@Test
+	void gulgrathAlwaysHasTwoAttacks() {
+		for (var attacks : java.util.List.of(GulgrathFight.CALM, GulgrathFight.ANGRY)) {
+			for (double distance = 0; distance < 300; distance += 0.5) {
+				double d = distance;
+				assertTrue(attacks.stream().filter(a -> d >= a.min() && d <= a.max()).count() >= 2, "at " + d);
+				for (GulgrathMove last : GulgrathMove.values()) {
+					assertNotEquals(last, AttackChoice.choose(attacks, d, false, last, 0.5));
+					assertNotEquals(last, AttackChoice.choose(attacks, d, true, last, 0.5));
+				}
+			}
+		}
+	}
+
+	@Test
+	void numbersFollowTheLevel() {
+		assertEquals(1000, BossKind.SOLARETH.health());
+		assertEquals(1000, BossKind.NOCTYRR.experience());
+		assertEquals(235, BossKind.GULGRATH.health());
+	}
 }

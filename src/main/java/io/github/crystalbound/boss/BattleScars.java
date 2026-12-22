@@ -13,7 +13,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
 
-/** What the arenas of a world looked like before the fights. The damage stays until the next dragon is called. */
+/** What the arenas of a world looked like before the fights. The damage stays until the next boss is called. */
 public final class BattleScars extends SavedData {
 	private record Entry(BlockPos pos, BlockState state) {
 		static final Codec<Entry> CODEC = RecordCodecBuilder.create(i -> i.group(BlockPos.CODEC.fieldOf("pos").forGetter(Entry::pos),

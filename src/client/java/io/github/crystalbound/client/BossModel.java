@@ -2,8 +2,8 @@ package io.github.crystalbound.client;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import io.github.crystalbound.boss.DragonKind;
-import io.github.crystalbound.boss.DragonMove;
+import io.github.crystalbound.boss.BossKind;
+import io.github.crystalbound.boss.BossMove;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -12,25 +12,28 @@ import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.util.Mth;
 
-/** Model of a dragon boss: walks, breathes and looks around by itself, and plays the animation of its current move. */
-final class DragonModel extends EntityModel<DragonRenderState> {
+/** Model of a boss: walks, breathes and looks around by itself, and plays the animation of its current move. */
+final class BossModel extends EntityModel<BossRenderState> {
 	/** So many ticks blend from one move into the next. */
 	static final float BLEND = 5;
 	/** Radians per walked distance. Such long legs take slow steps. */
 	private static final float STEP = 0.2F;
 	private static final float STRIDE = 0.45F;
+	/** From the hip to the ground on long legs. */
 	private static final float HIP = 18;
 
 	private final Map<String, ModelPart> parts = new HashMap<>();
 	private final List<Joint> joints = new ArrayList<>();
-	private final Map<String, DragonAnimation> animations;
+	private final Map<String, BossAnimation> animations;
+	private final float hip;
 
 	private record Joint(ModelPart part, String name, String kind, float phase, float amount) {
 	}
 
-	DragonModel(ModelPart root, JsonObject json, DragonKind kind) {
+	BossModel(ModelPart root, JsonObject json, BossKind kind) {
 		super(root);
-		animations = DragonAnimation.read(kind);
+		animations = BossAnimation.read(kind);
+		hip = kind == BossKind.GULGRATH ? 5 : HIP;
 		for (JsonElement element : json.getAsJsonArray("parts")) {
 			JsonObject part = element.getAsJsonObject();
 			String name = part.get("name").getAsString();
@@ -48,18 +51,18 @@ final class DragonModel extends EntityModel<DragonRenderState> {
 	}
 
 	@Override
-	public void setupAnim(DragonRenderState state) {
+	public void setupAnim(BossRenderState state) {
 		super.setupAnim(state);
 		float blend = blend(state);
-		// The keyframes are made for a dragon that otherwise stands still, or beams and blows would miss their aim.
+		// The keyframes are made for a boss that otherwise stands still, or beams and blows would miss their aim.
 		float idle = Mth.lerp(blend, animation(state.previousMove) == null ? 1 : 0, animation(state.move) == null ? 1 : 0);
 		float walk = Math.min(1, state.walkAnimationSpeed) * idle;
 		float stride = STRIDE * walk;
-		root.y += HIP * (1 - Mth.cos(stride * Mth.cos(state.walkAnimationPos * STEP)));
+		root.y += hip * (1 - Mth.cos(stride * Mth.cos(state.walkAnimationPos * STEP)));
 		joints.forEach(joint -> move(joint, state, idle, walk));
 
-		DragonAnimation next = animation(state.move);
-		DragonAnimation previous = blend < 1 ? animation(state.previousMove) : null;
+		BossAnimation next = animation(state.move);
+		BossAnimation previous = blend < 1 ? animation(state.previousMove) : null;
 		if (previous != null) {
 			previous.parts().keySet().forEach(name -> pose(name(name, state.previousMirrored), state, blend));
 		}
@@ -73,34 +76,34 @@ final class DragonModel extends EntityModel<DragonRenderState> {
 		}
 	}
 
-	private static float blend(DragonRenderState state) {
+	private static float blend(BossRenderState state) {
 		float t = Mth.clamp(state.moveTime / BLEND, 0, 1);
 		return t * t * (3 - 2 * t);
 	}
 
-	private DragonAnimation animation(DragonMove move) {
+	private BossAnimation animation(BossMove move) {
 		return animations.get(move.id());
 	}
 
-	/** How strongly the dragon shines, 1 is normal. */
-	float glow(DragonRenderState state) {
+	/** How strongly the boss shines, 1 is normal. */
+	float glow(BossRenderState state) {
 		float glow = Mth.lerp(blend(state), glow(state.previousMove, state.previousMoveTime), glow(state.move, state.moveTime));
 		return state.enraged ? glow * (1.45F + Mth.sin(state.ageInTicks * 0.35F) * 0.25F) : glow;
 	}
 
-	private float glow(DragonMove move, float time) {
-		DragonAnimation animation = animation(move);
+	private float glow(BossMove move, float time) {
+		BossAnimation animation = animation(move);
 		return animation == null ? 1 : animation.glow(time);
 	}
 
 	private static String name(String part, boolean mirrored) {
-		return mirrored ? DragonAnimation.mirror(part) : part;
+		return mirrored ? BossAnimation.mirror(part) : part;
 	}
 
-	private void pose(String name, DragonRenderState state, float blend) {
+	private void pose(String name, BossRenderState state, float blend) {
 		ModelPart part = parts.get(name);
-		DragonAnimation.Tracks next = tracks(name, state.move, state.mirrored);
-		DragonAnimation.Tracks previous = blend < 1 ? tracks(name, state.previousMove, state.previousMirrored) : null;
+		BossAnimation.Tracks next = tracks(name, state.move, state.mirrored);
+		BossAnimation.Tracks previous = blend < 1 ? tracks(name, state.previousMove, state.previousMirrored) : null;
 		float[] rotation = new float[3];
 		float[] position = new float[3];
 		float[] scale = new float[3];
@@ -130,12 +133,12 @@ final class DragonModel extends EntityModel<DragonRenderState> {
 		part.zScale *= scale[2];
 	}
 
-	private DragonAnimation.Tracks tracks(String part, DragonMove move, boolean mirrored) {
-		DragonAnimation animation = animation(move);
+	private BossAnimation.Tracks tracks(String part, BossMove move, boolean mirrored) {
+		BossAnimation animation = animation(move);
 		return animation == null ? null : animation.parts().get(name(part, mirrored));
 	}
 
-	private float value(DragonAnimation.Track track, DragonMove move, float time, int axis, boolean negate, float normal) {
+	private float value(BossAnimation.Track track, BossMove move, float time, int axis, boolean negate, float normal) {
 		if (track == null) {
 			return normal;
 		}
@@ -147,7 +150,7 @@ final class DragonModel extends EntityModel<DragonRenderState> {
 		return angle - Mth.TWO_PI * Math.round(angle / Mth.TWO_PI);
 	}
 
-	private void move(Joint joint, DragonRenderState state, float idle, float walk) {
+	private void move(Joint joint, BossRenderState state, float idle, float walk) {
 		ModelPart part = joint.part;
 		float time = state.ageInTicks;
 		float step = state.walkAnimationPos * STEP;
@@ -172,6 +175,18 @@ final class DragonModel extends EntityModel<DragonRenderState> {
 				}
 			}
 			case "flap" -> part.zRot += Mth.cos(phase) * Mth.sin(time * 0.05F) * 0.3F * amount * idle;
+			// Hangs down and swings after every step.
+			case "dangle" -> {
+				part.xRot += (Mth.sin(time * 0.11F + phase) * 0.1F + Mth.sin(step * 2 + phase) * 0.22F * walk) * amount;
+				part.zRot += Mth.sin(time * 0.083F + phase * 1.7F) * 0.12F * amount;
+			}
+			// Swells with every breath.
+			case "pulse" -> {
+				float swell = 1 + (0.09F + 0.09F * Mth.sin(time * 0.1F + phase)) * amount * idle;
+				part.xScale *= swell;
+				part.yScale *= 1 + (swell - 1) * 2.2F;
+				part.zScale *= swell;
+			}
 			case "nod" -> part.xRot += Mth.sin(time * 0.05F + phase) * 0.06F * amount * idle;
 			case "twitch" -> part.zRot += Mth.sin(time * 0.09F + phase) * 0.07F * amount;
 			// Never slowed down: the angle grows with time, so a change of speed would make it jump.

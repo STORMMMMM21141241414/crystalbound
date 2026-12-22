@@ -2,11 +2,10 @@ package io.github.crystalbound.boss;
 
 import io.github.crystalbound.ModEntities;
 import io.github.crystalbound.ModSounds;
-import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
+import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -18,11 +17,14 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
@@ -36,7 +38,7 @@ import net.minecraft.world.phys.Vec3;
 public class BossEffect extends Entity {
 	/** What {@link #size()}, {@link #length()}, {@link #yaw()} and {@link #extra()} mean is written behind each kind. */
 	public enum Kind {
-		/** size: radius, extra: 1 for a blow of the dragon itself, which does not come from the sky. */
+		/** size: radius, extra: 1 for a blow of the boss itself, which does not come from the sky. */
 		CIRCLE,
 		/** size: width, length, yaw, extra: 1 for a lance that starts between the prongs of the tail. */
 		LINE,
@@ -52,6 +54,8 @@ public class BossEffect extends Entity {
 		NOVA,
 		/** size: radius, length: how long the light stays after the strike. */
 		PILLAR,
+		/** size: radius, length: how long the puddle stays, yaw: direction of the flight, extra: its length. */
+		SPIT,
 		/** size: radius, length: duration. Where and when its bolts strike follows from {@link #stormSeed()}. */
 		TEMPEST
 	}
@@ -85,16 +89,16 @@ public class BossEffect extends Entity {
 	private static final EntityDataAccessor<Float> LENGTH = SynchedEntityData.defineId(BossEffect.class, EntityDataSerializers.FLOAT);
 	private static final EntityDataAccessor<Float> YAW = SynchedEntityData.defineId(BossEffect.class, EntityDataSerializers.FLOAT);
 	private static final EntityDataAccessor<Float> EXTRA = SynchedEntityData.defineId(BossEffect.class, EntityDataSerializers.FLOAT);
+	/** Marked red: no shield helps against it. */
+	private static final EntityDataAccessor<Boolean> UNBLOCKABLE = SynchedEntityData.defineId(BossEffect.class, EntityDataSerializers.BOOLEAN);
 	/** Without damage it is only a warning, for example for the path of a dive. */
 	private static final EntityDataAccessor<Boolean> HARMLESS = SynchedEntityData.defineId(BossEffect.class, EntityDataSerializers.BOOLEAN);
 	/** Age at which a feather hit something, or -1. */
 	private static final EntityDataAccessor<Integer> BURST = SynchedEntityData.defineId(BossEffect.class, EntityDataSerializers.INT);
 
-	private static final Set<DragonMove> BLOWS = EnumSet.of(DragonMove.BITE, DragonMove.TAIL_WHIP, DragonMove.CLAWS, DragonMove.LEAP, DragonMove.TAIL_SWEEP);
-
 	private static final EntityDataAccessor<Integer> START = SynchedEntityData.defineId(BossEffect.class, EntityDataSerializers.INT);
 
-	private DragonBoss owner;
+	private Boss owner;
 	private float damage;
 	private final Map<Integer, Integer> lastHits = new HashMap<>();
 
@@ -105,66 +109,82 @@ public class BossEffect extends Entity {
 	}
 
 	// ---- making them ----
-	public static BossEffect circle(DragonBoss owner, Vec3 ground, float radius, int delay, float damage) {
-		return spawn(owner, Kind.CIRCLE, ground, delay, damage, radius, 0, 0, BLOWS.contains(owner.move()) ? 1 : 0);
+	public static BossEffect circle(Boss owner, Vec3 ground, float radius, int delay, float damage) {
+		return circle(owner, ground, radius, delay, damage, false);
 	}
 
-	public static BossEffect line(DragonBoss owner, Vec3 ground, float yaw, float length, float width, int delay, float damage) {
+	public static BossEffect circle(Boss owner, Vec3 ground, float radius, int delay, float damage, boolean unblockable) {
+		return spawn(owner, Kind.CIRCLE, ground, delay, damage, radius, 0, 0, owner.move().blow() ? 1 : 0, unblockable);
+	}
+
+	public static BossEffect line(Boss owner, Vec3 ground, float yaw, float length, float width, int delay, float damage) {
 		return spawn(owner, Kind.LINE, ground, delay, damage, width, length, yaw, owner.move() == DragonMove.LANCE ? 1 : 0);
 	}
 
 	/** {@code speed} in blocks per tick. */
-	public static BossEffect ring(DragonBoss owner, Vec3 ground, float speed, float maxRadius, int delay, float damage) {
+	public static BossEffect ring(Boss owner, Vec3 ground, float speed, float maxRadius, int delay, float damage) {
 		return spawn(owner, Kind.RING, ground, delay, damage, speed, maxRadius, 0, 0);
 	}
 
-	/** A blow of the dragon with the small wave that runs out from it. */
-	public static void blow(DragonBoss owner, Vec3 ground, float radius, int delay, float damage) {
+	/** A blow of the boss with the small wave that runs out from it. */
+	public static void blow(Boss owner, Vec3 ground, float radius, int delay, float damage) {
 		circle(owner, ground, radius, delay, damage);
 		spawn(owner, Kind.RING, ground, delay, damage * 0.4F, 0.6F, radius + 8, 0, 1);
 	}
 
-	public static BossEffect donut(DragonBoss owner, Vec3 ground, float inner, float outer, int delay, float damage) {
-		return spawn(owner, Kind.DONUT, ground, delay, damage, inner, outer, 0, 0);
+	public static BossEffect donut(Boss owner, Vec3 ground, float inner, float outer, int delay, float damage, boolean unblockable) {
+		return spawn(owner, Kind.DONUT, ground, delay, damage, inner, outer, 0, 0, unblockable);
 	}
 
 	/** Sweeps evenly from one direction to the other, not over the shorter way around. */
-	public static BossEffect beam(DragonBoss owner, float fromYaw, float toYaw, int delay, int duration, float damage) {
+	public static BossEffect beam(Boss owner, float fromYaw, float toYaw, int delay, int duration, float damage) {
 		return spawn(owner, Kind.BEAM, owner.position(), delay, damage, 0, duration, fromYaw, toYaw);
 	}
 
-	public static BossEffect feather(DragonBoss owner, Vec3 origin, Vec3 direction, float speed, float damage) {
+	public static BossEffect feather(Boss owner, Vec3 origin, Vec3 direction, float speed, float damage) {
 		float yaw = (float) Math.toDegrees(Math.atan2(-direction.x, direction.z));
 		float pitch = (float) -Math.toDegrees(Math.atan2(direction.y, direction.horizontalDistance()));
 		return spawn(owner, Kind.FEATHER, origin, 0, damage, speed, 0, yaw, pitch);
 	}
 
-	public static BossEffect nova(DragonBoss owner, Vec3 center, float radius, int delay, float damage) {
-		return spawn(owner, Kind.NOVA, center, delay, damage, radius, 0, 0, 0);
+	/** Never blockable. */
+	public static BossEffect nova(Boss owner, Vec3 center, float radius, int delay, float damage) {
+		return spawn(owner, Kind.NOVA, center, delay, damage, radius, 0, 0, 0, true);
 	}
 
 	/** Strikes like a circle and then stays for a while as a burning column. */
-	public static BossEffect pillar(DragonBoss owner, Vec3 ground, float radius, int delay, int stay, float damage) {
-		return spawn(owner, Kind.PILLAR, ground, delay, damage, radius, stay, 0, 0);
+	public static BossEffect pillar(Boss owner, Vec3 ground, float radius, int delay, int stay, float damage, boolean unblockable) {
+		return spawn(owner, Kind.PILLAR, ground, delay, damage, radius, stay, 0, 0, unblockable);
 	}
 
-	public static BossEffect tempest(DragonBoss owner, Vec3 ground, float radius, int duration, float damage) {
+	public static BossEffect tempest(Boss owner, Vec3 ground, float radius, int duration, float damage) {
 		return spawn(owner, Kind.TEMPEST, ground, 0, damage, radius, duration, 0, 0);
 	}
 
-	private static BossEffect spawn(DragonBoss owner, Kind kind, Vec3 pos, int delay, float damage, float size, float length, float yaw, float extra) {
+	/** A ball of mud that flies from {@code mouth} in a high arc, bursts on the mark and leaves a puddle for {@code stay} ticks. */
+	public static BossEffect spit(Boss owner, Vec3 mouth, Vec3 ground, float radius, int flight, int stay, float damage) {
+		Vec3 way = ground.subtract(mouth);
+		return spawn(owner, Kind.SPIT, ground, flight, damage, radius, stay, (float) Math.toDegrees(Math.atan2(-way.x, way.z)), (float) way.horizontalDistance());
+	}
+
+	private static BossEffect spawn(Boss owner, Kind kind, Vec3 pos, int delay, float damage, float size, float length, float yaw, float extra) {
+		return spawn(owner, kind, pos, delay, damage, size, length, yaw, extra, false);
+	}
+
+	private static BossEffect spawn(Boss owner, Kind kind, Vec3 pos, int delay, float damage, float size, float length, float yaw, float extra, boolean unblockable) {
 		BossEffect effect = new BossEffect(ModEntities.BOSS_EFFECT, owner.level());
 		effect.owner = owner;
 		effect.damage = damage;
 		SynchedEntityData data = effect.entityData;
 		data.set(KIND, kind.ordinal());
-		data.set(STYLE, owner.kind().ordinal());
+		data.set(STYLE, owner.bossKind().ordinal());
 		data.set(DELAY, delay);
 		data.set(SIZE, size);
 		data.set(LENGTH, length);
 		data.set(YAW, yaw);
 		data.set(EXTRA, extra);
 		data.set(HARMLESS, damage <= 0);
+		data.set(UNBLOCKABLE, unblockable);
 		data.set(START, (int) owner.level().getGameTime());
 		effect.setPos(pos);
 		owner.level().addFreshEntity(effect);
@@ -181,6 +201,7 @@ public class BossEffect extends Entity {
 		data.define(YAW, 0F);
 		data.define(EXTRA, 0F);
 		data.define(HARMLESS, false);
+		data.define(UNBLOCKABLE, false);
 		data.define(BURST, -1);
 		data.define(START, 0);
 	}
@@ -190,8 +211,9 @@ public class BossEffect extends Entity {
 		return Kind.values()[Math.floorMod(entityData.get(KIND), Kind.values().length)];
 	}
 
-	public DragonKind style() {
-		return DragonKind.values()[Math.floorMod(entityData.get(STYLE), DragonKind.values().length)];
+	/** Whose attack it is, for colours and sounds. */
+	public BossKind style() {
+		return BossKind.values()[Math.floorMod(entityData.get(STYLE), BossKind.values().length)];
 	}
 
 	public int delay() {
@@ -216,6 +238,10 @@ public class BossEffect extends Entity {
 
 	public boolean harmless() {
 		return entityData.get(HARMLESS);
+	}
+
+	public boolean unblockable() {
+		return entityData.get(UNBLOCKABLE);
 	}
 
 	public int burst() {
@@ -246,7 +272,7 @@ public class BossEffect extends Entity {
 		double y = feet.y - getY();
 		double z = feet.z - getZ();
 		return switch (effectKind()) {
-			case CIRCLE -> strikes && EffectMath.circle(x, y, z, half, size());
+			case CIRCLE, SPIT -> strikes && EffectMath.circle(x, y, z, half, size());
 			case LINE -> strikes && EffectMath.line(x, y, z, half, yaw(), length(), size());
 			case DONUT -> strikes && EffectMath.donut(x, y, z, size(), length());
 			case PILLAR -> strikes && EffectMath.circle(x, y, z, half, size()) || age > delay() && age <= delay() + length() && EffectMath.circle(x, y, z, half, columnRadius());
@@ -279,6 +305,13 @@ public class BossEffect extends Entity {
 		return Vec3.directionFromRotation(extra(), yaw()).scale(size() * stop);
 	}
 
+	/** Where the ball of mud is while it flies, in the world. */
+	public Vec3 mud(float age) {
+		double t = Mth.clamp(age / Math.max(1, delay()), 0, 1);
+		double back = extra() * (1 - t);
+		return position().add(-EffectMath.directionX(yaw()) * back, EffectMath.spitHeight(t, extra()), -EffectMath.directionZ(yaw()) * back);
+	}
+
 	/** Middle of the sweep. */
 	public float beamMiddle() {
 		return (yaw() + extra()) / 2;
@@ -303,6 +336,7 @@ public class BossEffect extends Entity {
 			case NOVA -> BLAST_TICKS;
 			case PILLAR -> Math.max(SMOKE_TICKS, (int) length() + 12);
 			case TEMPEST -> (int) length() + 10;
+			case SPIT -> (int) length();
 		};
 	}
 
@@ -317,9 +351,9 @@ public class BossEffect extends Entity {
 		if (level() instanceof ServerLevel level) {
 			// Time stands still for it while nobody is near.
 			entityData.set(START, (int) level.getGameTime() - tickCount);
-			boolean stopped = owner == null || owner.isRemoved() || owner.move() == DragonMove.DEATH
+			boolean stopped = owner == null || owner.isRemoved() || owner.move().ordinal() == BossMove.DEATH
 					// What has already struck may fade out, but a breath ends at once.
-					|| (owner.move() == DragonMove.STAGGER || owner.move() == DragonMove.STUNNED) && (tickCount < delay() || effectKind() == Kind.BEAM || effectKind() == Kind.TEMPEST);
+					|| owner.move().helpless() && (tickCount < delay() || effectKind() == Kind.BEAM || effectKind() == Kind.TEMPEST);
 			if (stopped || tickCount > end()) {
 				discard();
 				return;
@@ -339,11 +373,10 @@ public class BossEffect extends Entity {
 	}
 
 	private void warn(ServerLevel level) {
-		boolean sun = style() == DragonKind.SOLARETH;
 		switch (effectKind()) {
 			case CIRCLE, LINE, DONUT -> {
 				if (delay() > 4 && owner.fight().wreckage(level).mayBeHeard(true)) {
-					sound(level, position(), sun ? ModSounds.SUN_WARNING : ModSounds.STORM_WARNING, 2.5F, 0.9F + random.nextFloat() * 0.2F);
+					sound(level, position(), warning(), 2.5F, 0.9F + random.nextFloat() * 0.2F);
 				}
 			}
 			case NOVA -> sound(level, position(), ModSounds.NOVA_CHARGE, 7, 1);
@@ -353,8 +386,16 @@ public class BossEffect extends Entity {
 				}
 			}
 			case TEMPEST -> sound(level, position(), ModSounds.TEMPEST, 7, 1);
-			case BEAM, FEATHER, RING -> { }
+			case BEAM, FEATHER, RING, SPIT -> { }
 		}
+	}
+
+	private SoundEvent warning() {
+		return switch (style()) {
+			case SOLARETH -> ModSounds.SUN_WARNING;
+			case NOCTYRR -> ModSounds.STORM_WARNING;
+			case GULGRATH -> ModSounds.BOG_WARNING;
+		};
 	}
 
 	private void hit(ServerLevel level) {
@@ -388,9 +429,19 @@ public class BossEffect extends Entity {
 						if (EffectMath.circle(dx(e), dy(e), dz(e), half(e), strikes ? size() : columnRadius())
 								&& tickCount - lastHits.getOrDefault(e.getId(), -99) >= BEAM_HIT_INTERVAL) {
 							lastHits.put(e.getId(), tickCount);
-							owner.strike(level, e, strikes ? damage : damage * 0.35F, strikes ? 0.9 : 0.4);
+							owner.strike(level, e, strikes ? damage : damage * 0.35F, strikes ? 0.9 : 0.4, unblockable());
 						}
 					}
+				}
+			}
+			case SPIT -> {
+				if (strikes) {
+					near(level, size()).stream().filter(e -> EffectMath.circle(dx(e), dy(e), dz(e), half(e), size())).forEach(e -> strike(level, e, 0.3));
+				}
+				// The puddle does not hurt, but nobody runs through it.
+				if (tickCount >= delay() && tickCount % 5 == 0) {
+					near(level, size()).stream().filter(e -> dy(e) < 1 && EffectMath.circle(dx(e), dy(e), dz(e), 0, size()))
+							.forEach(e -> e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 15, 2, false, false, true)));
 				}
 			}
 			case TEMPEST -> {
@@ -441,7 +492,7 @@ public class BossEffect extends Entity {
 			}
 			case LINE -> {
 				if (strikes) {
-					wreckage.trench(position(), new Vec3(EffectMath.directionX(yaw()), 0, EffectMath.directionZ(yaw())), style() == DragonKind.SOLARETH ? 1 : 6, length(), size() * 0.7);
+					wreckage.trench(position(), new Vec3(EffectMath.directionX(yaw()), 0, EffectMath.directionZ(yaw())), style() == BossKind.SOLARETH ? 1 : 6, length(), size() * 0.7);
 				}
 			}
 			case DONUT -> {
@@ -494,6 +545,11 @@ public class BossEffect extends Entity {
 					}
 				}
 			}
+			case SPIT -> {
+				if (strikes) {
+					wreckage.crater(position(), size() * 0.8, 0.8, 22);
+				}
+			}
 			case FEATHER -> { }
 		}
 	}
@@ -543,7 +599,7 @@ public class BossEffect extends Entity {
 
 	private void strike(ServerLevel level, LivingEntity target, double knockback) {
 		if (damage > 0) {
-			owner.strike(level, target, damage, knockback);
+			owner.strike(level, target, damage, knockback, unblockable());
 		}
 	}
 
@@ -578,14 +634,17 @@ public class BossEffect extends Entity {
 	}
 
 	private void strikeSound(ServerLevel level) {
-		boolean sun = style() == DragonKind.SOLARETH;
+		boolean sun = style() == BossKind.SOLARETH;
+		boolean bog = style() == BossKind.GULGRATH;
 		float pitch = 0.9F + random.nextFloat() * 0.2F;
 		if ((effectKind() == Kind.CIRCLE || effectKind() == Kind.LINE || effectKind() == Kind.PILLAR && size() < 5) && !owner.fight().wreckage(level).mayBeHeard(false)) {
 			return;
 		}
 		switch (effectKind()) {
 			case CIRCLE -> {
-				if (extra() == 1) {
+				if (bog) {
+					sound(level, position(), ModSounds.SPLAT, 4, pitch * 0.8F);
+				} else if (extra() == 1) {
 					sound(level, position(), ModSounds.SLAM, 4, sun ? pitch * 1.1F : pitch * 0.85F);
 				} else {
 					sound(level, position(), sun ? ModSounds.SUN_STRIKE : ModSounds.STORM_STRIKE, 3.5F, pitch);
@@ -597,6 +656,7 @@ public class BossEffect extends Entity {
 				sound(level, position(), SoundEvents.GENERIC_EXPLODE.value(), 5, 0.6F);
 			}
 			case RING -> sound(level, position(), ModSounds.SHOCKWAVE, extra() == 1 ? 2.5F : 6, extra() == 1 ? pitch * 1.3F : pitch);
+			case SPIT -> sound(level, position(), ModSounds.SPLAT, 3, pitch * 1.1F);
 			case NOVA -> {
 				sound(level, position(), ModSounds.NOVA, 9, 1);
 				sound(level, position(), SoundEvents.GENERIC_EXPLODE.value(), 8, 0.5F);
@@ -620,7 +680,6 @@ public class BossEffect extends Entity {
 
 	// ---- client: particles and shaking ----
 	private void sparkle() {
-		boolean sun = style() == DragonKind.SOLARETH;
 		boolean strikes = tickCount == Math.max(1, delay()) && !harmless();
 		switch (effectKind()) {
 			case CIRCLE -> {
@@ -629,7 +688,7 @@ public class BossEffect extends Entity {
 					blast();
 					for (int i = 0; i < 40; i++) {
 						Vec3 p = onDisc(size());
-						particle(i % 5 == 0 ? ParticleTypes.LARGE_SMOKE : spark(sun), p, 0.12, 0.25 + random.nextDouble() * 0.4);
+						particle(i % 5 == 0 ? ParticleTypes.LARGE_SMOKE : spark(), p, 0.12, 0.25 + random.nextDouble() * 0.4);
 					}
 				}
 			}
@@ -639,7 +698,7 @@ public class BossEffect extends Entity {
 				int count = strikes ? (int) Math.min(50, length() * 1.5) : 0;
 				for (int i = 0; i < count; i++) {
 					Vec3 p = position().add(way.scale(random.nextDouble() * length())).add(side.scale((random.nextDouble() - 0.5) * size()));
-					particle(spark(sun), p, 0.15, 0.3);
+					particle(spark(), p, 0.15, 0.3);
 				}
 				if (strikes) {
 					clientStrike.strike(position().add(way.scale(length() / 2)), 1.5F);
@@ -651,7 +710,7 @@ public class BossEffect extends Entity {
 					clientStrike.strike(position(), 2.6F);
 					flash();
 					for (int i = 0; i < 70; i++) {
-						particle(spark(sun), onRing(Mth.lerp(random.nextDouble(), size(), length())), 0.1, 0.3 + random.nextDouble() * 0.3);
+						particle(spark(), onRing(Mth.lerp(random.nextDouble(), size(), length())), 0.1, 0.3 + random.nextDouble() * 0.3);
 					}
 				}
 			}
@@ -662,7 +721,7 @@ public class BossEffect extends Entity {
 				}
 				if (tickCount >= delay() && waveRadius(tickCount) <= length()) {
 					for (int i = 0; i < 14; i++) {
-						particle(i % 3 == 0 ? ParticleTypes.CLOUD : spark(sun), onRing(waveRadius(tickCount)), 0.03, 0.12);
+						particle(i % 3 == 0 ? ParticleTypes.CLOUD : spark(), onRing(waveRadius(tickCount)), 0.03, 0.12);
 					}
 				}
 			}
@@ -690,6 +749,21 @@ public class BossEffect extends Entity {
 					for (int i = 0; i < 10; i++) {
 						particle(ParticleTypes.FLAME, p, 0.14, 0.08);
 					}
+				}
+			}
+			case SPIT -> {
+				if (strikes) {
+					clientStrike.strike(position(), 0.9F);
+					for (int i = 0; i < 60; i++) {
+						particle(MUD, onDisc(size()), 0.25, 0.3 + random.nextDouble() * 0.6);
+					}
+				} else if (tickCount < delay()) {
+					Vec3 p = mud(tickCount);
+					for (int i = 0; i < 4; i++) {
+						particle(MUD, p, 0.06, 0);
+					}
+				} else if (tickCount % 6 == 0 && tickCount < delay() + length()) {
+					particle(random.nextBoolean() ? ParticleTypes.BUBBLE_POP : MUD, onDisc(size() * 0.8), 0.02, 0.05);
 				}
 			}
 			case PILLAR -> {
@@ -757,7 +831,7 @@ public class BossEffect extends Entity {
 	private void blast() {
 		var ground = level().getBlockState(net.minecraft.core.BlockPos.containing(getX(), getY() - 0.5, getZ()));
 		for (int i = 0; i < 50 && !ground.isAir(); i++) {
-			particle(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, ground), onDisc(size()), 0.3, 0.5 + random.nextDouble() * 0.6);
+			particle(new BlockParticleOption(ParticleTypes.BLOCK, ground), onDisc(size()), 0.3, 0.5 + random.nextDouble() * 0.6);
 		}
 		particle(ParticleTypes.EXPLOSION_EMITTER, position().add(0, 1, 0), 0, 0);
 	}
@@ -768,19 +842,24 @@ public class BossEffect extends Entity {
 		if (harmless() || after < 6 || after > SMOKE_TICKS || random.nextInt(SMOKE_TICKS) < after) {
 			return;
 		}
-		boolean sun = style() == DragonKind.SOLARETH;
 		Vec3 at = effectKind() == Kind.LINE
 				? position().add(new Vec3(EffectMath.directionX(yaw()), 0, EffectMath.directionZ(yaw())).scale(length() * random.nextDouble()))
 				: effectKind() == Kind.DONUT ? onRing(Mth.lerp(random.nextDouble(), Math.max(10, size()), Math.min(44, length()))) : onDisc(size() * 0.6);
 		if (after % 4 == 0) {
 			particle(ParticleTypes.CAMPFIRE_COSY_SMOKE, at, 0.008, 0.05);
 		} else if (after % 3 == 0) {
-			particle(sun ? ParticleTypes.LAVA : ParticleTypes.ELECTRIC_SPARK, at, 0.1, 0.1);
+			particle(style() == BossKind.SOLARETH ? ParticleTypes.LAVA : spark(), at, 0.1, 0.1);
 		}
 	}
 
-	private static ParticleOptions spark(boolean sun) {
-		return sun ? ParticleTypes.FLAME : ParticleTypes.ELECTRIC_SPARK;
+	private static final ParticleOptions MUD = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.MUD.defaultBlockState());
+
+	private ParticleOptions spark() {
+		return switch (style()) {
+			case SOLARETH -> ParticleTypes.FLAME;
+			case NOCTYRR -> ParticleTypes.ELECTRIC_SPARK;
+			case GULGRATH -> random.nextInt(4) == 0 ? ParticleTypes.SPORE_BLOSSOM_AIR : MUD;
+		};
 	}
 
 	private Vec3 onDisc(double radius) {

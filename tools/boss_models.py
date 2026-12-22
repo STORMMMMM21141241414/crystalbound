@@ -1,8 +1,8 @@
-"""The models of the two dragon bosses. tools/bosses.py writes them into the game.
+"""The models of the bosses. tools/bosses.py writes them into the game.
 
     python3 tools/boss_models.py picture.png            # or only one: picture.png solareth
 
-Same units as in pal_models.py. In the game they are drawn 2.5 times as large (DragonKind.SCALE).
+Same units as in pal_models.py. In the game they are drawn 2.5 times as large (BossKind.scale).
 """
 import math
 import sys
@@ -336,8 +336,209 @@ def noctyrr():
     return p
 
 
+# ---- Gulgrath: a crouching giant toad with a sunken shrine on its back ----
+def gulgrath():
+    p = Pal("gulgrath")
+    hide = M("4a5a34", "5d7040", "36422a").spots("3a4829", 0.22, 3).spots("6d7f45", 0.07, 2)
+    rough = M("3f4c2d", "53643a", "2f3a24").spots("2f3a22", 0.25, 2)
+    belly = M("a39a68", "b3a974", "857c52").spots("8a8255", 0.2, 2).spots("c0b682", 0.08, 1)
+    lip, flesh, throat = M("333d22", "44502c", "252d19"), M("7e2f38", "93404a", "5a1f29").spots("6a2530", 0.2, 2), M("3a1218", "4a1820", "240a0f")
+    tooth, claw = M("cfc49a", "e2d8b0", "9d9268").low("7f7a4c", 1), M("2c2a20", "3d3a2c", "1c1b15")
+    wart = M("66683a", "8f8a4c", "474a2a").spots("a89a56", 0.12, 1)
+    stone = M("6f746c", "858b80", "50554f").spots("5d625b", 0.2, 2).spots("5c7040", 0.13, 2)
+    moss = M("4f7032", "64893d", "3a5426").spots("76a047", 0.15, 1)
+    wood, roof = M("6a5238", "806546", "4d3b28").stripes("574330", 2, 3), M("3d4a4a", "4c5c5a", "2a3434").stripes("2c3737", 0, 3)
+    reed, cat = M("6f8a3c", "86a34b", "4f6529"), M("5a3a20", "6e4a2a", "3f2815")
+    light = M("ffc14a", "ffe39a", "f09a28").spots("fff2c0", 0.3).glow()
+    sac = M("b9c04a", "d2d860", "8f9a34").spots("e8ee86", 0.16, 1).stripes("7d8a2c", 0, 5).glow("b9c04a", "d2d860", "8f9a34", "e8ee86", "7d8a2c")
+    sac.shine = True
+
+    # Broad and low, the chest lifted by the arms, the rump on the ground.
+    p.part("body", (0, 8, 0), (-0.24, 0, 0), None, ("nod", 0, 0.25))
+    p.box("body", (-14, -9, -11), (28, 17, 22), hide)
+    p.box("body", (-15, -2, -9), (30, 11, 21), belly)
+    p.box("body", (-12, -7, 10), (24, 15, 7), hide)
+    p.box("body", (-8, -4, 16), (16, 10, 4), rough)
+    p.box("body", (-11, -12, -7), (22, 4, 19), rough)
+    p.box("body", (-15.5, -6, -6), (31, 5, 14), rough)
+    for n, (x, y, z, size) in enumerate(((-12, -9.4, 7, 4), (-14.5, -7, 1, 3), (-9, -12.4, -5, 3), (12, -9.4, -3, 4), (14, -7, 6, 3), (8, -9, 11, 3), (-6, -7, 14, 3),
+                                         (3, -7.2, 15, 2), (-15.5, -4, 8, 2), (15.5, -4, -2, 2), (9.5, -12.4, -6, 2), (-12, -4, 14, 3), (12, -3, 14, 3), (-13, -9.4, 2, 2), (10, -9.4, 5, 2), (13.5, -8.6, 1, 2), (-15, -6, -4, 2))):
+        q = p.part(f"wart{n}", (x, y, z), (0.2 * (n % 3 - 1), 0.5 * n, 0.15 * (n % 2)), "body")
+        p.box(q, (-size / 2, -size / 2, -size / 2), (size, size, size), wart)
+    # Folds of skin hang over the flanks.
+    for side, s in SIDES:
+        for n in range(3):
+            q = p.part(f"fold_{side}{n}", (s * 14.5, 1, -5 + n * 6), (0, 0, s * (-0.22 - 0.05 * n)), "body", ("twitch", n, 0.3))
+            p.box(q, (-1.5, -2, -3), (3, 10 - n, 6), hide)
+
+    # Head without a neck: flat, wider than the body, almost all of it is mouth.
+    p.part("head", (0, -2, -9), (0.2, 0, 0), "body", ("look", 0, 0.7))
+    p.box("head", (-13, -7, -12), (26, 9, 15), hide)
+    p.box("head", (-15, -5, -10), (30, 7, 12), hide)
+    p.box("head", (-11, -5, -17), (22, 7, 6), hide)
+    p.box("head", (-8, -4, -18.5), (16, 6, 3), hide)
+    p.box("head", (-8, -8.5, -9), (16, 3, 12), rough)
+    p.box("head", (-15.5, 0.4, -10.5), (31, 2, 12), lip)
+    p.box("head", (-12, 0.5, -17.5), (24, 2, 8), lip)
+    p.box("head", (-8.5, 0.6, -19), (17, 2, 4), lip)
+    p.box("head", (-11, 1.8, -16), (22, 1, 16), throat)
+    for s in (-1, 1):
+        p.box("head", (s * 3 - 1, -4.4, -18.8), (2, 1, 1), claw)
+        q = p.part(f"cheek{s}", (s * 14, 0, 0), (0.3, s * 0.12, 0), "head")
+        p.box(q, (-2.5, -4, -5), (5, 7, 9), hide)
+        for x, z, long in ((3.6, -18.4, 2), (13.8, -9.6, 2)):
+            p.box("head", (s * x - 1, 2, z), (2, long, 2), tooth)
+    for n, (x, z) in enumerate(((-4, -4), (5, -7), (0, -11), (9, -14), (-8.5, -14))):
+        q = p.part(f"headwart{n}", (x, -8.6 if abs(x) < 8 and z > -9 else -7 if z > -12 else -5, z), (0.1, 0.6 * n, 0), "head")
+        p.box(q, (-1.5, -1, -1.5), (3, 3, 3), wart)
+    for side, s in SIDES:
+        # Eyes on two towers, half covered by heavy lids that lean towards the middle.
+        q = p.part("eye_" + side, (s * 9.5, -7, -6), (0.05, -s * 0.28, 0), "head")
+        p.box(q, (-4, -6, -4), (8, 8, 9), hide)
+        p.box(q, (-3.5, -4.6, -5), (7, 6, 2), M("e39b1e", "f6c040", "b06f12").glow())
+        p.box(q, (-3, -2, -5.4), (6, 2, 1), claw)
+        p.box(q, (-4.5, 0.8, -5.6), (9, 2, 6), rough)
+        l = p.part("lid_" + side, (0, -4.6, -1), (0.14, 0, s * 0.26), q)
+        p.box(l, (-4.5, -2, -5), (9, 3, 10), rough)
+        q = p.part("gland_" + side, (s * 13, -6, 3), (0.1, s * 0.25, s * 0.15), "head")
+        p.box(q, (-2.5, -2, -4), (5, 4, 9), wart)
+
+    # The lower jaw is a bit longer than the upper one.
+    p.part("jaw", (0, 2.5, 1), (0.12, 0, 0), "head", ("nod", 1, 0.5))
+    p.box("jaw", (-15, 0, -12), (30, 5, 13), belly)
+    p.box("jaw", (-12, 0, -19), (24, 5, 8), belly)
+    p.box("jaw", (-9, 0, -21), (18, 4, 4), belly)
+    p.box("jaw", (-15.5, -0.5, -12.5), (31, 2, 12), lip)
+    p.box("jaw", (-12.5, -0.4, -19.5), (25, 2, 8), lip)
+    p.box("jaw", (-9.5, -0.3, -21.5), (19, 2, 4), lip)
+    p.box("jaw", (-11, -0.8, -18), (22, 1, 18), flesh)
+    for s in (-1, 1):
+        for x, z, long in ((7.4, -21.6, 4), (12, -19.4, 3)):
+            t = p.part(f"tusk{s}{long}{int(x)}", (s * x, 0.5, z + 1), (0.12, 0, s * 0.12), "jaw")
+            p.box(t, (-1, -long, -1), (2, long, 2), tooth)
+    # Hangs under the chin and swells.
+    p.part("sac", (0, 4, -9), (0, 0, 0), "jaw", ("pulse", 0, 1))
+    p.box("sac", (-11, -1, -7), (22, 5, 14), sac)
+    p.box("sac", (-8, 3, -9), (16, 4, 14), sac)
+    p.box("sac", (-5.5, 6, -6.5), (11, 2, 9), sac)
+
+    # Six segments that rest inside each other and shoot out of the mouth one after the other.
+    parent = "jaw"
+    pivot = (0, -2, -1)
+    tongue = M("b4485a", "cc6072", "8a3044").spots("a03c4e", 0.2, 2).ridge("d98090", 2)
+    for n in range(6):
+        part = p.part(f"tongue{n}", pivot, (0, 0, 0), parent)
+        w, h = 9 - n * 0.75, 3.8 - n * 0.3
+        w, h = max(5, round(w)), max(2, round(h))
+        p.box(part, (-w / 2 + n * 0.01, -h / 2, -16), (w, h, 16), tongue)
+        pivot, parent = (0, 0, -0.01), part
+    p.part("tonguetip", (0, 0, -14), (0, 0, 0), parent)
+    p.box("tonguetip", (-4, -2, -3), (8, 3, 5), M("c85a6e", "e07a8c", "963a4c").spots("f0a0ac", 0.25, 1))
+    for x, z in ((-2.5, -3.5), (1.5, -3.5), (-0.5, -1.5)):
+        p.box("tonguetip", (x, -2.7, z), (1, 1, 1), sac)
+
+    for side, s in SIDES:
+        turn = 0 if s < 0 else PI
+        # Arms with the elbows turned out, like somebody about to push himself up.
+        name = "foreleg_" + side
+        p.part(name, (s * 12, 1, -5), (0.15, 0, -s * 0.95), "body", ("leg", turn, 0.35))
+        p.box(name, (-4, -4, -4), (8, 13, 8), hide)
+        p.box(name, (s * 1.2 - 3.5, -5, -4.5), (7, 7, 9), rough)
+        p.part(name + "_shin", (0, 8, 0), (-0.2, 0, s * 1.35), name)
+        p.box(name + "_shin", (-3.5, -2, -3.5), (7, 11, 7), hide)
+        p.box(name + "_shin", (s * 2.6 - 1.5, -2.5, -2), (3, 4, 4), wart)
+        p.part(name + "_foot", (0, 8, 0), (0.29, s * 0.1, -s * 0.4), name + "_shin")
+        p.box(name + "_foot", (-4.5, 0, -5), (9, 3, 9), rough)
+        for n in range(4):
+            q = p.part(f"finger_{side}{n}_foot", (s * (n - 1.5) * 2.2, 1, -4), (0, -s * (n - 1.5) * 0.3, 0), name + "_foot")
+            p.box(q, (-1.5, -0.5, -7), (3, 2, 8), hide)
+            p.box(q, (-2, -0.8, -9), (4, 3, 3), rough)
+        # Thighs folded up beside the rump: knee in front, heel behind, long webbed foot below.
+        name = "hindleg_" + side
+        p.part(name, (s * 12, 0, 12), (-0.05, -s * 0.5, 0), "body", ("leg", PI - turn, 0.2))
+        p.box(name, (-5 + s * 1, -7, -17), (10, 12, 19), hide)
+        p.box(name, (-3.5 + s * 1.5, -8.5, -14), (8, 3, 13), rough)
+        for n, (y, z) in enumerate(((-9, -5), (-9, -11), (-4, -15.5))):
+            q = p.part(f"legwart_{side}{n}", (s * (3 + n), y, z), (0, n, 0), name)
+            p.box(q, (-1.5, -1.5, -1.5), (3, 3, 3), wart)
+        p.part(name + "_shin", (s * 2, 0, -14), (-0.45, s * 0.2, 0), name)
+        p.box(name + "_shin", (-3.5, -3, -2), (7, 7, 18), hide)
+        p.part(name + "_foot", (s * 1, 3, 14), (0.75, s * 0.15, 0), name + "_shin")
+        p.box(name + "_foot", (-4, -1, -14), (8, 3, 16), rough)
+        for n in range(3):
+            q = p.part(f"toe_{side}{n}_foot", (s * (n - 1) * 2.6, 0, -13), (0, -s * (n - 1) * 0.42, 0), name + "_foot")
+            p.box(q, (-1.5, -0.5, -10), (3, 2, 11), hide)
+            p.box(q, (-2, -0.8, -12), (4, 3, 3), rough)
+        for n in range(2):
+            q = p.part(f"web_{side}{n}_foot", (s * (n - 0.5) * 2.6, 0.5, -13), (0, -s * (n - 0.5) * 0.42, 0), name + "_foot")
+            p.box(q, (-1.5, 0, -7), (3, 1, 8), lip)
+
+    # The shrine has sunk into its back and leans to one side.
+    p.part("shrine", (1.5, -10, 5), (0.3, 0.3, 0.16), "body")
+    p.box("shrine", (-9, -2, -8), (18, 5, 16), stone)
+    p.box("shrine", (-7, -4, -6), (14, 2, 12), stone)
+    p.box("shrine", (-5, -1, -11), (10, 3, 4), stone)
+    for x, z, high in ((-6, -5, 12), (4, -5, 12), (4, 3, 12), (-6, 3, 6)):
+        p.box("shrine", (x, -4 - high, z), (3, high, 3), stone)
+        p.box("shrine", (x - 0.5, -5, z - 0.5), (4, 2, 4), moss)
+    p.box("shrine", (-3, -13, 3.8), (7, 9, 1), stone)
+    p.box("shrine", (-2, -8, -2), (5, 4, 4), stone)
+    p.part("lintel", (0, -16, -3.5), (0, 0, -0.05), "shrine")
+    p.box("lintel", (-9, -2, -2), (18, 2, 4), wood)
+    p.part("roof_r", (0.5, -21, -0.5), (0, 0, -0.5), "shrine")
+    p.box("roof_r", (-13, 0, -7.5), (13, 2, 15), roof)
+    p.box("roof_r", (-14, -0.6, -8), (4, 3, 9), roof)
+    p.box("roof_r", (-9, -0.9, -1), (6, 1, 7), moss)
+    p.part("roof_l", (0.5, -21, -0.5), (0, 0, 0.55), "shrine")
+    p.box("roof_l", (0, 0, -7.5), (9, 2, 10), roof)
+    p.box("roof_l", (8, 0, -7.5), (4, 2, 5), roof)
+    p.box("roof_l", (2, -0.9, -7), (5, 1, 6), moss)
+    p.box("shrine", (-1.5, -22.4, -8.5), (4, 3, 15), wood)
+    for n, (x, z, long, tilt) in enumerate(((-10, -5, 9, 0.15), (-10.5, 2, 12, 0.1), (-9.5, 6, 7, 0.2), (9.5, -3, 8, -0.12), (9.5, 4, 11, -0.1), (2, 8.5, 9, 0))):
+        q = p.part(f"vine{n}", (x, -1, z), (0.1 if n < 5 else 0.5, 0, tilt), "shrine", ("twitch", n, 1.2))
+        p.box(q, (-1, 0, -1), (2, long, 2), moss)
+
+    # A fishing rod of old wood reaches over the head, a lantern swings on it.
+    end, pivot = "shrine", (3, -20, -7)
+    for n, (long, pitch, yaw, thick) in enumerate(((13, -0.85, 0.05, 3), (13, 0.25, -0.18, 2), (12, 0.35, -0.14, 2), (9, 0.4, 0, 1))):
+        part = p.part(f"rod{n}", pivot, (pitch, yaw, 0), end, ("nod", n * 0.7, 0.35))
+        p.box(part, (-thick / 2, -thick / 2, -long), (thick, thick, long + 1), wood)
+        if n < 3:
+            p.box(part, (-thick / 2 - 0.5, -thick / 2 - 0.5, -long + 2), (thick + 1, thick + 1, 2), M("8a7a52", "a39366", "6a5c3c"))
+        pivot, end = (0, 0, -long), part
+    p.part("cord", (0, 0, -8.5), (-0.45, 0, 0), end, ("dangle", 0, 1))
+    p.box("cord", (-0.5, 0, -0.5), (1, 6, 1), M("8a7a52", "a39366", "6a5c3c"))
+    iron = M("2b2f33", "3d4348", "1b1e21")
+    p.part("lantern", (0, 6, 0), (0, 0.4, 0), "cord", ("dangle", 1.5, 0.6))
+    p.box("lantern", (-4, 0, -4), (8, 2, 8), iron)
+    p.box("lantern", (-2.5, -1.5, -2.5), (5, 2, 5), iron)
+    p.box("lantern", (-3, 2, -3), (6, 6, 6), light)
+    p.box("lantern", (-4, 8, -4), (8, 2, 8), iron)
+    for x in (-3.8, 2.8):
+        for z in (-3.8, 2.8):
+            p.box("lantern", (x, 2, z), (1, 6, 1), iron)
+
+    # Reeds and water plants have taken root around it.
+    for n, (x, y, z, long, pitch, roll) in enumerate(((-10, -11, 5, 15, -0.1, -0.2), (-8.5, -11, 9, 19, -0.3, -0.1), (-11.5, -9, 1, 11, 0.1, -0.35), (-5.5, -10, 13, 14, -0.45, -0.1),
+                                                      (12, -10, 8, 17, -0.2, 0.22), (10, -10, 12, 13, -0.4, 0.1), (13, -8, 3, 11, 0.05, 0.4), (5, -9, 15, 10, -0.6, 0.1))):
+        q = p.part(f"reed{n}", (x, y, z), (pitch, 0.3 * n, roll), "body", ("twitch", n * 1.3, 1.1))
+        p.box(q, (-0.5, -long, -0.5), (1, long, 1), reed)
+        if n % 2 == 0 or n == 1:
+            p.box(q, (-1, -long - 1, -1), (2, 5, 2), cat)
+        b = p.part(f"blade{n}", (0, 0, 0), (0.25, 1, -0.3 if roll > 0 else 0.3), q)
+        p.box(b, (-1, -long * 7 // 10, 0), (2, long * 7 // 10, 1), reed)
+    for n, (x, y, z, turn) in enumerate(((-7, -12.4, 0, 0.3), (10, -10.4, 1, 1.1))):
+        q = p.part(f"pad{n}", (x, y, z), (0.05, turn, 0.1 if x > 0 else -0.1), "body")
+        p.box(q, (-3.5, 0, -3.5), (7, 1, 7), moss)
+    q = p.part("bloom", (10, -10.6, 1), (0, 0.5, 0.1), "body")
+    p.box(q, (-1.5, -2, -1.5), (3, 2, 3), M("e6b8cf", "f7dbe8", "b8839c"))
+    stand(p)
+    p.paint()
+    return p
+
+
 def picture(path, *names):
-    dragons = [d for d in ((solareth(), "Solareth", (74, 32, 30)), (noctyrr(), "Noctyrr", (38, 54, 74))) if not names or d[0].name in names]
+    dragons = [d for d in ((solareth(), "Solareth", (74, 32, 30)), (noctyrr(), "Noctyrr", (38, 54, 74)), (gulgrath(), "Gulgrath", (44, 66, 50))) if not names or d[0].name in names]
     img = Image.new("RGB", (1800, 1000 * len(dragons)))
     draw = ImageDraw.Draw(img)
     for row, (dragon, name, color) in enumerate(dragons):

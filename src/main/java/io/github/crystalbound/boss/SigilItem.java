@@ -19,15 +19,15 @@ import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-/** Summons a dragon at the altar in the middle of its arena. */
+/** Summons a boss at the altar in the middle of its arena. */
 public final class SigilItem extends Item {
 	/** From the block of the altar down to the fighting ground. */
 	private static final int ALTAR_HEIGHT = 3;
 
-	private final DragonKind kind;
+	public final BossKind kind;
 	private final RareBiome home;
 
-	public SigilItem(Properties properties, DragonKind kind, RareBiome home) {
+	public SigilItem(Properties properties, BossKind kind, RareBiome home) {
 		super(properties);
 		this.kind = kind;
 		this.home = home;
@@ -41,7 +41,7 @@ public final class SigilItem extends Item {
 		Player player = context.getPlayer();
 		BlockPos pos = context.getClickedPos();
 		String problem = !isAltar(level, pos) ? "wrong_place" : level.getDifficulty() == Difficulty.PEACEFUL ? "peaceful"
-				: !level.getEntitiesOfClass(DragonBoss.class, new AABB(pos).inflate(100)).isEmpty() ? "already_here" : null;
+				: !level.getEntitiesOfClass(Boss.class, new AABB(pos).inflate(100)).isEmpty() ? "already_here" : null;
 		if (problem != null) {
 			if (player != null) {
 				player.sendSystemMessage(Component.translatable("message.crystalbound.sigil." + problem, Component.translatable("biome.crystalbound." + home.id())));
@@ -67,10 +67,10 @@ public final class SigilItem extends Item {
 	}
 
 	private void summon(ServerLevel level, BlockPos altar, boolean paid) {
-		DragonBoss dragon = ModEntities.dragon(kind).create(level, EntitySpawnReason.TRIGGERED);
+		Boss boss = ModEntities.boss(kind).create(level, EntitySpawnReason.TRIGGERED);
 		Vec3 center = Vec3.atBottomCenterOf(altar.below(ALTAR_HEIGHT));
-		dragon.snapTo(center.x, center.y + ALTAR_HEIGHT, center.z, 0, 0);
-		dragon.enterArena(center, paid);
-		level.addFreshEntity(dragon);
+		boss.snapTo(center.x, center.y + ALTAR_HEIGHT, center.z, 0, 0);
+		boss.enterArena(center, paid);
+		level.addFreshEntity(boss);
 	}
 }

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "L": "minecraft:lantern",
+    "S": "minecraft:slime_ball",
+    "M": "minecraft:mud",
+    "C": "minecraft:copper_ingot"
+  },
+  "pattern": [
+    "CSC",
+    "MLM",
+    "CSC"
+  ],
+  "result": {
+    "count": 1,
+    "id": "crystalbound:bog_sigil"
+  }
+}

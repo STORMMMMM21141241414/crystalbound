@@ -379,32 +379,32 @@ public class BossTest implements FabricClientGameTest {
 		});
 		check(fight(300, t -> new Vec3(-20, 0, 0)) > 0, kind.id() + " turns to the first player when the second is gone");
 
-		// Wild companions next to the dragon are not its enemies.
-		PalEntity[] pals = new PalEntity[1];
-		Set<String> wild = new java.util.TreeSet<>();
+		// A wild creature next to it is not hit.
+		PalEntity[] wild = new PalEntity[1];
+		Set<String> hits = new java.util.TreeSet<>();
 		server(s -> {
-			pals[0] = ModEntities.MOSSBUCK.spawn(player(s).level(), BlockPos.containing(dragon.position()).offset(1, 0, 7), EntitySpawnReason.COMMAND);
-			pals[0].getAttribute(Attributes.MAX_HEALTH).setBaseValue(1024);
-			pals[0].setHealth(1024);
-			pals[0].setNoAi(true);
-			hit(s, 1);
+			wild[0] = ModEntities.MOSSBUCK.spawn(player(s).level(), BlockPos.containing(dragon.position()).offset(1, 0, 7), EntitySpawnReason.COMMAND);
+			wild[0].getAttribute(Attributes.MAX_HEALTH).setBaseValue(1024);
+			wild[0].setHealth(1024);
+			wild[0].setNoAi(true);
 		});
 		for (int t = 0; t < 600; t++) {
 			context.waitTick();
 			server(s -> {
 				player(s).setHealth(1024);
-				if (pals[0].getLastDamageSource() != null) {
-					wild.add(pals[0].getLastDamageSource().getMsgId() + (pals[0].getLastDamageSource().getEntity() == dragon ? " by the dragon" : ""));
+				if (wild[0].getLastDamageSource() != null) {
+					hits.add(wild[0].getLastDamageSource().getMsgId() + (wild[0].getLastDamageSource().getEntity() == dragon ? " by the dragon" : ""));
 				}
 				if (s.getTickCount() % 20 == 0) {
+					// Close to the dragon, where it gets into the attacks too.
 					Vec3 spot = dragon.position().add(0, 0, 8);
-					pals[0].setPos(spot.x, pals[0].getY(), spot.z);
+					wild[0].setPos(spot.x, wild[0].getY(), spot.z);
 				}
 			});
 		}
-		server(s -> pals[0].discard());
+		server(s -> wild[0].discard());
 		clear();
-		check(wild.stream().noneMatch(source -> source.endsWith("dragon")), kind.id() + " spares wild creatures, other damage: " + wild);
+		check(hits.stream().noneMatch(source -> source.endsWith("dragon")), kind.id() + " spares wild creatures, other damage: " + hits);
 	}
 
 	/** The attack that has just begun, by how many degrees it looks past somebody and how far away they are. The tail is for those behind, and inside the dragon there is no direction. */

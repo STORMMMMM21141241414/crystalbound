@@ -4,7 +4,8 @@ import io.github.crystalbound.ModAttachments;
 import io.github.crystalbound.ModComponents;
 import io.github.crystalbound.ModComponents.Weapon;
 import io.github.crystalbound.Progression;
-import io.github.crystalbound.boss.DragonBoss;
+import io.github.crystalbound.boss.Boss;
+import io.github.crystalbound.boss.BossDamage;
 import io.github.crystalbound.core.CombatMath;
 import io.github.crystalbound.core.Element;
 import io.github.crystalbound.core.PlayerStat;
@@ -155,7 +156,7 @@ public final class Combat {
 	}
 
 	public static boolean isBoss(LivingEntity entity) {
-		return entity instanceof DragonBoss;
+		return entity instanceof Boss;
 	}
 
 	/** Element of the weapon in the hand. */
@@ -289,7 +290,7 @@ public final class Combat {
 
 	public static EnemyState enemy(Mob mob) {
 		return mob.getAttachedOrCreate(ModAttachments.ENEMY, () -> new EnemyState(
-				mob instanceof DragonBoss ? 600 : CombatMath.enemyPosture(mob instanceof PalEntity pal ? pal.species().role() : Role.CHARGER)));
+				mob instanceof Boss boss ? 100 + 10 * boss.bossKind().level : CombatMath.enemyPosture(mob instanceof PalEntity pal ? pal.species().role() : Role.CHARGER)));
 	}
 
 	public static boolean staggered(LivingEntity mob) {
@@ -339,8 +340,8 @@ public final class Combat {
 			} else if (state.staggered % 8 == 0) {
 				((ServerLevel) mob.level()).sendParticles(ParticleTypes.CRIT, mob.getX(), mob.getBoundingBox().maxY + 0.3, mob.getZ(), 4, 0.3, 0.05, 0.3, 0.02);
 			}
-			// A dragon goes on, but it is hurt more.
-			if (!(mob instanceof DragonBoss)) {
+			// A boss goes on, but it is hurt more.
+			if (!(mob instanceof Boss)) {
 				mob.getNavigation().stop();
 				mob.setJumping(false);
 				mob.setXxa(0);
@@ -403,6 +404,10 @@ public final class Combat {
 		ShieldKind kind = player.getUseItem().get(ModComponents.SHIELD);
 		if (blocked <= 0 || kind == null) {
 			return blocked;
+		}
+		// Red marks go through every shield.
+		if (source instanceof BossDamage boss && boss.unblockable()) {
+			return 0;
 		}
 		// Minecraft would ignore the hit anyway.
 		if (player.invulnerableTime > 10 && damage <= 0) {

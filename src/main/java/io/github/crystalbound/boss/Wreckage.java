@@ -30,11 +30,12 @@ public final class Wreckage {
 	/** Pillars lose their tops, but this much always remains to hide behind. */
 	private static final int COVER = 6;
 	private static final int STONES_PER_TICK = 26;
-	/** Within this many ticks the ground closes again when a dragon awakens. */
+	/** Within this many ticks the ground closes again when a boss awakens. */
 	private static final int REPAIR_TICKS = 60;
 	private static final int SILENT = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS;
 	private static final List<Block> BURNT = List.of(Blocks.BLACKSTONE, Blocks.SMOOTH_BASALT, Blocks.BASALT, Blocks.BLACKSTONE, Blocks.COBBLED_DEEPSLATE);
 	private static final List<Block> CHARGED = List.of(Blocks.BLACKSTONE, Blocks.SMOOTH_BASALT, Blocks.GILDED_BLACKSTONE, Blocks.BLACKSTONE, Blocks.OBSIDIAN);
+	private static final List<Block> CHURNED = List.of(Blocks.MUD, Blocks.MUDDY_MANGROVE_ROOTS, Blocks.MUD, Blocks.PACKED_MUD, Blocks.MUD);
 
 	private final ServerLevel level;
 	private final Vec3 home;
@@ -50,15 +51,15 @@ public final class Wreckage {
 	private int heard;
 	private int warned;
 
-	Wreckage(ServerLevel level, Vec3 home, boolean arena, DragonKind kind) {
+	Wreckage(ServerLevel level, Vec3 home, boolean arena, BossKind kind) {
 		this.level = level;
 		this.home = home;
 		this.arena = arena;
-		sun = kind == DragonKind.SOLARETH;
+		sun = kind == BossKind.SOLARETH;
 		saved = arena ? BattleScars.of(level) : null;
 		before = arena ? saved.before : new HashMap<>();
-		scorched = sun ? BURNT : CHARGED;
-		hot = sun ? Blocks.MAGMA_BLOCK : Blocks.OCHRE_FROGLIGHT;
+		scorched = kind == BossKind.GULGRATH ? CHURNED : sun ? BURNT : CHARGED;
+		hot = kind == BossKind.GULGRATH ? Blocks.MOSS_BLOCK : sun ? Blocks.MAGMA_BLOCK : Blocks.OCHRE_FROGLIGHT;
 	}
 
 	private boolean allowed() {
@@ -269,7 +270,7 @@ public final class Wreckage {
 	}
 
 	// ---- repair ----
-	/** Called every tick while a dragon awakens: the arena puts itself back together. */
+	/** Called every tick while a boss awakens: the arena puts itself back together. */
 	void repair(int age) {
 		if (!arena || before.isEmpty() || age >= REPAIR_TICKS) {
 			return;
@@ -280,7 +281,7 @@ public final class Wreckage {
 
 	/** Everything of this fight that is at least {@code from} blocks away from the middle. */
 	public void restore(double from) {
-		List<LivingEntity> standing = level.getEntitiesOfClass(LivingEntity.class, AABB.ofSize(home, 96, 6, 96), e -> e.getY() < home.y - 0.1 && !(e instanceof DragonBoss));
+		List<LivingEntity> standing = level.getEntitiesOfClass(LivingEntity.class, AABB.ofSize(home, 96, 6, 96), e -> e.getY() < home.y - 0.1 && !(e instanceof Boss));
 		for (Iterator<Map.Entry<BlockPos, BlockState>> i = before.entrySet().iterator(); i.hasNext();) {
 			Map.Entry<BlockPos, BlockState> entry = i.next();
 			BlockPos pos = entry.getKey();
