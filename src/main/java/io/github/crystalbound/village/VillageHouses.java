@@ -19,6 +19,9 @@ import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 /** Puts one of each of our houses into every normal village, before all others. The houses themselves are built by tools/villages.py. */
 public final class VillageHouses {
 	private static final Pattern HOUSES = Pattern.compile("village/(\\w+)/houses");
+	private static final Pattern STREETS = Pattern.compile("village/(\\w+)/streets");
+	/** One at each side of the square. */
+	private static final int SAILS = 4;
 	private static final Pattern CENTERS = Pattern.compile("village/(\\w+)/town_centers");
 
 	/** Blocks above a street that houses may use. The watchtower needs all of them. */
@@ -40,6 +43,17 @@ public final class VillageHouses {
 
 	/** What may stand at the end of a street: first the special houses this village does not have yet. */
 	public static List<StructurePoolElement> first(Registry<StructureTemplatePool> pools, StructureTemplatePool pool, List<?> pieces, RandomSource random, List<StructurePoolElement> usual) {
+		StructureTemplatePool streets = own(pools, pool, STREETS, "_street");
+		if (streets != null) {
+			// Our streets have plots for all of our houses, many of Minecraft's have none.
+			StructurePoolElement sail = streets.getRandomTemplate(random);
+			if (pieces.stream().filter(piece -> piece instanceof PoolElementStructurePiece part && part.getElement() == sail).count() >= SAILS) {
+				return usual;
+			}
+			List<StructurePoolElement> all = new ArrayList<>(usual);
+			all.addFirst(sail);
+			return all;
+		}
 		StructureTemplatePool own = own(pools, pool, HOUSES, "");
 		if (own == null) {
 			return usual;

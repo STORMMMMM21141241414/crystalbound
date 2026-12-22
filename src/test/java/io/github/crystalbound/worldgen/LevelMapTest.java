@@ -73,7 +73,33 @@ class LevelMapTest {
 		registries = VanillaRegistries.createLookup();
 		source = MultiNoiseBiomeSource.createFromPreset(registries.lookupOrThrow(Registries.MULTI_NOISE_BIOME_SOURCE_PARAMETER_LIST)
 				.getOrThrow(MultiNoiseBiomeSourceParameterLists.OVERWORLD));
-		table = BiomeLevels.parse(List.of(JsonParser.parseString(Files.readString(Path.of("src/main/resources/data/crystalbound/biome_level/minecraft.json")))));
+		table = BiomeLevels.parse(List.of(levels("minecraft"), levels("crystalbound")));
+	}
+
+	/** Nobody should have to search for the new biomes for hours. */
+	@Test
+	void newBiomesAreNotFarAway() {
+		for (String id : List.of("whisperfield", "lanternwood", "candlefen")) {
+			List<Integer> far = worlds(seed -> {
+				World world = World.of(seed);
+				for (int r = 0; r < 6000; r += 64) {
+					int points = Math.max(1, (int) (r * Math.PI * 2 / 64));
+					for (int i = 0; i < points; i++) {
+						double angle = Math.PI * 2 * i / points;
+						if (world.biome((int) (Math.cos(angle) * r), (int) (Math.sin(angle) * r)).equals("crystalbound:" + id)) {
+							return r;
+						}
+					}
+				}
+				return 6000;
+			}).stream().sorted().toList();
+			System.out.println(id + ": nearest " + far.getFirst() + ", usual " + far.get(WORLDS / 2) + ", 90 % " + far.get(WORLDS * 9 / 10) + ", farthest " + far.getLast());
+			assertTrue(far.get(WORLDS / 2) < 2500, id + " " + far);
+		}
+	}
+
+	private static com.google.gson.JsonElement levels(String of) throws IOException {
+		return JsonParser.parseString(Files.readString(Path.of("src/main/resources/data/crystalbound/biome_level/" + of + ".json")));
 	}
 
 	private static <T> List<T> worlds(LongFunction<T> job) {
@@ -185,7 +211,7 @@ class LevelMapTest {
 		String file = """
 				{"crystalbound:one": {"climate": "cold", "levels": [9, 14]}, "crystalbound:two": {"climate": "cold", "levels": [12, 17]}}""";
 		BiomeLevels more = BiomeLevels.parse(List.of(JsonParser.parseString(file),
-				JsonParser.parseString(Files.readString(Path.of("src/main/resources/data/crystalbound/biome_level/minecraft.json")))));
+				levels("minecraft"), levels("crystalbound")));
 		int[] counts = new int[4];
 		for (long i = 0; i < 10_000; i++) {
 			long patch = WorldLevel.mix(i, 5);

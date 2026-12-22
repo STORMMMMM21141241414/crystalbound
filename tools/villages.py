@@ -67,6 +67,7 @@ class House:
         self.style = style
         self.blocks, self.people = {}, []
         self.rng = random.Random(seed)
+        self.size = None
 
     def name(self, block):
         """A key of the style, or a block of its own. Properties follow in brackets."""
@@ -181,7 +182,7 @@ class House:
 
     def write(self, path):
         lows = [min(p[i] for p in self.blocks) for i in range(3)]
-        size = [max(p[i] for p in self.blocks) - lows[i] + 1 for i in range(3)]
+        size = self.size or [max(p[i] for p in self.blocks) - lows[i] + 1 for i in range(3)]
         assert size[0] <= 48 and size[2] <= 48
         palette, blocks = {}, []
         for at in sorted(self.blocks, key=lambda p: (p[1], p[0], p[2])):
@@ -575,6 +576,34 @@ def maps(h):
 HOUSES = {"smithy": smithy, "hunters_lodge": lodge, "essence_trader": trader, "training_yard": yard, "healing_house": healing, "watchtower": tower, "map_house": maps}
 
 
+# ---- the streets around the square ----
+STREET = 28
+
+
+def street(h):
+    """Runs along x, with two plots on its south side that are large enough for each of our houses. Four of them start at the square like the
+    sails of a windmill, so they are never in each other's way. The usual streets go on at the far end."""
+    h.size = [STREET, 2, 16]
+    for x in range(STREET):
+        for z in range(3):
+            if h.rng.random() < .94 or z == 1:
+                h.set(x, 0, z, "path")
+
+    def connect(x, z, side, name, pool, target):
+        h.set(x, 1, z, f"jigsaw[orientation={side}_up]", {"joint": "aligned", "final_state": "minecraft:structure_void", "name": name,
+              "pool": pool, "target": target, "id": "minecraft:jigsaw"})
+    streets, houses = f"minecraft:village/{h.style}/streets", f"minecraft:village/{h.style}/houses"
+    connect(0, 1, "west", "minecraft:street", "minecraft:empty", "minecraft:street")
+    # Nothing may start at the far end.
+    connect(STREET - 1, 1, "east", "crystalbound:end", streets, "minecraft:street")
+    for x in (7, 21):
+        connect(x, 2, "south", "minecraft:building_entrance", houses, "minecraft:building_entrance")
+    for x in (9, 20):
+        connect(x, 0, "north", "minecraft:building_entrance", houses, "minecraft:building_entrance")
+    for x in (0, 14):
+        h.bottom(x, 0, 3, h.style + "/decor", "ground")
+
+
 # ---- people ----
 PEOPLE = {
     # skin, hair, shirt, trousers, boots, what is special
@@ -812,6 +841,12 @@ def main():
             house.write(data / f"structure/village/{style}/{name}.nbt")
         write(data / f"worldgen/template_pool/village/{style}.json", pool(style, HOUSES))
         write(data / f"worldgen/template_pool/village/{style}_square.json", pool(style, ["square"]))
+        way = House(style, "street" + style)
+        street(way)
+        way.write(data / f"structure/village/{style}/streets/sail.nbt")
+        write(data / f"worldgen/template_pool/village/{style}_street.json", {"fallback": "minecraft:empty", "elements": [{"weight": 1, "element": {
+              "element_type": "minecraft:single_pool_element", "projection": "terrain_matching", "location": f"crystalbound:village/{style}/streets/sail",
+              "processors": {"processors": []} if style == "desert" else "minecraft:street_" + ("snowy_or_taiga" if style in ("snowy", "taiga") else style)}}]})
     for name, look in PEOPLE.items():
         person(name, *look)
     dummy()

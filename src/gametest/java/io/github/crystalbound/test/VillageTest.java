@@ -44,7 +44,7 @@ import net.minecraft.world.level.levelgen.structure.StructureStart;
 /** Villages with their special houses. STYLE=plains, desert, savanna, taiga or snowy builds one; without it the people are tried. */
 public class VillageTest implements FabricClientGameTest {
 	private static final List<String> STYLES = List.of("plains", "desert", "savanna", "taiga", "snowy");
-	private static final Pattern OWN = Pattern.compile("crystalbound:village/\\w+/(\\w+)");
+	private static final Pattern OWN = Pattern.compile("crystalbound:village/\\w+/(\\w+)(?![\\w/])");
 	private static final int VILLAGES = 12;
 
 	private static ServerPlayer player(MinecraftServer server) {
@@ -102,7 +102,8 @@ public class VillageTest implements FabricClientGameTest {
 				});
 			}
 			System.out.println("[crystalbound-test] " + style + ": " + sum);
-			check(sum.getOrDefault("square", 0) == VILLAGES, "every " + style + " village has a square: " + sum);
+			// Abandoned ones stay as they are.
+			check(sum.getOrDefault("square", 0) >= VILLAGES - 2, style + " villages have a square: " + sum);
 			for (String name : List.of("smithy", "hunters_lodge", "essence_trader", "training_yard", "healing_house", "watchtower", "map_house")) {
 				check(sum.getOrDefault(name, 0) >= VILLAGES * 3 / 4, style + " villages have a " + name + ": " + sum);
 			}

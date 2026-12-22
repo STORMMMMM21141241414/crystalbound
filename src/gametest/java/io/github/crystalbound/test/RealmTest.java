@@ -141,7 +141,8 @@ public class RealmTest implements FabricClientGameTest {
 			for (var pile : piles) {
 				p.getInventory().add(new ItemStack(pile.item().items().findFirst().orElseThrow(), pile.count() + 1));
 			}
-			p.openMenu(new net.minecraft.world.SimpleMenuProvider((id, inventory, who) -> new CraftingMenu(id, inventory, ContainerLevelAccess.create(p.level(), p.blockPosition())),
+			p.level().setBlockAndUpdate(p.blockPosition().north(2), Blocks.CRAFTING_TABLE.defaultBlockState());
+			p.openMenu(new net.minecraft.world.SimpleMenuProvider((id, inventory, who) -> new CraftingMenu(id, inventory, ContainerLevelAccess.create(p.level(), p.blockPosition().north(2))),
 					net.minecraft.network.chat.Component.literal("Crafting")));
 		});
 		context.waitTicks(10);
@@ -302,14 +303,17 @@ public class RealmTest implements FabricClientGameTest {
 
 		game.getServer().runOnServer(s -> {
 			GearTest.hands(player(s), "candlebrand");
-			GearTest.zombie(player(s), 0, 2);
+			// The light hit that starts the charge pushes it away a bit.
+			GearTest.zombie(player(s), 0, 1.3);
 		});
 		GearTest.heavy(context);
 		context.waitTicks(3);
 		context.takeScreenshot("weapon_candlebrand");
 		game.getServer().runOnServer(s -> {
-			check(!GearTest.zombies(s).getFirst().isOnFire(), "the heavy hit only lights the blade");
+			check(!GearTest.zombies(s).getFirst().isOnFire() && Combat.fighter(player(s)).candle == 5, "the heavy hit only lights the blade: " + GearTest.state(s) + Combat.fighter(player(s)).candle);
 		});
+		GearTest.clear(game);
+		game.getServer().runOnServer(s -> GearTest.zombie(player(s), 0, 2));
 		GearTest.combo(context, game, 1);
 		game.getServer().runOnServer(s -> check(GearTest.zombies(s).getFirst().isOnFire(), "the next hit burns: " + GearTest.state(s)));
 		GearTest.clear(game);
@@ -383,6 +387,9 @@ public class RealmTest implements FabricClientGameTest {
 			for (int x = -6; x <= 6; x++) {
 				for (int z = -6; z <= 6; z++) {
 					BlockPos at = found.getFirst().offset(x * 32, 0, z * 32);
+					if (!source.getNoiseBiome(at.getX() >> 2, 18, at.getZ() >> 2, climate).is(realm.biome())) {
+						continue;
+					}
 					int inside = 0;
 					for (int dx = -3; dx <= 3; dx++) {
 						for (int dz = -3; dz <= 3; dz++) {
@@ -427,6 +434,7 @@ public class RealmTest implements FabricClientGameTest {
 		game.getServer().runOnServer(s -> BiomeTest.look(player(s), s.overworld(), spot.get().offset(-20, 10, 0), spot.get().offset(10, 2, 0)));
 		BiomeTest.picture(context, "realm_" + realm.id() + "_night");
 		game.getServer().runCommand("time set 5000");
+		context.waitTicks(20);
 		game.getServer().runOnServer(s -> {
 			spawns(s.overworld(), spot.get(), realm);
 			trail(player(s), spot.get(), realm);
@@ -454,7 +462,12 @@ public class RealmTest implements FabricClientGameTest {
 		System.out.println("[crystalbound-test] lives in " + realm.id() + ": " + kinds + ", levels " + levels.getMin() + " to " + levels.getMax());
 		check(kinds.keySet().stream().allMatch(id -> realm.id().equals(ModData.species(id).realm())), "only its own companions: " + kinds);
 		check(kinds.keySet().stream().filter(id -> !id.equals(realm.alpha())).count() == 4, "all four normal kinds appear");
+		check(levels.getMax() <= highest(realm) + 2, "as strong as the place: " + levels);
 		pals.forEach(PalEntity::discard);
+	}
+
+	private static int highest(Realms.Realm realm) {
+		return io.github.crystalbound.worldgen.BiomeLevels.current().entry("crystalbound:" + realm.id()).max();
 	}
 
 	private static void trail(ServerPlayer p, BlockPos spot, Realms.Realm realm) {

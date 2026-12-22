@@ -7,7 +7,7 @@ Im Spiel ist alles auf Englisch, die Kreaturen heißen dort „Companions“.
 
 1. Im Prism Launcher **Instanz hinzufügen**, Version **26.1.2**, Mod-Loader **Fabric**.
 2. Instanz **bearbeiten › Mods › Mods herunterladen**: **Fabric API** installieren.
-3. Unter **Mods › Datei hinzufügen** die Datei `crystalbound-0.9.0.jar` auswählen.
+3. Unter **Mods › Datei hinzufügen** die Datei `crystalbound-0.10.0.jar` auswählen.
 4. Unter **Einstellungen › Java** muss **Java 25** eingestellt sein. Prism kann es selbst herunterladen.
 5. Instanz starten und eine **neue Welt** anlegen, zum schnellen Ausprobieren mit erlaubten Cheats. In alten Welten gilt die neue Verteilung der Biome nur für neu erzeugte Gebiete.
 
@@ -32,9 +32,14 @@ Die Tasten lassen sich in den Steuerungs-Einstellungen unter „Crystalbound“ 
 /give @s crystalbound:nightbolt
 /give @s crystalbound:stormlord_chestplate
 /give @s crystalbound:reinforcing_forge
+/give @s crystalbound:whisperfield_scroll
+/give @s crystalbound:alpha_trail
 /give @s crystalbound:bog_sigil
 /give @s crystalbound:sun_sigil
 /give @s crystalbound:storm_sigil
+/locate biome crystalbound:whisperfield
+/locate biome crystalbound:lanternwood
+/locate biome crystalbound:candlefen
 /locate biome crystalbound:mist_marsh
 /locate structure crystalbound:mist_marsh_arena
 /summon crystalbound:gulgrath
@@ -45,13 +50,14 @@ Weitere Befehle: `/crystalbound reset` (Fortschritt löschen), `/crystalbound re
 
 ## Was neu ist seit 0.8.1
 
-- **Companions sind Gegner.** Man fängt sie nicht mehr. Jede der 63 Arten hat eine von acht Rollen und kämpft entsprechend. Bis Level 4 greifen sie nur an, wenn man sie angreift.
+- **Companions sind Gegner.** Man fängt sie nicht mehr. Jede der 78 Arten hat eine von acht Rollen und kämpft entsprechend. Bis Level 4 greifen sie nur an, wenn man sie angreift.
 - **Neuer Kampf** mit Schlagfolgen, schweren Schlägen, Haltung und Fokus.
 - **Fünf Skill-Bäume** mit 50 Skills.
 - **Reinforcing Forge** statt Verzaubern.
 - **Welt nach Level:** Am Start ist es leicht, weiter draußen steigt und fällt die Gefahr in Wellen.
 - **Elf neue Außenansichten** für die Arenen und **neun neue Bosse**.
 - **Dörfer** mit acht eigenen Gebäuden, Auftragsbrett und sechs Berufen.
+- **Die ersten drei neuen Biome** mit 15 neuen Companions, eigenen Sets, Waffen und Accessoires.
 - **Boss-Sets, Boss-Waffen, Relikte und Boss-Schilde** und zwei Plätze für Accessoires.
 
 ### Alte Spielstände
@@ -137,6 +143,26 @@ Höhlen liegen 5 Level über der Oberfläche, der Nether hat Level 35 bis 44, da
 | Storm Reef | 50 | Felsnadeln und Leuchtturm | **Noctyrr** |
 
 Ein Mist Marsh liegt immer in der Nähe des Starts. Die Kampffläche ist überall gleich: 93 Blöcke breit, acht Säulen, Altar in der Mitte.
+
+## Neue Biome
+
+| Biom | Level | Wo | Companions | Alpha |
+|---|---|---|---|---|
+| Whisperfield | 1–4 | zwischen Ebenen und Wäldern | Pufflet, Gossipeep, Hushhare, Loamling | **Windmother** |
+| Lanternwood | 2–6 | zwischen Ebenen und Wäldern | Wickwing, Barkmask, Glimmerimp, Mossknight | **Lampbearer** |
+| Candlefen | 4–8 | wo sonst Sümpfe sind | Waxwalker, Fenlure, Drownbell, Reedwitch | **Wickfather** |
+
+| Biom | Set | Waffen | Accessoire |
+|---|---|---|---|
+| Whisperfield | **Whisper**: 5 % schneller auf Gras | **Parasol Saber**: jeder dritte Treffer hebt den Gegner hoch. **Rumor Bow**: Pfeile springen auf einen zweiten Gegner über | **Wish Locket**: 5 % mehr XP |
+| Lanternwood | **Lantern**: leuchtet im Dunkeln | **Wick Wand**: Kugeln zünden an. **Masked Spear**: jeder dritte Stich trifft doppelt. Dazu der Schild **Mask Buckler**: ein perfekter Block blendet 3 Sekunden | **Guiding Lamp**: Funken fliegen zu Truhen in der Nähe |
+| Candlefen | **Fenwalker**: Gegner bemerken dich später | **Candlebrand**: nach einem schweren Treffer brennen die nächsten fünf. **Lurebow**: schwere Schüsse locken Gegner an | **Vigil Candle**: zeigt versteckte Gegner und Fallen |
+
+- Jede Art hat ein eigenes Teil. Selten ist es **makellos** (Pristine): Das braucht die Forge, um Ausrüstung dieses Bioms ab +6 zu verstärken.
+- Die **Recipe Scroll** eines Bioms lehrt alle seine Rezepte. Companions dort lassen sie selten fallen, ihr Alpha viel öfter. Man kann die Rezepte auch im Buch für 2 Punkte lernen.
+- Neue Rezepte brauchen **ganze Stapel**: Alle Teile einer Zutat liegen in einem Feld. Das Rezeptbuch legt sie von selbst richtig hin.
+- Die **Alpha Trail** verkauft der Hunter im Dorf für 6 Smaragde. In einem neuen Biom führt sie zum Alpha, sonst zeigt sie den Weg zum nächsten neuen Biom.
+- Das **Bog Sigil** für Gulgrath besteht jetzt aus Teilen der fünf Arten im Candlefen.
 
 ## Dörfer
 
@@ -251,6 +277,9 @@ Nach dem großen Angriff ist jeder von ihnen erschöpft und nimmt mehr Schaden. 
 | Crimson Forest | Crimsprout, Magmaw, Ashwing, Cinderpuff |
 | Warped Forest | Warpfawn, Soulisk, Ashwing, Cinderpuff |
 | Soul Sand Valley | Soulisk, Ashwing, Basalting, Cinderpuff |
+| Whisperfield | Pufflet, Gossipeep, Hushhare, Loamling, Windmother |
+| Lanternwood | Wickwing, Barkmask, Glimmerimp, Mossknight, Lampbearer |
+| Candlefen | Waxwalker, Fenlure, Drownbell, Reedwitch, Wickfather |
 | The End, End Highlands, End Midlands, End Barrens, Small End Islands | Voidray, Enderpup, Chorusprite, Starwisp, Shulkite |
 | Ash Basin | Embernewt, Cindermane, Ashwing, Basalting, Cinderpuff |
 | Mist Marsh | Mudgulp, Bogcroc, Lilyturtle, Gloomcap, Soulisk |
@@ -268,12 +297,12 @@ Nach dem großen Angriff ist jeder von ihnen erschöpft und nimmt mehr Schaden. 
 
 - **Modelle:** Die Companions sind Quader-Modelle aus `tools/pal_models.py`, nicht aus Blender. BlendLib ist noch nicht eingebaut. Die Verbindung steckt nur in `PalRenderers`, dort lassen sich Blender-Modelle später einsetzen.
 - **Zusätzliche Pakete:** „Everyday Crafting“ (Level 5) enthält alle übrigen Minecraft-Rezepte.
-- **Reihenfolge:** Umgesetzt wird jetzt der Umbauplan. Es fehlen noch die 40 neuen Biome mit 200 Companions.
+- **Reihenfolge:** Umgesetzt wird jetzt der Umbauplan. Es fehlen noch 37 der 40 neuen Biome.
 - **Neue Biome:** Eigene Weltgenerierung statt der Bibliothek Biolith, damit die Arena immer genau in der Biommitte liegt.
 
 ## Noch offen
 
-1. 40 Biome mit 200 Companions und ihrer Ausrüstung
+1. 37 weitere Biome mit je fünf Companions und ihrer Ausrüstung
 
 ## Werte ändern
 
@@ -282,6 +311,7 @@ Alles liegt als JSON unter `src/main/resources/data/crystalbound/`: `pal_species
 Die Dateien der Companions erzeugt `tools/pals.py`. Dort stehen Werte, Fähigkeiten und Biome aller Arten an einer Stelle, die Modelle in `tools/pal_models.py`.
 Farben, Pflanzen und Landmarken der seltenen Biome stehen in `tools/biomes.py`, Boden und Arenen in `RareBiome.java`.
 Die Klänge der Drachen berechnet `tools/make_sounds.py` (braucht numpy und ffmpeg), samt `sounds.json`, Untertiteln und `ModSounds.java`.
+Alles über die neuen Biome steht in `tools/realms.py`, die Modelle ihrer Companions in `tools/realm_models.py`.
 Rüstung, Waffen und Relikte der Bosse stehen in `tools/gear.py`, die Forge in `tools/forge.py`, die Skills in `tools/skills.py`.
 Nach einer Änderung das Skript laufen lassen und neu bauen. Direkt geänderte Dateien überschreibt es.
 
@@ -290,7 +320,7 @@ Nach einer Änderung das Skript laufen lassen und neu bauen. Direkt geänderte D
 Braucht Java 25.
 
 ```
-./gradlew build                # fertige Datei: build/libs/crystalbound-0.9.0.jar
+./gradlew build                # fertige Datei: build/libs/crystalbound-0.10.0.jar
 ./gradlew test                 # Formeln und Daten
 ./gradlew runClientGameTest    # spielt die Kernpunkte in einem echten Client durch
 python3 tools/make_textures.py # Texturen neu zeichnen
