@@ -81,6 +81,7 @@ public final class ModItems {
 			item(fitting.item(), Item::new, new Item.Properties().stacksTo(16).component(DataComponents.LORE, info(fitting.item())));
 		}
 		item("reinforcing_forge", p -> new BlockItem(ModBlocks.REINFORCING_FORGE, p), new Item.Properties().useBlockDescriptionPrefix());
+		item("quest_board", p -> new BlockItem(ModBlocks.QUEST_BOARD, p), new Item.Properties().useBlockDescriptionPrefix());
 		CROWN_FRAGMENT = item("crown_fragment", Item::new, new Item.Properties().rarity(Rarity.EPIC).stacksTo(16).component(DataComponents.LORE, info("crown_fragment")));
 		MEMORY_SHARD = item("memory_shard", Item::new, new Item.Properties().rarity(Rarity.UNCOMMON));
 	}

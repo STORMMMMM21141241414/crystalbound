@@ -226,8 +226,11 @@ public final class Combat {
 		if (!(source.getEntity() instanceof ServerPlayer player) || !(victim instanceof Mob)) {
 			return;
 		}
-		if (!victim.isAlive() && victim instanceof Enemy && Skills.has(player, Skill.BLOOD_FOCUS)) {
-			addFocus(player, 15);
+		if (!victim.isAlive() && victim instanceof Enemy) {
+			GearEffects.defeated(player);
+			if (Skills.has(player, Skill.BLOOD_FOCUS)) {
+				addFocus(player, 15);
+			}
 		}
 		Fighter fighter = fighter(player);
 		Weapon weapon = weapon(source, player);

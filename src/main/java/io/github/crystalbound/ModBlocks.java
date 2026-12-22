@@ -2,6 +2,7 @@ package io.github.crystalbound;
 
 import io.github.crystalbound.forge.ForgeBlock;
 import io.github.crystalbound.forge.ForgeMenu;
+import io.github.crystalbound.village.QuestBoardBlock;
 import java.util.function.Function;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -17,6 +18,8 @@ import net.minecraft.world.level.material.MapColor;
 public final class ModBlocks {
 	public static final Block REINFORCING_FORGE = block("reinforcing_forge", ForgeBlock::new, BlockBehaviour.Properties.of()
 			.mapColor(MapColor.DEEPSLATE).strength(3.5F, 6).sound(SoundType.ANVIL).lightLevel(state -> 9).noOcclusion());
+	public static final Block QUEST_BOARD = block("quest_board", QuestBoardBlock::new, BlockBehaviour.Properties.of()
+			.mapColor(MapColor.WOOD).strength(2, 3).sound(SoundType.WOOD).noOcclusion());
 	public static final MenuType<ForgeMenu> FORGE_MENU = Registry.register(BuiltInRegistries.MENU, Crystalbound.id("reinforcing_forge"),
 			new MenuType<>(ForgeMenu::new, FeatureFlags.VANILLA_SET));
 

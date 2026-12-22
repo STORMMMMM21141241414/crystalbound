@@ -144,6 +144,10 @@ public final class VespergongFight extends BeastFight {
 		}
 		if (rushing(age, 32, 52)) {
 			rush(level, 2, 3.2, medium());
+			if (age % 4 == 0) {
+				// Its claws tear up the ground.
+				wreckage(level).crater(ground(boss.position()), 1.8, 1, 14);
+			}
 		}
 	}
 

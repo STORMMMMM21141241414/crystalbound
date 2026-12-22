@@ -196,12 +196,12 @@ public final class KarkathelFight extends BeastFight {
 				// Bounces off the edge.
 				drift = home.subtract(boss.position()).multiply(1, 0, 1).normalize();
 			}
-			step(drift, 0.4);
+			step(drift, 0.35);
 			rush(level, 0, 3.8, medium());
 			if (age % 8 == 2) {
 				boss.sound(ModSounds.SWIPE, 0.7F);
 			}
-			if (boss.enraged() && (age - SPIN_START) % 12 == 0) {
+			if (boss.enraged() && (age - SPIN_START) % 16 == 0) {
 				BossEffect.wave(boss, waveGround(boss.position()), 0.6F, 24, 0, light());
 			}
 		}

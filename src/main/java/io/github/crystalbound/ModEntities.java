@@ -13,6 +13,8 @@ import io.github.crystalbound.boss.GulgrathBoss;
 import io.github.crystalbound.entity.Habitat;
 import io.github.crystalbound.entity.PalEntity;
 import io.github.crystalbound.boss.Sporeling;
+import io.github.crystalbound.village.Townsman;
+import io.github.crystalbound.village.TrainingDummy;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.Reader;
@@ -84,6 +86,17 @@ public final class ModEntities {
 	/** Flying essence of staffs and companions. */
 	public static final EntityType<Bolt> BOLT = register("bolt",
 			EntityType.Builder.<Bolt>of(Bolt::new, MobCategory.MISC).noLootTable().noSave().sized(0.35F, 0.35F).clientTrackingRange(6).updateInterval(2));
+
+	/** The people in the special houses of a village. */
+	public static final EntityType<Townsman> TOWNSMAN = register("townsman",
+			EntityType.Builder.<Townsman>of(Townsman::new, MobCategory.MISC).noLootTable().sized(0.6F, 1.9F).eyeHeight(1.62F).clientTrackingRange(10));
+	public static final EntityType<TrainingDummy> TRAINING_DUMMY = register("training_dummy",
+			EntityType.Builder.<TrainingDummy>of(TrainingDummy::new, MobCategory.MISC).noLootTable().fireImmune().sized(0.7F, 1.9F).clientTrackingRange(8));
+
+	static {
+		FabricDefaultAttributeRegistry.register(TOWNSMAN, Townsman.createAttributes());
+		FabricDefaultAttributeRegistry.register(TRAINING_DUMMY, TrainingDummy.createAttributes());
+	}
 
 	private record Entry(String id, float width, float height, String habitat, @SerializedName("fire_immune") boolean fireImmune) {
 	}

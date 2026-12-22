@@ -7,6 +7,7 @@ import io.github.crystalbound.core.PlayerStat;
 import io.github.crystalbound.core.RecipePack;
 import io.github.crystalbound.entity.PalEntity;
 import io.github.crystalbound.skill.Passives;
+import io.github.crystalbound.village.Quests;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
@@ -71,6 +72,7 @@ public final class Progression {
 		int xp = (int) Math.round(KILL_XP * DangerMath.experience(danger));
 		if (killer instanceof ServerPlayer player) {
 			addExperience(player, xp);
+			Quests.killed(player, victim);
 			if (victim instanceof PalEntity pal && !get(player).knownSpecies().contains(pal.speciesId())) {
 				set(player, get(player).withKnown(pal.speciesId()));
 				addExperience(player, NEW_SPECIES_XP);

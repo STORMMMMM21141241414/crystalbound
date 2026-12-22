@@ -309,14 +309,18 @@ public final class GearEffects {
 		}
 	}
 
+	/** After an enemy was defeated in any way. */
+	public static void defeated(ServerPlayer player) {
+		if (Gear.fullSet(player).equals("matron")) {
+			player.heal(4);
+			burst(player, player.position().add(0, 1, 0), ParticleTypes.HAPPY_VILLAGER, 10, 0.4);
+		}
+	}
+
 	private static void special(ServerPlayer player, LivingEntity victim, ItemStack weapon, boolean third, boolean heavy, boolean melee) {
 		ServerLevel level = player.level();
 		Vec3 at = victim.getBoundingBox().getCenter();
 		String set = Gear.fullSet(player);
-		if (set.equals("matron") && !victim.isAlive() && victim instanceof Enemy) {
-			player.heal(4);
-			burst(player, player.position().add(0, 1, 0), ParticleTypes.HAPPY_VILLAGER, 10, 0.4);
-		}
 		if (set.equals("tusk") && (third || heavy)) {
 			freeze(player, victim, 6, 30);
 		}

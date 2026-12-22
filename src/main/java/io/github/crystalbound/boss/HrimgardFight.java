@@ -126,16 +126,16 @@ public final class HrimgardFight extends BeastFight {
 			}
 			case TUSKS -> tusks(level, age);
 			case SHARDS -> {
-				if (age < 8 || age >= 20 && age < 23 || age >= 35 && age < 38) {
-					face(12);
+				if (age < 6 || age == 20 || age == 35) {
+					face(20);
 				}
-				if (age == 8 || age == 23 || age == 38) {
+				if (age == 6 || age == 21 || age == 36) {
 					boss.sound(ModSounds.FROST_WARNING, 1.2F);
-					lanes(ahead(9, 0).add(0, 4.2, 0), boss.enraged() ? 5 : 3, 16, 12);
+					lanes(ahead(9, 0).add(0, 4.2, 0), boss.enraged() ? 5 : 3, 16, 14);
 				}
 				if (age == 20 || age == 35 || age == 50) {
 					boss.sound(ModSounds.FROST_STRIKE, 1.3F);
-					shoot(0.9F, light());
+					shoot(1.6F, light());
 				}
 			}
 			case STOMP -> {

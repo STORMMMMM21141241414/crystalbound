@@ -3,6 +3,7 @@ package io.github.crystalbound;
 import io.github.crystalbound.combat.Heavy;
 import io.github.crystalbound.skill.Movement;
 import io.github.crystalbound.skill.Skills;
+import io.github.crystalbound.village.Quests;
 import java.util.List;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
@@ -15,7 +16,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
 
 public final class Network {
-	public enum Action { BUY, SPEND, CHARGE, HEAVY, CAST, LEARN, ASSIGN, USE, MOVE }
+	public enum Action { BUY, SPEND, CHARGE, HEAVY, CAST, LEARN, ASSIGN, USE, MOVE, CLAIM }
 
 	/** A button or key press. The server checks everything itself. */
 	public record ActionPayload(Action action, String argument) implements CustomPacketPayload {
@@ -83,6 +84,17 @@ public final class Network {
 		}
 	}
 
+	/** A player looks at a quest board. */
+	public record BoardPayload() implements CustomPacketPayload {
+		public static final Type<BoardPayload> TYPE = new Type<>(Crystalbound.id("board"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, BoardPayload> CODEC = StreamCodec.unit(new BoardPayload());
+
+		@Override
+		public Type<BoardPayload> type() {
+			return TYPE;
+		}
+	}
+
 	private Network() {
 	}
 
@@ -91,6 +103,7 @@ public final class Network {
 		PayloadTypeRegistry.clientboundPlay().register(PacksPayload.TYPE, PacksPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(DangerPayload.TYPE, DangerPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(CooldownPayload.TYPE, CooldownPayload.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(BoardPayload.TYPE, BoardPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(MarkPayload.TYPE, MarkPayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(ActionPayload.TYPE, (payload, context) -> handle(context.player(), payload));
 		ServerLifecycleEvents.SYNC_DATA_PACK_CONTENTS.register((player, joined) -> sendPacks(player));
@@ -107,6 +120,7 @@ public final class Network {
 			case ASSIGN -> Skills.assign(player, payload.argument());
 			case USE -> Skills.use(player, payload.argument());
 			case MOVE -> Movement.handle(player, payload.argument());
+			case CLAIM -> Quests.claim(player, payload.argument());
 		}
 	}
 

@@ -37,6 +37,7 @@ public class CrystalboundClient implements ClientModInitializer {
 	public void onInitializeClient() {
 		PalRenderers.register();
 		BossRenderer.register();
+		TownRenderers.register();
 		Marks.register();
 		Telegraphs.register();
 		Attacking.register();
@@ -52,6 +53,7 @@ public class CrystalboundClient implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(Network.PacksPayload.TYPE, (payload, context) -> packs = payload.packs());
 		ClientPlayNetworking.registerGlobalReceiver(Network.DangerPayload.TYPE, (payload, context) -> DangerHud.show(payload));
 		ClientPlayNetworking.registerGlobalReceiver(Network.CooldownPayload.TYPE, (payload, context) -> SkillKeys.start(payload));
+		ClientPlayNetworking.registerGlobalReceiver(Network.BoardPayload.TYPE, (payload, context) -> context.client().setScreen(new QuestScreen()));
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			while (MENU.consumeClick()) {
 				client.setScreen(new SkillScreen(false));

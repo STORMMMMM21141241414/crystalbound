@@ -411,7 +411,6 @@ public class GearTest implements FabricClientGameTest {
 				hands(player(s), null);
 				wear(player(s), boss[0]);
 				check(Gear.fullSet(player(s)).equals(boss[0]), "all four parts of " + boss[0]);
-				zombie(player(s), 0, 2);
 			});
 			context.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
 			context.waitTicks(15);
@@ -419,7 +418,7 @@ public class GearTest implements FabricClientGameTest {
 			context.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
 			game.getServer().runOnServer(s -> {
 				ServerPlayer p = player(s);
-				Zombie z = zombies(s).getFirst();
+				Zombie z = zombie(p, 0, 2);
 				Combat.fighter(p).dodgedAt = -1000;
 				switch (boss[0]) {
 					case "shriek" -> {
@@ -464,7 +463,7 @@ public class GearTest implements FabricClientGameTest {
 			if (boss[0].equals("tusk")) {
 				game.getServer().runOnServer(s -> hands(player(s), "crownbrand"));
 				combo(context, game, 3);
-				game.getServer().runOnServer(s -> check(zombies(s).getFirst().hasEffect(MobEffects.SLOWNESS), "the third hit freezes"));
+				game.getServer().runOnServer(s -> check(zombies(s).getFirst().hasEffect(MobEffects.SLOWNESS), "the third hit freezes: " + state(s) + " combo " + Combat.fighter(player(s)).combo + " set " + Gear.fullSet(player(s))));
 			}
 			clear(game);
 		}
@@ -543,7 +542,7 @@ public class GearTest implements FabricClientGameTest {
 			});
 			context.waitTicks(10);
 			context.getInput().pressMouse(0);
-			context.waitTicks(i == hits - 1 ? 3 : 8);
+			context.waitTicks(8);
 		}
 	}
 

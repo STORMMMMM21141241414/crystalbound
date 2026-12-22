@@ -50,8 +50,9 @@ Weitere Befehle: `/crystalbound reset` (Fortschritt löschen), `/crystalbound re
 - **Fünf Skill-Bäume** mit 50 Skills.
 - **Reinforcing Forge** statt Verzaubern.
 - **Welt nach Level:** Am Start ist es leicht, weiter draußen steigt und fällt die Gefahr in Wellen.
-- **Elf neue Außenansichten** für die Arenen und der erste neue Boss **Gulgrath**.
-- **Drei Boss-Sets**, drei Boss-Waffen, drei Relikte und zwei Plätze für Accessoires.
+- **Elf neue Außenansichten** für die Arenen und **neun neue Bosse**.
+- **Dörfer** mit acht eigenen Gebäuden, Auftragsbrett und sechs Berufen.
+- **Boss-Sets, Boss-Waffen, Relikte und Boss-Schilde** und zwei Plätze für Accessoires.
 
 ### Alte Spielstände
 
@@ -78,7 +79,7 @@ Es gibt einen Stab für jedes Element. Schilde schützen nur nach vorne und kost
 - Companions geben immer **Essenz** ihres Elements, oft ein Nebenmaterial (Hide, Claw, Shell, Feather, Silk, Bone, Sap, Core Dust) und ab Level 15 selten einen **Memory Shard**.
 - Der erste Sieg über eine Art bringt zusätzliche Erfahrung und das Rezept für ihr eigenes Gericht oder ihren eigenen Trank.
 - Pro Level gibt es 1 Skillpunkt, 2 Rezeptpunkte und 2 Statpunkte.
-- Skills der Stufe III brauchen den Kern eines Bosses. Bisher gibt es nur **Sunblade** (Solareth) und **Tempest** (Noctyrr), die übrigen folgen mit ihren Bossen.
+- Skills der Stufe III brauchen den Kern und 5 Material eines bestimmten Bosses. Jeder Boss außer Gulgrath öffnet einen davon.
 
 ## Reinforcing Forge
 
@@ -93,11 +94,27 @@ Verzaubern, verzauberte Bücher und verzauberte Beute gibt es nicht mehr. Die Fo
 | Boss | Set und Bonus mit allen vier Teilen | Waffe | Relikt |
 |---|---|---|---|
 | Gulgrath | **Bogmaw**: im Wasser laufen wie an Land, kaum Rückstoß | **Tonguelash** (Speer): jeder dritte Treffer zieht den Gegner heran | **Lantern Rod**: zieht Beute heran |
+| Vespergong | **Shriek**: Ausweichen stößt Gegner mit einem Schrei zurück | **Echobow** (Bogen): schwere Schüsse hallen auf bis zu drei weitere Gegner über | **Silent Chime**: nach dem Ausweichen 3 Sekunden unhörbar |
+| Cindrak | **Ash King**: wer dich schlägt oder beißt, brennt | **Crownbrand** (Schwert, Feuer): jeder dritte Treffer zündet alle Gegner in der Nähe an | **Living Slag**: Haltung füllt sich doppelt so schnell |
+| Mycelia | **Matron**: Gift wirkt nicht, jeder Sieg heilt 2 Herzen | **Sporecaller** (Stab, Pflanze): schwere Kugeln vergiften die Umgebung | **Spore Child**: ein Pilzkind lenkt Gegner ab, alle 20 Sekunden |
+| Prismara | **Weaver**: 15 % mehr Schaden an verlangsamten Gegnern | **Shardweaver** (Bogen, Erde): schwere Schüsse spannen ein Netz, das verletzt und bremst | **Sixth Eye**: ein Licht zeigt die schwache Seite, von dort 25 % mehr Schaden |
+| Ossuron | **Colossus**: 3 Herzen mehr, kein Rückstoß | **Bonepillar** (Speer, Erde): jeder dritte Treffer wirft Gegner in die Luft | **Still Heart**: überlebt mit halbem Herz, alle 5 Minuten |
+| Karkathel | **Drowned Keep**: unter Wasser atmen, Blocken kostet ein Drittel weniger Haltung | **Keeptide** (Schwert, Wasser): jeder dritte Treffer schickt eine Welle | **Tiny Temple**: fängt alle 30 Sekunden einen Treffer ab |
+| Hrimgard | **Tusk**: jeder dritte und jeder schwere Treffer friert fest | **Hrimtusk** (Speer, Wasser): schwere Treffer zerspringen zu Eissplittern | **Frozen Breath**: wer dich schlägt oder beißt, wird langsam |
+| Nihilex | **Hollow**: 2 Sekunden nach dem Ausweichen 35 % mehr Schaden | **Gazebreaker** (Stab): schwere Kugeln gehen durch alle Gegner dahinter | **Fifth Hand**: dritter Platz für Accessoires |
 | Solareth | **Sunfire**: kein Feuerschaden, 10 % mehr Schaden an brennenden Gegnern | **Daybreak** (Bogen): schwere Pfeile explodieren in Licht | **Halo Shard**: Feuer heilt dich |
 | Noctyrr | **Stormlord**: 10 % schneller, Ausweichen trifft Gegner mit Blitzen | **Nightbolt** (Schwert): jeder dritte Treffer ruft Blitze | **Bolt Prong**: Blitze laden Fokus auf |
 
 Rüstungsteile kosten je 6 Boss-Material im üblichen Muster (Hose: zwei Spalten mit drei Reihen, Stiefel: ebenso mit Lücke in der Mitte), Brustteil und Waffe brauchen dazu ein **Crown Fragment** in der Mitte.
 Das Fragment fällt mit 40 %, spätestens beim vierten Sieg, das Relikt mit 15 %, spätestens beim achten.
+Drei Bosse geben auch einen Schild her (6 Boss-Material und 1 Crown Fragment):
+
+| Schild | Art | Boss | Wirkung |
+|---|---|---|---|
+| Slag Bulwark | Kite Shield | Cindrak | speichert geblockten Schaden, der nächste schwere Schlag gibt ihn als Feuer zurück |
+| Temple Gate | Tower Shield | Karkathel | einmal pro Minute bricht eine Welle aus, statt dass die Deckung fällt |
+| Ivory Wall | Tower Shield | Hrimgard | blockt alle 30 Sekunden sogar einen roten Angriff |
+
 Relikte kommen in die zwei neuen Plätze neben der Spielfigur im Inventar, oder man zieht sie mit Rechtsklick an.
 
 ## Welt nach Level
@@ -108,18 +125,35 @@ Höhlen liegen 5 Level über der Oberfläche, der Nether hat Level 35 bis 44, da
 | Biom | Level | Arena | Boss |
 |---|---|---|---|
 | Mist Marsh | 5 | versunkene Tempelruine | **Gulgrath** |
-| Echo Canyon | 10 | Amphitheater mit riesigen Hörnern und Glocken | folgt |
-| Ash Basin | 15 | Vulkankrater mit Lavafällen | folgt |
-| Glowshroom Hollow | 20 | Ring aus Riesenpilzen | folgt |
-| Crystal Forest | 25 | aufgebrochene Druse | folgt |
-| Titan Boneyard | 30 | Brustkorb und Schädel eines Titanen | folgt |
-| Sunken Kingdom | 35 | Schlossruine im Meer | folgt |
-| Glacier Crown | 40 | Eiskrone aus zwölf Zacken | folgt |
-| Void Rift | 45 | zerbrochene schwebende Insel | folgt |
+| Echo Canyon | 10 | Amphitheater mit riesigen Hörnern und Glocken | **Vespergong** |
+| Ash Basin | 15 | Vulkankrater mit Lavafällen | **Cindrak** |
+| Glowshroom Hollow | 20 | Ring aus Riesenpilzen | **Mycelia** |
+| Crystal Forest | 25 | aufgebrochene Druse | **Prismara** |
+| Titan Boneyard | 30 | Brustkorb und Schädel eines Titanen | **Ossuron** |
+| Sunken Kingdom | 35 | Schlossruine im Meer | **Karkathel** |
+| Glacier Crown | 40 | Eiskrone aus zwölf Zacken | **Hrimgard** |
+| Void Rift | 45 | zerbrochene schwebende Insel | **Nihilex** |
 | Elder Grove | 50 | zwölf Urbäume mit Baumhäusern | **Solareth** |
 | Storm Reef | 50 | Felsnadeln und Leuchtturm | **Noctyrr** |
 
 Ein Mist Marsh liegt immer in der Nähe des Starts. Die Kampffläche ist überall gleich: 93 Blöcke breit, acht Säulen, Altar in der Mitte.
+
+## Dörfer
+
+In jedem normalen Dorf steht in der Mitte ein eigener Platz, und an den Straßen stehen sieben eigene Gebäude. Es gibt sie in fünf Fassungen: Ebene, Wüste, Savanne, Taiga und Schnee. Im Dorf ist das Level nie höher als 10.
+
+| Gebäude | Was man dort tut |
+|---|---|
+| Village Square | Brunnen und **Quest Board** mit drei Aufgaben pro Tag: Companions eines Elements besiegen, Materialien bringen, Monster besiegen. Lohn: XP, Smaragde und Essenz, ab Level 15 für alle drei ein Memory Shard |
+| Reinforcing Smithy | Reinforcing Forge für alle |
+| Hunter's Lodge | tauscht 5 Teile von Companions gegen 1 Smaragd |
+| Essence Trader | tauscht 3 Essenzen gegen 1 eines anderen Elements |
+| Training Yard | drei Puppen zeigen Schaden, Schaden pro Sekunde und Haltung. Der Trainer setzt für 20 Essenzen alle Skillpunkte zurück |
+| Healing House | heilt vollständig, danach 5 Minuten Pause |
+| Watchtower | zwei Wächter gegen Monster und angreifende Companions |
+| Map House | verkauft für 8 Smaragde eine Karte zur nächsten Arena, die zum eigenen Level passt |
+
+Zum Ausprobieren: `/locate structure minecraft:village_plains` und in einem **neuen** Gebiet hingehen. Dörfer in schon besuchten Gegenden bleiben, wie sie sind.
 
 ## Bosse
 
@@ -128,6 +162,14 @@ Jeder Boss wird mit seinem Sigil am Altarblock in der Mitte der Arena gerufen, b
 | Sigil | Rezeptpaket | Zutaten |
 |---|---|---|
 | Bog Sigil | Bog Sigil | 4 Kupferbarren, 2 Schleimbälle, 2 Schlamm, 1 Laterne |
+| Canyon Sigil | Canyon Sigil | 4 Kupferbarren, 2 roter Sandstein, 2 Amethystscherben, 1 Notenblock |
+| Ash Sigil | Ash Sigil | 4 Eisenbarren, 2 Kohle, 2 Basalt, 1 Feuer-Essenz |
+| Spore Sigil | Spore Sigil | 4 Eisenbarren, 2 rote Pilze, 2 braune Pilze, 1 Pflanzen-Essenz |
+| Crystal Sigil | Crystal Sigil | 4 Goldbarren, 2 Spinnennetze, 2 Amethystscherben, 1 Amethystblock |
+| Titan Sigil | Titan Sigil | 4 Goldbarren, 2 Knochen, 2 Knochenblöcke, 1 Erd-Essenz |
+| Abyss Sigil | Abyss Sigil | 4 Goldbarren, 2 Nautilusschalen, 2 Prismarinkristalle, 1 Wasser-Essenz |
+| Glacier Sigil | Glacier Sigil | 4 Goldbarren, 2 Diamanten, 2 Blaueis, 1 Eimer Pulverschnee |
+| Void Sigil | Void Sigil | 4 Goldbarren, 2 weinender Obsidian, 2 Enderperlen, 1 Enderauge |
 | Sun Sigil | Dragon Sigils | 4 Goldbarren, 2 Lohenstaub, 2 Diamanten, 1 Feuer-Essenz |
 | Storm Sigil | Dragon Sigils | 4 Kupferbarren, 2 Prismarinscherben, 2 Diamanten, 1 Blitz-Essenz |
 
@@ -139,6 +181,19 @@ Jeder Boss wird mit seinem Sigil am Altarblock in der Mitte der Arena gerufen, b
 - Die Arena geht zu Bruch und setzt sich bei der nächsten Beschwörung wieder zusammen. Mit `/gamerule minecraft:mob_griefing false` bleibt der Boden ganz.
 
 **Gulgrath** (Level 5, 235 Leben) ist eine Riesenkröte mit einem Schrein auf dem Rücken. Er zieht mit der Zunge, springt mit einer Welle auf den Bauch und spuckt Schlamm. Ab halbem Leben taucht er in den Boden und springt unter dir hoch.
+
+| Boss | Was er tut | Ab halbem Leben |
+|---|---|---|
+| **Vespergong**, Riesenfledermaus (Level 10) | drei Schallringe zum Überspringen, Sturzflug, zwei Flügelhiebe | **Screech**: vier große Ringe, die von den Säulen zurückkommen |
+| **Cindrak**, Schlackenechse (15) | Feueratem, Schwanzdrehung, Lavaregen mit Pfützen, Sprung nach vorn | **Meltdown**: die Kruste platzt, danach ist er schneller, nimmt aber mehr Schaden |
+| **Mycelia**, Pilzmutter (20) | Sporenwolken, Wurzeln in einer Linie, ruft Pilzkinder, Schlag mit dem Hut | **Bloom**: ihre Kinder heilen sie, also zuerst die Kinder besiegen |
+| **Prismara**, Kristallspinne (25) | Netze, sechs Stiche, Splitterfächer mit Lücken, Sprung | **Mirrors**: Licht springt zwischen fünf Spiegeln |
+| **Ossuron**, Knochenriese (30) | Keule, Rundumschlag, Stampfen, wirft Knochen | **Heart**: die Brust öffnet sich, mit jedem Schlag bricht der Boden nah oder fern |
+| **Karkathel**, Tempelkrabbe (35) | Schere, Wasserstrahl, rollt hinterher, Blasen. Der Tempel schützt von hinten | verliert das Haus, wird klein und sehr schnell |
+| **Hrimgard**, Eismammut (40) | Sturmlauf, Frostatem, Stoßzähne, Elfenbeinsplitter, Stampfen | **Blizzard**: nur hinter einer Säule ist man sicher |
+| **Nihilex**, das Auge der Leere (45) | Blick, vier Hände von oben, Sog mit Schlag nah und dann fern | tauscht deinen Platz mit seinem Schatten, **Eclipse** verdunkelt die Arena |
+
+Nach dem großen Angriff ist jeder von ihnen erschöpft und nimmt mehr Schaden. Dieser Moment ist die beste Gelegenheit.
 
 | Solareth | So weicht man aus |
 |---|---|
@@ -213,14 +268,12 @@ Jeder Boss wird mit seinem Sigil am Altarblock in der Mitte der Arena gerufen, b
 
 - **Modelle:** Die Companions sind Quader-Modelle aus `tools/pal_models.py`, nicht aus Blender. BlendLib ist noch nicht eingebaut. Die Verbindung steckt nur in `PalRenderers`, dort lassen sich Blender-Modelle später einsetzen.
 - **Zusätzliche Pakete:** „Everyday Crafting“ (Level 5) enthält alle übrigen Minecraft-Rezepte.
-- **Reihenfolge:** Umgesetzt wird jetzt der Umbauplan. Es fehlen noch acht Bosse, die Dörfer und die 40 neuen Biome mit 200 Companions.
+- **Reihenfolge:** Umgesetzt wird jetzt der Umbauplan. Es fehlen noch die 40 neuen Biome mit 200 Companions.
 - **Neue Biome:** Eigene Weltgenerierung statt der Bibliothek Biolith, damit die Arena immer genau in der Biommitte liegt.
 
 ## Noch offen
 
-1. Acht Bosse: Vespergong, Cindrak, Mycelia, Prismara, Ossuron, Karkathel, Hrimgard und Nihilex, mit Sets, Waffen, Relikten und drei Boss-Schilden
-2. Dörfer mit acht eigenen Gebäuden in fünf Fassungen
-3. 40 Biome mit 200 Companions und ihrer Ausrüstung
+1. 40 Biome mit 200 Companions und ihrer Ausrüstung
 
 ## Werte ändern
 
