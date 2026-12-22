@@ -251,20 +251,19 @@ public class GearTest implements FabricClientGameTest {
 		context.waitTicks(25);
 		double[] distance = new double[1];
 		for (int i = 0; i < 3; i++) {
-			if (i == 2) {
-				game.getServer().runOnServer(s -> {
-					LivingEntity z = zombies(s).getFirst();
-					z.setPos(player(s).getX(), player(s).getY(), player(s).getZ() + 4);
-					z.setDeltaMovement(Vec3.ZERO);
-					distance[0] = z.distanceTo(player(s));
-				});
-				context.waitTicks(3);
-			}
+			// Each hit pushes it away.
+			game.getServer().runOnServer(s -> {
+				LivingEntity z = zombies(s).getFirst();
+				z.setPos(player(s).getX(), player(s).getY(), player(s).getZ() + 4);
+				z.setDeltaMovement(Vec3.ZERO);
+				distance[0] = z.distanceTo(player(s));
+			});
+			context.waitTicks(8);
 			if (i == 0) {
 				context.takeScreenshot("tonguelash");
 			}
 			context.getInput().pressMouse(0);
-			context.waitTicks(17);
+			context.waitTicks(10);
 			game.getServer().runOnServer(s -> System.out.println("[gear] " + zombies(s).getFirst().getHealth() + " " + zombies(s).getFirst().position() + " " + player(s).position() + " " + player(s).getYRot() + " " + player(s).getXRot() + " combo " + Combat.fighter(player(s)).combo));
 		}
 		game.getServer().runOnServer(s -> {
@@ -289,10 +288,10 @@ public class GearTest implements FabricClientGameTest {
 					other[0] = zombies(s).stream().filter(z -> z != near).findFirst().orElseThrow().getHealth();
 					check(other[0] == 1000, "the first two hits strike only one");
 				});
-				context.waitTicks(3);
+				context.waitTicks(8);
 			}
 			context.getInput().pressMouse(0);
-			context.waitTicks(13);
+			context.waitTicks(i == 1 ? 5 : 13);
 		}
 		context.takeScreenshot("nightbolt");
 		game.getServer().runOnServer(s -> check(zombies(s).stream().allMatch(z -> z.getHealth() < 999), "Nightbolt strikes both with the third"));

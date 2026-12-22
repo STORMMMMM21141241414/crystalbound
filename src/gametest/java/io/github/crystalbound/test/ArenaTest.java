@@ -33,7 +33,10 @@ public class ArenaTest implements FabricClientGameTest {
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
-		try (TestSingleplayerContext game = context.worldBuilder().setUseConsistentSettings(false).create()) {
+		// SEED repeats a world that made trouble.
+		String seed = System.getenv().getOrDefault("SEED", "" + new java.util.Random().nextLong());
+		System.out.println("[arena] seed " + seed);
+		try (TestSingleplayerContext game = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(s -> s.setSeed(seed)).create()) {
 			game.getServer().runCommand("gamemode creative @a");
 			game.getServer().runCommand("time set 4000");
 			game.getServer().runCommand("weather clear");
