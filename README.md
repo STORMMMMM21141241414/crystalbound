@@ -50,7 +50,7 @@ Weitere Befehle: `/crystalbound reset` (Fortschritt löschen), `/crystalbound re
 
 ## Was neu ist seit 0.8.1
 
-- **Companions sind Gegner.** Man fängt sie nicht mehr. Jede der 238 Arten hat eine von acht Rollen und kämpft entsprechend. Bis Level 4 greifen sie nur an, wenn man sie angreift.
+- **Companions sind Gegner.** Man fängt sie nicht mehr. Jede der 263 Arten hat eine von acht Rollen und kämpft entsprechend. Bis Level 4 greifen sie nur an, wenn man sie angreift.
 - **Neuer Kampf** mit Schlagfolgen, schweren Schlägen, Haltung und Fokus.
 - **Fünf Skill-Bäume** mit 50 Skills.
 - **Reinforcing Forge** statt Verzaubern.
@@ -169,20 +169,25 @@ Ein Mist Marsh liegt immer in der Nähe des Starts. Die Kampffläche ist überal
 | Idol Jungle | 21–27 | wo sonst Sümpfe und Dschungel sind | Totemtrio, Quetzaling, Vinepriest, Panthergeist | **Sunken Idol** |
 | Bubble Marsh | 22–26 | wo sonst Sümpfe und Dschungel sind | Bubblebard, Popgoblin, Snailcastle, Mirrornewt | **Worldinabottle** |
 | Mirror Lakes | 24–28 | wo sonst Wiesen und Wälder sind | Reflectra, Prismhart, Undertwin, Silverknight | **Narcissara** |
+| Clockwork Caves | 25–30 | unter der Erde, wo sonst üppige Höhlen und Tropfsteinhöhlen sind; zwischen stehen gebliebenen Zahnrädern und Pendeln | Tickmite, Cuckoonight, Rustcantor, Pendulion | **Chronomancer** |
 | Aurora Shelf | 26–31 | wo sonst Taiga und Schnee sind | Curtainwraith, Icevalkyr, Glimmerseal, Runeglacier | **Borealis** |
 | Saffron Mesas | 28–34 | wo sonst Savannen und Wüsten sind | Dyedervish, Vulturoyal, Stackskull, Spicewyrm | **Caravanghost** |
 | Giant's Garden | 29–33 | wo sonst Wiesen und Wälder sind | Aphidlancer, Weedtyrant, Pumpqueen, Snailmason | **Scarecolossus** |
 | Cloudstep Peaks | 30–35 | wo sonst Berge sind | Nimbusmonk, Skyscale, Peakoracle, Stairgolem | **Jadegryph** |
 | Abyss Gardens | 31–37 | im Meer | Anemoknight, Lanternbride, Hydrocherub, Trenchwyrm | **Gardenmaw** |
+| Serpent Mangroves | 32–37 | wo sonst Sümpfe und Dschungel sind | Gorgonette, Fangtree, Nagadancer, Shedskin | **Ourobora** |
 | Sunken Library | 34–38 | im Meer, Riffe aus Bücherregalen | Quillfish, Folioray, Drowned Scholar, Shelfcrab | **Archivist Eel** |
 | Ember Orchard | 35–40 | wo sonst Savannen und Wüsten sind | Coalreaper, Phoenling, Smokedryad, Cinderbull | **Orchardking** |
 | Bloodrose Thicket | 36–41 | wo sonst Wiesen und Wälder sind | Rosevampire, Thornbeast, Bleeding Heart, Rosewindow | **Countess Briar** |
 | Twilight Reach | 37–42 | wo sonst Wiesen und Wälder sind | Shadetailor, Halfsun, Longshade, Duskmare | **Eclipsar** |
 | Frostglass Spires | 39–43 | wo sonst Taiga und Schnee sind | Glasswyrmling, Frozen Hussar, Chandelierm, Winterwidow | **Queen Vitrea** |
 | Soulwillow Valley | 40–44 | wo sonst Sümpfe sind | Ferryman, Willowmaid, Memorimp, Koiphantom | **Grandmother Willow Wisp** |
+| Silent Deep | 42–47 | unter der Erde, wo sonst üppige Höhlen und Tropfsteinhöhlen sind | Earless, Mutebell, Dustseraph, Tombsnail | **The Unheard** |
 | Thunder Steps | 41–45 | wo sonst Berge sind | Raijack, Volthydra, Stepgiant, Anvilcloud | **Stormroc** |
 | Shattered Moor | 44–48 | wo sonst Taiga und Schnee sind | Crackwalker, Orbitoad, Halfking, Moorbanshee | **Paradox** |
 | Starfall Crater | 45–50 | wo sonst Wüste und Savanne sind; nachts fallen Sterne und lassen Sterneneisen liegen | Cometcolt, Constellor, Meteorgolem, Nebulynx | **Astraeon** |
+| Worldroot | 47–50 | wo sonst Wiesen und Wälder sind, zwischen haushohen Wurzeln | Leafsamurai, Rootoracle, Dewseraph, Barktitan | **Ratatosk Rex** |
+| Tempest Crown | 47–50 | im Meer, mit Inseln, Wracks und Wasserhosen | Tideshogun, Galewitch, Shipwraith, Lightningjelly | **Leviatide** |
 
 | Biom | Set | Waffen | Accessoire |
 |---|---|---|---|
@@ -207,20 +212,25 @@ Ein Mist Marsh liegt immer in der Nähe des Starts. Die Kampffläche ist überal
 | Idol Jungle | **Jade**: 10 % weniger Schaden von Fähigkeiten der Companions und von Bossen | **Totem Staff**: drei Kugeln verschiedener Elemente auf einmal. **Plumed Spear**: der Sturmstoß geht in der Luft dorthin, wohin man schaut | **Idol Bead**: taumelnde Gegner taumeln eine Sekunde länger |
 | Bubble Marsh | **Bubbleguard**: eine Blase fängt alle 20 Sekunden einen Treffer ab | **Bubble Wand**: Kugeln schließen Gegner 1,5 Sekunden lang ein, denselben höchstens alle 6 Sekunden. **Popping Bow**: Pfeile platzen und verletzen alle daneben. Dazu der Schild **Castle Gate** (Tower Shield): schützt Mitspieler bis 5 Blöcke dahinter | **Bubble Ring**: Skills kosten 5 % weniger Fokus |
 | Mirror Lakes | **Reflection**: jedes zehnte Geschoss prallt ab | **Mirrorblade**: ein Spiegelbild wiederholt den letzten Schlag der Combo mit halber Kraft. **Prism Bow**: ein voll gespannter Schuss trifft zwei weitere Gegner | **Hand Mirror**: ein Treffer mit einem anderen Element als dem letzten gibt 10 Fokus, höchstens alle 2 Sekunden |
+| Clockwork Caves | **Clockwork**: du baust 20 % schneller ab | **Second Hand** (Speer): jeder zwölfte Treffer macht dreifachen Schaden. **Clockbow**: der erste Schuss in den 3 Sekunden nach dem Ausweichen ist sofort voll gespannt | **Pocket Hour**: Skills sind 8 % schneller wieder bereit |
 | Aurora Shelf | **Aurora**: jedes zehnte Geschoss eines Companions fliegt zurück | **Aurora Staff**: die Geschosse wechseln im Flug ihr Element. **Valkyr Lance**: ein schwerer Stich friert ein, der nächste Treffer lässt das Eis zerspringen | **Northern Tiara**: Eis aus deinen Skills hält 2 Sekunden länger. Dazu der Schild **Runeblock**: wer ihn trifft, wird langsamer |
 | Saffron Mesas | **Saffron**: je weniger Leben du hast, desto weniger Schaden nimmst du, bis zu 20 % | **Dervish Sword**: die Combo endet in einer Drehung, die alle um dich herum trifft. **Vulture Bow**: 20 % mehr Schaden an Gegnern unter halbem Leben | **Gilded Coin**: Dörfer zahlen 15 % mehr Smaragde |
 | Giant's Garden | **Garden**: Blocken kostet 20 % weniger Haltung | **Needle Spear**: ein Stich geht durch und trifft zwei weitere Gegner in der Reihe. **Tyrant Sword**: ein Sieg gibt 8 Sekunden lang 15 % mehr Schaden | **Giant's Thimble**: 4 Herzen mehr |
 | Cloudstep Peaks | **Cloudstep**: Wall Run hält 2 Sekunden länger | **Nimbus Pole**: wächst beim schweren Stich und reicht 3 Blöcke weiter. **Skybow**: je weiter der Schuss, desto mehr Schaden, bis zu 40 % ab 40 Blöcken | **Summit Medal**: 10 % mehr Schaden an Gegnern, die tiefer stehen |
 | Abyss Gardens | **Abyssal**: du kannst unter Wasser atmen | **Coral Saber**: der letzte Schlag der Combo vergiftet. **Bridal Staff**: die Geschosse kreisen erst um dich und fliegen dann mit 15 % mehr Schaden dorthin, wo du hinsiehst | **Abyss Lure**: Alphas erscheinen in deiner Nähe mehr als doppelt so oft |
+| Serpent Mangroves | **Serpent**: wer dich beißt oder schlägt, wird vergiftet | **Gaze Staff**: jeder fünfte Treffer auf einen Gegner versteinert ihn für 2 Sekunden, Bosse werden nur langsamer. **Viper Spear**: Treffer vergiften, jeder weitere verstärkt das Gift, bis zu fünfmal | **Coil Bracelet**: dein Gift heilt dich um 2 % seines Schadens |
 | Sunken Library | **Archivist**: Skills machen 10 % mehr Schaden | **Quillbow**: die Pfeile bleiben stecken und explodieren nach einer Sekunde. **Tome Staff**: ein schweres Geschoss wiederholt den letzten Angriffs-Skill mit halber Kraft, höchstens alle 6 Sekunden. Dazu der Schild **Volume Shield**: jedes abgefangene Geschoss gibt 5 Fokus | **Royal Seal**: 5 % mehr Schaden an Bossen |
 | Ember Orchard | **Orchard**: Feuer und Lava schaden dir nicht | **Harvest Sword**: ein Sieg macht den Skill bereit, der am längsten warten müsste. **Phoenix Bow**: die Pfeile fliegen brennend zu dir zurück und treffen alle auf dem Weg | **Ember Seal**: 12 % mehr Schaden mit Feuer-Skills |
 | Bloodrose Thicket | **Bloodrose**: ein Sieg heilt 3 % deines Lebens | **Bloodrose Blade**: der letzte Schlag der Combo lässt bluten, und Wunden bluten doppelt so lange. **Briar Spear**: unter Getroffenen wachsen Dornen, die verletzen und verlangsamen. Dazu der Schild **Rosewindow Shield**: ein perfekter Block heilt 3 % deines Lebens | **Rose Signet**: Treffer gegen blutende Gegner geben doppelt Fokus |
 | Twilight Reach | **Twilight**: beim Ausweichen kommst du durch Gegner hindurch und verlangsamst sie | **Duskbow**: ein Pfeil, der neben einem Gegner im Boden landet, trifft seinen Schatten und damit auch ihn. **Sunset Staff**: tagsüber Feuer, nachts neutral mit 20 % mehr Schaden | **Twilight Thread**: der erste Skill nach Blink kostet keinen Fokus |
 | Frostglass Spires | **Frostglass**: wer 2 Sekunden stillsteht, bekommt einen Eisschild, der den nächsten Treffer halbiert, höchstens alle 8 Sekunden | **Frostglass Spear**: ein schwerer Stich lässt eine Reihe Eiszacken wachsen. **Hussar Sabre**: 25 % mehr Schaden aus dem Sprint | **Royal Snowflake**: Gegner ohne Haltung frieren ein und brauchen 1,5 Sekunden länger |
 | Soulwillow Valley | **Soulwillow**: 6 Sekunden nach einem Sieg zählt jede Heilung doppelt | **Ferry Staff**: besiegte Gegner kämpfen 8 Sekunden lang als Geister für dich, höchstens drei zugleich. **Willowbow**: Treffer heilen dich um 1 % und Mitspieler und Haustiere in der Nähe um 5 % | **Spirit Bell**: Execution wirkt schon unter 30 % Leben |
+| Silent Deep | **Silent**: deine Schritte machen kein Geräusch | **Hushblade**: der erste Treffer auf einen Gegner macht dreifachen Schaden, wenn du schleichst. **Null Staff**: getroffene Companions können 3 Sekunden lang keine Fähigkeiten einsetzen | **Quiet Collar**: Smoke Bomb versteckt dich 3 Sekunden länger |
 | Thunder Steps | **Thunderstep**: in der Luft kannst du zweimal hintereinander ausweichen | **Thunderspear**: ein schwerer Stich aus der Luft macht doppelten Schaden. **Stormstring Bow**: Treffer springen auf drei weitere Gegner über. **Basalt Buckler** (Schild): ein perfekter Block ruft einen Blitz auf den Angreifer | **Cloud Feather**: jedes Gleiten steigt am Anfang auf |
 | Shattered Moor | **Shattered**: der erste Treffer alle 20 Sekunden geht daneben | **Riftsword**: ein schwerer Hieb trifft nach einer Sekunde noch einmal. **Gravity Staff**: Geschosse ziehen Gegner am Einschlag zusammen | **Gravity Bead**: schwere Treffer ziehen Gegner zusammen |
 | Starfall Crater | **Starfall**: wer aus der Welt fällt, steht wieder auf festem Boden, höchstens alle 5 Minuten | **Comet Spear**: ein schwerer Stich macht je nach Entfernung bis zu 60 % mehr Schaden. **Zodiac Bow**: fünf Treffer verbinden sich zu einem Sternbild, das alle darin trifft | **Orbit Ring**: zwei Sterne kreisen um dich und treffen Gegner |
+| Worldroot | **Worldroot**: tagsüber heilst du langsam | **Worldleaf Blade**: Ausweichen im letzten Moment schlägt zurück. **Oracle Staff**: die Geschosse fliegen dorthin, wo ein Gegner gleich sein wird | **Heartwood Sigil**: du kannst 25 Fokus mehr ansammeln |
+| Tempest Crown | **Tempest**: Blitze können dich nicht betäuben | **Tempest Katana**: jeder dritte Treffer ruft einen Blitz. **Cyclone Spear**: ein schwerer Stich lässt 3 Sekunden lang einen Wirbelwind stehen. Dazu der Schild **Mastwall** (Tower Shield): aus dem Sprint gehoben rammt er Gegner weg | **Maelstrom Band**: jedes Ausweichen trifft alle Gegner um dich herum |
 
 In den Ribbon Rivers fliegen Flüsse in Bögen durch die Luft. Man kann in ihnen hinaufschwimmen.
 
@@ -228,7 +238,7 @@ In den Ribbon Rivers fliegen Flüsse in Bögen durch die Luft. Man kann in ihnen
 - Die **Recipe Scroll** eines Bioms lehrt alle seine Rezepte. Companions dort lassen sie selten fallen, ihr Alpha viel öfter. Man kann die Rezepte auch im Buch für 2 Punkte lernen.
 - Neue Rezepte brauchen **ganze Stapel**: Alle Teile einer Zutat liegen in einem Feld. Das Rezeptbuch legt sie von selbst richtig hin.
 - Die **Alpha Trail** verkauft der Hunter im Dorf für 6 Smaragde. In einem neuen Biom führt sie zum Alpha, sonst zeigt sie den Weg zum nächsten neuen Biom.
-- Das **Bog Sigil** für Gulgrath besteht jetzt aus Teilen der fünf Arten im Candlefen, das **Canyon Sigil** für Vespergong aus denen der Chime Hollows, das **Ash Sigil** für Cindrak aus denen der Kiln Barrens, das **Spore Sigil** für Mycelia aus denen der Dream Meadow, das **Crystal Sigil** für Prismara aus denen der Mirror Lakes, das **Titan Sigil** für Ossuron aus denen von Giant's Garden, das **Abyss Sigil** für Karkathel aus denen der Sunken Library und das **Glacier Sigil** für Hrimgard aus denen der Frostglass Spires, das **Void Sigil** für Nihilex aus denen des Shattered Moor.
+- Das **Bog Sigil** für Gulgrath besteht jetzt aus Teilen der fünf Arten im Candlefen, das **Canyon Sigil** für Vespergong aus denen der Chime Hollows, das **Ash Sigil** für Cindrak aus denen der Kiln Barrens, das **Spore Sigil** für Mycelia aus denen der Dream Meadow, das **Crystal Sigil** für Prismara aus denen der Mirror Lakes, das **Titan Sigil** für Ossuron aus denen von Giant's Garden, das **Abyss Sigil** für Karkathel aus denen der Sunken Library, das **Glacier Sigil** für Hrimgard aus denen der Frostglass Spires, das **Void Sigil** für Nihilex aus denen des Shattered Moor, das **Sun Sigil** für Solareth aus denen der Worldroot und das **Storm Sigil** für Noctyrr aus denen der Tempest Crown.
 
 ## Dörfer
 
@@ -262,8 +272,8 @@ Jeder Boss wird mit seinem Sigil am Altarblock in der Mitte der Arena gerufen, b
 | Abyss Sigil | Abyss Sigil | je 4 Teile der fünf Arten in der Sunken Library |
 | Glacier Sigil | Glacier Sigil | je 4 Teile der fünf Arten in den Frostglass Spires |
 | Void Sigil | Void Sigil | je 4 Teile der fünf Arten im Shattered Moor |
-| Sun Sigil | Dragon Sigils | 4 Goldbarren, 2 Lohenstaub, 2 Diamanten, 1 Feuer-Essenz |
-| Storm Sigil | Dragon Sigils | 4 Kupferbarren, 2 Prismarinscherben, 2 Diamanten, 1 Blitz-Essenz |
+| Sun Sigil | Dragon Sigils | je 4 Teile der fünf Arten in der Worldroot |
+| Storm Sigil | Dragon Sigils | je 4 Teile der fünf Arten in der Tempest Crown |
 
 - Leuchtende Flächen aus Ender-Partikeln zeigen, wo gleich etwas einschlägt. Eine zweite Linie läuft auf den Rand zu. Kommt sie an, schlägt es ein.
 - Angriffe mit roter Markierung lassen sich nicht blocken.
@@ -363,12 +373,8 @@ Nach dem großen Angriff ist jeder von ihnen erschöpft und nimmt mehr Schaden. 
 
 - **Modelle:** Die Companions sind Quader-Modelle aus `tools/pal_models.py`, nicht aus Blender. BlendLib ist noch nicht eingebaut. Die Verbindung steckt nur in `PalRenderers`, dort lassen sich Blender-Modelle später einsetzen.
 - **Zusätzliche Pakete:** „Everyday Crafting“ (Level 5) enthält alle übrigen Minecraft-Rezepte.
-- **Reihenfolge:** Umgesetzt wird jetzt der Umbauplan. Was noch fehlt, steht unter „Noch offen“.
+- **Reihenfolge:** Umgesetzt ist jetzt der Umbauplan mit allen 40 neuen Biomen.
 - **Neue Biome:** Eigene Weltgenerierung statt der Bibliothek Biolith, damit die Arena immer genau in der Biommitte liegt.
-
-## Noch offen
-
-1. 5 weitere Biome mit je fünf Companions und ihrer Ausrüstung
 
 ## Werte ändern
 

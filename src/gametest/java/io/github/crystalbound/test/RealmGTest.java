@@ -139,7 +139,11 @@ public class RealmGTest implements FabricClientGameTest {
 			context.waitTicks(28);
 			server(s -> height[n] = player(s).getY());
 			context.getInput().releaseKey(o -> o.keyJump);
-			context.waitTicks(50);
+			// Nobody shall die of the way down: who has just respawned cannot be hurt.
+			server(s -> player(s).addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOW_FALLING, 45)));
+			context.waitTicks(10);
+			server(s -> player(s).teleportTo(0.5, -60, 9));
+			context.waitTicks(40);
 		}
 		check(height[1] > height[0] + 3, "the feather lifts: " + height[0] + " " + height[1]);
 

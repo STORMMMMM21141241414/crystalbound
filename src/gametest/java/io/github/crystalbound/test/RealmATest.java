@@ -474,8 +474,14 @@ public class RealmATest implements FabricClientGameTest {
 					}
 				}
 			}
-			long lights = BlockPos.betweenClosedStream(hall.offset(-72, -70, -72), hall.offset(72, 50, 72)).filter(pos -> level.getBlockState(pos).is(net.minecraft.world.level.block.Blocks.RED_TERRACOTTA)).count();
-			check(lights > 40, "there are heart bulbs: " + lights);
+			// What only its landmarks are made of
+			var built = switch (realm.id()) {
+				case "clockwork_caves" -> net.minecraft.world.level.block.Blocks.OCHRE_FROGLIGHT;
+				case "silent_deep" -> net.minecraft.world.level.block.Blocks.PEARLESCENT_FROGLIGHT;
+				default -> net.minecraft.world.level.block.Blocks.RED_TERRACOTTA;
+			};
+			long lights = BlockPos.betweenClosedStream(hall.offset(-72, -70, -72), hall.offset(72, 50, 72)).filter(pos -> level.getBlockState(pos).is(built)).count();
+			check(lights > (realm.id().equals("rootlight_caverns") ? 40 : 6), "there are landmarks: " + lights);
 			System.out.println("[crystalbound-test] ground of " + realm.id() + ": " + ground);
 			System.out.println("[crystalbound-test] ceiling of " + realm.id() + ": " + ceiling);
 			int all = ground.values().stream().mapToInt(i -> i).sum();

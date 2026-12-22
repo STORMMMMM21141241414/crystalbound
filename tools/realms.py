@@ -779,7 +779,7 @@ REALMS = [
           ("abyssal", "Abyssal Set", "You can breathe under water", ((52, 88, 120), (240, 140, 112), (136, 240, 255))),
           ("abyss_lure", "Abyss Lure", "Alphas appear more than twice as often around you", ((68, 112, 124), (144, 255, 240), (240, 136, 192)))),
     Realm("serpent_mangroves", (32, 37), "wet", ("serpent_root", "Serpent Root", (108, 132, 96)),
-          (.9, True, "7c9c88 acbc9c 34705c 0c3028 5c8c44 548040", ("spore_blossom_air", .0005), "patch_grass_normal patch_waterlily seagrass_swamp patch_firefly_bush_swamp", {"fog_end_distance": 260.0}),
+          (.9, True, "7c9c88 acbc9c 34705c 0c3028 5c8c44 548040", ("spore_blossom_air", .0005), "patch_grass_normal patch_waterlily patch_firefly_bush_swamp seagrass_swamp", {"fog_end_distance": 260.0}),
           {"top": "minecraft:mud", "under": "minecraft:mud", "patch": "minecraft:moss_block", "pools": True},
           {"stone_serpent": ("serpent", "tuff", "polished_tuff", "verdant_froglight", 9, 14, 5), "serpent_mangrove": ("stilts", "chiseled_tuff", "polished_tuff", "verdant_froglight", 11, 18, 2),
            "coiled_pillar": ("coiled", "tuff", "polished_tuff", "verdant_froglight", 10, 17, 9)},
