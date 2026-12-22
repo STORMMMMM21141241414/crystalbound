@@ -88,8 +88,10 @@ public class BiomeTest implements FabricClientGameTest {
 					}
 					if (distance > 9 && distance < 33) {
 						for (int y = 1; y < 25; y++) {
-							var state = level.getBlockState(new BlockPos(center.getX() + x, floor + y, center.getZ() + z));
-							if (!state.isAir() && !state.is(Blocks.SNOW)) {
+							BlockPos at = new BlockPos(center.getX() + x, floor + y, center.getZ() + z);
+							var state = level.getBlockState(at);
+							// Lichen and flowers are in nobody's way.
+							if (!state.is(Blocks.SNOW) && !state.getCollisionShape(level, at).isEmpty()) {
 								blocked.add(state + " " + x + " " + y + " " + z);
 							}
 						}
