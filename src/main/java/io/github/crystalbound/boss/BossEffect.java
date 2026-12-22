@@ -62,6 +62,8 @@ public class BossEffect extends Entity {
 	}
 
 	public static StrikeListener clientStrike = (where, strength) -> { };
+	/** Draws the warning on the ground, called every tick on the client. */
+	public static java.util.function.Consumer<BossEffect> clientMark = effect -> { };
 
 	/** How long strikes stay visible. */
 	public static final int STRIKE_TICKS = 12;
@@ -328,6 +330,7 @@ public class BossEffect extends Entity {
 			hit(level);
 			destroy(level);
 		} else {
+			clientMark.accept(this);
 			sparkle();
 			if (effectKind() == Kind.CIRCLE || effectKind() == Kind.LINE || effectKind() == Kind.DONUT || effectKind() == Kind.PILLAR) {
 				smoulder();
@@ -628,17 +631,15 @@ public class BossEffect extends Entity {
 						Vec3 p = onDisc(size());
 						particle(i % 5 == 0 ? ParticleTypes.LARGE_SMOKE : spark(sun), p, 0.12, 0.25 + random.nextDouble() * 0.4);
 					}
-				} else if (tickCount < delay() && tickCount % 2 == 0) {
-					particle(ember(sun), onDisc(size()), 0, 0.08);
 				}
 			}
 			case LINE -> {
 				Vec3 way = new Vec3(EffectMath.directionX(yaw()), 0, EffectMath.directionZ(yaw()));
 				Vec3 side = new Vec3(way.z, 0, -way.x);
-				int count = strikes ? (int) Math.min(50, length() * 1.5) : tickCount < delay() ? 1 : 0;
+				int count = strikes ? (int) Math.min(50, length() * 1.5) : 0;
 				for (int i = 0; i < count; i++) {
 					Vec3 p = position().add(way.scale(random.nextDouble() * length())).add(side.scale((random.nextDouble() - 0.5) * size()));
-					particle(strikes ? spark(sun) : ember(sun), p, strikes ? 0.15 : 0, strikes ? 0.3 : 0.08);
+					particle(spark(sun), p, 0.15, 0.3);
 				}
 				if (strikes) {
 					clientStrike.strike(position().add(way.scale(length() / 2)), 1.5F);
@@ -780,10 +781,6 @@ public class BossEffect extends Entity {
 
 	private static ParticleOptions spark(boolean sun) {
 		return sun ? ParticleTypes.FLAME : ParticleTypes.ELECTRIC_SPARK;
-	}
-
-	private static ParticleOptions ember(boolean sun) {
-		return sun ? ParticleTypes.SMALL_FLAME : ParticleTypes.ELECTRIC_SPARK;
 	}
 
 	private Vec3 onDisc(double radius) {

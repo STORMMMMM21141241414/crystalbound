@@ -49,11 +49,11 @@ public final class BossEffectRenderer extends EntityRenderer<BossEffect, BossEff
 	}
 
 	/** Colours from the hot core to the edge. */
-	private record Palette(int core, int main, int edge, int paint, int dark) {
+	private record Palette(int core, int main, int edge) {
 	}
 
-	private static final Palette SUN = new Palette(0xFFF4C8, 0xFFB030, 0xFF5A10, 0xFF5A08, 0x2A0A00);
-	private static final Palette STORM = new Palette(0xFFFFFF, 0xFFE860, 0xE0A010, 0xFFD020, 0x141000);
+	private static final Palette SUN = new Palette(0xFFF4C8, 0xFFB030, 0xFF5A10);
+	private static final Palette STORM = new Palette(0xFFFFFF, 0xFFE860, 0xE0A010);
 
 	/** The storm of the overload hangs this high. */
 	private static final float CLOUDS = 30;
@@ -138,24 +138,14 @@ public final class BossEffectRenderer extends EntityRenderer<BossEffect, BossEff
 	}
 
 	// ---- warnings ----
+	/** Only what happens above the ground, the marks on it are particles: {@link Marks}. */
 	private static void warn(State s, Brush b) {
 		Palette c = s.sun ? SUN : STORM;
 		float t = Mth.clamp(s.age / s.delay, 0, 1);
-		float pulse = 0.5F + 0.5F * Mth.sin(s.age * (0.5F + t * 0.9F));
 		float in = Math.min(1, s.age / 4);
 		switch (s.kind) {
-			case CIRCLE -> {
-				b.band(0, s.size, FLOOR, c.paint, 0.16F * in, 0.3F * in);
-				b.band(0, s.size * t, FLOOR, c.paint, 0.3F * in, 0.5F * in);
-				b.outline(s.size, c, in, pulse);
-			}
 			case PILLAR -> {
 				// A sun opens in the sky and aims with a thread of light that grows thicker.
-				b.band(0, s.size, FLOOR, c.paint, 0.12F * in, 0.3F * in);
-				b.band(0, s.size * t, FLOOR, c.paint, 0.2F * in, 0.45F * in);
-				b.outline(s.size, c, in, pulse);
-				b.star(s.size * 0.92F, FLOOR + 0.02F, 8, s.age * 0.05F, c.main, 0.75F * in);
-				b.star(s.size * 0.55F, FLOOR + 0.03F, 4, -s.age * 0.09F, c.edge, 0.9F * in);
 				halo(b, s, c, in);
 				b.column(0.05F + s.size * 0.07F * t * t, HALO, c.main, 0.25F + 0.5F * t);
 				for (int i = 0; i < 3; i++) {
@@ -163,29 +153,6 @@ public final class BossEffectRenderer extends EntityRenderer<BossEffect, BossEff
 					float r = s.size * (1.1F - 0.5F * down);
 					b.band(r, r + 0.12F + s.size * 0.04F, HALO * (1 - down), c.main, 0.7F * in * down, 0.3F * in * down);
 				}
-			}
-			case DONUT -> {
-				b.band(s.size, s.length, FLOOR, c.paint, 0.28F * in, 0.2F * in);
-				b.band(s.size, Mth.lerp(t, s.size, s.length), FLOOR, c.paint, 0.35F * in, 0.45F * in);
-				b.outline(s.size, c, in, pulse);
-				b.outline(s.length, c, in, pulse);
-			}
-			case LINE -> {
-				float half = s.size / 2;
-				b.strip(s.yaw, 0, s.length, -half, half, c.paint, 0.22F * in);
-				b.strip(s.yaw, 0, s.length * t, -half, half, c.paint, 0.35F * in);
-				for (int side = -1; side <= 1; side += 2) {
-					b.strip(s.yaw, 0, s.length, side * half, side * (half + 0.12F), c.dark, 0.75F * in);
-					b.strip(s.yaw, 0, s.length, side * (half - 0.2F), side * half, c.main, (0.65F + 0.35F * pulse) * in);
-				}
-				// Arrows run in the direction of the attack.
-				for (float at = s.age * 0.5F % 4; at < s.length - 1; at += 4) {
-					b.arrow(s.yaw, at, half * 0.7F, c.main, 0.6F * in);
-				}
-			}
-			case RING -> {
-				float radius = 4 * (1 - t) + 0.5F;
-				b.band(radius, radius + 0.5F, FLOOR, c.main, 0.8F, 0.4F);
 			}
 			default -> { }
 		}
@@ -411,9 +378,6 @@ public final class BossEffectRenderer extends EntityRenderer<BossEffect, BossEff
 			float hit = (float) EffectMath.TEMPEST_HIT;
 			b.at(x, z);
 			if (after < 0) {
-				float t = 1 + after / EffectMath.TEMPEST_WARNING;
-				b.band(0, hit * t, FLOOR + 0.02F, c.paint, 0.35F * t, 0.5F * t);
-				b.band(hit - 0.16F, hit, FLOOR + 0.03F, c.main, 0.8F * t, 0.8F * t);
 				if (after > -4) {
 					b.bolt(0, CLOUDS, 0, 0, 0, 0, 7, 0.8F, 0.03F, s.seed + n, c, 0.6F);
 				}
@@ -674,29 +638,12 @@ public final class BossEffectRenderer extends EntityRenderer<BossEffect, BossEff
 			}
 		}
 
-		/** Bright and dark next to each other, so that it can be seen on any ground. */
-		void outline(float radius, Palette c, float in, float pulse) {
-			float wide = 0.16F + radius * 0.012F;
-			band(Math.max(0, radius - wide), radius, FLOOR + 0.01F, c.main, 0.9F * in, (0.65F + 0.35F * pulse) * in);
-			band(radius, radius + wide * 0.7F, FLOOR + 0.01F, c.dark, 0.75F * in, 0.6F * in);
-		}
-
 		/** A flat rectangle from {@code from} to {@code to} blocks ahead. */
 		void strip(float yaw, float from, float to, float left, float right, int color, float alpha) {
 			float x = -Mth.sin(yaw);
 			float z = Mth.cos(yaw);
 			quad(x * from + z * left, FLOOR, z * from - x * left, color, alpha, x * from + z * right, FLOOR, z * from - x * right, color, alpha,
 					x * to + z * right, FLOOR, z * to - x * right, color, alpha, x * to + z * left, FLOOR, z * to - x * left, color, alpha);
-		}
-
-		void arrow(float yaw, float at, float half, int color, float alpha) {
-			float x = -Mth.sin(yaw);
-			float z = Mth.cos(yaw);
-			for (int side = -1; side <= 1; side += 2) {
-				float w = half * side;
-				quad(x * (at + 1), FLOOR, z * (at + 1), color, alpha, x * (at + 0.55F), FLOOR, z * (at + 0.55F), color, alpha,
-						x * (at - 0.45F) + z * w, FLOOR, z * (at - 0.45F) - x * w, color, alpha, x * at + z * w, FLOOR, z * at - x * w, color, alpha);
-			}
 		}
 
 		/** Points around a middle, as on a drawing of the sun. */

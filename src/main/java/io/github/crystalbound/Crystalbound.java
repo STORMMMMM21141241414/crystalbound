@@ -17,6 +17,7 @@ public class Crystalbound implements ModInitializer {
 		ModAttachments.register();
 		WorldGen.register();
 		ModSounds.register();
+		ModParticles.register();
 		ModEntities.register();
 		ModItems.register();
 		Network.register();

@@ -80,6 +80,8 @@ In der Mitte steht ein Altar. In Elder Grove und Storm Reef lässt sich dort ein
 
 ## Die beiden Drachen
 
+Wo ein Angriff einschlägt, zeigen Ringe und Bahnen aus Ender-Partikeln am Boden: gold-orange bei Solareth, blitzgelb bei Noctyrr. Eine zweite Linie läuft auf den Rand zu. Kommt sie an, schlägt es ein.
+
 1. Auf Level 45 das Rezeptpaket **Dragon Sigils** kaufen (4 Punkte).
 2. **Sun Sigil** herstellen (4 Goldbarren, 2 Lohenstaub, 2 Diamanten, 1 Eisenkristall) oder **Storm Sigil** (4 Kupferbarren, 2 Prismarinscherben, 2 Diamanten, 1 Eisenkristall).
 3. Damit den Altarblock in der Mitte der Arena rechtsklicken: das Sun Sigil in **Elder Grove** ruft **Solareth**, das Storm Sigil in **Storm Reef** ruft **Noctyrr**.
