@@ -100,6 +100,7 @@ public class CombatTest implements FabricClientGameTest {
 
 	private static void clear(MinecraftServer s) {
 		player(s).level().getEntities(net.minecraft.world.level.entity.EntityTypeTest.forClass(PalEntity.class), p -> true).forEach(PalEntity::discard);
+		player(s).level().getEntities(ModEntities.BOLT, b -> true).forEach(net.minecraft.world.entity.Entity::discard);
 	}
 
 	private static void hold(TestSingleplayerContext game, ItemStack main, ItemStack off) {

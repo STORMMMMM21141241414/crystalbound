@@ -3,9 +3,11 @@ package io.github.crystalbound;
 import com.google.gson.Gson;
 import io.github.crystalbound.boss.DragonKind;
 import io.github.crystalbound.boss.SigilItem;
+import io.github.crystalbound.core.BossTrophy;
 import io.github.crystalbound.core.Element;
 import io.github.crystalbound.core.WeaponKind;
 import io.github.crystalbound.entity.PalEntity;
+import io.github.crystalbound.skill.BogCoreItem;
 import io.github.crystalbound.worldgen.RareBiome;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -61,6 +63,12 @@ public final class ModItems {
 				STAFFS.put(element, item(element.id() + "_staff", Item::new, new Item.Properties().durability(300).repairable(essence(element))
 						.component(ModComponents.WEAPON, staff).attributes(ModComponents.attributes(staff))));
 			}
+		}
+		for (BossTrophy trophy : BossTrophy.values()) {
+			Item.Properties core = new Item.Properties().rarity(Rarity.EPIC).stacksTo(16).component(DataComponents.LORE, new ItemLore(List.of(
+					Component.translatable("item.crystalbound." + trophy.core + ".info").withStyle(style -> style.withColor(ChatFormatting.GRAY).withItalic(false)))));
+			item(trophy.core, trophy == BossTrophy.GULGRATH ? BogCoreItem::new : Item::new, core);
+			item(trophy.material, Item::new, new Item.Properties().rarity(Rarity.RARE));
 		}
 		MEMORY_SHARD = item("memory_shard", Item::new, new Item.Properties().rarity(Rarity.UNCOMMON));
 	}

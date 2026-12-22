@@ -83,7 +83,7 @@ final class Abilities {
 	}
 
 	/** Lets {@code factor} be the strength compared to a normal hit. */
-	private static boolean hurt(ServerPlayer player, LivingEntity target, Element element, double factor, double posture) {
+	static boolean hurt(ServerPlayer player, LivingEntity target, Element element, double factor, double posture) {
 		if (!target.isAlive()) {
 			return false;
 		}
@@ -104,7 +104,7 @@ final class Abilities {
 		}
 	}
 
-	private static List<LivingEntity> around(ServerPlayer player, Vec3 center, double radius) {
+	static List<LivingEntity> around(ServerPlayer player, Vec3 center, double radius) {
 		return Heavy.victims(player, center, radius, e -> e.getBoundingBox().distanceToSqr(center) < radius * radius);
 	}
 
@@ -128,7 +128,7 @@ final class Abilities {
 		return down.getType() == HitResult.Type.MISS ? end : down.getLocation();
 	}
 
-	private static void sound(ServerPlayer player, SoundEvent sound, double volume, double pitch) {
+	static void sound(ServerPlayer player, SoundEvent sound, double volume, double pitch) {
 		player.level().playSound(null, player, sound, SoundSource.PLAYERS, (float) volume, (float) pitch);
 	}
 
@@ -161,7 +161,7 @@ final class Abilities {
 		return player.getMainHandItem().get(ModComponents.WEAPON);
 	}
 
-	private static Vec3 forward(ServerPlayer player) {
+	static Vec3 forward(ServerPlayer player) {
 		return Vec3.directionFromRotation(0, player.getYRot());
 	}
 
@@ -292,7 +292,7 @@ final class Abilities {
 	}
 
 	private static boolean sunblade(ServerPlayer player) {
-		Combat.fighter(player).sunblade = player.tickCount + 240;
+		Combat.fighter(player).sunblade = player.tickCount + Sunblade.TICKS;
 		ring(player.level(), ParticleTypes.FLAME, player.position(), 1.6, 40);
 		sound(player, SoundEvents.FIRECHARGE_USE, 1, 0.7);
 		return true;
@@ -497,7 +497,7 @@ final class Abilities {
 				if (!enemies.isEmpty()) {
 					LivingEntity e = enemies.get(player.getRandom().nextInt(enemies.size()));
 					bolt(player, cloud, e.position());
-					hurt(player, e, Element.LIGHTNING, 0.9, 8);
+					hurt(player, e, Element.LIGHTNING, 0.4, 5);
 					level.playSound(null, e, SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.PLAYERS, 0.5F, 1.5F);
 				}
 			}

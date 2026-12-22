@@ -242,7 +242,7 @@ public class PlayTest implements FabricClientGameTest {
 	}
 
 	/** Moves the mouse onto a button and clicks it. */
-	private static void click(ClientGameTestContext context, String key) {
+	static void click(ClientGameTestContext context, String key) {
 		double[] spot = context.computeOnClient(client -> {
 			for (var child : client.screen.children()) {
 				if (child instanceof AbstractWidget widget && widget.getMessage().getString().equals(Component.translatable(key).getString())) {

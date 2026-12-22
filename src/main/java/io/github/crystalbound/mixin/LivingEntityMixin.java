@@ -20,6 +20,12 @@ abstract class LivingEntityMixin {
 		return Combat.incoming((LivingEntity) (Object) this, source, damage);
 	}
 
+	/** Smoke Bomb: nobody finds a hidden player. */
+	@ModifyReturnValue(method = "canAttack", at = @At("RETURN"))
+	private boolean crystalbound$hidden(boolean can, LivingEntity target) {
+		return can && (!Combat.hidden(target) || Combat.isBoss((LivingEntity) (Object) this));
+	}
+
 	/** Steadfast: no knockback while a heavy hit is charged or lands. */
 	@Inject(method = "knockback(DDD)V", at = @At("HEAD"), cancellable = true)
 	private void crystalbound$steadfast(double power, double x, double z, CallbackInfo info) {

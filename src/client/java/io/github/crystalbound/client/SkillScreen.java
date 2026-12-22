@@ -7,9 +7,14 @@ import io.github.crystalbound.Network.PackInfo;
 import io.github.crystalbound.core.Leveling;
 import io.github.crystalbound.core.PlayerProgress;
 import io.github.crystalbound.core.PlayerStat;
+import io.github.crystalbound.core.Skill;
+import io.github.crystalbound.core.SkillBook;
+import io.github.crystalbound.core.SkillTree;
+import io.github.crystalbound.skill.Skills;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.stream.Stream;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
@@ -26,10 +31,10 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
-/** An open book with one chapter each for recipes and stat points. Fits the smallest GUI size, 320 x 240. */
+/** An open book with one chapter each for recipes, stat points and ability trees. Fits the smallest GUI size, 320 x 240. */
 public final class SkillScreen extends Screen {
 	private enum Tab {
-		RECIPES(Items.CRAFTING_TABLE, 0xFF2F6B3A), STATS(Items.GOLDEN_APPLE, 0xFF8C2A22);
+		RECIPES(Items.CRAFTING_TABLE, 0xFF2F6B3A), STATS(Items.GOLDEN_APPLE, 0xFF8C2A22), SKILLS(Items.NETHER_STAR, 0xFF2E4F8C);
 
 		final ItemStack icon;
 		final int color;
@@ -60,6 +65,12 @@ public final class SkillScreen extends Screen {
 	private static final int PACK_HEIGHT = 13;
 	private static final int STAT_HEIGHT = 30;
 
+	private static final int TREE_TOP = 29;
+	private static final int TIER_TOP = 51;
+	private static final int TIER_HEIGHT = 37;
+	private static final int NODE = 22;
+	private static final int NODE_STEP = 33;
+
 	private static final int INK = 0xFF3B2414;
 	private static final int FADED = 0xFF73522F;
 	private static final int LINE = 0xFF8A6A42;
@@ -82,6 +93,7 @@ public final class SkillScreen extends Screen {
 
 	private static Tab tab = Tab.RECIPES;
 	private static String openPack = "";
+	private static Skill openSkill = Skill.DASH;
 
 	private final boolean fromInventory;
 	private PlayerProgress progress;
@@ -119,6 +131,7 @@ public final class SkillScreen extends Screen {
 		switch (tab) {
 			case RECIPES -> addPacks();
 			case STATS -> addStats();
+			case SKILLS -> addSkills();
 		}
 	}
 
@@ -198,6 +211,56 @@ public final class SkillScreen extends Screen {
 			button.active = progress.statPoints() > 0 && progress.points(stat) < PlayerStat.MAX_POINTS;
 			addRenderableWidget(button);
 		}
+	}
+
+	private void addSkills() {
+		for (SkillTree tree : SkillTree.values()) {
+			ItemStack icon = SkillIcons.of(tree);
+			addRenderableWidget(new PaintedButton(left + LEFT_PAGE + tree.ordinal() * 25, top + TREE_TOP, 24, 19, Component.translatable("tree.crystalbound." + tree.id()), () -> {
+				openSkill = tree.skills().getFirst();
+				rebuildWidgets();
+			}, (graphics, self, mouseX, mouseY) -> {
+				boolean open = openSkill.tree == tree;
+				box(graphics, self.getX(), self.getY(), 24, 19, open ? MARKER : self.isHoveredOrFocused() ? MARKER_LIGHT : PICTURE, open ? INK : DOTS);
+				graphics.item(icon, self.getX() + 4, self.getY() + 1);
+				if (self.isHovered()) {
+					graphics.setTooltipForNextFrame(font, self.getMessage(), mouseX, mouseY);
+				}
+			}));
+		}
+		int[] column = new int[4];
+		for (Skill skill : openSkill.tree.skills()) {
+			int x = left + LEFT_PAGE + column[skill.tier]++ * NODE_STEP;
+			addRenderableWidget(new PaintedButton(x, top + TIER_TOP + (skill.tier - 1) * TIER_HEIGHT + 11, NODE, NODE, skillName(skill), () -> {
+				openSkill = skill;
+				rebuildWidgets();
+			}, (graphics, self, mouseX, mouseY) -> paintNode(graphics, self, skill, mouseX, mouseY)));
+		}
+		SkillBook book = progress.skills();
+		if (book.has(openSkill) && openSkill.active()) {
+			for (int i = 0; i < SkillBook.SLOTS; i++) {
+				int slot = i;
+				PaintedButton key = new PaintedButton(left + RIGHT_PAGE + i * 31, top + 140, 30, 17, SkillKeys.name(i),
+						() -> CrystalboundClient.send(Action.ASSIGN, slot + " " + openSkill.id()), (graphics, self, mouseX, mouseY) -> {
+					relief(graphics, self.getX(), self.getY(), 30, 17, book.at(slot) == openSkill ? GREEN : self.active ? LINE : DOTS, self.active && self.isHoveredOrFocused());
+					graphics.centeredText(font, self.getMessage(), self.getX() + 15, self.getY() + 5, CREAM);
+					if (self.isHovered()) {
+						Skill there = book.at(slot);
+						graphics.setTooltipForNextFrame(font, !book.open(slot) ? Component.translatable("screen.crystalbound.slot.closed")
+								: there == null ? Component.translatable("screen.crystalbound.slot.free") : skillName(there), mouseX, mouseY);
+					}
+				});
+				key.active = book.open(i);
+				addRenderableWidget(key);
+			}
+		} else if (book.canLearn(openSkill, progress.level()) && Skills.affordable(minecraft.player, openSkill)) {
+			addRenderableWidget(inkButton(left + RIGHT_PAGE, top + 140, PAGE, Component.translatable("screen.crystalbound.learn"), RED,
+					() -> CrystalboundClient.send(Action.LEARN, openSkill.id())));
+		}
+	}
+
+	private static Component skillName(Skill skill) {
+		return Component.translatable("skill.crystalbound." + skill.id());
 	}
 
 	private PaintedButton inkButton(int x, int y, int w, Component label, int color, Runnable action) {
@@ -301,7 +364,8 @@ public final class SkillScreen extends Screen {
 		}
 		graphics.item(target.icon, x + 4, y + 2);
 		graphics.text(font, self.getMessage(), x + 22, y + 6, CREAM);
-		boolean hint = target == Tab.RECIPES && progress.recipePoints() > 0 || target == Tab.STATS && progress.statPoints() > 0;
+		boolean hint = target == Tab.RECIPES && progress.recipePoints() > 0 || target == Tab.STATS && progress.statPoints() > 0
+				|| target == Tab.SKILLS && Stream.of(Skill.values()).anyMatch(s -> progress.skills().canLearn(s, progress.level()) && Skills.affordable(minecraft.player, s));
 		if (hint && tab != target) {
 			graphics.fill(x + w - 5, y + 2, x + w - 2, y + 5, 0xFFFFD166);
 		}
@@ -343,6 +407,7 @@ public final class SkillScreen extends Screen {
 		Component note = switch (tab) {
 			case RECIPES -> points(progress.recipePoints());
 			case STATS -> points(progress.statPoints());
+			case SKILLS -> points(progress.skillPoints());
 		};
 		inkRight(graphics, note, left + LEFT_PAGE + PAGE, top + PAGE_TOP + 2, PURPLE);
 		graphics.fill(left + LEFT_PAGE, top + PAGE_TOP + 13, left + LEFT_PAGE + PAGE, top + PAGE_TOP + 14, LINE);
@@ -352,6 +417,7 @@ public final class SkillScreen extends Screen {
 		switch (tab) {
 			case RECIPES -> paintPack(graphics);
 			case STATS -> paintStats(graphics);
+			case SKILLS -> paintSkills(graphics, mouseX, mouseY);
 		}
 	}
 
@@ -399,6 +465,101 @@ public final class SkillScreen extends Screen {
 				dots(graphics, x, x + PAGE, y + STAT_HEIGHT - 2);
 			}
 		}
+	}
+
+	private void paintNode(GuiGraphicsExtractor graphics, PaintedButton self, Skill skill, int mouseX, int mouseY) {
+		int x = self.getX();
+		int y = self.getY();
+		boolean learned = progress.skills().has(skill);
+		boolean ready = progress.skills().canLearn(skill, progress.level());
+		if (skill == openSkill) {
+			box(graphics, x - 2, y - 1, NODE + 4, NODE + 2, MARKER, RED);
+		}
+		box(graphics, x, y, NODE, NODE, learned ? 0xFFD9E8B8 : ready ? 0xFFF7ECCE : 0xFFD2BC8C, learned ? GREEN : ready ? PURPLE : LINE);
+		graphics.item(SkillIcons.of(skill), x + 3, y + 3);
+		if (!learned && !ready) {
+			graphics.fill(x + 1, y + 1, x + NODE - 1, y + NODE - 1, 0x80D2BC8C);
+		} else if (self.isHoveredOrFocused()) {
+			graphics.fill(x + 1, y + 1, x + NODE - 1, y + NODE - 1, 0x30FFFFFF);
+		}
+		if (self.isHovered()) {
+			graphics.setTooltipForNextFrame(font, self.getMessage(), mouseX, mouseY);
+		}
+	}
+
+	/** Why it cannot be learned, null if it can. */
+	private Component obstacle(Skill skill) {
+		SkillBook book = progress.skills();
+		return book.has(skill) ? Component.translatable("screen.crystalbound.learned")
+				: progress.level() < skill.level() ? Component.translatable("screen.crystalbound.needs_level", skill.level())
+				: book.known(skill.tree, skill.tier - 1) < skill.below() ? Component.translatable("screen.crystalbound.needs_nodes", skill.below(), "I".repeat(skill.tier - 1))
+				: progress.skillPoints() < skill.cost() ? Component.translatable("screen.crystalbound.too_few_points")
+				: !Skills.affordable(minecraft.player, skill) ? Component.translatable("screen.crystalbound.too_few_items") : null;
+	}
+
+	private void paintSkills(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+		for (int tier = 1; tier <= 3; tier++) {
+			int y = top + TIER_TOP + (tier - 1) * TIER_HEIGHT;
+			Skill example = null;
+			for (Skill skill : openSkill.tree.skills()) {
+				example = skill.tier == tier ? skill : example;
+			}
+			ink(graphics, Component.translatable("screen.crystalbound.tier", "I".repeat(tier)), left + LEFT_PAGE, y, FADED);
+			inkRight(graphics, level(example.level()), left + LEFT_PAGE + PAGE, y, progress.level() >= example.level() ? FADED : RED);
+		}
+
+		Skill skill = openSkill;
+		int x = left + RIGHT_PAGE;
+		int y = top + PAGE_TOP;
+		picture(graphics, x, y, 38, 38);
+		bigItem(graphics, SkillIcons.of(skill), x + 3, y + 3, 2);
+		graphics.textWithWordWrap(font, skillName(skill).copy().withStyle(ChatFormatting.BOLD), x + 43, y + 1, PAGE - 43, INK, false);
+		if (skill.active()) {
+			ink(graphics, Component.translatable("screen.crystalbound.focus", skill.focus), x + 43, y + 20, 0xFF1F6C92);
+			ink(graphics, Component.translatable("screen.crystalbound.cooldown", skill.cooldown / 20), x + 43, y + 30, FADED);
+		} else {
+			ink(graphics, Component.translatable(skill == Skill.DASH ? "screen.crystalbound.move" : "screen.crystalbound.passive"), x + 43, y + 30, FADED);
+		}
+		graphics.textWithWordWrap(font, Component.translatable("skill.crystalbound." + skill.id() + ".info", CrystalboundClient.DODGE.getTranslatedKeyMessage()), x, y + 43, PAGE, INK, false);
+
+		if (progress.skills().has(skill)) {
+			if (skill.active()) {
+				ink(graphics, Component.translatable("screen.crystalbound.assign"), x, top + 129, FADED);
+				return;
+			}
+		} else {
+			paintPrices(graphics, skill, x, mouseX, mouseY);
+		}
+		Component obstacle = obstacle(skill);
+		if (obstacle != null) {
+			box(graphics, x, top + 140, PAGE, 17, PICTURE, DOTS);
+			inkCentered(graphics, obstacle, x + PAGE / 2, top + 145, progress.skills().has(skill) ? GREEN : RED);
+		}
+	}
+
+	private void paintPrices(GuiGraphicsExtractor graphics, Skill skill, int x, int mouseX, int mouseY) {
+		int y = top + 109;
+		boolean poor = progress.skillPoints() < skill.cost();
+		ink(graphics, Component.literal(String.valueOf(skill.cost())).withStyle(ChatFormatting.BOLD), x + 10, y + 4, poor ? RED : PURPLE);
+		smallCentered(graphics, Component.translatable("screen.crystalbound.point_label"), x + 14, y + 19, FADED);
+		int column = 1;
+		for (Skills.Price price : Skills.prices(skill)) {
+			int px = x + column++ * 31;
+			graphics.item(new ItemStack(price.example()), px + 7, y);
+			int owned = Skills.owned(minecraft.player, price);
+			smallCentered(graphics, Component.literal(owned + "/" + price.count()), px + 15, y + 19, owned >= price.count() ? GREEN : RED);
+			if (mouseX >= px && mouseX < px + 31 && mouseY >= y && mouseY < y + 26) {
+				graphics.setTooltipForNextFrame(font, price.anyPart() ? Component.translatable("screen.crystalbound.any_part") : price.example().getName(new ItemStack(price.example())), mouseX, mouseY);
+			}
+		}
+	}
+
+	private void smallCentered(GuiGraphicsExtractor graphics, Component text, int center, int y, int color) {
+		graphics.pose().pushMatrix();
+		graphics.pose().translate(center, y);
+		graphics.pose().scale(0.75F, 0.75F);
+		inkCentered(graphics, text, 0, 0, color);
+		graphics.pose().popMatrix();
 	}
 
 	// ---- Input ----

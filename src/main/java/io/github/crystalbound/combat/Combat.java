@@ -201,6 +201,9 @@ public final class Combat {
 	}
 
 	private static boolean finishes(ServerPlayer player, Fighter fighter) {
+		if (fighter.cleaving) {
+			return fighter.finishing;
+		}
 		// The third is strong, and with Long Combo the fourth, too.
 		return (fighter.combo == CombatMath.COMBO - 1 || fighter.combo == comboLength(player) - 1) && player.tickCount - fighter.lastHit <= CombatMath.COMBO_TICKS;
 	}
@@ -233,6 +236,9 @@ public final class Combat {
 		WeaponKind kind = weapon.kind();
 		boolean heavy = heavy(source, fighter);
 		boolean finisher = melee && !heavy && finishes(player, fighter);
+		if (!fighter.cleaving) {
+			fighter.finishing = finisher;
+		}
 		if (!heavy && melee && fighter.lastHit != player.tickCount) {
 			fighter.combo = finisher && fighter.combo >= comboLength(player) - 1 ? 0 : player.tickCount - fighter.lastHit <= CombatMath.COMBO_TICKS ? fighter.combo + 1 : 1;
 		}

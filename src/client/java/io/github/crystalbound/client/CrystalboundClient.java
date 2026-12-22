@@ -23,9 +23,11 @@ public class CrystalboundClient implements ClientModInitializer {
 	private static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(Crystalbound.id("main"));
 	public static final KeyMapping MENU = key("menu", GLFW.GLFW_KEY_K);
 
+	public static final KeyMapping DODGE = key("dodge", GLFW.GLFW_KEY_LEFT_ALT);
+
 	private static List<Network.PackInfo> packs = List.of();
 
-	private static KeyMapping key(String name, int code) {
+	static KeyMapping key(String name, int code) {
 		return KeyMappingHelper.registerKeyMapping(new KeyMapping("key.crystalbound." + name, InputConstants.Type.KEYSYM, code, CATEGORY));
 	}
 
@@ -36,6 +38,8 @@ public class CrystalboundClient implements ClientModInitializer {
 		Marks.register();
 		Telegraphs.register();
 		Attacking.register();
+		Moving.register();
+		SkillKeys.register();
 		EntityRendererRegistry.register(ModEntities.BOLT, context -> new ThrownItemRenderer<>(context, 0.8F, true));
 		EntityRendererRegistry.register(ModEntities.BOSS_EFFECT, BossEffectRenderer::new);
 		InventoryButton.register();
@@ -44,6 +48,7 @@ public class CrystalboundClient implements ClientModInitializer {
 		HudElementRegistry.addLast(Crystalbound.id("combat"), new CombatHud());
 		ClientPlayNetworking.registerGlobalReceiver(Network.PacksPayload.TYPE, (payload, context) -> packs = payload.packs());
 		ClientPlayNetworking.registerGlobalReceiver(Network.DangerPayload.TYPE, (payload, context) -> DangerHud.show(payload));
+		ClientPlayNetworking.registerGlobalReceiver(Network.CooldownPayload.TYPE, (payload, context) -> SkillKeys.start(payload));
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			while (MENU.consumeClick()) {
 				client.setScreen(new SkillScreen(false));

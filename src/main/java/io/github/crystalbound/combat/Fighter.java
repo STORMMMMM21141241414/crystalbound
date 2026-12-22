@@ -35,8 +35,11 @@ public final class Fighter {
 	float lastTaken;
 	/** Set while a blow reaches more than one enemy. */
 	boolean cleaving;
+	/** Whether that blow ends a combo. */
+	boolean finishing;
 	public double armor;
 	public int sunblade;
+	public int nextSlash;
 	public final Map<Skill, Integer> ready = new EnumMap<>(Skill.class);
 
 	public double posture = CombatMath.MAX_POSTURE;

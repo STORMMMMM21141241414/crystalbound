@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 
+import skills
 from make_textures import sprite
 
 ESSENCES = {"fire": (255, 112, 34), "plant": (98, 186, 64), "earth": (186, 132, 78), "lightning": (255, 214, 48), "water": (62, 150, 240)}
@@ -108,6 +109,32 @@ STAFF = ["............ooo.", "...........obbho", "..........obwhbo", "..........
          "......oemo......", ".....oemo.......", "....oemo........", "...oemo.........", "..oemo..........", ".oemo...........", "oemo............", "omo.............", ".o.............."]
 
 
+GEM = ["....gggg....", "..ggoooogg..", ".goobbbboog.", ".gobhhbbbog.", "gobhwhbbbbog", "gobhhbbbbbog", "gobbbbbsbbog", "gobbbbsssdog",
+       ".gobbbsbdog.", ".goobbddoog.", "..ggoooogg..", "....gggg...."]
+TONGUE = ["....oooo....", "...obbbbo...", "..obhbbbbo..", "..obhobbbo..", "..obbo.obo..", "...obbo.o...", "....obbo....", ".....obbo...", "......obbo..",
+          "..oo..obbdo.", ".obboobbbdo.", "..obbbbbdo..", "...oooooo..."]
+SPIKE = ["......oo....", ".....obho...", ".....obho...", "....obbhdo..", "....obbbdo..", "..o.obbbdo..", ".obo.obbdo..", ".obbobbbdo..", "..obbbbbdoo.",
+         "..obbsbbbdbo", "...obbssbddo", "....oooooo.."]
+SCALE = ["............", "...oooooo...", "..ohhbbbdo..", ".ohhbbbbbdo.", ".ohbbbbsbdo.", ".obbbbsbbdo.", ".obbbsbbbdo.", ".obbbbsbbdo.", "..obbbbsdo..",
+         "...obbbdo...", "....obdo....", ".....oo....."]
+VEIL = ["..oooooooo..", ".ohhbbbbbbo.", ".ohbbsbbbbo.", ".obbbbbbsbo.", ".obsbbbbbdo.", ".obbbbsbbdo.", ".obbbbbbbdo.", ".obdbsbbbdo.", ".oboobdobbo.",
+        ".oo..oo.obo.", ".o...o...oo.", "............"]
+# boss: core colour, core text, id of the material, its colour, shape and name. The same ids are in core/BossTrophy.
+TROPHIES = {
+    "bog": ((112, 150, 48), "Use it to open the fourth ability key", "bog_maw_tongue", (206, 92, 116), TONGUE, "Bog Maw Tongue"),
+    "canyon": ((224, 122, 62), "Needed to learn Glide", "sounding_membrane", (232, 176, 128), VEIL, "Sounding Membrane"),
+    "ash": ((214, 62, 28), "Needed to learn Meteor", "slag_crown_spike", (92, 74, 78), SPIKE, "Slag Crown Spike"),
+    "spore": ((86, 200, 176), "Needed to learn Spore Field", "matron_veil", (178, 226, 214), VEIL, "Matron Veil"),
+    "crystal": ((214, 118, 232), "Needed to learn Crystal Volley", "shardsilk", (226, 188, 246), None, "Shardsilk"),
+    "titan": ((208, 190, 150), "Needed to learn Giant Strike", "titan_vertebra", (222, 210, 180), None, "Titan Vertebra"),
+    "abyss": ((34, 116, 168), "Needed to learn Last Tide", "temple_shell", (78, 158, 164), None, "Temple Shell"),
+    "glacier": ((138, 214, 246), "Needed to learn Ice Bastion", "glacier_ivory", (222, 238, 246), SPIKE, "Glacier Ivory"),
+    "void": ((108, 52, 190), "Needed to learn Blink", "hollow_iris", (150, 72, 214), None, "Hollow Iris"),
+    "sun": ((255, 196, 62), "Needed to learn Sunblade", "sun_feather", (255, 186, 74), None, "Sun Feather"),
+    "storm": ((92, 116, 236), "Needed to learn Tempest", "storm_scale", (68, 78, 120), SCALE, "Storm Scale"),
+}
+
+
 def tint(color, f):
     return tuple(max(0, min(255, int(c * f + (40 if f > 1 else 0)))) for c in color)
 
@@ -151,6 +178,18 @@ def generate(res, species, colors, lang):
     sprite("item/memory_shard.png", SHARD, dict(tones((104, 206, 214)), w=(255, 255, 255)))
     item(assets, "memory_shard")
     lang["item.crystalbound.memory_shard"] = "Memory Shard"
+    shapes = {"shardsilk": MATERIALS["silk"][1], "titan_vertebra": MATERIALS["bone"][1], "temple_shell": MATERIALS["shell"][1], "hollow_iris": ORB,
+              "sun_feather": MATERIALS["feather"][1]}
+    for name, (color, info, material, tone, rows, title) in TROPHIES.items():
+        sprite(f"item/{name}_core.png", GEM, dict(tones(color), g=(214, 178, 88)))
+        item(assets, f"{name}_core")
+        lang[f"item.crystalbound.{name}_core"] = name.capitalize() + " Core"
+        lang[f"item.crystalbound.{name}_core.info"] = info
+        sprite(f"item/{material}.png", rows or shapes[material], tones(tone))
+        item(assets, material)
+        lang[f"item.crystalbound.{material}"] = title
+    skills.lang(lang)
+    write(data / "tags/item/parts.json", {"values": [f"crystalbound:{m}" for m in MATERIALS]})
     write(data / "tags/item/essences.json", {"values": [f"crystalbound:{e}_essence" for e in ESSENCES]})
 
     dishes, seen = [], set()

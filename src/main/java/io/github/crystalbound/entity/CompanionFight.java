@@ -205,11 +205,6 @@ final class CompanionFight extends Goal {
 				}
 			}
 			case STALKER -> {
-				if (!hidden && distance > 6.5 && sinceHit > 60 && !pal.isInWater()) {
-					hidden = true;
-					pal.setInvisible(true);
-					level.playSound(null, pal, SoundEvents.SAND_BREAK, SoundSource.HOSTILE, 0.8F, 0.6F);
-				}
 				if (hidden) {
 					trail(level);
 				}
@@ -273,6 +268,12 @@ final class CompanionFight extends Goal {
 		// The nearest point counts, otherwise nobody would reach somebody large.
 		double reach = Math.sqrt(target.getBoundingBox().distanceToSqr(pal.position()));
 		Role role = role();
+		// Before anything else, or its other attacks would always come first.
+		if (role == Role.STALKER && !hidden && pal.distanceTo(target) > 6.5 && sinceHit > 60 && !pal.isInWater()) {
+			hidden = true;
+			pal.setInvisible(true);
+			level.playSound(null, pal, SoundEvents.SAND_BREAK, SoundSource.HOSTILE, 0.8F, 0.6F);
+		}
 		if (hidden) {
 			// Nothing gives it away before it jumps.
 			return reach < 6 && begin(level, target, Move.AMBUSH, null, 14);
