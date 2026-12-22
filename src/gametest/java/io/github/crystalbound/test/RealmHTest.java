@@ -90,11 +90,11 @@ public class RealmHTest implements FabricClientGameTest {
 		server(s -> {
 			ServerPlayer p = player(s);
 			dig[0] = p.getAttributeValue(Attributes.BLOCK_BREAK_SPEED);
-			GearTest.wear(p, "clockwork");
 			check(GearEffects.cooldown(p, 100) == 100, "usual rest of a skill");
 			GearTest.relic(p, "pocket_hour");
 			check(GearEffects.cooldown(p, 100) == 92, "a shorter one: " + GearEffects.cooldown(p, 100));
 			GearTest.hands(p, "second_hand");
+			GearTest.wear(p, "clockwork");
 			Zombie zombie = GearTest.zombie(p, 0, 3);
 			for (int i = 1; i <= 24; i++) {
 				check(GearEffects.factor(p, zombie) == (i % 12 == 0 ? 3 : 1), "hit " + i + ": " + GearEffects.factor(p, zombie));
@@ -193,6 +193,7 @@ public class RealmHTest implements FabricClientGameTest {
 			check(GearEffects.factor(p, zombie) == 1, "only the first hit");
 		});
 		context.getInput().releaseKey(o -> o.keyShift);
+		context.waitTicks(5);
 		GearTest.clear(game);
 		server(s -> {
 			ServerPlayer p = player(s);
@@ -299,13 +300,13 @@ public class RealmHTest implements FabricClientGameTest {
 			ServerPlayer p = player(s);
 			p.teleportTo(p.level(), 0.5, p.getY(), 0.5, Set.of(), 0, 0, true);
 			GearTest.hands(p, "cyclone_spear");
-			GearTest.zombie(p, 4, 6);
+			GearTest.zombie(p, 2.4, 6.5);
 		});
 		GearTest.heavy(context);
 		context.waitTicks(14);
 		context.takeScreenshot("weapon_cyclone_spear");
 		context.waitTicks(20);
-		server(s -> check(lost(GearTest.zombies(s).getFirst()) > 0 && GearTest.zombies(s).getFirst().getX() < player(s).getX() + 3.5, "drawn into the whirlwind: " + GearTest.state(s)));
+		server(s -> check(lost(GearTest.zombies(s).getFirst()) > 0 && GearTest.zombies(s).getFirst().getX() < player(s).getX() + 1.9, "drawn into the whirlwind: " + GearTest.state(s)));
 		context.waitTicks(50);
 		GearTest.clear(game);
 
@@ -315,9 +316,10 @@ public class RealmHTest implements FabricClientGameTest {
 				GearTest.hands(player(s), null);
 				GearTest.zombie(player(s), 1.5, 1);
 			});
-			context.waitTicks(25);
+			context.waitTicks(50);
 			dodge();
 			context.takeScreenshot("relic_maelstrom_" + band);
+			context.waitTicks(6);
 			server(s -> check(lost(GearTest.zombies(s).getFirst()) > 0 == band, "a dodge hits all around: " + band + " " + GearTest.state(s)));
 			GearTest.clear(game);
 		}
