@@ -38,15 +38,18 @@ public class SpawnTest implements FabricClientGameTest {
 				RandomSource random = RandomSource.create(1);
 				int before = level.getEntities(EntityTypeTest.forClass(PathfinderMob.class), PathfinderMob::isAlive).size();
 				int savannas = 0;
-				for (int dx = -5; dx <= 5; dx++) {
-					for (int dz = -5; dz <= 5; dz++) {
-						ChunkPos chunk = new ChunkPos(center.x() + dx, center.z() + dz);
-						level.getChunk(chunk.x(), chunk.z());
-						BlockPos middle = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, chunk.getMiddleBlockPosition(0));
-						if (level.getBiome(middle).is(BiomeTags.IS_SAVANNA)) {
-							savannas++;
-							for (int i = 0; i < 60; i++) {
-								NaturalSpawner.spawnMobsForChunkGeneration(level, level.getBiome(middle), chunk, random);
+				// Every twentieth animal is one, so a tiny savanna needs more tries.
+				for (int round = 0; round < 8 && level.getEntities(ModEntities.EMBERNEWT, PalEntity::isAlive).isEmpty(); round++) {
+					for (int dx = -5; dx <= 5; dx++) {
+						for (int dz = -5; dz <= 5; dz++) {
+							ChunkPos chunk = new ChunkPos(center.x() + dx, center.z() + dz);
+							level.getChunk(chunk.x(), chunk.z());
+							BlockPos middle = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, chunk.getMiddleBlockPosition(0));
+							if (level.getBiome(middle).is(BiomeTags.IS_SAVANNA)) {
+								savannas++;
+								for (int i = 0; i < 60; i++) {
+									NaturalSpawner.spawnMobsForChunkGeneration(level, level.getBiome(middle), chunk, random);
+								}
 							}
 						}
 					}

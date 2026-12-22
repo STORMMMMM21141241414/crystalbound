@@ -177,8 +177,11 @@ public class PalsTest implements FabricClientGameTest {
 		game.getServer().runOnServer(s -> {
 			ServerLevel level = player(s).level();
 			BlockPos corner = player(s).blockPosition().offset(-12, 1, 6);
-			for (BlockPos p : BlockPos.betweenClosed(corner, corner.offset(24, 7, 14))) {
-				boolean wall = p.getX() == corner.getX() || p.getX() == corner.getX() + 24 || p.getZ() == corner.getZ() || p.getZ() == corner.getZ() + 14;
+			// Rows of six, so that everybody has a place.
+			long count = ModEntities.PALS.stream().filter(type -> type.create(level, EntitySpawnReason.COMMAND).habitat() == Habitat.WATER).count();
+			int deep = 6 + 4 * (int) ((count + 5) / 6);
+			for (BlockPos p : BlockPos.betweenClosed(corner, corner.offset(24, 7, deep))) {
+				boolean wall = p.getX() == corner.getX() || p.getX() == corner.getX() + 24 || p.getZ() == corner.getZ() || p.getZ() == corner.getZ() + deep;
 				level.setBlock(p, wall ? Blocks.GLASS.defaultBlockState() : Blocks.WATER.defaultBlockState(), 2);
 			}
 			for (EntityType<PalEntity> type : ModEntities.PALS) {
