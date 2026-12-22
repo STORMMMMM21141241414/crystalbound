@@ -7,7 +7,7 @@ Im Spiel ist alles auf Englisch, die Kreaturen heißen dort „Companions“.
 
 1. Im Prism Launcher **Instanz hinzufügen**, Version **26.1.2**, Mod-Loader **Fabric**.
 2. Instanz **bearbeiten › Mods › Mods herunterladen**: **Fabric API** installieren.
-3. Unter **Mods › Datei hinzufügen** die Datei `crystalbound-0.11.0.jar` auswählen.
+3. Unter **Mods › Datei hinzufügen** die Datei `crystalbound-0.11.2.jar` auswählen.
 4. Unter **Einstellungen › Java** muss **Java 25** eingestellt sein. Prism kann es selbst herunterladen.
 5. Instanz starten und eine **neue Welt** anlegen, zum schnellen Ausprobieren mit erlaubten Cheats. In alten Welten gilt die neue Verteilung der Biome nur für neu erzeugte Gebiete.
 
@@ -85,6 +85,7 @@ Es gibt einen Stab für jedes Element. Schilde schützen nur nach vorne und kost
 - Companions geben immer **Essenz** ihres Elements, oft ein Nebenmaterial (Hide, Claw, Shell, Feather, Silk, Bone, Sap, Core Dust) und ab Level 15 selten einen **Memory Shard**.
 - Der erste Sieg über eine Art bringt zusätzliche Erfahrung und das Rezept für ihr eigenes Gericht oder ihren eigenen Trank.
 - Pro Level gibt es 1 Skillpunkt, 2 Rezeptpunkte und 2 Statpunkte.
+- Ein höheres Level allein macht dich nicht stärker: Der Schaden kommt von der Waffe in der Hand, auch bei Skills. Jeder Statpunkt in Attack gibt 4 % mehr Schaden, höchstens 120 % mit 30 Punkten.
 - Skills der Stufe III brauchen den Kern und 5 Material eines bestimmten Bosses. Jeder Boss außer Gulgrath öffnet einen davon.
 
 ## Reinforcing Forge
@@ -392,7 +393,7 @@ Nach einer Änderung das Skript laufen lassen und neu bauen. Direkt geänderte D
 Braucht Java 25.
 
 ```
-./gradlew build                # fertige Datei: build/libs/crystalbound-0.11.0.jar
+./gradlew build                # fertige Datei: build/libs/crystalbound-0.11.2.jar
 ./gradlew test                 # Formeln und Daten
 ./gradlew runClientGameTest    # spielt die Kernpunkte in einem echten Client durch
 python3 tools/make_textures.py # Texturen neu zeichnen

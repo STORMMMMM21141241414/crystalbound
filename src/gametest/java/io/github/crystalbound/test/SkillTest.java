@@ -54,6 +54,7 @@ public class SkillTest implements FabricClientGameTest {
 				player(s).setHealth(100);
 			});
 			if (part(0)) {
+				power(game);
 				learn(context, game);
 				mobility(context, game);
 			}
@@ -319,8 +320,33 @@ public class SkillTest implements FabricClientGameTest {
 		};
 	}
 
+	/** Only the weapon and the points for it count, not the level of the player. */
+	private static void power(TestSingleplayerContext game) {
+		double[][] lost = new double[3][1];
+		int[][] cases = {{5, 0}, {50, 0}, {50, 10}};
+		for (int i = 0; i < 3; i++) {
+			int n = i;
+			know(game, EnumSet.noneOf(Skill.class));
+			dummy(game, 3);
+			game.getServer().runOnServer(s -> {
+				ServerPlayer p = player(s);
+				PlayerProgress progress = new PlayerProgress(cases[n][0], 0, 0, 10, List.of(), Set.of(), Set.of(), SkillBook.EMPTY);
+				for (int point = 0; point < cases[n][1]; point++) {
+					progress = progress.spend(io.github.crystalbound.core.PlayerStat.ATTACK);
+				}
+				Progression.set(p, progress);
+				Progression.applyStats(p);
+				p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
+				float before = dummy.getHealth();
+				io.github.crystalbound.skill.Abilities.hurt(p, dummy, Element.NEUTRAL, 1, 0);
+				lost[n][0] = before - dummy.getHealth();
+			});
+		}
+		check(lost[0][0] > 0 && Math.abs(lost[1][0] - lost[0][0]) < 0.01, "a higher level does not hit harder: " + lost[0][0] + " " + lost[1][0]);
+		check(Math.abs(lost[2][0] / lost[1][0] - 1.4) < 0.01, "ten points do, by 40 %: " + lost[2][0]);
+	}
+
 	private static void attacks(ClientGameTestContext context, TestSingleplayerContext game, List<SkillTree> trees) {
-		double normal = CombatMath.weaponDamage(50);
 		for (SkillTree tree : trees) {
 			for (Skill skill : tree.skills()) {
 				if (!skill.active()) {
@@ -349,6 +375,7 @@ public class SkillTest implements FabricClientGameTest {
 				boolean slow = skill == Skill.TEMPEST || skill == Skill.SPORE_FIELD || skill == Skill.CRYSTAL_VOLLEY;
 				context.waitTicks(slow ? 190 : 20);
 				double lost = lost(game);
+				double normal = game.getServer().computeOnServer(s -> player(s).getMainHandItem().get(io.github.crystalbound.ModComponents.WEAPON).damage());
 				check(lost >= normal * least(skill), skill.id() + " does " + Math.round(lost / normal * 100) / 100.0 + " times a normal hit");
 			}
 		}

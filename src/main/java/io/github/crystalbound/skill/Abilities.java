@@ -84,8 +84,10 @@ public final class Abilities {
 
 	// ---- tools ----
 
+	/** A normal hit with the weapon in the hand. The level of the player alone makes nobody stronger. */
 	private static double power(ServerPlayer player) {
-		return CombatMath.weaponDamage(Progression.get(player).level()) * (1 + Progression.get(player).bonus(PlayerStat.ATTACK)) * strength;
+		Weapon weapon = player.getMainHandItem().get(ModComponents.WEAPON);
+		return CombatMath.weaponDamage(weapon == null ? 1 : weapon.level()) * (1 + Progression.get(player).bonus(PlayerStat.ATTACK)) * strength;
 	}
 
 	/** Lets {@code factor} be the strength compared to a normal hit. */
