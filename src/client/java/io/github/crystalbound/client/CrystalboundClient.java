@@ -48,6 +48,7 @@ public class CrystalboundClient implements ClientModInitializer {
 		MenuScreens.register(ModBlocks.FORGE_MENU, ForgeScreen::new);
 		InventoryButton.register();
 		LevelBar.register();
+		BossIntro.register();
 		HudElementRegistry.addLast(Crystalbound.id("danger"), new DangerHud());
 		HudElementRegistry.addLast(Crystalbound.id("combat"), new CombatHud());
 		ClientPlayNetworking.registerGlobalReceiver(Network.PacksPayload.TYPE, (payload, context) -> packs = payload.packs());

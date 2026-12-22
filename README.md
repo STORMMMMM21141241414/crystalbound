@@ -7,7 +7,7 @@ Im Spiel ist alles auf Englisch, die Kreaturen heißen dort „Companions“.
 
 1. Im Prism Launcher **Instanz hinzufügen**, Version **26.1.2**, Mod-Loader **Fabric**.
 2. Instanz **bearbeiten › Mods › Mods herunterladen**: **Fabric API** installieren.
-3. Unter **Mods › Datei hinzufügen** die Datei `crystalbound-0.11.2.jar` auswählen.
+3. Unter **Mods › Datei hinzufügen** die Datei `crystalbound-0.12.0.jar` auswählen.
 4. Unter **Einstellungen › Java** muss **Java 25** eingestellt sein. Prism kann es selbst herunterladen.
 5. Instanz starten und eine **neue Welt** anlegen, zum schnellen Ausprobieren mit erlaubten Cheats. In alten Welten gilt die neue Verteilung der Biome nur für neu erzeugte Gebiete.
 
@@ -277,6 +277,7 @@ Jeder Boss wird mit seinem Sigil am Altarblock in der Mitte der Arena gerufen, b
 | Storm Sigil | Dragon Sigils | je 4 Teile der fünf Arten in der Tempest Crown |
 
 - Leuchtende Flächen aus Ender-Partikeln zeigen, wo gleich etwas einschlägt. Eine zweite Linie läuft auf den Rand zu. Kommt sie an, schlägt es ein.
+- Wenn ein Boss erwacht, erscheint sein Name groß zwischen zwei Linien, mit eigenem Spruch, eigenen Farben und seinem Siegel. Die Lebensleiste kommt gleich danach.
 - Angriffe mit roter Markierung lassen sich nicht blocken.
 - Jeder leuchtende Ring, der über den Boden nach außen läuft, macht Schaden. Mit einem Sprung im richtigen Moment kommt man darüber.
 - Betäubt nehmen Bosse 1,5-fachen Schaden. Jeder weitere Spieler zählt wie 50 % mehr Leben.
@@ -393,7 +394,7 @@ Nach einer Änderung das Skript laufen lassen und neu bauen. Direkt geänderte D
 Braucht Java 25.
 
 ```
-./gradlew build                # fertige Datei: build/libs/crystalbound-0.11.2.jar
+./gradlew build                # fertige Datei: build/libs/crystalbound-0.12.0.jar
 ./gradlew test                 # Formeln und Daten
 ./gradlew runClientGameTest    # spielt die Kernpunkte in einem echten Client durch
 python3 tools/make_textures.py # Texturen neu zeichnen

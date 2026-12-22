@@ -32,7 +32,7 @@ public final class DangerHud implements HudElement {
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor graphics, DeltaTracker delta) {
 		Minecraft client = Minecraft.getInstance();
-		if (current == null || Util.getMillis() > until || client.player == null || client.options.hideGui) {
+		if (current == null || Util.getMillis() > until || client.player == null || client.options.hideGui || BossIntro.current() != null) {
 			return;
 		}
 		int x = graphics.guiWidth() / 2;
