@@ -31,6 +31,7 @@ public final class Teams {
 	}
 
 	static void register() {
+		ServerPlayerEvents.JOIN.register(Teams::storeSurplus);
 		ServerPlayerEvents.LEAVE.register(Teams::recall);
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
 			if (entity instanceof ServerPlayer player) {
@@ -71,6 +72,18 @@ public final class Teams {
 					: team.update(member.id(), m -> m.withHealth(m.health() + m.maxHealth() * REST_HEAL));
 		}
 		set(player, team);
+	}
+
+	/** Teams saved when there were more slots: the extra companions move into crystals. */
+	private static void storeSurplus(ServerPlayer player) {
+		PalTeam team = get(player);
+		while (team.members().size() > PalTeam.SIZE) {
+			int last = team.members().size() - 1;
+			PalData data = team.members().get(last);
+			team = team.remove(last);
+			set(player, team);
+			give(player, new ItemStack(ModItems.CATCH_CRYSTAL), data);
+		}
 	}
 
 	/** Returns false if the team is full. */

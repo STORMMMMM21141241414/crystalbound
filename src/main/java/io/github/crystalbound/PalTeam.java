@@ -8,7 +8,7 @@ import java.util.UUID;
 import java.util.function.UnaryOperator;
 
 public record PalTeam(List<PalData> members, int selected) {
-	public static final int SIZE = 5;
+	public static final int SIZE = 3;
 	public static final PalTeam EMPTY = new PalTeam(List.of(), 0);
 	public static final Codec<PalTeam> CODEC = RecordCodecBuilder.create(i -> i.group(
 			PalData.CODEC.listOf().fieldOf("members").forGetter(PalTeam::members),

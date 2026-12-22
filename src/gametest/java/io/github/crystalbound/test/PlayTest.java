@@ -5,6 +5,7 @@ import io.github.crystalbound.ModAttachments;
 import io.github.crystalbound.ModEntities;
 import io.github.crystalbound.ModItems;
 import io.github.crystalbound.PalData;
+import io.github.crystalbound.PalTeam;
 import io.github.crystalbound.Progression;
 import io.github.crystalbound.Teams;
 import io.github.crystalbound.client.CrystalboundClient;
@@ -76,6 +77,10 @@ public class PlayTest implements FabricClientGameTest {
 			server.runOnServer(s -> {
 				Teams.recall(player(s));
 				player(s).setHealth(player(s).getMaxHealth());
+				PalTeam team = Teams.get(player(s));
+				check(team.members().size() == PalTeam.SIZE && !Teams.join(player(s), team.members().getFirst()), "the team has three slots");
+				PalData extra = new PalData(java.util.UUID.randomUUID(), "mossbuck", 9, 0, 40, 50, java.util.Optional.empty());
+				player(s).setAttached(ModAttachments.TEAM, team.add(extra));
 			});
 			before = server.computeOnServer(s -> Teams.get(player(s)).members().getFirst());
 			save = game.getWorldSave();
@@ -89,6 +94,12 @@ public class PlayTest implements FabricClientGameTest {
 				check(after.id().equals(saved.id()) && after.level() == saved.level() && after.species().equals(saved.species())
 						&& after.experience() == saved.experience() && after.name().equals(saved.name())
 						&& after.health() >= saved.health(), "companion survives a world restart: " + after);
+				boolean stored = false;
+				for (ItemStack stack : player(s).getInventory()) {
+					PalData inside = stack.get(ModItems.STORED_PAL);
+					stored |= inside != null && inside.level() == 9;
+				}
+				check(stored && Teams.get(player(s)).members().size() == PalTeam.SIZE, "a companion beyond the third slot moves into a crystal");
 				check(Progression.get(player(s)).packs().contains("wood"), "recipe packs survive a world restart");
 			});
 		}
@@ -279,11 +290,16 @@ public class PlayTest implements FabricClientGameTest {
 		context.getInput().setCursorPos(0, 0);
 		context.waitTicks(5);
 		context.takeScreenshot("menu_recipes");
+		click(context, "pack.crystalbound.furnace");
+		click(context, "screen.crystalbound.unlock");
+		context.waitTicks(10);
+		server.runOnServer(s -> check(Progression.get(player(s)).packs().contains("furnace"), "the book unlocks a pack"));
+		context.takeScreenshot("menu_unlocked");
 		click(context, "screen.crystalbound.tab.stats");
 		context.getInput().setCursorPos(0, 0);
 		context.waitTicks(5);
 		context.takeScreenshot("menu_stats");
-		click(context, "screen.crystalbound.tab.team");
+		click(context, "screen.crystalbound.next");
 		context.getInput().setCursorPos(0, 0);
 		context.waitTicks(5);
 		context.takeScreenshot("menu_team");

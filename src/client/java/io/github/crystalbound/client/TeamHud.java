@@ -11,7 +11,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 
-/** Player level and the five team slots on the left edge. */
+/** Player level and the team on the left edge. */
 final class TeamHud implements HudElement {
 	private static final int WIDTH = 92;
 	private static final int ROW = 20;

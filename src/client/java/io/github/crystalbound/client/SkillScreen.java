@@ -14,69 +14,81 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
-/** Recipe tree, stat points and team management in one window. Fits the smallest GUI size, 320 x 240. */
+/** An open book with one chapter each for recipes, stat points and the team. Fits the smallest GUI size, 320 x 240. */
 public final class SkillScreen extends Screen {
 	private enum Tab {
-		RECIPES(Items.CRAFTING_TABLE), STATS(Items.GOLDEN_APPLE), TEAM(ModItems.CATCH_CRYSTAL);
+		RECIPES(Items.CRAFTING_TABLE, 0xFF2F6B3A), STATS(Items.GOLDEN_APPLE, 0xFF8C2A22), TEAM(ModItems.CATCH_CRYSTAL, 0xFF5B2F96);
 
 		final ItemStack icon;
+		final int color;
 
-		Tab(Item icon) {
+		Tab(Item icon, int color) {
 			this.icon = new ItemStack(icon);
+			this.color = color;
+		}
+
+		Component label() {
+			return Component.translatable("screen.crystalbound.tab." + name().toLowerCase(Locale.ROOT));
 		}
 	}
 
+	private static final Identifier BOOK = Crystalbound.id("textures/gui/book.png");
 	private static final int WIDTH = 304;
-	private static final int HEIGHT = 194;
-	private static final int TAB_HEIGHT = 22;
-	private static final int PAD = 8;
-	private static final int INNER = WIDTH - 2 * PAD;
-	/** Where the tab content starts, below the level header. */
-	private static final int CONTENT = 34;
+	private static final int HEIGHT = 188;
+	private static final int BOOKMARK = 24;
+	/** Text area of a page. */
+	private static final int PAGE = 124;
+	private static final int LEFT_PAGE = 16;
+	private static final int RIGHT_PAGE = 164;
+	private static final int PAGE_TOP = 12;
+	private static final int LIST_TOP = 31;
+	private static final int FOOTER = 163;
 
-	private static final int PACK_COLUMNS = 2;
-	private static final int PACK_ROWS = 5;
-	private static final int PACK_HEIGHT = 28;
-	private static final int STAT_HEIGHT = 28;
-	private static final int ROW_GAP = 3;
-	private static final int CARD_WIDTH = 55;
-	private static final int CARD_HEIGHT = 98;
+	private static final int PACK_ROWS = 10;
+	private static final int PACK_HEIGHT = 13;
+	private static final int STAT_HEIGHT = 30;
+	private static final int SLOT_HEIGHT = 42;
 
-	private static final int WHITE = 0xFFF6F0FF;
-	private static final int MUTED = 0xFFB4A6CC;
-	private static final int GOLD = 0xFFFFD166;
-	private static final int GREEN = 0xFF7BE08A;
-	private static final int RED = 0xFFFF8A80;
-	private static final int BORDER = 0xFF8F62D6;
-	private static final int EDGE = 0xFF0E0816;
-	private static final int PANEL_TOP = 0xFF33234F;
-	private static final int PANEL_BOTTOM = 0xFF1B1230;
-	private static final int CARD = 0xFF2A1D42;
-	private static final int CARD_HOVER = 0xFF46316E;
-	private static final int CARD_LINE = 0xFF553C82;
-	private static final int TRACK = 0xFF130C20;
+	private static final int INK = 0xFF3B2414;
+	private static final int FADED = 0xFF73522F;
+	private static final int LINE = 0xFF8A6A42;
+	private static final int DOTS = 0xFFC2A574;
+	private static final int MARKER = 0xFFE6CF97;
+	private static final int MARKER_LIGHT = 0xFFEFDDB0;
+	private static final int PICTURE = 0xFFECDCB2;
+	private static final int PURPLE = 0xFF6B35A8;
+	private static final int GREEN = 0xFF2C6427;
+	private static final int RED = 0xFF9C2A1E;
+	private static final int BROWN = 0xFF6B4524;
+	private static final int CREAM = 0xFFFFF3D6;
+	private static final int XP_BAR = 0xFF7D43C4;
 
 	private static final Map<PlayerStat, ItemStack> STAT_ICONS = Map.of(
 			PlayerStat.HEALTH, new ItemStack(Items.GOLDEN_APPLE), PlayerStat.ATTACK, new ItemStack(Items.IRON_SWORD),
 			PlayerStat.SPEED, new ItemStack(Items.FEATHER), PlayerStat.WORK_SPEED, new ItemStack(Items.IRON_PICKAXE),
-			PlayerStat.CATCH_POWER, new ItemStack(ModItems.IRON_CRYSTAL));
+			PlayerStat.CATCH_POWER, new ItemStack(ModItems.CATCH_CRYSTAL));
 
 	private static Tab tab = Tab.RECIPES;
+	private static String openPack = "";
 
 	private final boolean fromInventory;
 	private final Map<String, PalEntity> previews = new HashMap<>();
@@ -100,16 +112,21 @@ public final class SkillScreen extends Screen {
 		packs = CrystalboundClient.packs();
 		out = isOut();
 		left = (width - WIDTH) / 2;
-		top = (height - HEIGHT - TAB_HEIGHT) / 2 + TAB_HEIGHT;
+		top = (height - HEIGHT - BOOKMARK) / 2 + BOOKMARK;
 		scrollRow = Math.clamp(scrollRow, 0, maxScroll());
 
-		int tabWidth = (WIDTH - 2 * 4) / Tab.values().length;
+		int x = left + 18;
 		for (Tab target : Tab.values()) {
-			Component label = Component.translatable("screen.crystalbound.tab." + target.name().toLowerCase(Locale.ROOT));
-			addRenderableWidget(new PaintedButton(left + target.ordinal() * (tabWidth + 4), top - TAB_HEIGHT, tabWidth, TAB_HEIGHT, label, () -> {
-				tab = target;
-				rebuildWidgets();
-			}, (graphics, self, mouseX, mouseY) -> paintTab(graphics, self, target)));
+			int tabWidth = 28 + font.width(target.label());
+			addRenderableWidget(new ChapterButton(x, top - BOOKMARK, tabWidth, BOOKMARK, target.label(), target,
+					(graphics, self, mouseX, mouseY) -> paintBookmark(graphics, self, target)));
+			x += tabWidth + 4;
+		}
+		if (tab.ordinal() > 0) {
+			addPageArrow(left + LEFT_PAGE, "previous", Tab.values()[tab.ordinal() - 1], "widget/page_backward");
+		}
+		if (tab.ordinal() < Tab.values().length - 1) {
+			addPageArrow(left + RIGHT_PAGE + PAGE - 23, "next", Tab.values()[tab.ordinal() + 1], "widget/page_forward");
 		}
 		switch (tab) {
 			case RECIPES -> addPacks();
@@ -118,41 +135,78 @@ public final class SkillScreen extends Screen {
 		}
 	}
 
+	/** Opens another chapter with the sound of a turning page. */
+	private final class ChapterButton extends PaintedButton {
+		ChapterButton(int x, int y, int width, int height, Component message, Tab target, Painter painter) {
+			super(x, y, width, height, message, () -> {
+				tab = target;
+				rebuildWidgets();
+			}, painter);
+		}
+
+		@Override
+		public void playDownSound(SoundManager sounds) {
+			sounds.play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 1));
+		}
+	}
+
+	private void addPageArrow(int x, String name, Tab target, String sprite) {
+		addRenderableWidget(new ChapterButton(x, top + FOOTER, 23, 13, Component.translatable("screen.crystalbound." + name), target,
+				(graphics, self, mouseX, mouseY) -> graphics.blitSprite(RenderPipelines.GUI_TEXTURED,
+						Identifier.withDefaultNamespace(self.isHoveredOrFocused() ? sprite + "_highlighted" : sprite), self.getX(), self.getY(), 23, 13, self.isHoveredOrFocused() ? 0xFFFFFFFF : LINE)));
+	}
+
 	private int maxScroll() {
-		return Math.max(0, (packs.size() + PACK_COLUMNS - 1) / PACK_COLUMNS - PACK_ROWS);
+		return Math.max(0, packs.size() - PACK_ROWS);
+	}
+
+	private boolean owned(PackInfo pack) {
+		return progress.packs().contains(pack.id());
+	}
+
+	/** The pack shown on the right page, by default the first one still to unlock. */
+	private PackInfo openPack() {
+		return packs.stream().filter(p -> p.id().equals(openPack)).findFirst()
+				.or(() -> packs.stream().filter(p -> !owned(p)).findFirst())
+				.orElse(packs.isEmpty() ? null : packs.getFirst());
+	}
+
+	private static ItemStack icon(PackInfo pack) {
+		return new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(pack.icon())));
+	}
+
+	private static Component name(PackInfo pack) {
+		return Component.translatable("pack.crystalbound." + pack.id());
 	}
 
 	private void addPacks() {
-		int cell = (INNER - 4) / PACK_COLUMNS;
-		int first = scrollRow * PACK_COLUMNS;
-		for (int i = first; i < Math.min(packs.size(), first + PACK_ROWS * PACK_COLUMNS); i++) {
+		PackInfo open = openPack();
+		for (int i = scrollRow; i < Math.min(packs.size(), scrollRow + PACK_ROWS); i++) {
 			PackInfo pack = packs.get(i);
-			int x = left + PAD + (i % PACK_COLUMNS) * (cell + 4);
-			int y = top + CONTENT + ((i - first) / PACK_COLUMNS) * (PACK_HEIGHT + ROW_GAP);
-			boolean owned = progress.packs().contains(pack.id());
-			boolean buyable = !owned && progress.level() >= pack.level() && progress.recipePoints() >= pack.cost();
-			ItemStack icon = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(pack.icon())));
-			PaintedButton button = new PaintedButton(x, y, cell, PACK_HEIGHT, Component.translatable("pack.crystalbound." + pack.id()),
-					() -> CrystalboundClient.send(Action.BUY, pack.id()),
-					(graphics, self, mouseX, mouseY) -> paintPack(graphics, self, pack, icon, owned, buyable));
-			MutableComponent info = Component.translatable("pack.crystalbound." + pack.id() + ".info");
-			button.setTooltip(Tooltip.create(buyable ? info.append("\n").append(Component.translatable("screen.crystalbound.click_to_buy").withColor(GOLD)) : info));
-			button.active = buyable;
-			addRenderableWidget(button);
+			ItemStack icon = icon(pack);
+			addRenderableWidget(new PaintedButton(left + LEFT_PAGE - 2, top + LIST_TOP + (i - scrollRow) * PACK_HEIGHT, PAGE + 4, PACK_HEIGHT, name(pack), () -> {
+				openPack = pack.id();
+				rebuildWidgets();
+			}, (graphics, self, mouseX, mouseY) -> paintPackRow(graphics, self, pack, icon, pack == open)));
+		}
+		if (open != null && !owned(open) && progress.level() >= open.level() && progress.recipePoints() >= open.cost()) {
+			addRenderableWidget(inkButton(left + RIGHT_PAGE, top + 140, PAGE, Component.translatable("screen.crystalbound.unlock"), RED, () -> {
+				openPack = open.id();
+				CrystalboundClient.send(Action.BUY, open.id());
+			}));
 		}
 	}
 
 	private void addStats() {
 		for (PlayerStat stat : PlayerStat.values()) {
-			int y = top + CONTENT + stat.ordinal() * (STAT_HEIGHT + ROW_GAP);
 			Component name = Component.translatable("stat.crystalbound." + stat.id());
-			PaintedButton button = new PaintedButton(left + WIDTH - PAD - 24, y + 4, 20, 20, Component.translatable("screen.crystalbound.add_point", name),
-					() -> CrystalboundClient.send(Action.SPEND, stat.id()), (graphics, self, mouseX, mouseY) -> {
-						box(graphics, self.getX(), self.getY(), 20, 20, !self.active ? CARD : self.isHoveredOrFocused() ? 0xFFFFE08A : GOLD,
-								self.active ? 0xFF7A5200 : CARD_LINE);
-						int color = self.active ? 0xFF3A2400 : 0xFF6A5A86;
-						graphics.fill(self.getX() + 6, self.getY() + 9, self.getX() + 14, self.getY() + 11, color);
-						graphics.fill(self.getX() + 9, self.getY() + 6, self.getX() + 11, self.getY() + 14, color);
+			PaintedButton button = new PaintedButton(left + RIGHT_PAGE + PAGE - 15, top + PAGE_TOP + stat.ordinal() * STAT_HEIGHT, 15, 15,
+					Component.translatable("screen.crystalbound.add_point", name), () -> CrystalboundClient.send(Action.SPEND, stat.id()),
+					(graphics, self, mouseX, mouseY) -> {
+						relief(graphics, self.getX(), self.getY(), 15, 15, self.active ? RED : DOTS, self.active && self.isHoveredOrFocused());
+						int color = self.active ? CREAM : MARKER_LIGHT;
+						graphics.fill(self.getX() + 4, self.getY() + 7, self.getX() + 11, self.getY() + 8, color);
+						graphics.fill(self.getX() + 7, self.getY() + 4, self.getX() + 8, self.getY() + 11, color);
 					});
 			button.active = progress.statPoints() > 0 && progress.points(stat) < PlayerStat.MAX_POINTS;
 			addRenderableWidget(button);
@@ -163,30 +217,31 @@ public final class SkillScreen extends Screen {
 		for (int i = 0; i < team.members().size(); i++) {
 			int slot = i;
 			PalData pal = team.members().get(i);
-			addRenderableWidget(new PaintedButton(cardX(i), top + CONTENT, CARD_WIDTH, CARD_HEIGHT, pal.displayName(),
+			addRenderableWidget(new PaintedButton(left + LEFT_PAGE, slotY(i), PAGE, SLOT_HEIGHT, pal.displayName(),
 					() -> CrystalboundClient.send(Action.SELECT, String.valueOf(slot)),
-					(graphics, self, mouseX, mouseY) -> paintCompanion(graphics, self, pal, slot == team.selected(), mouseX, mouseY)));
+					(graphics, self, mouseX, mouseY) -> paintSlot(graphics, self, pal, slot == team.selected(), mouseX, mouseY)));
 		}
 		if (!team.members().isEmpty()) {
 			String slot = String.valueOf(team.selected());
-			int y = top + CONTENT + CARD_HEIGHT + 6;
-			addRenderableWidget(actionButton(y + 4, Component.translatable("screen.crystalbound." + (out ? "recall" : "call")), Action.TOGGLE, ""));
-			PaintedButton store = actionButton(y + 25, Component.translatable("screen.crystalbound.store"), Action.STORE, slot);
+			int y = top + 140;
+			addRenderableWidget(inkButton(left + RIGHT_PAGE, y, 60, Component.translatable("screen.crystalbound." + (out ? "recall" : "call")), RED,
+					() -> CrystalboundClient.send(Action.TOGGLE, "")));
+			PaintedButton store = inkButton(left + RIGHT_PAGE + 64, y, 60, Component.translatable("screen.crystalbound.store"), BROWN,
+					() -> CrystalboundClient.send(Action.STORE, slot));
 			store.setTooltip(Tooltip.create(Component.translatable("screen.crystalbound.store.info")));
 			addRenderableWidget(store);
 		}
 	}
 
-	private PaintedButton actionButton(int y, Component label, Action action, String argument) {
-		return new PaintedButton(left + WIDTH - PAD - 84, y, 80, 18, label, () -> CrystalboundClient.send(action, argument),
-				(graphics, self, mouseX, mouseY) -> {
-					box(graphics, self.getX(), self.getY(), 80, 18, self.isHoveredOrFocused() ? 0xFF8F62D6 : 0xFF6A45A8, 0xFFB48CF2);
-					graphics.centeredText(font, self.getMessage(), self.getX() + 40, self.getY() + 5, WHITE);
-				});
+	private int slotY(int slot) {
+		return top + LIST_TOP + slot * (SLOT_HEIGHT + 2);
 	}
 
-	private int cardX(int slot) {
-		return left + PAD + slot * (CARD_WIDTH + 3) + 1;
+	private PaintedButton inkButton(int x, int y, int w, Component label, int color, Runnable action) {
+		return new PaintedButton(x, y, w, 17, label, action, (graphics, self, mouseX, mouseY) -> {
+			relief(graphics, x, y, w, 17, color, self.isHoveredOrFocused());
+			graphics.centeredText(font, label, x + w / 2, y + 5, CREAM);
+		});
 	}
 
 	/** Whether one of the player's companions is in the world. */
@@ -206,19 +261,65 @@ public final class SkillScreen extends Screen {
 		graphics.fill(x + 1, y + 1, x + w - 1, y + h - 1, fill);
 	}
 
-	private static void bar(GuiGraphicsExtractor graphics, int x, int y, int w, int h, float share, int light, int dark) {
-		graphics.fill(x, y, x + w, y + h, EDGE);
-		graphics.fill(x + 1, y + 1, x + w - 1, y + h - 1, TRACK);
-		int filled = Math.round((w - 2) * Math.clamp(share, 0, 1));
-		graphics.fillGradient(x + 1, y + 1, x + 1 + filled, y + h - 1, light, dark);
+	/** A raised, coloured button face. */
+	private static void relief(GuiGraphicsExtractor graphics, int x, int y, int w, int h, int color, boolean light) {
+		box(graphics, x, y, w, h, color, 0xFF26110A);
+		graphics.fill(x + 1, y + 1, x + w - 1, y + 2, 0x40FFFFFF);
+		graphics.fill(x + 1, y + 2, x + 2, y + h - 1, 0x40FFFFFF);
+		graphics.fill(x + 1, y + h - 2, x + w - 1, y + h - 1, 0x40000000);
+		graphics.fill(x + w - 2, y + 1, x + w - 1, y + h - 2, 0x40000000);
+		if (light) {
+			graphics.fill(x + 1, y + 1, x + w - 1, y + h - 1, 0x30FFFFFF);
+		}
 	}
 
-	private void smallText(GuiGraphicsExtractor graphics, Component text, int centerX, int y, int color) {
-		float scale = Math.min(1, (CARD_WIDTH - 6) / (float) font.width(text));
+	private static void bar(GuiGraphicsExtractor graphics, int x, int y, int w, float share, int color) {
+		box(graphics, x, y, w, 5, 0xFFD9C493, 0xFF5B3D20);
+		graphics.fill(x + 1, y + 1, x + 1 + Math.round((w - 2) * Math.clamp(share, 0, 1)), y + 4, color);
+	}
+
+	private static void picture(GuiGraphicsExtractor graphics, int x, int y, int w, int h) {
+		box(graphics, x, y, w, h, 0xFFF7ECCE, LINE);
+		box(graphics, x + 2, y + 2, w - 4, h - 4, PICTURE, DOTS);
+	}
+
+	private static void dots(GuiGraphicsExtractor graphics, int from, int to, int y) {
+		for (int x = from; x < to; x += 2) {
+			graphics.fill(x, y, x + 1, y + 1, DOTS);
+		}
+	}
+
+	private void ink(GuiGraphicsExtractor graphics, Component text, int x, int y, int color) {
+		graphics.text(font, text, x, y, color, false);
+	}
+
+	private void inkRight(GuiGraphicsExtractor graphics, Component text, int right, int y, int color) {
+		ink(graphics, text, right - font.width(text), y, color);
+	}
+
+	private void inkCentered(GuiGraphicsExtractor graphics, Component text, int center, int y, int color) {
+		ink(graphics, text, center - font.width(text) / 2, y, color);
+	}
+
+	/** Shortens player-made names that do not fit. */
+	private Component fit(Component text, int max) {
+		return font.width(text) <= max ? text : Component.literal(font.plainSubstrByWidth(text.getString(), max));
+	}
+
+	/** A line on the right page: name, dots, value. */
+	private void entry(GuiGraphicsExtractor graphics, String name, Component value, int y, int color) {
+		Component label = Component.translatable("screen.crystalbound.field." + name);
+		int x = left + RIGHT_PAGE;
+		ink(graphics, label, x, y, INK);
+		inkRight(graphics, value, x + PAGE, y, color);
+		dots(graphics, x + font.width(label) + 3, x + PAGE - font.width(value) - 2, y + 7);
+	}
+
+	private void bigItem(GuiGraphicsExtractor graphics, ItemStack item, int x, int y, int scale) {
 		graphics.pose().pushMatrix();
-		graphics.pose().translate(centerX, y + 4 * (1 - scale));
+		graphics.pose().translate(x, y);
 		graphics.pose().scale(scale, scale);
-		graphics.centeredText(font, text, 0, 0, color);
+		graphics.item(item, 0, 0);
 		graphics.pose().popMatrix();
 	}
 
@@ -226,53 +327,83 @@ public final class SkillScreen extends Screen {
 		return Component.translatable(amount == 1 ? "screen.crystalbound.points.one" : "screen.crystalbound.points", amount);
 	}
 
-	private void paintTab(GuiGraphicsExtractor graphics, PaintedButton self, Tab target) {
-		boolean open = tab == target;
+	private static Component level(int level) {
+		return Component.translatable("screen.crystalbound.short_level", level);
+	}
+
+	private static Component experience(int amount, int level) {
+		return level >= Leveling.MAX_LEVEL ? Component.translatable("screen.crystalbound.max")
+				: Component.translatable("screen.crystalbound.xp", amount, Leveling.needed(level));
+	}
+
+	private static float share(int amount, int level) {
+		return level >= Leveling.MAX_LEVEL ? 1 : (float) amount / Leveling.needed(level);
+	}
+
+	private void paintBookmark(GuiGraphicsExtractor graphics, PaintedButton self, Tab target) {
 		int x = self.getX();
-		int y = self.getY() + (open ? 0 : 2);
-		int bottom = self.getY() + TAB_HEIGHT;
-		graphics.fill(x, y, x + self.getWidth(), bottom, EDGE);
-		graphics.fill(x + 1, y + 1, x + self.getWidth() - 1, bottom, open ? BORDER : CARD_LINE);
-		graphics.fill(x + 2, y + 2, x + self.getWidth() - 2, bottom, open ? PANEL_TOP : self.isHoveredOrFocused() ? CARD_HOVER : PANEL_BOTTOM);
-		int start = x + (self.getWidth() - 20 - font.width(self.getMessage())) / 2;
-		graphics.item(target.icon, start, y + 3);
-		graphics.text(font, self.getMessage(), start + 20, y + 8, open ? WHITE : MUTED);
+		int y = self.getY() + (tab == target ? 0 : 4);
+		int w = self.getWidth();
+		graphics.fill(x, y, x + w, self.getBottom(), 0xFF26110A);
+		graphics.fill(x + 1, y + 1, x + w - 1, self.getBottom(), target.color);
+		graphics.fill(x + 1, y + 1, x + w - 1, y + 2, 0x40FFFFFF);
+		graphics.fill(x + 1, y + 2, x + 2, self.getBottom(), 0x40FFFFFF);
+		if (tab != target) {
+			graphics.fill(x + 1, y + 1, x + w - 1, self.getBottom(), self.isHoveredOrFocused() ? 0x18FFFFFF : 0x30000000);
+		}
+		graphics.item(target.icon, x + 4, y + 2);
+		graphics.text(font, self.getMessage(), x + 22, y + 6, CREAM);
 		boolean hint = target == Tab.RECIPES && progress.recipePoints() > 0 || target == Tab.STATS && progress.statPoints() > 0;
-		if (hint && !open) {
-			graphics.fill(x + self.getWidth() - 8, y + 4, x + self.getWidth() - 4, y + 8, GOLD);
+		if (hint && tab != target) {
+			graphics.fill(x + w - 5, y + 2, x + w - 2, y + 5, 0xFFFFD166);
 		}
 	}
 
-	private void paintPack(GuiGraphicsExtractor graphics, PaintedButton self, PackInfo pack, ItemStack icon, boolean owned, boolean buyable) {
-		int x = self.getX();
+	private void paintPackRow(GuiGraphicsExtractor graphics, PaintedButton self, PackInfo pack, ItemStack icon, boolean open) {
+		int x = self.getX() + 2;
 		int y = self.getY();
-		int line = owned ? 0xFF3F8F55 : buyable ? GOLD : CARD_LINE;
-		int fill = owned ? 0xFF1E3A32 : buyable && self.isHoveredOrFocused() ? CARD_HOVER : CARD;
-		box(graphics, x, y, self.getWidth(), PACK_HEIGHT, fill, line);
-		box(graphics, x + 4, y + 4, 20, 20, TRACK, line);
-		graphics.item(icon, x + 6, y + 6);
-		graphics.text(font, Component.translatable("pack.crystalbound." + pack.id()), x + 29, y + 5, owned || buyable ? WHITE : MUTED);
-		Component status = owned ? Component.translatable("screen.crystalbound.owned")
-				: progress.level() < pack.level() ? Component.translatable("screen.crystalbound.needs_level", pack.level())
-				: Component.translatable("screen.crystalbound.cost", pack.cost());
-		graphics.text(font, status, x + 29, y + 16, owned ? GREEN : buyable ? GOLD : progress.level() < pack.level() ? MUTED : RED);
+		if (open || self.isHoveredOrFocused()) {
+			graphics.fill(self.getX(), y, self.getRight(), self.getBottom(), open ? MARKER : MARKER_LIGHT);
+		}
+		boolean high = progress.level() < pack.level();
+		graphics.pose().pushMatrix();
+		graphics.pose().translate(x, y + 0.5F);
+		graphics.pose().scale(0.75F, 0.75F);
+		graphics.item(icon, 0, 0);
+		graphics.pose().popMatrix();
+		ink(graphics, self.getMessage(), x + 15, y + 3, high && !owned(pack) ? FADED : INK);
+		int end = x + PAGE;
+		if (owned(pack)) {
+			for (int i = 0; i < 7; i++) {
+				int height = i < 3 ? i : 4 - i;
+				graphics.fill(end - 8 + i, y + 6 + height, end - 7 + i, y + 8 + height, GREEN);
+			}
+			end -= 8;
+		} else {
+			Component status = high ? level(pack.level()) : Component.literal(String.valueOf(pack.cost()));
+			inkRight(graphics, status, end, y + 3, high ? FADED : progress.recipePoints() < pack.cost() ? RED : PURPLE);
+			end -= font.width(status);
+		}
+		dots(graphics, x + 18 + font.width(self.getMessage()), end - 2, y + 10);
 	}
 
-	private void paintCompanion(GuiGraphicsExtractor graphics, PaintedButton self, PalData pal, boolean selected, int mouseX, int mouseY) {
+	private void paintSlot(GuiGraphicsExtractor graphics, PaintedButton self, PalData pal, boolean selected, int mouseX, int mouseY) {
 		int x = self.getX();
 		int y = self.getY();
-		graphics.fill(x, y, x + CARD_WIDTH, y + CARD_HEIGHT, selected ? GOLD : self.isHoveredOrFocused() ? BORDER : CARD_LINE);
-		graphics.fillGradient(x + 1, y + 1, x + CARD_WIDTH - 1, y + CARD_HEIGHT - 1, selected ? 0xFF5A3F8C : 0xFF3A2860, CARD);
+		box(graphics, x, y, PAGE, SLOT_HEIGHT, selected ? MARKER : self.isHoveredOrFocused() ? MARKER_LIGHT : 0xFFF7ECCE, selected ? LINE : DOTS);
+		companion(graphics, pal, x + 2, y + 2, 36, SLOT_HEIGHT - 4, 17, mouseX, mouseY);
+		ink(graphics, fit(pal.displayName(), 80), x + 41, y + 7, INK);
+		ink(graphics, pal.ready() ? level(pal.level()) : Component.translatable("screen.crystalbound.resting"), x + 41, y + 18, pal.ready() ? PURPLE : RED);
+		bar(graphics, x + 41, y + 30, 79, pal.health() / pal.maxHealth(), pal.ready() ? 0xFF2F8A38 : 0xFFB3302A);
+	}
+
+	private void companion(GuiGraphicsExtractor graphics, PalData pal, int x, int y, int w, int h, int height, int mouseX, int mouseY) {
 		PalEntity preview = previews.computeIfAbsent(pal.species(), this::createPreview);
 		if (preview != null) {
 			preview.tickCount = minecraft.player.tickCount;
-			int size = (int) Math.min(30, 26 / Math.max(preview.getBbHeight(), preview.getBbWidth()));
-			InventoryScreen.extractEntityInInventoryFollowsMouse(graphics, x + 2, y + 4, x + CARD_WIDTH - 2, y + 62, size, 0.1F, mouseX, mouseY, preview);
+			int size = (int) (height / Math.max(preview.getBbHeight(), preview.getBbWidth()));
+			InventoryScreen.extractEntityInInventoryFollowsMouse(graphics, x, y, x + w, y + h, size, 0.1F, mouseX, mouseY, preview);
 		}
-		smallText(graphics, pal.displayName(), x + CARD_WIDTH / 2, y + 66, WHITE);
-		smallText(graphics, Component.translatable("hud.crystalbound.level", pal.level()), x + CARD_WIDTH / 2, y + 77, GOLD);
-		bar(graphics, x + 5, y + 89, CARD_WIDTH - 10, 5, pal.health() / pal.maxHealth(), pal.ready() ? 0xFF8CF09A : 0xFFFF9A90,
-				pal.ready() ? 0xFF3E9E52 : 0xFFB03A3A);
 	}
 
 	private PalEntity createPreview(String species) {
@@ -288,98 +419,94 @@ public final class SkillScreen extends Screen {
 	@Override
 	public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
 		super.extractBackground(graphics, mouseX, mouseY, partialTick);
-		int right = left + WIDTH;
-		int bottom = top + HEIGHT;
-		graphics.fill(left, top, right, bottom, EDGE);
-		graphics.fill(left + 1, top + 1, right - 1, bottom - 1, BORDER);
-		graphics.fillGradient(left + 2, top + 2, right - 2, bottom - 2, PANEL_TOP, PANEL_BOTTOM);
-		paintHeader(graphics);
+		graphics.blit(BOOK, left, top, left + WIDTH, top + HEIGHT, 0, 1, 0, 1);
+		ink(graphics, tab.label().copy().withStyle(ChatFormatting.BOLD), left + LEFT_PAGE, top + PAGE_TOP + 2, INK);
+		Component note = switch (tab) {
+			case RECIPES -> points(progress.recipePoints());
+			case STATS -> points(progress.statPoints());
+			case TEAM -> Component.translatable("screen.crystalbound.slots", team.members().size(), PalTeam.SIZE);
+		};
+		inkRight(graphics, note, left + LEFT_PAGE + PAGE, top + PAGE_TOP + 2, PURPLE);
+		graphics.fill(left + LEFT_PAGE, top + PAGE_TOP + 13, left + LEFT_PAGE + PAGE, top + PAGE_TOP + 14, LINE);
+		int number = tab.ordinal() * 2 + 1;
+		inkCentered(graphics, Component.literal(String.valueOf(number)), left + LEFT_PAGE + PAGE / 2, top + FOOTER + 4, FADED);
+		inkCentered(graphics, Component.literal(String.valueOf(number + 1)), left + RIGHT_PAGE + PAGE / 2, top + FOOTER + 4, FADED);
 		switch (tab) {
-			case RECIPES -> paintScrollbar(graphics);
+			case RECIPES -> paintPack(graphics);
 			case STATS -> paintStats(graphics);
-			case TEAM -> paintTeam(graphics);
+			case TEAM -> paintTeam(graphics, mouseX, mouseY);
 		}
 	}
 
-	private void paintHeader(GuiGraphicsExtractor graphics) {
-		int x = left + PAD;
-		boolean max = progress.level() >= Leveling.MAX_LEVEL;
-		int barWidth = 190;
-		graphics.text(font, Component.translatable("screen.crystalbound.level", progress.level()), x, top + 8, WHITE);
-		Component xp = max ? Component.translatable("screen.crystalbound.max")
-				: Component.translatable("screen.crystalbound.xp", progress.experience(), Leveling.needed(progress.level()));
-		graphics.text(font, xp, x + barWidth - font.width(xp), top + 8, MUTED);
-		bar(graphics, x, top + 19, barWidth, 7, max ? 1 : (float) progress.experience() / Leveling.needed(progress.level()), 0xFFD9A8FF, 0xFF8A4FE0);
-
-		int amount = tab == Tab.RECIPES ? progress.recipePoints() : progress.statPoints();
-		Component text = tab == Tab.TEAM ? Component.translatable("screen.crystalbound.slots", team.members().size(), PalTeam.SIZE) : points(amount);
-		int color = tab == Tab.TEAM ? WHITE : amount > 0 ? GOLD : MUTED;
-		box(graphics, left + WIDTH - PAD - 84, top + 8, 84, 18, TRACK, color == GOLD ? GOLD : CARD_LINE);
-		graphics.centeredText(font, text, left + WIDTH - PAD - 42, top + 13, color);
-	}
-
-	private void paintScrollbar(GuiGraphicsExtractor graphics) {
-		if (maxScroll() == 0) {
+	private void paintPack(GuiGraphicsExtractor graphics) {
+		PackInfo pack = openPack();
+		if (pack == null) {
 			return;
 		}
-		int track = PACK_ROWS * (PACK_HEIGHT + ROW_GAP) - ROW_GAP;
-		int thumb = track * PACK_ROWS / (PACK_ROWS + maxScroll());
-		int x = left + WIDTH - PAD + 2;
-		int y = top + CONTENT;
-		graphics.fill(x, y, x + 3, y + track, TRACK);
-		int offset = (track - thumb) * scrollRow / maxScroll();
-		graphics.fill(x, y + offset, x + 3, y + offset + thumb, BORDER);
+		int x = left + RIGHT_PAGE;
+		int y = top + PAGE_TOP;
+		picture(graphics, x, y, PAGE, 56);
+		bigItem(graphics, icon(pack), x + PAGE / 2 - 24, y + 4, 3);
+		ink(graphics, name(pack).copy().withStyle(ChatFormatting.BOLD), x, y + 62, INK);
+		graphics.textWithWordWrap(font, Component.translatable("pack.crystalbound." + pack.id() + ".info"), x, y + 73, PAGE, FADED, false);
+		boolean high = progress.level() < pack.level();
+		boolean poor = progress.recipePoints() < pack.cost();
+		entry(graphics, "level", Component.literal(String.valueOf(pack.level())), top + 117, high && !owned(pack) ? RED : INK);
+		entry(graphics, "cost", points(pack.cost()), top + 128, poor && !owned(pack) ? RED : INK);
+		if (owned(pack) || high || poor) {
+			Component state = owned(pack) ? Component.translatable("screen.crystalbound.owned")
+					: high ? Component.translatable("screen.crystalbound.needs_level", pack.level())
+					: Component.translatable("screen.crystalbound.too_few_points");
+			box(graphics, x, top + 140, PAGE, 17, PICTURE, DOTS);
+			inkCentered(graphics, state, x + PAGE / 2, top + 145, owned(pack) ? GREEN : RED);
+		}
 	}
 
 	private void paintStats(GuiGraphicsExtractor graphics) {
+		int x = left + LEFT_PAGE;
+		picture(graphics, x, top + LIST_TOP, PAGE, 84);
+		bigItem(graphics, Tab.TEAM.icon, x + PAGE / 2 - 32, top + LIST_TOP + 10, 4);
+		inkCentered(graphics, Component.translatable("screen.crystalbound.level", progress.level()).withStyle(ChatFormatting.BOLD), x + PAGE / 2, top + 122, INK);
+		bar(graphics, x, top + 134, PAGE, share(progress.experience(), progress.level()), XP_BAR);
+		inkCentered(graphics, experience(progress.experience(), progress.level()), x + PAGE / 2, top + 143, FADED);
+
+		x = left + RIGHT_PAGE;
 		for (PlayerStat stat : PlayerStat.values()) {
-			int x = left + PAD;
-			int y = top + CONTENT + stat.ordinal() * (STAT_HEIGHT + ROW_GAP);
-			box(graphics, x, y, INNER, STAT_HEIGHT, CARD, CARD_LINE);
-			box(graphics, x + 4, y + 4, 20, 20, TRACK, CARD_LINE);
-			graphics.item(STAT_ICONS.get(stat), x + 6, y + 6);
-			graphics.text(font, Component.translatable("stat.crystalbound." + stat.id()), x + 30, y + 5, WHITE);
-			Component info = Component.translatable("stat.crystalbound." + stat.id() + ".info");
-			graphics.text(font, info, x + 252 - font.width(info), y + 5, MUTED);
-			String count = progress.points(stat) + " / " + PlayerStat.MAX_POINTS;
-			graphics.text(font, count, x + 252 - font.width(count), y + 16, progress.points(stat) > 0 ? GOLD : MUTED);
-			for (int i = 0; i < PlayerStat.MAX_POINTS; i++) {
-				int px = x + 30 + i * 5;
-				graphics.fill(px, y + 17, px + 4, y + 23, i < progress.points(stat) ? 0xFFB47BFF : TRACK);
+			int y = top + PAGE_TOP + stat.ordinal() * STAT_HEIGHT;
+			graphics.item(STAT_ICONS.get(stat), x - 1, y + 4);
+			ink(graphics, Component.translatable("stat.crystalbound." + stat.id()), x + 18, y + 1, INK);
+			inkRight(graphics, Component.literal(String.valueOf(progress.points(stat))), x + PAGE - 18, y + 1, progress.points(stat) > 0 ? RED : FADED);
+			bar(graphics, x + 18, y + 11, PAGE - 36, (float) progress.points(stat) / PlayerStat.MAX_POINTS, 0xFFA8332A);
+			ink(graphics, Component.translatable("stat.crystalbound." + stat.id() + ".info"), x + 18, y + 18, FADED);
+			if (stat.ordinal() < PlayerStat.values().length - 1) {
+				dots(graphics, x, x + PAGE, y + STAT_HEIGHT - 2);
 			}
 		}
 	}
 
-	private void paintTeam(GuiGraphicsExtractor graphics) {
-		int y = top + CONTENT;
+	private void paintTeam(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
 		for (int i = team.members().size(); i < PalTeam.SIZE; i++) {
-			box(graphics, cardX(i), y, CARD_WIDTH, CARD_HEIGHT, 0xFF1F1533, 0xFF3A2A5A);
-			int cx = cardX(i) + CARD_WIDTH / 2;
-			graphics.fill(cx - 5, y + 48, cx + 6, y + 49, 0xFF4E3A78);
-			graphics.fill(cx, y + 43, cx + 1, y + 54, 0xFF4E3A78);
+			graphics.outline(left + LEFT_PAGE, slotY(i), PAGE, SLOT_HEIGHT, DOTS);
+			inkCentered(graphics, Component.translatable("screen.crystalbound.empty"), left + LEFT_PAGE + PAGE / 2, slotY(i) + 17, FADED);
 		}
-		y += CARD_HEIGHT + 6;
-		box(graphics, left + PAD, y, INNER, 47, CARD, CARD_LINE);
+		int x = left + RIGHT_PAGE;
+		int y = top + PAGE_TOP;
+		picture(graphics, x, y, PAGE, 64);
 		if (team.members().isEmpty()) {
-			graphics.centeredText(font, Component.translatable("message.crystalbound.team_empty"), width / 2, y + 19, MUTED);
+			graphics.textWithWordWrap(font, Component.translatable("message.crystalbound.team_empty"), x, y + 72, PAGE, FADED, false);
 			return;
 		}
 		PalData pal = team.members().get(team.selected());
-		int x = left + PAD + 6;
-		graphics.text(font, pal.displayName(), x, y + 5, WHITE);
-		Component level = Component.translatable("hud.crystalbound.level", pal.level());
-		graphics.text(font, level, x + 186 - font.width(level), y + 5, GOLD);
-		Component health = Component.translatable("screen.crystalbound.health", (int) Math.ceil(pal.health()), (int) Math.ceil(pal.maxHealth()));
-		graphics.text(font, health, x, y + 17, MUTED);
-		if (!pal.ready()) {
-			Component resting = Component.translatable("screen.crystalbound.resting");
-			graphics.text(font, resting, x + 186 - font.width(resting), y + 17, RED);
-		}
-		boolean max = pal.level() >= Leveling.MAX_LEVEL;
-		Component xp = max ? Component.translatable("screen.crystalbound.max")
-				: Component.translatable("screen.crystalbound.xp", pal.experience(), Leveling.needed(pal.level()));
-		graphics.text(font, xp, x, y + 28, MUTED);
-		bar(graphics, x, y + 38, 186, 5, max ? 1 : (float) pal.experience() / Leveling.needed(pal.level()), 0xFFD9A8FF, 0xFF8A4FE0);
+		companion(graphics, pal, x + 3, y + 3, PAGE - 6, 58, 36, mouseX, mouseY);
+		Component level = level(pal.level());
+		ink(graphics, fit(pal.displayName().copy().withStyle(ChatFormatting.BOLD), PAGE - 4 - font.width(level)), x, y + 70, INK);
+		inkRight(graphics, level, x + PAGE, y + 70, PURPLE);
+		entry(graphics, "kind", Component.translatable("entity.crystalbound." + pal.species()), y + 83, INK);
+		entry(graphics, "health", Component.literal((int) Math.ceil(pal.health()) + " / " + (int) Math.ceil(pal.maxHealth())), y + 94, pal.ready() ? GREEN : RED);
+		Component xp = pal.level() >= Leveling.MAX_LEVEL ? experience(0, pal.level())
+				: Component.literal(pal.experience() + " / " + Leveling.needed(pal.level()));
+		entry(graphics, "xp", xp, y + 105, INK);
+		bar(graphics, x, y + 117, PAGE, share(pal.experience(), pal.level()), XP_BAR);
 	}
 
 	// ---- Input ----

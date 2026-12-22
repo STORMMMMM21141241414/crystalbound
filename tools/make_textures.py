@@ -1,7 +1,7 @@
 """Paints every texture of the mod. Run from the minecraft-mod folder: python3 tools/make_textures.py"""
 import random
 from pathlib import Path
-from PIL import Image
+from PIL import Image, ImageDraw
 
 OUT = Path("src/main/resources/assets/crystalbound/textures")
 
@@ -130,7 +130,54 @@ def items():
                                                         d=shade(base, .75)[:3], s=spot))
 
 
+def book():
+    """The open book behind the menu, 304 x 188."""
+    w, h, mid, rng = 304, 188, 152, random.Random(4)
+    img = Image.new("RGBA", (w, h))
+    d, px = ImageDraw.Draw(img), img.load()
+    leather = (104, 50, 28, 255)
+    for inset, cut, color in [(0, 4, (38, 17, 10)), (1, 4, (122, 60, 34)), (2, 4, (88, 40, 22)), (3, 3, leather)]:
+        a, b, c = inset, w - 1 - inset, h - 1 - inset
+        d.polygon([(a + cut, a), (b - cut, a), (b, a + cut), (b, c - cut), (b - cut, c), (a + cut, c), (a, c - cut), (a, a + cut)], fill=color)
+    for _ in range(900):
+        x, y = rng.randrange(3, w - 3), rng.randrange(3, h - 3)
+        if px[x, y] == leather:
+            px[x, y] = rng.choice([(92, 43, 24, 255), (114, 56, 32, 255)])
+    d.rectangle((mid - 7, 1, mid + 6, h - 2), fill=(72, 32, 18))
+    for x in (mid - 7, mid + 6):
+        d.line((x, 1, x, h - 2), fill=(48, 21, 12))
+    for cx, sx in ((3, 1), (w - 4, -1)):
+        for cy, sy in ((3, 1), (h - 4, -1)):
+            for i in range(11):
+                for j in range(11 - i):
+                    if i + j >= 2:
+                        px[cx + sx * i, cy + sy * j] = (226, 170, 72, 255) if i + j < 9 else (150, 98, 34, 255)
+            px[cx + sx * 3, cy + sy * 3] = (255, 226, 150, 255)
+    for i, color in enumerate([(120, 98, 66), (214, 196, 152), (176, 154, 112), (232, 216, 176), (190, 168, 126)]):
+        d.rectangle((6 + i, 7 + i // 2, w - 7 - i, h - 6 - i // 2), fill=color)
+    left, top, right, bottom = 11, 9, w - 12, h - 9
+    for y in range(top, bottom + 1):
+        for x in range(left, right + 1):
+            edge, fold = min(x - left, right - x, y - top, bottom - y), abs(x - mid + 0.5)
+            dark = (3 - edge) * 5 if edge < 3 else 0
+            dark += (18 - fold) ** 1.55 * 0.85 if fold < 18 else 0
+            dark = int(dark / 7) * 7
+            px[x, y] = (247 - dark, 236 - int(dark * 1.12), 206 - int(dark * 1.25), 255)
+    for _ in range(34):
+        x, y = rng.randrange(16, w - 30), rng.randrange(14, h - 24)
+        if abs(x - mid) >= 26:
+            for yy in range(y, min(y + rng.randrange(2, 9), bottom - 2)):
+                for xx in range(x + rng.randrange(3), min(x + rng.randrange(8, 18), right - 2)):
+                    r, g, b, a = px[xx, yy]
+                    px[xx, yy] = (r - 3, g - 5, b - 10, a)
+    for y in range(14, h - 12, 10):
+        d.rectangle((mid - 1, y, mid, y + 4), fill=(150, 40, 34))
+        px[mid - 1, y + 4] = (104, 24, 22, 255)
+    save(img, "gui/book.png")
+
+
 embernewt()
 mossbuck()
 sparkweasel()
 items()
+book()
