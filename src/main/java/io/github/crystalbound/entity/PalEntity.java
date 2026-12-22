@@ -202,7 +202,7 @@ public class PalEntity extends PathfinderMob implements Enemy {
 	@Override
 	public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason reason, SpawnGroupData group) {
 		SpawnGroupData result = super.finalizeSpawn(level, difficulty, reason, group);
-		int danger = MobScaling.dangerAt(level.getLevel(), blockPosition());
+		int danger = MobScaling.dangerAt(level, blockPosition());
 		setPalLevel(Math.clamp(danger + random.nextIntBetweenInclusive(-2, 2), 1, Leveling.MAX_LEVEL));
 		return result;
 	}

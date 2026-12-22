@@ -2,6 +2,7 @@ package io.github.crystalbound;
 
 import io.github.crystalbound.boss.Boss;
 import io.github.crystalbound.core.DangerMath;
+import io.github.crystalbound.core.WorldLevel;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -21,6 +22,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.biome.Biome;
 
 /** Sets danger-based values once, when a mob first appears, and tells players about the danger around them. */
@@ -45,11 +47,15 @@ public final class MobScaling {
 		ServerPlayerEvents.LEAVE.register(player -> LAST_SENT.remove(player.getUUID()));
 	}
 
-	public static int dangerAt(ServerLevel level, BlockPos pos) {
-		boolean surfaceWorld = level.dimensionType().hasSkyLight() && !level.dimensionType().hasFixedTime();
-		boolean cave = pos.getY() < level.getSeaLevel() - 5 && !level.canSeeSky(pos);
-		boolean dark = surfaceWorld && (level.isDarkOutside() || cave);
-		return ModData.danger(level.getBiome(pos)) + (dark ? DangerMath.DARK_BONUS : 0);
+	/** The level of the creatures that appear here now. At night they are stronger than their place. */
+	public static int dangerAt(ServerLevelAccessor level, BlockPos pos) {
+		int place = PlaceLevel.at(level, pos);
+		ServerLevel world = level.getLevel();
+		boolean night = world.dimensionType().hasSkyLight() && !world.dimensionType().hasFixedTime() && world.isDarkOutside();
+		if (!night || PlaceLevel.isCave(level, pos)) {
+			return place;
+		}
+		return Math.min(place + DangerMath.DARK_BONUS, PlaceLevel.isVillage(level, pos) ? PlaceLevel.VILLAGE : WorldLevel.MAX);
 	}
 
 	public static void scale(LivingEntity mob, int danger) {

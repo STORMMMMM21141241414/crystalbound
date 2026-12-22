@@ -84,6 +84,9 @@ public final class ModAttachments {
 	/** Game time from which Last Tide saves the player again. */
 	public static final AttachmentType<Long> LAST_TIDE = AttachmentRegistry.create(Crystalbound.id("last_tide"), b -> b.persistent(Codec.LONG).copyOnDeath());
 
+	/** On chunks whose biomes were chosen by the level of the place. Older ones keep the level of their biome. */
+	public static final AttachmentType<Boolean> LEVEL_MAP = AttachmentRegistry.createPersistent(Crystalbound.id("level_map"), Codec.BOOL);
+
 	private ModAttachments() {
 	}
 
