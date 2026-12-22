@@ -246,6 +246,8 @@ public class RealmATest implements FabricClientGameTest {
 		context.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
 		context.getInput().lookAt(0, 0);
 		GearTest.heavy(context);
+		// Once it is on its way
+		context.waitTicks(2);
 		context.runOnClient(mc -> mc.player.setYRot(mc.player.getYRot() + 20));
 		for (int i = 0; i < 4; i++) {
 			context.waitTicks(3);
