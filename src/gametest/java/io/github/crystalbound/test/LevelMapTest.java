@@ -78,10 +78,14 @@ public class LevelMapTest implements FabricClientGameTest {
 		Set<String> easy = new TreeSet<>();
 		for (int x = -1000; x <= 1000; x += 100) {
 			for (int z = -1000; z <= 1000; z += 100) {
-				easy.add(biome(level, x, z));
+				String id = biome(level, x, z);
+				easy.add(id);
+				var entry = BiomeLevels.current().entry(id);
+				double most = 3.5 + 47 * Math.hypot(x, z) / 10_000;
+				check(entry == null || entry.min() <= most + 0.5, id + " is too hard for " + x + " " + z + ", at most level " + most + " is there");
 			}
 		}
-		check(easy.stream().map(BiomeLevels.current()::entry).allMatch(e -> e == null || e.min() <= 8), "only easy biomes around the origin: " + easy);
+		System.out.println("[crystalbound-test] around the origin: " + easy);
 		Set<String> all = new TreeSet<>();
 		for (int x = -12_000; x <= 12_000; x += 400) {
 			for (int z = -12_000; z <= 12_000; z += 400) {
