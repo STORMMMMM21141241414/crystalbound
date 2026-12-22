@@ -104,8 +104,9 @@ public final class GearEffects {
 		}
 		if (third && Gear.is(weapon, "tonguelash")) {
 			Vec3 way = player.position().subtract(victim.position()).multiply(1, 0, 1);
-			if (!Combat.isBoss(victim) && way.length() > 1.5) {
-				victim.setDeltaMovement(way.normalize().scale(Math.min(1.1, way.length() * 0.3)).add(0, 0.25, 0));
+			if (!Combat.isBoss(victim) && way.length() > 2.2) {
+				// It lands right before the player.
+				victim.setDeltaMovement(way.normalize().scale(Math.min(1.1, (way.length() - 1.8) * 0.2)).add(0, 0.25, 0));
 				victim.needsSync = true;
 			}
 			player.level().playSound(null, victim, SoundEvents.FROG_TONGUE, SoundSource.PLAYERS, 1.5F, 0.7F);

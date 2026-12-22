@@ -268,7 +268,7 @@ public class GearTest implements FabricClientGameTest {
 		}
 		game.getServer().runOnServer(s -> {
 			double now = zombies(s).getFirst().distanceTo(player(s));
-			check(now < distance[0] - 0.5, "Tonguelash pulls: " + distance[0] + " -> " + now);
+			check(now > 1.2 && now < distance[0] - 0.5, "Tonguelash pulls: " + distance[0] + " -> " + now);
 		});
 		// Nightbolt
 		clear(game);
@@ -279,19 +279,18 @@ public class GearTest implements FabricClientGameTest {
 			zombie(p, 1.5, 5.5);
 		});
 		context.waitTicks(25);
-		float[] other = new float[1];
 		for (int i = 0; i < 3; i++) {
-			if (i == 2) {
-				game.getServer().runOnServer(s -> {
-					var near = zombies(s).stream().min(java.util.Comparator.comparingDouble(z -> z.distanceTo(player(s)))).orElseThrow();
-					near.setPos(player(s).getX(), player(s).getY(), player(s).getZ() + 2);
-					other[0] = zombies(s).stream().filter(z -> z != near).findFirst().orElseThrow().getHealth();
-					check(other[0] == zombies(s).getFirst().getMaxHealth(), "the first two hits strike only one");
-				});
-				context.waitTicks(8);
-			}
+			boolean last = i == 2;
+			// Each hit pushes it away.
+			game.getServer().runOnServer(s -> {
+				var near = zombies(s).stream().min(java.util.Comparator.comparingDouble(z -> z.distanceTo(player(s)))).orElseThrow();
+				near.setPos(player(s).getX(), player(s).getY(), player(s).getZ() + 2);
+				near.setDeltaMovement(Vec3.ZERO);
+				check(!last || zombies(s).stream().anyMatch(z -> z != near && z.getHealth() == z.getMaxHealth()), "the first two hits strike only one");
+			});
+			context.waitTicks(8);
 			context.getInput().pressMouse(0);
-			context.waitTicks(i == 1 ? 5 : 13);
+			context.waitTicks(8);
 			game.getServer().runOnServer(s -> System.out.println("[gear] " + zombies(s).stream().map(z -> z.getHealth() + "/" + z.getMaxHealth() + " " + z.position().subtract(player(s).position())).toList() + " combo " + Combat.fighter(player(s)).combo));
 		}
 		context.takeScreenshot("nightbolt");
