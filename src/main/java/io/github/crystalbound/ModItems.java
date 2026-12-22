@@ -89,6 +89,17 @@ public final class ModItems {
 	public static final Item STORM_SIGIL = item("storm_sigil", p -> new SigilItem(p, BossKind.NOCTYRR, RareBiome.STORM_REEF), new Item.Properties().stacksTo(16));
 	public static final Item BOG_SIGIL = item("bog_sigil", p -> new SigilItem(p, BossKind.GULGRATH, RareBiome.MIST_MARSH), new Item.Properties().stacksTo(16));
 
+	static {
+		item("canyon_sigil", p -> new SigilItem(p, BossKind.VESPERGONG, RareBiome.ECHO_CANYON), new Item.Properties().stacksTo(16));
+		item("ash_sigil", p -> new SigilItem(p, BossKind.CINDRAK, RareBiome.ASH_BASIN), new Item.Properties().stacksTo(16));
+		item("spore_sigil", p -> new SigilItem(p, BossKind.MYCELIA, RareBiome.GLOWSHROOM_HOLLOW), new Item.Properties().stacksTo(16));
+		item("crystal_sigil", p -> new SigilItem(p, BossKind.PRISMARA, RareBiome.CRYSTAL_FOREST), new Item.Properties().stacksTo(16));
+		item("titan_sigil", p -> new SigilItem(p, BossKind.OSSURON, RareBiome.TITAN_BONEYARD), new Item.Properties().stacksTo(16));
+		item("abyss_sigil", p -> new SigilItem(p, BossKind.KARKATHEL, RareBiome.SUNKEN_KINGDOM), new Item.Properties().stacksTo(16));
+		item("glacier_sigil", p -> new SigilItem(p, BossKind.HRIMGARD, RareBiome.GLACIER_CROWN), new Item.Properties().stacksTo(16));
+		item("void_sigil", p -> new SigilItem(p, BossKind.NIHILEX, RareBiome.VOID_RIFT), new Item.Properties().stacksTo(16));
+	}
+
 	private ModItems() {
 	}
 

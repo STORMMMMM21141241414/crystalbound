@@ -2,26 +2,42 @@ package io.github.crystalbound.gear;
 
 import io.github.crystalbound.Crystalbound;
 import io.github.crystalbound.ModAttachments;
+import io.github.crystalbound.ModEntities;
+import io.github.crystalbound.ModItems;
+import io.github.crystalbound.ModSounds;
+import io.github.crystalbound.boss.Sporeling;
 import io.github.crystalbound.combat.Combat;
 import io.github.crystalbound.combat.Fighter;
 import io.github.crystalbound.core.Element;
 import io.github.crystalbound.skill.Abilities;
+import java.util.Comparator;
+import java.util.function.Consumer;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.Holder;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
 /** What sets, weapons and accessories do. All of it runs on the server. */
@@ -33,6 +49,7 @@ public final class GearEffects {
 
 	public static void register() {
 		ServerTickEvents.END_SERVER_TICK.register(server -> server.getPlayerList().getPlayers().forEach(GearEffects::tick));
+		ServerLivingEntityEvents.ALLOW_DEATH.register((entity, source, amount) -> !(entity instanceof ServerPlayer player) || !survives(player, source));
 	}
 
 	private static void tick(ServerPlayer player) {
@@ -42,6 +59,26 @@ public final class GearEffects {
 			modify(player, "bogmaw", set, Attributes.WATER_MOVEMENT_EFFICIENCY, 0.6, Operation.ADD_VALUE);
 			modify(player, "bogmaw", set, Attributes.KNOCKBACK_RESISTANCE, 0.4, Operation.ADD_VALUE);
 			modify(player, "stormlord", set, Attributes.MOVEMENT_SPEED, 0.1, Operation.ADD_MULTIPLIED_BASE);
+			modify(player, "colossus", set, Attributes.MAX_HEALTH, 6, Operation.ADD_VALUE);
+			modify(player, "colossus", set, Attributes.KNOCKBACK_RESISTANCE, 1, Operation.ADD_VALUE);
+			if (player.getHealth() > player.getMaxHealth()) {
+				player.setHealth(player.getMaxHealth());
+			}
+			if (set.equals("drowned_keep")) {
+				player.setAirSupply(player.getMaxAirSupply());
+			}
+			if (set.equals("matron")) {
+				player.removeEffect(MobEffects.POISON);
+			}
+		}
+		if (player.tickCount % 5 == 0 && Accessories.wears(player, "sixth_eye")) {
+			for (LivingEntity enemy : Abilities.around(player, player.position().add(0, 1, 0), 12)) {
+				if (enemy instanceof Enemy) {
+					Vec3 way = weakSide(enemy);
+					Vec3 at = enemy.position().add(way.scale(enemy.getBbWidth() * 0.6 + 0.15));
+					player.level().sendParticles(player, ParticleTypes.END_ROD, true, true, at.x, at.y + enemy.getBbHeight() * 0.55, at.z, 2, 0.05, 0.12, 0.05, 0.005);
+				}
+			}
 		}
 		if (player.isAlive() && !player.isSpectator() && Accessories.wears(player, "lantern_rod")) {
 			for (ItemEntity item : player.level().getEntitiesOfClass(ItemEntity.class, player.getBoundingBox().inflate(MAGNET), e -> !e.hasPickUpDelay())) {
@@ -52,6 +89,12 @@ public final class GearEffects {
 				}
 			}
 		}
+	}
+
+	/** Where an enemy is soft. Changes every six seconds and is the same for everybody. */
+	static Vec3 weakSide(LivingEntity enemy) {
+		double angle = Math.floorMod(enemy.getId() * 97L + enemy.level().getGameTime() / 120 * 137, 360) * Math.PI / 180;
+		return new Vec3(Math.cos(angle), 0, Math.sin(angle));
 	}
 
 	private static void modify(ServerPlayer player, String wanted, String set, Holder<Attribute> attribute, double amount, Operation operation) {
@@ -69,7 +112,14 @@ public final class GearEffects {
 
 	/** Damage of any hit of the player compared to one without gear. */
 	public static double factor(ServerPlayer player, LivingEntity victim) {
-		return victim.isOnFire() && Gear.fullSet(player).equals("sunfire") ? 1.1 : 1;
+		double factor = switch (Gear.fullSet(player)) {
+			case "sunfire" -> victim.isOnFire() ? 1.1 : 1;
+			case "weaver" -> victim.hasEffect(MobEffects.SLOWNESS) ? 1.15 : 1;
+			case "hollow" -> player.tickCount - Combat.fighter(player).dodgedAt <= 40 ? 1.35 : 1;
+			default -> 1;
+		};
+		Vec3 way = player.position().subtract(victim.position()).multiply(1, 0, 1).normalize();
+		return Accessories.wears(player, "sixth_eye") && way.dot(weakSide(victim)) > 0.64 ? factor * 1.25 : factor;
 	}
 
 	/** Before a player is hurt. Returns whether the hit does nothing. */
@@ -90,7 +140,137 @@ public final class GearEffects {
 		if (source.is(DamageTypeTags.IS_LIGHTNING) && Accessories.wears(player, "bolt_prong") && player.invulnerableTime <= 10) {
 			Combat.addFocus(player, 50);
 		}
+		if (damage >= 2 && player.invulnerableTime <= 10 && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) && ready(player, "tiny_temple", 600)) {
+			player.invulnerableTime = 20;
+			burst(player, player.position().add(0, 1, 0), ParticleTypes.NAUTILUS, 40, 0.7);
+			player.level().playSound(null, player, ModSounds.SHELL, SoundSource.PLAYERS, 1, 1.4F);
+			return true;
+		}
 		return false;
+	}
+
+	/** Whether an accessory is worn and has rested long enough. Then it has to rest again. */
+	private static boolean ready(ServerPlayer player, String relic, int ticks) {
+		ItemStack stack = new ItemStack(ModItems.byName(relic));
+		if (!Accessories.wears(player, relic) || player.getCooldowns().isOnCooldown(stack)) {
+			return false;
+		}
+		player.getCooldowns().addCooldown(stack, ticks);
+		return true;
+	}
+
+	/** Before a player dies. Returns whether they do not. */
+	private static boolean survives(ServerPlayer player, DamageSource source) {
+		if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || !ready(player, "still_heart", 6000)) {
+			return false;
+		}
+		player.setHealth(1);
+		player.invulnerableTime = 40;
+		burst(player, player.position().add(0, 1, 0), ParticleTypes.DAMAGE_INDICATOR, 20, 0.5);
+		player.level().playSound(null, player, ModSounds.HEARTBEAT, SoundSource.PLAYERS, 2, 1);
+		return true;
+	}
+
+	/** After a player was hurt by the body of a creature. */
+	public static void bitten(ServerPlayer player, Mob mob) {
+		if (Gear.fullSet(player).equals("ash_king")) {
+			mob.igniteForSeconds(4);
+		}
+		if (Accessories.wears(player, "frozen_breath")) {
+			freeze(player, mob, 2, 60);
+		}
+	}
+
+	/** After a player was hurt by anybody. */
+	public static void hurt(ServerPlayer player, DamageSource source) {
+		if (source.getEntity() instanceof Enemy && player.isAlive() && ready(player, "spore_child", 400)) {
+			Sporeling child = ModEntities.SPORELING.create(player.level(), EntitySpawnReason.MOB_SUMMONED);
+			Vec3 at = player.position().add(player.getLookAngle().multiply(1, 0, 1).normalize().scale(1.5));
+			child.snapTo(at.x, player.getY(), at.z, player.getYRot(), 0);
+			child.protect(player);
+			player.level().addFreshEntity(child);
+			burst(player, at.add(0, 0.8, 0), ParticleTypes.WARPED_SPORE, 40, 0.4);
+			player.level().playSound(null, child, ModSounds.SPORE_STRIKE, SoundSource.PLAYERS, 0.7F, 1.6F);
+		}
+	}
+
+	private static void freeze(ServerPlayer player, LivingEntity enemy, int strength, int ticks) {
+		if (!Combat.isBoss(enemy)) {
+			enemy.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, ticks, strength));
+		}
+		burst(player, enemy.getBoundingBox().getCenter(), ParticleTypes.SNOWFLAKE, 14, 0.35);
+	}
+
+	private static void burst(ServerPlayer player, Vec3 at, ParticleOptions particle, int count, double spread) {
+		player.level().sendParticles(particle, at.x, at.y, at.z, count, spread, spread, spread, 0.1);
+	}
+
+	/** What a weapon does to all others around the enemy that was hit. */
+	private static void splash(ServerPlayer player, LivingEntity victim, double radius, Element element, double factor, int most, Consumer<LivingEntity> effect) {
+		Abilities.around(player, victim.getBoundingBox().getCenter(), radius).stream().sorted(Comparator.comparingDouble(victim::distanceToSqr)).limit(most).forEach(enemy -> {
+			effect.accept(enemy);
+			if (enemy != victim) {
+				Abilities.hurt(player, enemy, element, factor, 10);
+			}
+		});
+	}
+
+	// ---- shields ----
+
+	/** After a shield has stopped damage in the usual way. */
+	public static void blocked(ServerPlayer player, float stopped) {
+		if (Gear.is(player.getUseItem(), "slag_bulwark")) {
+			Fighter fighter = Combat.fighter(player);
+			fighter.slag = Math.min(40, fighter.slag + stopped);
+			burst(player, player.getEyePosition().add(player.getLookAngle().scale(0.8)), ParticleTypes.LAVA, 3, 0.2);
+		}
+	}
+
+	/** How much posture a block costs compared to one without gear. */
+	public static double posture(ServerPlayer player) {
+		return Gear.fullSet(player).equals("drowned_keep") ? 0.67 : 1;
+	}
+
+	public static double recovery(ServerPlayer player) {
+		return Accessories.wears(player, "living_slag") ? 2 : 1;
+	}
+
+	/** Whether the shield stops even what nothing else stops. */
+	public static boolean blocksRed(ServerPlayer player) {
+		Fighter fighter = Combat.fighter(player);
+		if (!Gear.is(player.getUseItem(), "ivory_wall") || player.tickCount - fighter.ivory < 600) {
+			return false;
+		}
+		fighter.ivory = player.tickCount;
+		burst(player, player.getEyePosition().add(player.getLookAngle()), ParticleTypes.SNOWFLAKE, 60, 0.5);
+		player.level().playSound(null, player, ModSounds.FROST_STRIKE, SoundSource.PLAYERS, 1, 1.2F);
+		return true;
+	}
+
+	/** Before the posture of a player breaks. Returns whether a wave comes instead. */
+	public static boolean holds(ServerPlayer player, ItemStack shield) {
+		Fighter fighter = Combat.fighter(player);
+		if (!Gear.is(shield, "temple_gate") || player.tickCount - fighter.temple < 1200) {
+			return false;
+		}
+		fighter.temple = player.tickCount;
+		wave(player, 6, 1.2);
+		return true;
+	}
+
+	private static void wave(ServerPlayer player, double radius, double factor) {
+		ServerLevel level = player.level();
+		for (int i = 0; i < 48; i++) {
+			double angle = Math.PI * 2 * i / 48;
+			for (double r = 1.5; r < radius; r += 1.5) {
+				level.sendParticles(ParticleTypes.SPLASH, player.getX() + Math.cos(angle) * r, player.getY() + 0.3, player.getZ() + Math.sin(angle) * r, 3, 0.1, 0.3, 0.1, 0.1);
+			}
+		}
+		level.playSound(null, player, ModSounds.TIDE_STRIKE, SoundSource.PLAYERS, 1, 1.2F);
+		for (LivingEntity enemy : Abilities.around(player, player.position().add(0, 1, 0), radius)) {
+			Abilities.hurt(player, enemy, Element.WATER, factor, 15);
+			enemy.knockback(1.3, player.getX() - enemy.getX(), player.getZ() - enemy.getZ());
+		}
 	}
 
 	/**
@@ -123,8 +303,87 @@ public final class GearEffects {
 				}
 			}
 		}
+		special(player, victim, weapon, third, heavy, melee);
 		if (third && Gear.is(weapon, "nightbolt")) {
 			strike(player, victim, 0.5);
+		}
+	}
+
+	private static void special(ServerPlayer player, LivingEntity victim, ItemStack weapon, boolean third, boolean heavy, boolean melee) {
+		ServerLevel level = player.level();
+		Vec3 at = victim.getBoundingBox().getCenter();
+		String set = Gear.fullSet(player);
+		if (set.equals("matron") && !victim.isAlive() && victim instanceof Enemy) {
+			player.heal(4);
+			burst(player, player.position().add(0, 1, 0), ParticleTypes.HAPPY_VILLAGER, 10, 0.4);
+		}
+		if (set.equals("tusk") && (third || heavy)) {
+			freeze(player, victim, 6, 30);
+		}
+		Fighter fighter = Combat.fighter(player);
+		if (heavy && melee && fighter.slag > 0 && Gear.is(player.getOffhandItem(), "slag_bulwark")) {
+			double stored = fighter.slag;
+			fighter.slag = 0;
+			victim.invulnerableTime = Math.min(victim.invulnerableTime, 10);
+			fighter.spell = Element.FIRE;
+			try {
+				victim.hurtServer(level, player.damageSources().indirectMagic(player, player), (float) stored);
+			} finally {
+				fighter.spell = null;
+			}
+			victim.igniteForSeconds(4);
+			burst(player, at, ParticleTypes.LAVA, 25, 0.4);
+			level.playSound(null, victim, ModSounds.ASH_STRIKE, SoundSource.PLAYERS, 0.7F, 1.3F);
+		}
+		if (heavy && Gear.is(weapon, "echobow")) {
+			burst(player, at, ParticleTypes.END_ROD, 40, 1.2);
+			level.playSound(null, victim, ModSounds.VESPERGONG_CALL, SoundSource.PLAYERS, 0.8F, 1.3F);
+			splash(player, victim, 5, Element.NEUTRAL, 0.6, 4, enemy -> { });
+		} else if (heavy && Gear.is(weapon, "shardweaver")) {
+			burst(player, at, new BlockParticleOption(ParticleTypes.BLOCK, Blocks.AMETHYST_BLOCK.defaultBlockState()), 60, 1);
+			level.playSound(null, victim, ModSounds.WEB, SoundSource.PLAYERS, 0.8F, 1.2F);
+			splash(player, victim, 4, Element.EARTH, 0.7, 6, enemy -> enemy.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 80, 3)));
+		} else if (heavy && Gear.is(weapon, "sporecaller")) {
+			burst(player, at, ParticleTypes.WARPED_SPORE, 80, 1.2);
+			level.playSound(null, victim, ModSounds.SPORE_STRIKE, SoundSource.PLAYERS, 0.8F, 1.3F);
+			splash(player, victim, 4, Element.PLANT, 0.6, 6, enemy -> enemy.addEffect(new MobEffectInstance(MobEffects.POISON, 100, 1)));
+		} else if (heavy && Gear.is(weapon, "hrimtusk")) {
+			burst(player, at, new BlockParticleOption(ParticleTypes.BLOCK, Blocks.PACKED_ICE.defaultBlockState()), 60, 0.8);
+			level.playSound(null, victim, ModSounds.FROST_STRIKE, SoundSource.PLAYERS, 0.8F, 1.3F);
+			splash(player, victim, 3.5, Element.WATER, 0.8, 6, enemy -> freeze(player, enemy, 3, 60));
+		} else if (heavy && Gear.is(weapon, "gazebreaker")) {
+			Vec3 way = at.subtract(player.getEyePosition()).normalize();
+			for (double far = 0; far < 14; far += 0.5) {
+				burst(player, at.add(way.scale(far)), ParticleTypes.REVERSE_PORTAL, 4, 0.1);
+			}
+			level.playSound(null, victim, ModSounds.VOID_STRIKE, SoundSource.PLAYERS, 0.7F, 1.6F);
+			for (LivingEntity enemy : Abilities.around(player, at.add(way.scale(7)), 9)) {
+				double along = enemy.getBoundingBox().getCenter().subtract(at).dot(way);
+				if (enemy != victim && along > 0 && along < 14 && enemy.getBoundingBox().getCenter().subtract(at).subtract(way.scale(along)).length() < 1.2 + enemy.getBbWidth() / 2) {
+					Abilities.hurt(player, enemy, Element.NEUTRAL, 1.2, 15);
+				}
+			}
+		} else if (third && Gear.is(weapon, "crownbrand")) {
+			burst(player, at, ParticleTypes.LAVA, 20, 0.5);
+			level.playSound(null, victim, ModSounds.ASH_STRIKE, SoundSource.PLAYERS, 0.6F, 1.5F);
+			splash(player, victim, 3.5, Element.FIRE, 0.6, 5, enemy -> enemy.igniteForSeconds(4));
+		} else if (third && Gear.is(weapon, "keeptide")) {
+			wave(player, 4.5, 0.5);
+		} else if (third && Gear.is(weapon, "bonepillar")) {
+			Vec3 way = victim.position().subtract(player.position()).multiply(1, 0, 1).normalize();
+			for (int i = 0; i < 8; i++) {
+				burst(player, victim.position().add(way.scale(i * 0.7)).add(0, 0.3, 0), new BlockParticleOption(ParticleTypes.BLOCK, Blocks.BONE_BLOCK.defaultBlockState()), 12, 0.3);
+			}
+			level.playSound(null, victim, ModSounds.BONE_STRIKE, SoundSource.PLAYERS, 0.7F, 1.4F);
+			for (LivingEntity enemy : Abilities.around(player, victim.position().add(way.scale(2.5)).add(0, 0.5, 0), 3)) {
+				if (enemy != victim) {
+					Abilities.hurt(player, enemy, Element.EARTH, 0.7, 15);
+				}
+				if (!Combat.isBoss(enemy)) {
+					enemy.setDeltaMovement(enemy.getDeltaMovement().multiply(0.4, 0, 0.4).add(0, 0.55, 0));
+					enemy.needsSync = true;
+				}
+			}
 		}
 	}
 
@@ -140,6 +399,17 @@ public final class GearEffects {
 
 	/** After a dodge has started. */
 	public static void dodged(ServerPlayer player, Fighter fighter) {
+		if (Accessories.wears(player, "silent_chime")) {
+			Combat.hide(player, 60);
+		}
+		if (Gear.fullSet(player).equals("shriek")) {
+			burst(player, player.position().add(0, 1, 0), ParticleTypes.END_ROD, 30, 1);
+			player.level().playSound(null, player, ModSounds.VESPERGONG_CALL, SoundSource.PLAYERS, 0.6F, 1.6F);
+			for (LivingEntity enemy : Abilities.around(player, player.position().add(0, 1, 0), 4)) {
+				Abilities.hurt(player, enemy, Element.NEUTRAL, 0.3, 10);
+				enemy.knockback(0.9, player.getX() - enemy.getX(), player.getZ() - enemy.getZ());
+			}
+		}
 		if (Gear.fullSet(player).equals("stormlord")) {
 			Abilities.around(player, player.position().add(0, 1, 0), 3.5).stream().limit(3).forEach(enemy -> {
 				Abilities.bolt(player, player.position().add(0, 1, 0), enemy.getBoundingBox().getCenter());

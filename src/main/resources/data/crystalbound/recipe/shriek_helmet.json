@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "M": "crystalbound:sounding_membrane"
+  },
+  "pattern": [
+    "MMM",
+    "MMM"
+  ],
+  "result": {
+    "id": "crystalbound:shriek_helmet",
+    "count": 1
+  }
+}

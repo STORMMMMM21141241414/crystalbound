@@ -16,7 +16,58 @@ public final class EffectMath {
 	public static final double SPIT_UP = 3.2;
 
 	public static double spitHeight(double t, double length) {
-		return SPIT_UP * (1 - t) + 4 * (3 + length * 0.22) * t * (1 - t);
+		return spitHeight(t, length, SPIT_UP);
+	}
+
+	/** {@code up}: height at which the ball starts. */
+	public static double spitHeight(double t, double length, double up) {
+		return up * (1 - t) + 4 * (3 + length * 0.22) * t * (1 - t);
+	}
+
+	/** Height of what throws or spits, while it does. */
+	public static double spitUp(BossKind kind) {
+		return switch (kind) {
+			case CINDRAK -> 5.2;
+			case MYCELIA -> 8.4;
+			case PRISMARA -> 5.4;
+			case OSSURON -> 6.4;
+			case KARKATHEL -> 2.3;
+			default -> SPIT_UP;
+		};
+	}
+
+	/**
+	 * Something that streams out of a mouth, a trunk or an eye and turns from one side to the other.
+	 *
+	 * @param pivot where the neck turns, ahead of the feet
+	 * @param near from there to the opening, {@code up} is its height
+	 * @param reach from the pivot to the end
+	 * @param half half its width at the pivot, {@code spread} is what it gains with each block
+	 * @param side how far it turns to each side, in degrees
+	 */
+	public record Jet(double pivot, double near, double up, double reach, double half, double spread, float side) {
+	}
+
+	private static final Jet FIRE = new Jet(1.6, 1.6, 1.9, 19, 0.6, 0.17, 34);
+	private static final Jet WATER = new Jet(0.8, 2.1, 1.8, 27, 0.8, 0.03, 31);
+	private static final Jet ICE = new Jet(4, 5.8, 4.9, 22, 0.4, 0.13, 34);
+	private static final Jet GAZE = new Jet(0, 2.1, 3.9, 44, 0.9, 0, 46);
+	/** So far from its opening it meets the ground. */
+	public static final double JET_FLOOR = 7;
+
+	public static Jet jet(BossKind kind) {
+		return switch (kind) {
+			case KARKATHEL -> WATER;
+			case HRIMGARD -> ICE;
+			case NIHILEX -> GAZE;
+			default -> FIRE;
+		};
+	}
+
+	/** {@code reach}: from the pivot to where a pillar stops it. */
+	public static boolean jet(Jet jet, double dx, double dy, double dz, double half, double yaw, double reach) {
+		double along = along(dx, dz, yaw);
+		return dy > BELOW && dy < BREATH_HEIGHT && along >= jet.near - half && along <= reach + half && Math.abs(across(dx, dz, yaw)) <= jet.half + jet.spread * along + half;
 	}
 
 	public static final double WAVE_HEIGHT = 1;

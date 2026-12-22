@@ -17,6 +17,7 @@
       "io.github.crystalbound.test.ArenaTest",
       "io.github.crystalbound.test.BossTest",
       "io.github.crystalbound.test.GulgrathTest",
+      "io.github.crystalbound.test.BeastTest",
       "io.github.crystalbound.test.LevelMapTest"
     ]
   },

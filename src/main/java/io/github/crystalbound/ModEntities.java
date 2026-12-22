@@ -2,6 +2,7 @@ package io.github.crystalbound;
 
 import com.google.gson.Gson;
 import com.google.gson.annotations.SerializedName;
+import io.github.crystalbound.boss.Beast;
 import io.github.crystalbound.boss.Boss;
 import io.github.crystalbound.boss.BossEffect;
 import io.github.crystalbound.boss.BossKind;
@@ -11,6 +12,7 @@ import io.github.crystalbound.combat.Bolt;
 import io.github.crystalbound.boss.GulgrathBoss;
 import io.github.crystalbound.entity.Habitat;
 import io.github.crystalbound.entity.PalEntity;
+import io.github.crystalbound.boss.Sporeling;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.Reader;
@@ -56,6 +58,26 @@ public final class ModEntities {
 	public static final EntityType<DragonBoss> SOLARETH = dragon(DragonKind.SOLARETH, 5, 9);
 	public static final EntityType<DragonBoss> NOCTYRR = dragon(DragonKind.NOCTYRR, 5, 11);
 	public static final EntityType<GulgrathBoss> GULGRATH = boss(BossKind.GULGRATH, GulgrathBoss::new, 5.5F, 4.4F);
+	static {
+		// Around what can be hit without searching: wings, legs and tails reach further.
+		beast(BossKind.VESPERGONG, 5, 7.5F);
+		beast(BossKind.CINDRAK, 5.5F, 4.5F);
+		beast(BossKind.MYCELIA, 5, 8.5F);
+		beast(BossKind.PRISMARA, 5.5F, 5);
+		beast(BossKind.OSSURON, 4.5F, 11);
+		beast(BossKind.KARKATHEL, 6, 7);
+		beast(BossKind.HRIMGARD, 5.5F, 9);
+		beast(BossKind.NIHILEX, 5, 6.5F);
+	}
+
+	/** Mycelia's children. */
+	public static final EntityType<Sporeling> SPORELING = register("sporeling",
+			EntityType.Builder.<Sporeling>of(Sporeling::new, MobCategory.MONSTER).noLootTable().noSave().sized(0.9F, 1.3F).clientTrackingRange(10));
+
+	static {
+		FabricDefaultAttributeRegistry.register(SPORELING, Sporeling.createAttributes());
+	}
+
 	public static final EntityType<BossEffect> BOSS_EFFECT = register("boss_effect",
 			EntityType.Builder.<BossEffect>of(BossEffect::new, MobCategory.MISC).noLootTable().noSave().sized(1, 1).clientTrackingRange(16).updateInterval(20));
 
@@ -94,6 +116,10 @@ public final class ModEntities {
 
 	private static EntityType<DragonBoss> dragon(DragonKind kind, float width, float height) {
 		return boss(kind.boss(), (t, level) -> new DragonBoss(t, level, kind), width, height);
+	}
+
+	private static void beast(BossKind kind, float width, float height) {
+		ModEntities.<Beast>boss(kind, (t, level) -> new Beast(t, level, kind), width, height);
 	}
 
 	private static <T extends Boss> EntityType<T> boss(BossKind kind, EntityType.EntityFactory<T> factory, float width, float height) {

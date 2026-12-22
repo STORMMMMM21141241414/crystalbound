@@ -6,6 +6,7 @@ import io.github.crystalbound.boss.BossKind;
 import io.github.crystalbound.boss.EffectMath;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry;
 import net.minecraft.client.Minecraft;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
 
@@ -14,6 +15,14 @@ final class Marks {
 	private static final int[] SUN = {0xFFD84A, 0xFFB020, 0xFF7A14, 0xFFF6C8};
 	private static final int[] STORM = {0xFFE54A, 0xFFF6B8, 0xFFC41A, 0xFFFFFF};
 	private static final int[] BOG = {0xB6F04A, 0x7FD43A, 0xE4F78A, 0xF6FFD0};
+	private static final int[] CANYON = {0xFFC070, 0xF09040, 0xFFE6B8, 0xD86A34};
+	private static final int[] ASH = {0xFF8A2A, 0xFFB850, 0xE8501A, 0xFFE0A0};
+	private static final int[] SPORE = {0x4CE8C4, 0x8AF8E0, 0xB08AF8, 0xE0FFF6};
+	private static final int[] CRYSTAL = {0xF08AFF, 0xC060F0, 0xFFC8FF, 0xFFFFFF};
+	private static final int[] BONE = {0xFFF2CC, 0xE0C890, 0xFFFFF0, 0xC8A870};
+	private static final int[] TIDE = {0x40C8FF, 0x2890E8, 0x90F0FF, 0xE8FFFF};
+	private static final int[] FROST = {0xB8ECFF, 0x80C8FF, 0xE8FAFF, 0xFFFFFF};
+	private static final int[] HOLLOW = {0xA858FF, 0x7830D8, 0xD0A0FF, 0xF4E4FF};
 	/** Not to be blocked, only to be left. The same for every boss. */
 	private static final int[] RED = {0xFF1E1E, 0xFF4A3A, 0xD80A18, 0xFF8A7A};
 	private static final double FLOOR = 0.12;
@@ -70,6 +79,7 @@ final class Marks {
 			}
 			case RING -> ring(at, 4 * (1 - t) + 0.75, EDGE, Math.min(4, left), colors);
 			case LINE -> line(effect, at, t, edge, left, colors);
+			case JET -> sector(effect, at, t, edge, left, colors);
 			default -> { }
 		}
 	}
@@ -82,6 +92,14 @@ final class Marks {
 			case SOLARETH -> SUN;
 			case NOCTYRR -> STORM;
 			case GULGRATH -> BOG;
+			case VESPERGONG -> CANYON;
+			case CINDRAK -> ASH;
+			case MYCELIA -> SPORE;
+			case PRISMARA -> CRYSTAL;
+			case OSSURON -> BONE;
+			case KARKATHEL -> TIDE;
+			case HRIMGARD -> FROST;
+			case NIHILEX -> HOLLOW;
 		};
 	}
 
@@ -106,6 +124,30 @@ final class Marks {
 		for (int i = count(radius * radius * 0.1); i > 0; i--) {
 			ringPoint(at, Math.sqrt(RANDOM.nextDouble()) * radius, left, colors);
 		}
+	}
+
+	/** Both sides and the far edge of the area that a jet sweeps over, and a front that turns the way it will turn. */
+	private static void sector(BossEffect effect, Vec3 at, double t, double density, int left, int[] colors) {
+		EffectMath.Jet jet = EffectMath.jet(effect.style());
+		double wide = Math.toDegrees(Math.atan2(jet.half() + jet.spread() * jet.reach(), jet.reach()));
+		double way = Math.signum(effect.extra() - effect.yaw());
+		double from = effect.yaw() - wide * way;
+		double to = effect.extra() + wide * way;
+		for (int i = count((jet.reach() - jet.near()) * density); i > 0; i--) {
+			double along = Mth.lerp(RANDOM.nextDouble(), jet.near(), jet.reach());
+			polar(at, from, along, left, colors);
+			polar(at, to, along, left, colors);
+		}
+		for (int i = count(Math.toRadians(Math.abs(to - from)) * jet.reach() * density); i > 0; i--) {
+			polar(at, Mth.lerp(RANDOM.nextDouble(), from, to), jet.reach(), left, colors);
+		}
+		for (int i = count(jet.reach() * 1.6); i > 0; i--) {
+			polar(at, Mth.lerp(t, from, to), Mth.lerp(RANDOM.nextDouble(), jet.near(), jet.reach()), Math.min(3, left), colors);
+		}
+	}
+
+	private static void polar(Vec3 at, double yaw, double along, int left, int[] colors) {
+		add(at.x + EffectMath.directionX(yaw) * along, at.y, at.z + EffectMath.directionZ(yaw) * along, left, colors);
 	}
 
 	private static void line(BossEffect effect, Vec3 at, double t, double density, int left, int[] colors) {

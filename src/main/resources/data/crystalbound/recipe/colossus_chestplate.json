@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "M": "crystalbound:titan_vertebra",
+    "C": "crystalbound:crown_fragment"
+  },
+  "pattern": [
+    "M M",
+    "MCM",
+    "M M"
+  ],
+  "result": {
+    "id": "crystalbound:colossus_chestplate",
+    "count": 1
+  }
+}

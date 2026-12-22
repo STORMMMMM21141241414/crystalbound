@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": "minecraft:gold_ingot",
+    "S": "minecraft:bone",
+    "M": "minecraft:bone_block",
+    "L": "crystalbound:earth_essence"
+  },
+  "pattern": [
+    "CSC",
+    "MLM",
+    "CSC"
+  ],
+  "result": {
+    "count": 1,
+    "id": "crystalbound:titan_sigil"
+  }
+}

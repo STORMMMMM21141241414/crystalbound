@@ -14,6 +14,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -94,6 +95,19 @@ public abstract class BossFight {
 	/** Called right before an attack is chosen. */
 	protected void prepare() {
 		repeats = boss.enraged() ? 1 : 0;
+	}
+
+	/** After somebody was hurt by the boss or one of its effects. */
+	protected void afterHit(LivingEntity victim) {
+	}
+
+	/** How much of a hit gets through to it. */
+	protected double damageFactor(DamageSource source) {
+		return 1;
+	}
+
+	/** In every tick of the fight, whatever the boss does. */
+	protected void always(ServerLevel level) {
 	}
 
 	protected double walkSpeed() {
@@ -200,6 +214,7 @@ public abstract class BossFight {
 		if (!move.loops() && boss.move() == move && age >= move.length(boss.bossKind()) - 1) {
 			finish(move);
 		}
+		always(level);
 		settle();
 	}
 

@@ -1,0 +1,8 @@
+{
+  "icon": "crystalbound:crystal_sigil",
+  "level": 25,
+  "cost": 1,
+  "recipes": [
+    "crystalbound:crystal_sigil"
+  ]
+}

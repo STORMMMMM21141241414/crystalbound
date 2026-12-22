@@ -42,6 +42,11 @@ public final class Fighter {
 	public int nextSlash;
 	public final Map<Skill, Integer> ready = new EnumMap<>(Skill.class);
 
+	/** Damage kept in the Slag Bulwark, and when the Ivory Wall and the Temple Gate were used last. */
+	public double slag;
+	public int ivory = -10000;
+	public int temple = -10000;
+
 	public double posture = CombatMath.MAX_POSTURE;
 	public int lastBlock = -1000;
 	public boolean raised;

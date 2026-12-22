@@ -33,9 +33,6 @@ public final class Wreckage {
 	/** Within this many ticks the ground closes again when a boss awakens. */
 	private static final int REPAIR_TICKS = 60;
 	private static final int SILENT = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS;
-	private static final List<Block> BURNT = List.of(Blocks.BLACKSTONE, Blocks.SMOOTH_BASALT, Blocks.BASALT, Blocks.BLACKSTONE, Blocks.COBBLED_DEEPSLATE);
-	private static final List<Block> CHARGED = List.of(Blocks.BLACKSTONE, Blocks.SMOOTH_BASALT, Blocks.GILDED_BLACKSTONE, Blocks.BLACKSTONE, Blocks.OBSIDIAN);
-	private static final List<Block> CHURNED = List.of(Blocks.MUD, Blocks.MUDDY_MANGROVE_ROOTS, Blocks.MUD, Blocks.PACKED_MUD, Blocks.MUD);
 
 	private final ServerLevel level;
 	private final Vec3 home;
@@ -58,8 +55,8 @@ public final class Wreckage {
 		sun = kind == BossKind.SOLARETH;
 		saved = arena ? BattleScars.of(level) : null;
 		before = arena ? saved.before : new HashMap<>();
-		scorched = kind == BossKind.GULGRATH ? CHURNED : sun ? BURNT : CHARGED;
-		hot = kind == BossKind.GULGRATH ? Blocks.MOSS_BLOCK : sun ? Blocks.MAGMA_BLOCK : Blocks.OCHRE_FROGLIGHT;
+		scorched = Theme.of(kind).scorched();
+		hot = Theme.of(kind).hot();
 	}
 
 	private boolean allowed() {

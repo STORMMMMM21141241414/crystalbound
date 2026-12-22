@@ -31,6 +31,7 @@ import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -288,6 +289,10 @@ public final class Combat {
 	}
 
 	private static void hurtPlayer(ServerPlayer player, DamageSource source) {
+		GearEffects.hurt(player, source);
+		if (source.getDirectEntity() instanceof Mob mob && mob == source.getEntity() && !source.is(DamageTypes.THORNS)) {
+			GearEffects.bitten(player, mob);
+		}
 		// Only blows and bites, and not those that were thorns themselves.
 		if (source.getDirectEntity() instanceof Mob mob && mob == source.getEntity() && Skills.has(player, Skill.THORNS)) {
 			mob.hurtServer(player.level(), player.damageSources().thorns(player), (float) (fighter(player).lastTaken * 0.2));
@@ -399,7 +404,7 @@ public final class Combat {
 			}
 		}
 		if (fighter.posture < CombatMath.MAX_POSTURE && player.tickCount - fighter.lastBlock > CombatMath.GUARD_REST) {
-			fighter.posture = Math.min(CombatMath.MAX_POSTURE, fighter.posture + CombatMath.GUARD_RECOVERY);
+			fighter.posture = Math.min(CombatMath.MAX_POSTURE, fighter.posture + CombatMath.GUARD_RECOVERY * GearEffects.recovery(player));
 		}
 		int shown = (int) Math.ceil(fighter.posture);
 		if (shown != player.getAttachedOrElse(ModAttachments.GUARD, (int) CombatMath.MAX_POSTURE)) {
@@ -414,7 +419,7 @@ public final class Combat {
 			return blocked;
 		}
 		// Red marks go through every shield.
-		if (source instanceof BossDamage boss && boss.unblockable()) {
+		if (source instanceof BossDamage boss && boss.unblockable() && !GearEffects.blocksRed(player)) {
 			return 0;
 		}
 		// Minecraft would ignore the hit anyway.
@@ -443,6 +448,7 @@ public final class Combat {
 			}
 			return damage;
 		}
+		GearEffects.blocked(player, blocked);
 		payGuard(player, blocked * kind.posture * Reinforcing.posture(Reinforced.steps(player.getUseItem())));
 		return blocked;
 	}
@@ -450,10 +456,13 @@ public final class Combat {
 	private static void payGuard(ServerPlayer player, double cost) {
 		Fighter fighter = fighter(player);
 		fighter.lastBlock = player.tickCount;
-		fighter.posture -= cost;
+		fighter.posture -= cost * GearEffects.posture(player);
 		if (fighter.posture <= 0) {
 			fighter.posture = CombatMath.MAX_POSTURE;
 			ItemStack shield = player.getUseItem();
+			if (GearEffects.holds(player, shield)) {
+				return;
+			}
 			player.stopUsingItem();
 			player.getCooldowns().addCooldown(shield, CombatMath.GUARD_BREAK_TICKS);
 			player.level().playSound(null, player, SoundEvents.SHIELD_BREAK.value(), SoundSource.PLAYERS, 1, 0.8F);

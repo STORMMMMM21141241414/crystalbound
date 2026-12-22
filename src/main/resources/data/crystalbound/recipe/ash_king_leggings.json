@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "M": "crystalbound:slag_crown_spike"
+  },
+  "pattern": [
+    "MM",
+    "MM",
+    "MM"
+  ],
+  "result": {
+    "id": "crystalbound:ash_king_leggings",
+    "count": 1
+  }
+}

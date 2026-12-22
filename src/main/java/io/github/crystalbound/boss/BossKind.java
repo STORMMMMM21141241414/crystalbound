@@ -9,7 +9,15 @@ import net.minecraft.world.BossEvent.BossBarColor;
 public enum BossKind {
 	SOLARETH(50, DragonMove.values(), 2.5F, BossBarColor.YELLOW, false),
 	NOCTYRR(50, DragonMove.values(), 2.5F, BossBarColor.BLUE, true),
-	GULGRATH(5, GulgrathMove.values(), 2.5F, BossBarColor.GREEN, false);
+	GULGRATH(5, GulgrathMove.values(), 2.5F, BossBarColor.GREEN, false),
+	VESPERGONG(10, VespergongFight.Move.values(), 2.5F, BossBarColor.YELLOW, false),
+	CINDRAK(15, CindrakFight.Move.values(), 2.5F, BossBarColor.RED, false),
+	MYCELIA(20, MyceliaFight.Move.values(), 2.5F, BossBarColor.PURPLE, false),
+	PRISMARA(25, PrismaraFight.Move.values(), 2.5F, BossBarColor.PINK, false),
+	OSSURON(30, OssuronFight.Move.values(), 2.5F, BossBarColor.WHITE, false),
+	KARKATHEL(35, KarkathelFight.Move.values(), 2.5F, BossBarColor.BLUE, false),
+	HRIMGARD(40, HrimgardFight.Move.values(), 2.5F, BossBarColor.WHITE, false),
+	NIHILEX(45, NihilexFight.Move.values(), 2.5F, BossBarColor.PURPLE, true);
 
 	public final int level;
 	/** The model is drawn this much larger than companions. */

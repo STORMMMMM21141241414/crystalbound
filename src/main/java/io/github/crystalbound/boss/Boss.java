@@ -180,6 +180,7 @@ public abstract class Boss extends Monster {
 			return false;
 		}
 		push(target, knockback);
+		fight.afterHit(target);
 		return true;
 	}
 
@@ -209,7 +210,7 @@ public abstract class Boss extends Monster {
 	@Override
 	public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
 		if (!source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
-			damage *= AttackChoice.damageFactor(move().helpless(), fight.playerCount());
+			damage *= AttackChoice.damageFactor(move().helpless(), fight.playerCount()) * fight.damageFactor(source);
 		}
 		if (source.is(DamageTypeTags.BYPASSES_COOLDOWN) || source.getEntity() == null) {
 			return super.hurtServer(level, source, damage);

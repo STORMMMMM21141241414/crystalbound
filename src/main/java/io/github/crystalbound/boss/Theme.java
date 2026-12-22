@@ -1,0 +1,66 @@
+package io.github.crystalbound.boss;
+
+import io.github.crystalbound.ModSounds;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+
+/**
+ * What the attacks of a boss sound like, what flies around and what they leave on the ground. The colours are in the client.
+ *
+ * @param warning while the mark is on the ground
+ * @param splash when a shot lands
+ * @param other every fourth particle
+ * @param hot what glows in the middle of a crater
+ * @param wet whether puddles bubble
+ */
+record Theme(SoundEvent warning, SoundEvent strike, SoundEvent splash, SoundEvent jet, ParticleOptions spark, ParticleOptions other, List<Block> scorched, Block hot, boolean wet) {
+	private static final Map<BossKind, Theme> ALL = new EnumMap<>(BossKind.class);
+
+	static {
+		for (BossKind kind : BossKind.values()) {
+			ALL.put(kind, create(kind));
+		}
+	}
+
+	static Theme of(BossKind kind) {
+		return ALL.get(kind);
+	}
+
+	private static ParticleOptions bits(Block block) {
+		return new BlockParticleOption(ParticleTypes.BLOCK, block.defaultBlockState());
+	}
+
+	private static Theme create(BossKind kind) {
+		return switch (kind) {
+			case SOLARETH -> new Theme(ModSounds.SUN_WARNING, ModSounds.SUN_STRIKE, ModSounds.SUN_STRIKE, ModSounds.BREATH, ParticleTypes.FLAME, ParticleTypes.FLAME,
+					List.of(Blocks.BLACKSTONE, Blocks.SMOOTH_BASALT, Blocks.BASALT, Blocks.BLACKSTONE, Blocks.COBBLED_DEEPSLATE), Blocks.MAGMA_BLOCK, false);
+			case NOCTYRR -> new Theme(ModSounds.STORM_WARNING, ModSounds.STORM_STRIKE, ModSounds.STORM_STRIKE, ModSounds.STORM_STRIKE, ParticleTypes.ELECTRIC_SPARK, ParticleTypes.ELECTRIC_SPARK,
+					List.of(Blocks.BLACKSTONE, Blocks.SMOOTH_BASALT, Blocks.GILDED_BLACKSTONE, Blocks.BLACKSTONE, Blocks.OBSIDIAN), Blocks.OCHRE_FROGLIGHT, false);
+			case GULGRATH -> new Theme(ModSounds.BOG_WARNING, ModSounds.SPLAT, ModSounds.SPLAT, ModSounds.SPLAT, bits(Blocks.MUD), ParticleTypes.SPORE_BLOSSOM_AIR,
+					List.of(Blocks.MUD, Blocks.MUDDY_MANGROVE_ROOTS, Blocks.MUD, Blocks.PACKED_MUD, Blocks.MUD), Blocks.MOSS_BLOCK, true);
+			case VESPERGONG -> new Theme(ModSounds.CANYON_WARNING, ModSounds.CANYON_STRIKE, ModSounds.CANYON_STRIKE, ModSounds.CANYON_STRIKE, ParticleTypes.END_ROD, bits(Blocks.RED_SANDSTONE),
+					List.of(Blocks.TERRACOTTA, Blocks.BROWN_TERRACOTTA, Blocks.RED_SANDSTONE, Blocks.TERRACOTTA, Blocks.GRANITE), Blocks.RAW_COPPER_BLOCK, false);
+			case CINDRAK -> new Theme(ModSounds.ASH_WARNING, ModSounds.ASH_STRIKE, ModSounds.ASH_STRIKE, ModSounds.BREATH, ParticleTypes.FLAME, ParticleTypes.LAVA,
+					List.of(Blocks.BLACKSTONE, Blocks.BASALT, Blocks.SMOOTH_BASALT, Blocks.MAGMA_BLOCK, Blocks.BLACKSTONE), Blocks.MAGMA_BLOCK, false);
+			case MYCELIA -> new Theme(ModSounds.SPORE_WARNING, ModSounds.ROOTS, ModSounds.SPORE_STRIKE, ModSounds.SPORE_STRIKE, ParticleTypes.WARPED_SPORE, ParticleTypes.GLOW,
+					List.of(Blocks.PODZOL, Blocks.MYCELIUM, Blocks.ROOTED_DIRT, Blocks.WARPED_NYLIUM, Blocks.ROOTED_DIRT), Blocks.SHROOMLIGHT, true);
+			case PRISMARA -> new Theme(ModSounds.CRYSTAL_WARNING, ModSounds.CRYSTAL_STRIKE, ModSounds.WEB, ModSounds.CRYSTAL_STRIKE, bits(Blocks.AMETHYST_BLOCK), ParticleTypes.END_ROD,
+					List.of(Blocks.CALCITE, Blocks.AMETHYST_BLOCK, Blocks.SMOOTH_BASALT, Blocks.CALCITE, Blocks.SMOOTH_BASALT), Blocks.BUDDING_AMETHYST, false);
+			case OSSURON -> new Theme(ModSounds.BONE_WARNING, ModSounds.BONE_STRIKE, ModSounds.BONE_STRIKE, ModSounds.BONE_STRIKE, bits(Blocks.BONE_BLOCK), ParticleTypes.WHITE_ASH,
+					List.of(Blocks.COARSE_DIRT, Blocks.SANDSTONE, Blocks.BONE_BLOCK, Blocks.COARSE_DIRT, Blocks.SMOOTH_SANDSTONE), Blocks.BONE_BLOCK, false);
+			case KARKATHEL -> new Theme(ModSounds.TIDE_WARNING, ModSounds.TIDE_STRIKE, ModSounds.TIDE_STRIKE, ModSounds.WATER_JET, ParticleTypes.SPLASH, ParticleTypes.BUBBLE_POP,
+					List.of(Blocks.PRISMARINE, Blocks.DARK_PRISMARINE, Blocks.GRAVEL, Blocks.PRISMARINE, Blocks.CLAY), Blocks.WET_SPONGE, true);
+			case HRIMGARD -> new Theme(ModSounds.FROST_WARNING, ModSounds.FROST_STRIKE, ModSounds.FROST_STRIKE, ModSounds.ICE_BREATH, ParticleTypes.SNOWFLAKE, bits(Blocks.PACKED_ICE),
+					List.of(Blocks.PACKED_ICE, Blocks.SNOW_BLOCK, Blocks.BLUE_ICE, Blocks.PACKED_ICE, Blocks.DIORITE), Blocks.BLUE_ICE, false);
+			case NIHILEX -> new Theme(ModSounds.VOID_WARNING, ModSounds.VOID_STRIKE, ModSounds.VOID_STRIKE, ModSounds.GAZE, ParticleTypes.REVERSE_PORTAL, ParticleTypes.WITCH,
+					List.of(Blocks.OBSIDIAN, Blocks.BLACKSTONE, Blocks.CRYING_OBSIDIAN, Blocks.OBSIDIAN, Blocks.BLACK_CONCRETE), Blocks.CRYING_OBSIDIAN, false);
+		};
+	}
+}

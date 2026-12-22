@@ -31,7 +31,7 @@ public interface BossMove {
 
 	/** Exhausted: takes more damage, and what it has announced no longer strikes. */
 	default boolean helpless() {
-		return false;
+		return name().equals("DAZED");
 	}
 
 	/** The boss hits with its own body, nothing comes from the sky. */

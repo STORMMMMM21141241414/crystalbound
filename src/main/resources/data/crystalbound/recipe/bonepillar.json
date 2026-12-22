@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "M": "crystalbound:titan_vertebra",
+    "C": "crystalbound:crown_fragment"
+  },
+  "pattern": [
+    "MMM",
+    "MCM",
+    "MMM"
+  ],
+  "result": {
+    "id": "crystalbound:bonepillar",
+    "count": 1
+  }
+}

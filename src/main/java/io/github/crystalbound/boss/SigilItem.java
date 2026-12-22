@@ -25,7 +25,7 @@ public final class SigilItem extends Item {
 	private static final int ALTAR_HEIGHT = 3;
 
 	public final BossKind kind;
-	private final RareBiome home;
+	public final RareBiome home;
 
 	public SigilItem(Properties properties, BossKind kind, RareBiome home) {
 		super(properties);

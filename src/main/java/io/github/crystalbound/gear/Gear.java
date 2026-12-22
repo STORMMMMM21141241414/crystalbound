@@ -6,6 +6,7 @@ import io.github.crystalbound.ModComponents;
 import io.github.crystalbound.ModItems;
 import io.github.crystalbound.core.CombatMath;
 import io.github.crystalbound.core.Element;
+import io.github.crystalbound.core.ShieldKind;
 import io.github.crystalbound.core.WeaponKind;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -22,6 +23,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -30,6 +32,7 @@ import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
+import net.minecraft.world.item.ShieldItem;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.item.equipment.ArmorType;
@@ -47,7 +50,10 @@ public final class Gear {
 	private record Accessory(String id, boolean boss) {
 	}
 
-	private record Everything(List<ArmorSet> sets, List<Arms> weapons, List<Accessory> accessories) {
+	private record Shield(String id, String kind, int level, String material, boolean boss) {
+	}
+
+	private record Everything(List<ArmorSet> sets, List<Arms> weapons, List<Accessory> accessories, List<Shield> shields) {
 	}
 
 	private static final List<ArmorType> PARTS = List.of(ArmorType.HELMET, ArmorType.CHESTPLATE, ArmorType.LEGGINGS, ArmorType.BOOTS);
@@ -90,6 +96,15 @@ public final class Gear {
 								info("set.crystalbound." + set.id + ".info"))));
 				SETS.put(item, set.id);
 			}
+		}
+		for (Shield shield : all.shields) {
+			ShieldKind kind = ShieldKind.parse(shield.kind);
+			ModItems.item(shield.id, ShieldItem::new, properties(shield.level, shield.boss).durability(300 + 30 * shield.level).repairable(ModItems.byName(shield.material))
+					.equippableUnswappable(EquipmentSlot.OFFHAND).component(ModComponents.SHIELD, kind)
+					.component(DataComponents.USE_EFFECTS, ModComponents.slowdown(kind)).component(DataComponents.BLOCKS_ATTACKS, ModComponents.blocking(kind))
+					.component(DataComponents.BREAK_SOUND, SoundEvents.SHIELD_BREAK)
+					.component(DataComponents.LORE, lore(Component.translatable("shield.crystalbound." + kind.id()).withStyle(style -> style.withColor(ChatFormatting.GOLD).withItalic(false)),
+							info("item.crystalbound." + shield.id + ".info"))));
 		}
 		for (Accessory accessory : all.accessories) {
 			ModItems.item(accessory.id, AccessoryItem::new, new Item.Properties().stacksTo(1).rarity(accessory.boss ? Rarity.EPIC : Rarity.RARE)

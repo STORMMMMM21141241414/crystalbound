@@ -24,6 +24,8 @@ final class BossModel extends EntityModel<BossRenderState> {
 
 	private final Map<String, ModelPart> parts = new HashMap<>();
 	private final List<Joint> joints = new ArrayList<>();
+	/** Only there until the boss is enraged. */
+	private final List<ModelPart> calmParts = new ArrayList<>();
 	private final Map<String, BossAnimation> animations;
 	private final float hip;
 
@@ -33,12 +35,22 @@ final class BossModel extends EntityModel<BossRenderState> {
 	BossModel(ModelPart root, JsonObject json, BossKind kind) {
 		super(root);
 		animations = BossAnimation.read(kind);
-		hip = kind == BossKind.GULGRATH ? 5 : HIP;
+		hip = switch (kind) {
+			case NIHILEX -> 0;
+			case PRISMARA -> 4;
+			case GULGRATH, MYCELIA, KARKATHEL -> 5;
+			case VESPERGONG, CINDRAK -> 8;
+			case OSSURON, HRIMGARD -> 22;
+			case SOLARETH, NOCTYRR -> HIP;
+		};
 		for (JsonElement element : json.getAsJsonArray("parts")) {
 			JsonObject part = element.getAsJsonObject();
 			String name = part.get("name").getAsString();
 			ModelPart model = (part.has("parent") ? parts.get(part.get("parent").getAsString()) : root).getChild(name);
 			parts.put(name, model);
+			if (name.startsWith("calm_")) {
+				calmParts.add(model);
+			}
 			if (part.has("anim")) {
 				JsonObject anim = part.getAsJsonObject("anim");
 				joints.add(new Joint(model, name, anim.get("kind").getAsString(), anim.get("phase").getAsFloat(), anim.get("amount").getAsFloat()));
@@ -53,6 +65,9 @@ final class BossModel extends EntityModel<BossRenderState> {
 	@Override
 	public void setupAnim(BossRenderState state) {
 		super.setupAnim(state);
+		// Its crust or its house comes off with the roar.
+		boolean calm = !state.enraged || state.move.ordinal() == BossMove.ROAR && state.moveTime < 26;
+		calmParts.forEach(part -> part.visible = calm);
 		float blend = blend(state);
 		// The keyframes are made for a boss that otherwise stands still, or beams and blows would miss their aim.
 		float idle = Mth.lerp(blend, animation(state.previousMove) == null ? 1 : 0, animation(state.move) == null ? 1 : 0);

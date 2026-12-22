@@ -27,7 +27,10 @@ public final class BossEffectRenderer extends EntityRenderer<BossEffect, BossEff
 	static final class State extends EntityRenderState {
 		BossEffect.Kind kind;
 		Palette colors;
+		BossKind style;
+		/** Strikes out of a clear sky. */
 		boolean sun;
+		/** Throws up mud or water. */
 		boolean bog;
 		boolean harmless;
 		float age;
@@ -62,9 +65,26 @@ public final class BossEffectRenderer extends EntityRenderer<BossEffect, BossEff
 	/** Pale foam, mud and dark earth. */
 	private static final Palette BOG = new Palette(0xDDE6A0, 0x6E5B34, 0x3C2F1C);
 
+	private static Palette palette(BossKind kind) {
+		return switch (kind) {
+			case SOLARETH -> SUN;
+			case NOCTYRR -> STORM;
+			case GULGRATH -> BOG;
+			case VESPERGONG -> new Palette(0xFFF6DA, 0xF0B45C, 0xB85A2A);
+			case CINDRAK -> new Palette(0xFFEBA8, 0xFF7A1C, 0xB8240A);
+			case MYCELIA -> new Palette(0xDCFFF2, 0x46CDB0, 0x5A3796);
+			case PRISMARA -> new Palette(0xFFECFF, 0xE274F2, 0x8238CC);
+			case OSSURON -> new Palette(0xFFFBEC, 0xE4D8BA, 0x8C7A58);
+			case KARKATHEL -> new Palette(0xEAFFFF, 0x46BEE0, 0x1C6A98);
+			case HRIMGARD -> new Palette(0xFAFEFF, 0xB4E2FF, 0x5C9CDC);
+			case NIHILEX -> new Palette(0xF2DCFF, 0x8A3AE4, 0x240C42);
+		};
+	}
+
 	/** The storm of the overload hangs this high. */
 	private static final float CLOUDS = 30;
 	private static final int CLOUD = 0x17141F;
+	private static final int BLACK = 0x07040C;
 	private static final int DUST = 0xB9AA90;
 	private static final int SMOKE = 0x2B2725;
 
@@ -82,13 +102,10 @@ public final class BossEffectRenderer extends EntityRenderer<BossEffect, BossEff
 	public void extractRenderState(BossEffect effect, State state, float partialTick) {
 		super.extractRenderState(effect, state, partialTick);
 		state.kind = effect.effectKind();
-		state.colors = switch (effect.style()) {
-			case SOLARETH -> SUN;
-			case NOCTYRR -> STORM;
-			case GULGRATH -> BOG;
-		};
+		state.style = effect.style();
+		state.colors = palette(state.style);
 		state.sun = effect.style() == BossKind.SOLARETH;
-		state.bog = effect.style() == BossKind.GULGRATH;
+		state.bog = effect.style() == BossKind.GULGRATH || effect.style() == BossKind.KARKATHEL;
 		state.harmless = effect.harmless();
 		state.age = effect.tickCount + partialTick;
 		state.delay = effect.delay();
@@ -97,7 +114,7 @@ public final class BossEffectRenderer extends EntityRenderer<BossEffect, BossEff
 		state.pitch = effect.extra() * Mth.DEG_TO_RAD;
 		state.burst = effect.burst();
 		state.seed = state.kind == BossEffect.Kind.TEMPEST ? effect.stormSeed() : effect.getId() * 31;
-		state.own = effect.extra() == 1;
+		state.own = effect.extra() == 1 || state.kind == BossEffect.Kind.RING && effect.extra() == 2;
 		state.reachBack = effect.extra();
 		float yaw = effect.yaw();
 		if (state.kind == BossEffect.Kind.BEAM) {
@@ -105,6 +122,10 @@ public final class BossEffectRenderer extends EntityRenderer<BossEffect, BossEff
 			state.mouthX = (float) EffectMath.mouthX(yaw, effect.beamMiddle());
 			state.mouthZ = (float) EffectMath.mouthZ(yaw, effect.beamMiddle());
 			state.reach = state.age >= state.delay ? effect.beamReach(yaw) : 0;
+		}
+		if (state.kind == BossEffect.Kind.JET) {
+			yaw = effect.beamYaw(state.age);
+			state.reach = state.age >= state.delay ? effect.jetReach(yaw) : 0;
 		}
 		state.yaw = yaw * Mth.DEG_TO_RAD;
 		state.flown = state.kind == BossEffect.Kind.FEATHER ? effect.flown(state.age) : Vec3.ZERO;
@@ -121,13 +142,17 @@ public final class BossEffectRenderer extends EntityRenderer<BossEffect, BossEff
 		state.eyeX = (float) (camera.pos.x - state.x);
 		state.eyeZ = (float) (camera.pos.z - state.z);
 		if (warning) {
-			collector.submitCustomGeometry(pose, RenderTypes.debugQuads(), (p, buffer) -> warn(state, new Brush(p.pose(), buffer, Pass.WARNING, 1)));
+			collector.submitCustomGeometry(pose, RenderTypes.debugQuads(), (p, buffer) -> warn(state, new Brush(p.pose(), buffer, Pass.WARNING, 1, state.colors.core)));
 		}
-		boolean over = state.kind != BossEffect.Kind.BEAM && state.kind != BossEffect.Kind.FEATHER && state.kind != BossEffect.Kind.PILLAR && state.kind != BossEffect.Kind.SPIT && state.kind != BossEffect.Kind.TEMPEST && state.age - state.delay > BossEffect.BLAST_TICKS;
-		if (!warning && !over || state.kind == BossEffect.Kind.SPIT || state.kind == BossEffect.Kind.NOVA && !over || state.kind == BossEffect.Kind.BEAM) {
+		boolean stays = switch (state.kind) {
+			case BEAM, JET, PROP, FEATHER, PILLAR, SPIT, TEMPEST -> true;
+			case CIRCLE, LINE, RING, DONUT, NOVA -> false;
+		};
+		boolean over = !stays && state.age - state.delay > BossEffect.BLAST_TICKS;
+		if (!warning && !over || state.kind == BossEffect.Kind.SPIT || state.kind == BossEffect.Kind.NOVA && !over || state.kind == BossEffect.Kind.BEAM || state.kind == BossEffect.Kind.JET) {
 			float dim = warning ? 1 : dim(state, camera.pos);
-			collector.submitCustomGeometry(pose, RenderTypes.debugQuads(), (p, buffer) -> strike(state, new Brush(p.pose(), buffer, Pass.PAINT, dim)));
-			collector.order(1).submitCustomGeometry(pose, RenderTypes.lightning(), (p, buffer) -> strike(state, new Brush(p.pose(), buffer, Pass.LIGHT, dim)));
+			collector.submitCustomGeometry(pose, RenderTypes.debugQuads(), (p, buffer) -> strike(state, new Brush(p.pose(), buffer, Pass.PAINT, dim, state.colors.core)));
+			collector.order(1).submitCustomGeometry(pose, RenderTypes.lightning(), (p, buffer) -> strike(state, new Brush(p.pose(), buffer, Pass.LIGHT, dim, state.colors.core)));
 		}
 		super.submit(state, pose, collector, camera);
 	}
@@ -168,6 +193,12 @@ public final class BossEffectRenderer extends EntityRenderer<BossEffect, BossEff
 					b.band(r, r + 0.12F + s.size * 0.04F, HALO * (1 - down), c.main, 0.7F * in * down, 0.3F * in * down);
 				}
 			}
+			case CIRCLE -> {
+				float left = s.delay - s.age;
+				if (s.style == BossKind.NIHILEX && s.size < 5 && !s.harmless && left < 9) {
+					hand(b, s, left * left * 0.3F, Math.min(1, (9 - left) / 3));
+				}
+			}
 			default -> { }
 		}
 	}
@@ -201,6 +232,9 @@ public final class BossEffectRenderer extends EntityRenderer<BossEffect, BossEff
 				default -> { }
 			}
 		}
+		if (!s.harmless && after >= 0) {
+			grow(s, b, c, after);
+		}
 		if (after > BossEffect.STRIKE_TICKS && (s.kind == BossEffect.Kind.CIRCLE || s.kind == BossEffect.Kind.LINE || s.kind == BossEffect.Kind.DONUT)) {
 			return;
 		}
@@ -226,6 +260,12 @@ public final class BossEffectRenderer extends EntityRenderer<BossEffect, BossEff
 					b.column(s.size * 0.95F * (1 - t * 0.3F), 34 * grow, c.edge, 0.4F * fade);
 					b.column(s.size * 0.62F * (1 - t * 0.5F), 38 * grow, c.main, 0.55F * fade);
 					b.column(s.size * 0.3F * (1 - t * 0.8F), 42 * grow, c.core, 0.95F * fade);
+				} else if (s.style == BossKind.CINDRAK) {
+					b.column(s.size * 0.9F * (1 - t * 0.3F), 9 * Math.min(1, after / 2), c.edge, 0.6F * fade);
+					b.column(s.size * 0.6F * (1 - t * 0.5F), 13 * Math.min(1, after / 2), c.main, 0.7F * fade);
+					b.column(s.size * 0.25F * (1 - t), 15 * Math.min(1, after / 2), c.core, 0.9F * fade);
+				} else if (s.style != BossKind.NOCTYRR) {
+					b.curtain(s.size * (0.5F + 0.5F * Math.min(1, after / 3)), 5 * (1 - t), c.main, 0.7F * fade);
 				} else {
 					float thick = 0.16F + s.size * 0.05F;
 					b.bolt(0, 34, 0, 0, 0, 0, 9, 1.7F, thick, flicker, c, fade);
@@ -243,7 +283,7 @@ public final class BossEffectRenderer extends EntityRenderer<BossEffect, BossEff
 				b.band(s.size, s.length, FLOOR, c.main, 0.7F * fade, 0.5F * fade);
 				b.curtain(s.size, 5 * (1 - t), c.main, 0.6F * fade);
 				b.curtain(s.length, 7 * (1 - t), c.main, 0.6F * fade);
-				int count = s.sun ? 14 : 34;
+				int count = s.sun ? 14 : s.style == BossKind.NOCTYRR ? 34 : 0;
 				for (int i = 0; i < count; i++) {
 					float a = TAU * (i + noise(s.seed, i)) / count;
 					float r = Mth.lerp(noise(s.seed, i + 40), s.size, Math.min(44, s.length));
@@ -265,7 +305,7 @@ public final class BossEffectRenderer extends EntityRenderer<BossEffect, BossEff
 				b.strip(s.yaw, 0, s.length, -half, half, c.main, 0.6F * fade);
 				float ex = -Mth.sin(s.yaw) * s.length;
 				float ez = Mth.cos(s.yaw) * s.length;
-				if (s.sun) {
+				if (s.sun || s.style == BossKind.PRISMARA) {
 					// The ray between two pillars of a constellation.
 					float y = 1.4F;
 					float in = Math.min(1, after / 1.5F);
@@ -275,7 +315,7 @@ public final class BossEffectRenderer extends EntityRenderer<BossEffect, BossEff
 					for (float side : new float[] {-half * 0.6F, 0, half * 0.6F}) {
 						b.fence(s.yaw, s.length, side, side == 0 ? 6 : 3.5F, side == 0 ? c.core : c.edge, 0.7F * fade, flicker);
 					}
-				} else {
+				} else if (s.style == BossKind.NOCTYRR) {
 					float y = Math.min(1.6F, half + 0.3F);
 					int parts = Mth.clamp((int) (s.length / 3), 4, 16);
 					float sx = 0;
@@ -306,7 +346,188 @@ public final class BossEffectRenderer extends EntityRenderer<BossEffect, BossEff
 			case TEMPEST -> tempest(s, b, c, flicker);
 			case NOVA -> nova(s, b, c, after);
 			case SPIT -> spit(s, b, c, after);
+			case JET -> jet(s, b, c, after, flicker);
+			case PROP -> prop(s, b, c);
 		}
+	}
+
+	/** What shoots out of the ground: roots, crystals, bones, ice, or rings of sound. Stays a moment longer than the flash. */
+	private static void grow(State s, Brush b, Palette c, float after) {
+		boolean circle = s.kind == BossEffect.Kind.CIRCLE;
+		boolean spikes = switch (s.style) {
+			case MYCELIA, PRISMARA, OSSURON, HRIMGARD -> true;
+			default -> false;
+		};
+		float out = Math.min(1, (after + 0.5F) / 2.5F) * (1 - Mth.clamp((after - 14) / 10, 0, 1));
+		if (spikes && out > 0) {
+			if (circle && (!s.own || s.style == BossKind.PRISMARA || s.style == BossKind.HRIMGARD)) {
+				int count = Mth.clamp((int) (s.size * 4), 7, 40);
+				for (int i = 0; i < count; i++) {
+					float a = i * 2.4F + noise(s.seed, i);
+					float r = s.size * 0.92F * Mth.sqrt((i + 0.4F) / count);
+					// The middle one is the largest, those at the edge lean outwards.
+					float high = (s.size > 6 ? 3 : 1.1F + s.size * 0.55F) * (1.25F - 0.6F * r / s.size) * (0.7F + 0.6F * noise(s.seed, i + 30)) * out;
+					b.thorn(Mth.cos(a) * r, Mth.sin(a) * r, Mth.cos(a) * r / s.size * 0.5F, Mth.sin(a) * r / s.size * 0.5F, 0.16F + high * 0.13F, high, c);
+				}
+			} else if (s.kind == BossEffect.Kind.LINE && s.style == BossKind.MYCELIA) {
+				float x = -Mth.sin(s.yaw);
+				float z = Mth.cos(s.yaw);
+				int count = (int) (s.length * 1.3F);
+				for (int i = 0; i < count; i++) {
+					float along = s.length * (i + 0.5F) / count;
+					float side = (noise(s.seed, i) - 0.5F) * s.size * 0.9F;
+					float high = (1.6F + 1.9F * noise(s.seed, i + 50)) * out;
+					b.thorn(x * along + z * side, z * along - x * side, z * side * 0.35F + x * 0.2F, -x * side * 0.35F + z * 0.2F, 0.32F, high, c);
+				}
+			} else if (s.kind == BossEffect.Kind.DONUT) {
+				int count = 90;
+				float outer = Math.min(40, s.length);
+				for (int i = 0; i < count; i++) {
+					float a = i * 2.4F;
+					float r = Mth.sqrt(Mth.lerp((i + 0.5F) / count, s.size * s.size, outer * outer));
+					b.thorn(Mth.cos(a) * r, Mth.sin(a) * r, Mth.cos(a) * 0.3F, Mth.sin(a) * 0.3F, 0.5F, (1.8F + 2.4F * noise(s.seed, i)) * out, c);
+				}
+			}
+		}
+		if (s.style == BossKind.VESPERGONG && circle && after < 14) {
+			for (int i = 0; i < 4; i++) {
+				float t = Mth.clamp((after - i * 1.6F) / 8, 0, 1);
+				float r = s.size * (0.35F + 0.65F * t);
+				b.band(r - 0.35F, r, 0.3F + i * 1.1F * t, i % 2 == 0 ? c.core : c.main, 0, 0.9F * (1 - t) * Math.min(1, t * 6));
+			}
+		}
+		if (s.style == BossKind.NIHILEX && after < 24) {
+			float fade = 1 - Mth.clamp((after - 8) / 14, 0, 1);
+			if (circle && s.size < 5) {
+				hand(b, s, 0, fade);
+			} else if (circle || s.kind == BossEffect.Kind.DONUT) {
+				float inner = circle ? 0 : s.size;
+				float outer = Math.min(circle ? s.size : s.length, 40);
+				for (int i = 0; i < 40; i++) {
+					float a = i * 2.4F;
+					float r = Mth.sqrt(Mth.lerp((i + 0.5F) / 40, inner * inner, outer * outer));
+					b.at(Mth.cos(a) * r, Mth.sin(a) * r).column(0.55F * fade, (5 + 6 * noise(s.seed, i)) * Math.min(1, after / 3), i % 3 == 0 ? c.main : BLACK, 0.85F * fade);
+				}
+				b.at(0, 0);
+			}
+		}
+	}
+
+	/** A black hand that comes down with spread fingers. {@code up}: how far it still has to fall. */
+	private static void hand(Brush b, State s, float up, float alpha) {
+		float big = s.size / 3.4F;
+		b.sphere(0, up + 1.5F * big, 0, 1.25F * big, BLACK, 0.95F * alpha, 10);
+		b.sphere(0, up + 1.5F * big, 0, 1.4F * big, s.colors.main, 0.3F * alpha, 10);
+		b.tube(0, up + 2 * big, 0, 0.7F * big, 0, up + 7 * big, 0, 0.25F * big, BLACK, 0.95F * alpha, 0);
+		for (int i = 0; i < 5; i++) {
+			float a = s.yaw + s.seed + (i == 0 ? 2.6F : (i - 2.5F) * 0.55F);
+			float x = Mth.cos(a);
+			float z = Mth.sin(a);
+			float far = (i == 0 ? 2.1F : 2.9F) * big;
+			b.tube(x * big, up + 1.6F * big, z * big, 0.34F * big, x * far * 0.8F, up + 1.7F * big, z * far * 0.8F, 0.27F * big, BLACK, 0.95F * alpha, 0.95F * alpha);
+			b.tube(x * far * 0.8F, up + 1.7F * big, z * far * 0.8F, 0.27F * big, x * far, up, z * far, 0.05F, i % 2 == 0 ? s.colors.main : BLACK, 0.95F * alpha, 0.95F * alpha);
+		}
+	}
+
+	private static final float ALONG = 0.95F;
+
+	/** Fire, water, frost or a look: out of the mouth down to the ground and then along it. */
+	private static void jet(State s, Brush b, Palette c, float after, int flicker) {
+		EffectMath.Jet jet = EffectMath.jet(s.style);
+		float x = -Mth.sin(s.yaw);
+		float z = Mth.cos(s.yaw);
+		float near = (float) jet.near();
+		float up = (float) jet.up();
+		if (after < 0) {
+			float t = Mth.clamp(s.age / s.delay, 0, 1);
+			// In front of the mouth, which looks towards the beginning of the sweep.
+			b.sphere(x * near, up, z * near, (0.2F + 0.75F * t) * (1 + 0.12F * Mth.sin(s.age * 2)), c.main, 0.6F * t, 8);
+			b.sphere(x * near, up, z * near, 0.1F + 0.45F * t, c.core, 0.8F * t, 8);
+			for (int i = 0; i < 9; i++) {
+				float in = 1 - (s.age * 0.07F + noise(s.seed, i)) % 1;
+				float a = noise(s.seed, i + 10) * TAU;
+				float r = 0.6F + 2.6F * in;
+				b.sphere(x * near + Mth.cos(a) * r, up + (noise(s.seed, i + 20) - 0.5F) * 3 * in, z * near + Mth.sin(a) * r, 0.11F, c.main, (1 - in) * t, 5);
+			}
+			return;
+		}
+		float open = Math.min(1, after / 3) * Math.min(1, Math.max(0, s.length - after) / 3);
+		float end = (float) s.reach;
+		boolean cloud = jet.spread() > 0.05;
+		int parts = 12;
+		int[] colors = {s.style == BossKind.NIHILEX ? BLACK : c.edge, c.main, c.core};
+		for (int layer = 0; layer < 3; layer++) {
+			float thick = (layer == 0 ? 1 : layer == 1 ? 0.68F : 0.32F) * open * (cloud ? 0.55F : 1);
+			float alpha = (layer == 2 ? 0.9F : 0.5F) * (cloud ? 0.55F : 1);
+			for (int i = 0; i < parts; i++) {
+				float a = Mth.lerp(i / (float) parts, near, end);
+				float e = Mth.lerp((i + 1F) / parts, near, end);
+				float ra = (float) (jet.half() + jet.spread() * a) * thick * (0.85F + 0.3F * noise(flicker + i, layer));
+				float re = (float) (jet.half() + jet.spread() * e) * thick * (0.85F + 0.3F * noise(flicker + i + 1, layer));
+				float far = cloud ? 1 - i / (float) parts * 0.8F : 1;
+				b.tube(x * a, height(a - near, up), z * a, ra, x * e, height(e - near, up), z * e, re, colors[layer], alpha * far, alpha * far);
+			}
+		}
+		if (cloud) {
+			// Puffs that fly outwards, grow and cool down.
+			for (int i = 0; i < 64; i++) {
+				float k = (s.age * 0.075F + noise(s.seed, i)) % 1;
+				float at = Mth.lerp(k, near, end);
+				float wide = (float) (jet.half() + jet.spread() * at);
+				float side = (noise(s.seed, i + 70) - 0.5F) * 1.5F * wide;
+				float r = (0.25F + wide * 0.34F) * (0.8F + 0.4F * noise(s.seed, i + 140)) * open;
+				int color = s.style == BossKind.CINDRAK ? k < 0.5F ? blend(c.main, c.edge, k * 2) : blend(c.edge, SMOKE, k * 2 - 1) : blend(c.edge, c.main, k);
+				b.sphere(x * at + z * side, height(at - near, up) + (noise(s.seed, i + 210) - 0.3F) * wide * 0.7F, z * at - x * side, r, i % 6 == 0 ? c.core : color, (i % 6 == 0 ? 0.5F : 0.6F) * (1 - k * k) * open, 7);
+			}
+		} else {
+			for (int i = 0; i < 22; i++) {
+				float at = Mth.lerp(noise(flicker, i + 30), near + 5, end);
+				float side = (noise(flicker, i + 50) - 0.5F) * 2.4F;
+				if (s.style == BossKind.KARKATHEL) {
+					b.sphere(x * at + z * side, 0.3F + 1.9F * noise(flicker, i + 70), z * at - x * side, 0.12F + 0.14F * noise(flicker, i + 90), i % 3 == 0 ? c.core : c.main, 0.8F * open, 5);
+				} else {
+					b.flame(x * at + z * side, 0, z * at - x * side, 0.3F, 1.5F + 3 * noise(flicker, i + 70), i % 3 == 0 ? c.main : BLACK, 0.8F * open);
+				}
+			}
+		}
+		// Where it meets the end of its way.
+		b.at(x * end, z * end).band(0, 1.6F + 0.4F * noise(flicker, 9), FLOOR + 0.02F, c.main, 0.7F * open, 0);
+		b.at(0, 0);
+	}
+
+	private static float height(float along, float up) {
+		float t = Mth.clamp(along / (float) EffectMath.JET_FLOOR, 0, 1);
+		return Mth.lerp(t, up, ALONG);
+	}
+
+	/** A mirror out of crystal, or the shadow of somebody. */
+	private static void prop(State s, Brush b, Palette c) {
+		float in = Math.min(1, s.age / 6) * Mth.clamp((s.length - s.age) / 6, 0, 1);
+		if (s.reachBack == 1) {
+			float sway = 0.12F * Mth.sin(s.age * 0.5F);
+			b.band(0, 1.3F, FLOOR + 0.03F, BLACK, 0.9F * in, 0.2F * in);
+			for (int side = -1; side <= 1; side += 2) {
+				b.tube(side * 0.16F, 0, 0, 0.13F, side * 0.14F, 0.75F, 0, 0.15F, BLACK, 0.95F * in, 0.95F * in);
+				b.tube(side * 0.32F, 1.35F, 0, 0.12F, side * 0.45F, 0.65F, sway, 0.09F, BLACK, 0.95F * in, 0.95F * in);
+			}
+			b.tube(0, 0.7F, 0, 0.27F, 0, 1.45F, 0, 0.3F, BLACK, 0.95F * in, 0.95F * in);
+			b.sphere(0, 1.7F, 0, 0.29F, BLACK, 0.95F * in, 8);
+			b.sphere(0, 1.7F, 0.2F, 0.13F, c.core, 0.7F * in, 6);
+			b.ribbon(0.75F, s.age * 0.35F, 2.6F, 0.3F, c.main, 0.8F * in);
+			return;
+		}
+		float y = 1.9F + 0.15F * Mth.sin(s.age * 0.12F);
+		float turn = s.seed + s.age * 0.05F;
+		float wx = Mth.cos(turn);
+		float wz = Mth.sin(turn);
+		for (int i = 0; i < 2; i++) {
+			// Two faces of a flat diamond, with an edge of light.
+			float d = i == 0 ? 0.14F : -0.14F;
+			b.quad(-wz * d, y + 2 * in, wx * d, c.main, 0.75F * in, wx * 1.05F, y, wz * 1.05F, c.edge, 0.9F * in, -wz * d, y - 2 * in, wx * d, c.main, 0.75F * in, -wx * 1.05F, y, -wz * 1.05F, c.edge, 0.9F * in);
+		}
+		b.quad(-wx * 0.12F, y + 1.6F * in, -wz * 0.12F, c.core, 0.8F * in, wx * 0.3F, y + 0.5F, wz * 0.3F, c.core, 0.7F * in, wx * 0.1F, y - 1.6F * in, wz * 0.1F, c.core, 0.1F, -wx * 0.35F, y - 0.4F, -wz * 0.35F, c.core, 0.4F * in);
+		b.band(0.8F, 1.1F, FLOOR + 0.03F, c.main, 0.2F * in, 0.8F * in);
+		b.star(1.5F, FLOOR + 0.05F, 6, -turn, c.edge, 0.7F * in);
 	}
 
 	/** Mud that shoots up, spreads and falls back in heavy drops. */
@@ -340,11 +561,14 @@ public final class BossEffectRenderer extends EntityRenderer<BossEffect, BossEff
 				float back = s.reachBack * (float) (1 - t);
 				float x = Mth.sin(s.yaw) * back;
 				float z = -Mth.cos(s.yaw) * back;
-				float y = (float) EffectMath.spitHeight(t, s.reachBack);
+				float y = (float) EffectMath.spitHeight(t, s.reachBack, EffectMath.spitUp(s.style));
 				float radius = (i == 0 ? 0.75F : 0.5F - i * 0.06F) * (0.9F + 0.15F * Mth.sin(s.age * 1.6F + i));
 				b.sphere(x, y, z, radius, i % 2 == 0 ? c.edge : c.main, 1, 10);
 				if (i == 0) {
 					b.sphere(x, y + 0.14F, z, radius * 0.85F, c.main, 1, 10);
+					if (s.style != BossKind.GULGRATH) {
+						b.sphere(x, y, z, radius * 1.15F, c.core, 0.35F, 10);
+					}
 				}
 			}
 			return;
@@ -355,6 +579,25 @@ public final class BossEffectRenderer extends EntityRenderer<BossEffect, BossEff
 		float left = Mth.clamp((s.length - after) / 20, 0, 1) * Math.min(1, after / 4);
 		b.band(0, s.size, FLOOR + 0.02F, c.edge, 0.62F * left, 0.5F * left);
 		b.band(s.size * 0.86F, s.size, FLOOR + 0.03F, c.main, 0.2F * left, 0.6F * left);
+		if (s.style == BossKind.PRISMARA) {
+			// A net instead of bubbles.
+			for (int i = 0; i < 4; i++) {
+				float r = s.size * (0.25F + 0.24F * i);
+				b.band(r - 0.09F, r, FLOOR + 0.05F, c.core, 0.55F * left, 0.55F * left);
+			}
+			for (int i = 0; i < 10; i++) {
+				float a = TAU * i / 10;
+				b.strip(a, 0, s.size, -0.05F, 0.05F, c.core, 0.6F * left);
+			}
+			return;
+		}
+		if (s.style == BossKind.CINDRAK) {
+			for (int i = 0; i < 6; i++) {
+				float a = i * 2.4F + s.seed;
+				float r = s.size * 0.75F * noise(s.seed, i);
+				b.flame(Mth.cos(a) * r, 0, Mth.sin(a) * r, 0.4F, 0.8F + 0.8F * noise(s.seed + (int) (s.age / 2), i), i % 2 == 0 ? c.main : c.edge, 0.9F * left);
+			}
+		}
 		for (int i = 0; i < 7; i++) {
 			float t = (s.age * 0.035F + noise(s.seed, i)) % 1;
 			int turn = (int) (s.age * 0.035F + noise(s.seed, i));
@@ -664,7 +907,10 @@ public final class BossEffectRenderer extends EntityRenderer<BossEffect, BossEff
 		private float ox;
 		private float oz;
 
-		Brush(Matrix4fc pose, VertexConsumer buffer, Pass pass, float dim) {
+		private final int core;
+
+		Brush(Matrix4fc pose, VertexConsumer buffer, Pass pass, float dim, int core) {
+			this.core = core;
 			this.pose = pose;
 			this.buffer = buffer;
 			this.pass = pass;
@@ -685,8 +931,8 @@ public final class BossEffectRenderer extends EntityRenderer<BossEffect, BossEff
 
 		void quad(float ax, float ay, float az, int ac, float aa, float bx, float by, float bz, int bc, float ba,
 				float cx, float cy, float cz, int cc, float ca, float dx, float dy, float dz, int dc, float da) {
-			boolean core = ac == SUN.core || ac == STORM.core || ac == BOG.core;
-			if (pass == Pass.PAINT && core || pass == Pass.LIGHT && !core) {
+			boolean light = ac == core;
+			if (pass == Pass.PAINT && light || pass == Pass.LIGHT && !light) {
 				return;
 			}
 			// Paint has to be thicker than light to keep its colour.
@@ -808,6 +1054,19 @@ public final class BossEffectRenderer extends EntityRenderer<BossEffect, BossEff
 			float d = half * 0.7F;
 			quad(x - d, y, z - d, color, alpha, x + d, y, z + d, color, alpha, x + d * 0.15F, y + height, z + d * 0.15F, color, 0, x - d * 0.15F, y + height, z - d * 0.15F, color, 0);
 			quad(x - d, y, z + d, color, alpha, x + d, y, z - d, color, alpha, x + d * 0.15F, y + height, z - d * 0.15F, color, 0, x - d * 0.15F, y + height, z + d * 0.15F, color, 0);
+		}
+
+		/** A four-sided spike out of the ground, its tip moved by {@code lean} for every block of height. */
+		void thorn(float x, float z, float leanX, float leanZ, float half, float height, Palette c) {
+			float tx = x + leanX * height;
+			float tz = z + leanZ * height;
+			for (int i = 0; i < 4; i++) {
+				float a = TAU * i / 4 + x;
+				float e = TAU * (i + 1) / 4 + x;
+				int color = i % 2 == 0 ? c.main : c.edge;
+				quad(x + Mth.cos(a) * half, -0.1F, z + Mth.sin(a) * half, color, 1, x + Mth.cos(e) * half, -0.1F, z + Mth.sin(e) * half, color, 1, tx, height, tz, c.main, 1, tx, height, tz, c.main, 1);
+			}
+			quad(x - half * 0.3F, height * 0.35F, z, c.core, 0, x + half * 0.3F, height * 0.35F, z, c.core, 0, tx, height, tz, c.core, 0.9F, tx, height, tz, c.core, 0.9F);
 		}
 
 		/** Six-sided and open at the ends. */

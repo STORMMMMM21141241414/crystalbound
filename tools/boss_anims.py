@@ -572,8 +572,9 @@ gul("death", 120, {
 
 def sheet(path, boss, names, cell=300):
     """Rows of pictures, one animation per row: "breath" shows six moments, "breath:20,28,47" those ticks. A name with @ and an angle turns the camera."""
+    from beast_models import BEASTS
     from boss_models import gulgrath, noctyrr, solareth
-    dragon = {"solareth": solareth, "noctyrr": noctyrr, "gulgrath": gulgrath}[boss]()
+    dragon = {"solareth": solareth, "noctyrr": noctyrr, "gulgrath": gulgrath, **BEASTS}[boss]()
     finish(dragon)
     rows = []
     for name in names or ANIMS[boss]:

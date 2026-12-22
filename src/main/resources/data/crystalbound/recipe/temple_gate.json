@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "M": "crystalbound:temple_shell",
+    "C": "crystalbound:crown_fragment"
+  },
+  "pattern": [
+    "MMM",
+    "MCM",
+    " M "
+  ],
+  "result": {
+    "id": "crystalbound:temple_gate",
+    "count": 1
+  }
+}

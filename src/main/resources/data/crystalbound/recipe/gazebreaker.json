@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "M": "crystalbound:hollow_iris",
+    "C": "crystalbound:crown_fragment"
+  },
+  "pattern": [
+    "MMM",
+    "MCM",
+    "MMM"
+  ],
+  "result": {
+    "id": "crystalbound:gazebreaker",
+    "count": 1
+  }
+}

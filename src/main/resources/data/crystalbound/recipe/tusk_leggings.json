@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "M": "crystalbound:glacier_ivory"
+  },
+  "pattern": [
+    "MM",
+    "MM",
+    "MM"
+  ],
+  "result": {
+    "id": "crystalbound:tusk_leggings",
+    "count": 1
+  }
+}

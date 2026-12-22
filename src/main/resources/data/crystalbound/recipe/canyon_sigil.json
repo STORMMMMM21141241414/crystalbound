@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "S": "minecraft:red_sandstone",
+    "M": "minecraft:amethyst_shard",
+    "L": "minecraft:note_block"
+  },
+  "pattern": [
+    "CSC",
+    "MLM",
+    "CSC"
+  ],
+  "result": {
+    "count": 1,
+    "id": "crystalbound:canyon_sigil"
+  }
+}

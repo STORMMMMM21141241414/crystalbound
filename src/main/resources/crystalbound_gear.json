@@ -17,6 +17,54 @@
       "level": 55,
       "material": "storm_scale",
       "boss": true
+    },
+    {
+      "id": "shriek",
+      "level": 15,
+      "material": "sounding_membrane",
+      "boss": true
+    },
+    {
+      "id": "ash_king",
+      "level": 20,
+      "material": "slag_crown_spike",
+      "boss": true
+    },
+    {
+      "id": "matron",
+      "level": 25,
+      "material": "matron_veil",
+      "boss": true
+    },
+    {
+      "id": "weaver",
+      "level": 30,
+      "material": "shardsilk",
+      "boss": true
+    },
+    {
+      "id": "colossus",
+      "level": 35,
+      "material": "titan_vertebra",
+      "boss": true
+    },
+    {
+      "id": "drowned_keep",
+      "level": 40,
+      "material": "temple_shell",
+      "boss": true
+    },
+    {
+      "id": "tusk",
+      "level": 45,
+      "material": "glacier_ivory",
+      "boss": true
+    },
+    {
+      "id": "hollow",
+      "level": 50,
+      "material": "hollow_iris",
+      "boss": true
     }
   ],
   "weapons": [
@@ -43,6 +91,70 @@
       "element": "lightning",
       "material": "storm_scale",
       "boss": true
+    },
+    {
+      "id": "echobow",
+      "kind": "bow",
+      "level": 15,
+      "element": "neutral",
+      "material": "sounding_membrane",
+      "boss": true
+    },
+    {
+      "id": "crownbrand",
+      "kind": "sword",
+      "level": 20,
+      "element": "fire",
+      "material": "slag_crown_spike",
+      "boss": true
+    },
+    {
+      "id": "sporecaller",
+      "kind": "staff",
+      "level": 25,
+      "element": "plant",
+      "material": "matron_veil",
+      "boss": true
+    },
+    {
+      "id": "shardweaver",
+      "kind": "bow",
+      "level": 30,
+      "element": "earth",
+      "material": "shardsilk",
+      "boss": true
+    },
+    {
+      "id": "bonepillar",
+      "kind": "spear",
+      "level": 35,
+      "element": "earth",
+      "material": "titan_vertebra",
+      "boss": true
+    },
+    {
+      "id": "keeptide",
+      "kind": "sword",
+      "level": 40,
+      "element": "water",
+      "material": "temple_shell",
+      "boss": true
+    },
+    {
+      "id": "hrimtusk",
+      "kind": "spear",
+      "level": 45,
+      "element": "water",
+      "material": "glacier_ivory",
+      "boss": true
+    },
+    {
+      "id": "gazebreaker",
+      "kind": "staff",
+      "level": 50,
+      "element": "neutral",
+      "material": "hollow_iris",
+      "boss": true
     }
   ],
   "accessories": [
@@ -56,6 +168,61 @@
     },
     {
       "id": "bolt_prong",
+      "boss": true
+    },
+    {
+      "id": "silent_chime",
+      "boss": true
+    },
+    {
+      "id": "living_slag",
+      "boss": true
+    },
+    {
+      "id": "spore_child",
+      "boss": true
+    },
+    {
+      "id": "sixth_eye",
+      "boss": true
+    },
+    {
+      "id": "still_heart",
+      "boss": true
+    },
+    {
+      "id": "tiny_temple",
+      "boss": true
+    },
+    {
+      "id": "frozen_breath",
+      "boss": true
+    },
+    {
+      "id": "fifth_hand",
+      "boss": true
+    }
+  ],
+  "shields": [
+    {
+      "id": "slag_bulwark",
+      "kind": "kite",
+      "level": 20,
+      "material": "slag_crown_spike",
+      "boss": true
+    },
+    {
+      "id": "temple_gate",
+      "kind": "tower",
+      "level": 40,
+      "material": "temple_shell",
+      "boss": true
+    },
+    {
+      "id": "ivory_wall",
+      "kind": "tower",
+      "level": 45,
+      "material": "glacier_ivory",
       "boss": true
     }
   ]

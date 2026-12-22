@@ -1,0 +1,8 @@
+{
+  "icon": "crystalbound:glacier_sigil",
+  "level": 40,
+  "cost": 1,
+  "recipes": [
+    "crystalbound:glacier_sigil"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "M": "crystalbound:glacier_ivory",
+    "C": "crystalbound:crown_fragment"
+  },
+  "pattern": [
+    "MMM",
+    "MCM",
+    " M "
+  ],
+  "result": {
+    "id": "crystalbound:ivory_wall",
+    "count": 1
+  }
+}

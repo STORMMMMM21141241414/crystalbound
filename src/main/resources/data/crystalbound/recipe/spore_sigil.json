@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": "minecraft:iron_ingot",
+    "S": "minecraft:red_mushroom",
+    "M": "minecraft:brown_mushroom",
+    "L": "crystalbound:plant_essence"
+  },
+  "pattern": [
+    "CSC",
+    "MLM",
+    "CSC"
+  ],
+  "result": {
+    "count": 1,
+    "id": "crystalbound:spore_sigil"
+  }
+}

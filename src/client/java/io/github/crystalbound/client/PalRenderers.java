@@ -3,6 +3,7 @@ package io.github.crystalbound.client;
 import com.google.gson.JsonObject;
 import io.github.crystalbound.Crystalbound;
 import io.github.crystalbound.ModEntities;
+import io.github.crystalbound.boss.Sporeling;
 import io.github.crystalbound.entity.Habitat;
 import io.github.crystalbound.entity.PalEntity;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
@@ -24,6 +25,10 @@ final class PalRenderers {
 
 	static void register() {
 		ModEntities.PALS.forEach(PalRenderers::pal);
+		JsonObject model = PalModel.read("sporeling");
+		ModelLayerLocation layer = new ModelLayerLocation(Crystalbound.id("sporeling"), "main");
+		ModelLayerRegistry.registerModelLayer(layer, () -> PalModel.layer(model));
+		EntityRendererRegistry.register(ModEntities.SPORELING, context -> new SporelingRenderer(context, layer, model));
 	}
 
 	private static void pal(EntityType<PalEntity> type) {
@@ -67,6 +72,24 @@ final class PalRenderers {
 		@Override
 		protected Component getNameTag(PalEntity pal) {
 			return Component.translatable("hud.crystalbound.name_level", pal.getName(), pal.palLevel()).withStyle(DangerHud.color(pal.palLevel()));
+		}
+	}
+
+	private static final class SporelingRenderer extends MobRenderer<Sporeling, PalRenderState, PalModel> {
+		private static final Identifier TEXTURE = Crystalbound.id("textures/entity/sporeling.png");
+
+		SporelingRenderer(EntityRendererProvider.Context context, ModelLayerLocation layer, JsonObject model) {
+			super(context, new PalModel(context.bakeLayer(layer), model), 0.5F);
+		}
+
+		@Override
+		public PalRenderState createRenderState() {
+			return new PalRenderState();
+		}
+
+		@Override
+		public Identifier getTextureLocation(PalRenderState state) {
+			return TEXTURE;
 		}
 	}
 }

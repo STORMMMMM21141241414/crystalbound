@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": "minecraft:gold_ingot",
+    "S": "minecraft:nautilus_shell",
+    "M": "minecraft:prismarine_crystals",
+    "L": "crystalbound:water_essence"
+  },
+  "pattern": [
+    "CSC",
+    "MLM",
+    "CSC"
+  ],
+  "result": {
+    "count": 1,
+    "id": "crystalbound:abyss_sigil"
+  }
+}

@@ -109,4 +109,19 @@ class AttackChoiceTest {
 		assertEquals(1000, BossKind.NOCTYRR.experience());
 		assertEquals(235, BossKind.GULGRATH.health());
 	}
+
+	@Test
+	void beastsAlwaysHaveTwoAttacks() {
+		for (var attacks : java.util.List.of(VespergongFight.ATTACKS, CindrakFight.ATTACKS, MyceliaFight.ATTACKS, PrismaraFight.ATTACKS, OssuronFight.ATTACKS,
+				KarkathelFight.CALM, KarkathelFight.ANGRY, HrimgardFight.ATTACKS, NihilexFight.CALM, NihilexFight.ANGRY)) {
+			for (double distance = 0; distance < 300; distance += 0.5) {
+				double d = distance;
+				assertTrue(attacks.stream().filter(a -> d >= a.min() && d <= a.max()).count() >= 2, attacks.getFirst().move().getClass() + " at " + d);
+				for (var attack : attacks) {
+					assertNotEquals(attack.move(), AttackChoice.choose(attacks, d, false, attack.move(), 0.5));
+					assertNotEquals(attack.move(), AttackChoice.choose(attacks, d, true, attack.move(), 0.5));
+				}
+			}
+		}
+	}
 }

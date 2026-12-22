@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "M": "crystalbound:temple_shell",
+    "C": "crystalbound:crown_fragment"
+  },
+  "pattern": [
+    "M M",
+    "MCM",
+    "M M"
+  ],
+  "result": {
+    "id": "crystalbound:drowned_keep_chestplate",
+    "count": 1
+  }
+}

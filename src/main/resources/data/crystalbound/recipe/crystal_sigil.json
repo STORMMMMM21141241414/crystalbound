@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": "minecraft:gold_ingot",
+    "S": "minecraft:cobweb",
+    "M": "minecraft:amethyst_shard",
+    "L": "minecraft:amethyst_block"
+  },
+  "pattern": [
+    "CSC",
+    "MLM",
+    "CSC"
+  ],
+  "result": {
+    "count": 1,
+    "id": "crystalbound:crystal_sigil"
+  }
+}

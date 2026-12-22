@@ -2,11 +2,14 @@
 
     python3 tools/bosses.py
 
-The models are in boss_models.py, the animations in boss_anims.py.
+The models are in boss_models.py and beast_models.py, the animations in boss_anims.py and beast_anims.py.
 """
 import json
+import sys
 from pathlib import Path
 
+import beast_anims  # noqa: F401 - fills ANIMS
+from beast_models import BEASTS, sporeling
 from boss_anims import ANIMS, finish
 from boss_models import gulgrath, noctyrr, solareth
 
@@ -18,15 +21,20 @@ def write(path, value):
     path.write_text(json.dumps(value, separators=(",", ":")) + "\n")
 
 
-def main():
-    for boss in (solareth(), noctyrr(), gulgrath()):
+def main(*names):
+    """All of them, or only those with these names."""
+    for make in (solareth, noctyrr, gulgrath, sporeling, *BEASTS.values()):
+        if names and make.__name__ not in names:
+            continue
+        boss = make()
         name = boss.name
         write(ASSETS / f"pal_models/{name}.json", boss.json())
         boss.texture.save(ASSETS / f"textures/entity/{name}.png")
         boss.glow_texture.save(ASSETS / f"textures/entity/{name}_glow.png")
-        write(ASSETS / f"boss_anims/{name}.json", finish(boss))
-        print(name, len(boss.boxes), "boxes,", len(ANIMS[name]), "animations")
+        if name in ANIMS:
+            write(ASSETS / f"boss_anims/{name}.json", finish(boss))
+        print(name, len(boss.boxes), "boxes,", len(ANIMS.get(name, ())), "animations")
 
 
 if __name__ == "__main__":
-    main()
+    main(*sys.argv[1:])

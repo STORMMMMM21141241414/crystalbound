@@ -16,6 +16,36 @@ BOSSES = {
     "noctyrr": (("stormlord", "Stormlord Set", "All four: you are 10 % faster, and every dodge strikes enemies close by with lightning"), ((46, 50, 64), (92, 116, 236), (255, 214, 60)),
                 ("nightbolt", "Nightbolt", "sword", "lightning", "Every third hit calls lightning on up to three enemies"),
                 ("bolt_prong", "Bolt Prong", "Lightning fills your focus, whether you strike with it or are struck"), "storm_scale", 50),
+    "vespergong": (("shriek", "Shriek Set", "All four: every dodge lets out a shriek that hurts enemies close by and throws them back"), ((150, 92, 58), (232, 176, 128), (255, 214, 130)),
+                   ("echobow", "Echobow", "bow", "neutral", "A heavy shot rings on and hits up to three enemies around with half its strength"),
+                   ("silent_chime", "Silent Chime", "After a dodge nobody hears you for three seconds: enemies lose you"), "sounding_membrane", 10),
+    "cindrak": (("ash_king", "Ash King Set", "All four: whoever bites or beats you catches fire"), ((66, 56, 62), (214, 92, 40), (255, 178, 60)),
+                ("crownbrand", "Crownbrand", "sword", "fire", "Every third hit bursts into slag and sets enemies around on fire"),
+                ("living_slag", "Living Slag", "Your posture recovers twice as fast"), "slag_crown_spike", 15),
+    "mycelia": (("matron", "Matron Set", "All four: poison cannot hurt you, and every defeated enemy heals you by two hearts"), ((98, 68, 146), (178, 226, 214), (110, 246, 214)),
+                ("sporecaller", "Sporecaller", "staff", "plant", "Heavy bolts burst into spores that poison all enemies around"),
+                ("spore_child", "Spore Child", "When you are hurt, a little mushroom appears and draws enemies away from you, every 20 seconds"), "matron_veil", 20),
+    "prismara": (("weaver", "Weaver Set", "All four: you do 15 % more damage to slowed enemies"), ((128, 84, 176), (226, 188, 246), (255, 160, 250)),
+                 ("shardweaver", "Shardweaver", "bow", "earth", "A heavy shot spins a net that hurts and slows all enemies around its target"),
+                 ("sixth_eye", "Sixth Eye", "A light shows the weak side of enemies. From there you do 25 % more damage"), "shardsilk", 25),
+    "ossuron": (("colossus", "Colossus Set", "All four: three more hearts, and nothing pushes you back"), ((212, 200, 168), (150, 122, 80), (214, 58, 50)),
+                ("bonepillar", "Bonepillar", "spear", "earth", "Every third hit breaks up the ground behind the enemy and throws everybody there into the air"),
+                ("still_heart", "Still Heart", "Once in five minutes you survive a deadly hit with half a heart"), "titan_vertebra", 30),
+    "karkathel": (("drowned_keep", "Drowned Keep Set", "All four: you breathe under water, and blocking costs a third less posture"), ((58, 126, 132), (222, 128, 84), (150, 240, 246)),
+                  ("keeptide", "Keeptide", "sword", "water", "Every third hit sends out a wave that hurts enemies and washes them away"),
+                  ("tiny_temple", "Tiny Temple", "Takes one hit for you, every 30 seconds"), "temple_shell", 35),
+    "hrimgard": (("tusk", "Tusk Set", "All four: every third hit and every heavy hit freezes the enemy to the spot"), ((188, 210, 230), (106, 132, 176), (150, 226, 255)),
+                 ("hrimtusk", "Hrimtusk", "spear", "water", "A heavy hit bursts into ice splinters around the enemy"),
+                 ("frozen_breath", "Frozen Breath", "Whoever bites or beats you is slowed by frost"), "glacier_ivory", 40),
+    "nihilex": (("hollow", "Hollow Set", "All four: for two seconds after a dodge you do 35 % more damage"), ((44, 32, 66), (122, 66, 206), (206, 150, 255)),
+                ("gazebreaker", "Gazebreaker", "staff", "neutral", "Heavy bolts become a look that goes through everybody behind the enemy"),
+                ("fifth_hand", "Fifth Hand", "Holds a third accessory for you"), "hollow_iris", 45),
+}
+# id: name, kind, boss, text
+SHIELDS = {
+    "slag_bulwark": ("Slag Bulwark", "kite", "cindrak", "Keeps the damage it blocks. Your next heavy hit gives it back as fire"),
+    "temple_gate": ("Temple Gate", "tower", "karkathel", "Once a minute a great wave breaks out instead of you losing your balance"),
+    "ivory_wall": ("Ivory Wall", "tower", "hrimgard", "Blocks even a red attack, every 30 seconds"),
 }
 
 SWORD = ["............ooo.", "...........oGbo.", "..........ohGbo.", ".........ohbGo..", "........ohbGo...", ".......ohbGo....", "......ohbGo.....", ".o...ohbGo......",
@@ -33,6 +63,61 @@ RELICS = {
                    "obo....oho......", ".oo...ohGo......", "......ohbo......", "......obdo......", ".......odo......", "........o.......", "................", "................"],
     "bolt_prong": ["..o.......o.....", ".oGo.....oGo....", ".obo.....obo....", ".obGo...oGbo....", "..obo...obo.....", "..obbo.obbo.....", "...obbobbo......", "....obGbo.......",
                    ".....obo........", ".....oGo........", "....oGbo........", ".....obo........", ".....obo........", ".....odo........", "......o.........", "................"],
+}
+
+
+def drawn(shape):
+    """A picture out of a function that says which colour is at a place seen from the middle. The outline is added."""
+    grid = [[shape(x - 7.5, y - 7.5) or "." for x in range(16)] for y in range(16)]
+
+    def solid(x, y):
+        return 0 <= x < 16 and 0 <= y < 16 and grid[y][x] != "."
+    return ["".join("o" if not solid(x, y) and any(solid(x + a, y + b) for a, b in ((0, 1), (1, 0), (0, -1), (-1, 0))) else grid[y][x] for x in range(16)) for y in range(16)]
+
+
+def lit(x, y):
+    return "h" if x + y < -4 else "d" if x + y > 4 else "b"
+
+
+def eye(x, y):
+    r = (x / 6.4) ** 2 + (y / 4.2) ** 2
+    if r < 1:
+        c = (x * x + y * y) ** .5
+        return "o" if c < 1.2 else "G" if c < 2.6 else "t" if c < 3.4 else "w" if r < .8 else "b"
+
+
+RELICS |= {
+    "silent_chime": drawn(lambda x, y: "t" if abs(x) < 1 and -7 < y < -4 else lit(x, y) if y > -4.6 and y < 3 and abs(x) < 2.6 + (y + 5) * .36 else "T" if 3 <= y < 4.6 and abs(x) < 6 else "G" if y > 4 and x * x + (y - 5) ** 2 < 3 else None),
+    "living_slag": drawn(lambda x, y: (("G" if abs(x - y * .5 + 1) < .8 or abs(x + y * .7 - 1) < .7 else lit(x, y)) if (x / 6.4) ** 2 + ((y - 1) / 5) ** 2 < 1 + .12 * ((x * 3 + y * 5) % 3 - 1) else None)),
+    "spore_child": drawn(lambda x, y: ("t" if (x + 2.5) ** 2 + (y + 3.5) ** 2 < 1.7 or (x - 2.5) ** 2 + (y + 2) ** 2 < 1.2 else lit(x, y + 3)) if (x / 6.2) ** 2 + ((y + .5) / 6) ** 2 < 1 and y < 0 else
+                         ("G" if abs(abs(x) - 1.5) < .6 and 1 < y < 3 else "w") if 0 <= y < 5 and abs(x) < 3 else "T" if 5 <= y < 6.4 and 1 < abs(x) < 2.8 else None),
+    "sixth_eye": drawn(lambda x, y: eye(x, y) or ("t" if abs(x) + abs(abs(y) - 5.4) < 1.4 or abs(abs(x) - 4) + abs(abs(y) - 4.6) < 1.2 else None)),
+    "still_heart": drawn(lambda x, y: ("t" if abs(x) < .7 and abs(y) < 5.5 or abs(abs(y + 1) - 1.5) < .6 and abs(x) < 4 else "G" if (x + 2.5) ** 2 + (y + 3) ** 2 < 2 else lit(x, y)) if
+                         ((x + 2.9) ** 2 + (y + 2) ** 2 < 12 or (x - 2.9) ** 2 + (y + 2) ** 2 < 12 or abs(x) + (y - 0) < 5.8 and y > -1) else None),
+    "tiny_temple": drawn(lambda x, y: ("G" if x * x + (y + 3.4) ** 2 < 1.4 else lit(x, y)) if x * x + (y + 1.6) ** 2 < 24 and y < -1.6 else "t" if -1.6 <= y < -.4 and abs(x) < 6 else
+                         ("w" if abs(abs(x) - 4.2) < 1 or abs(x) < .8 else "G" if y > 1.4 else "T") if -.4 <= y < 4.4 and abs(x) < 5.2 else "t" if 4.4 <= y < 6.5 and abs(x) < 6.4 else None),
+    "frozen_breath": drawn(lambda x, y: ("G" if (x + 1) ** 2 + (y - 1) ** 2 < 5 and int(x * 2 + y * 3) % 3 else "h" if x < -2.6 and y < 1 else "w" if (x * 3 + y * 5) % 7 < 1.2 else "b") if x * x + (y - 1.4) ** 2 < 28 else
+                           "t" if abs(x) < 2 and -6.4 < y < -3 else "T" if abs(x) < 1.2 and y < -6 else None),
+    "fifth_hand": drawn(lambda x, y: ("G" if x * x + (y - 2) ** 2 < 2 else lit(x, y)) if abs(x) < 3.6 and -.6 < y < 5 else "b" if y <= -.6 and any(abs(x - a) < .8 and y > b for a, b in ((-3, -4.6), (-1, -6.6), (1, -6.2), (3, -4.4))) else
+                        "d" if 3.6 <= x < 6.6 and abs(y - 5 + x) < 1.4 else "t" if abs(x) < 3 and 5 <= y < 6.6 else None),
+}
+
+
+def shield_shape(kind, sign):
+    """The front of a shield with a rim and a sign on it."""
+    def inside(x, y, less=0):
+        if kind == "buckler":
+            return x * x + y * y < (5.6 - less) ** 2
+        if kind == "kite":
+            return abs(x) < (5.8 - less if y < -1 else (5.8 - less) * (1 - ((y + 1) / 8.6) ** 1.8)) and y > -7.4 + less and y < 7.4 - less
+        return abs(x) < 5.4 - less and abs(y) < 7.4 - less and abs(x) + abs(y) < 11.6 - less
+    return drawn(lambda x, y: None if not inside(x, y) else ("t" if x + y < 2 else "T") if not inside(x, y, 1.3) else sign(x, y) or lit(x, y))
+
+
+SIGNS = {
+    "slag_bulwark": lambda x, y: "G" if y > -3.6 and y < 1.4 and abs(x) < 3.2 and y > -1.4 - 2.4 * (abs(x) % 2 < .9) else None,
+    "temple_gate": lambda x, y: "h" if y < -2.6 and y > -5.6 and abs(x) < y + 6.6 else "h" if -2.6 < y < 4.4 and abs(abs(x) - 2.4) < .7 else "G" if -1 < y < 4.4 and abs(x) < 1.6 else "h" if 4.4 <= y < 5.6 and abs(x) < 3.6 else None,
+    "ivory_wall": lambda x, y: "w" if abs((x * x + (y - 3) ** 2) ** .5 - 3.4) < .9 and y > -2 and abs(x) > 1 else "G" if abs(x) + abs(y + 3) < 2 else None,
 }
 CROWN = ["................", ".o....o......o..", "oGo..oGo....oGo.", "obo..obo...obbo.", "obbo.obbo.obbbo.", "obbbobbbbobbbo..", "ohbbbbbbbbbbo...", "ohGbbbGbbbdo....",
          "ohbbbbbbbdo.....", "obbbdddddo......", "oooooooo........"]
@@ -181,8 +266,29 @@ ICONS = {
 }
 
 
+def shield(write, assets, name, kind, colors):
+    """The picture with some depth, held in front of the arm, and turned to the front while blocking."""
+    sprite(f"item/{name}.png", shield_shape(kind, SIGNS[name]), palette(colors))
+    big = {"buckler": .95, "kite": 1.15, "tower": 1.35}[kind]
+
+    def hand(rotation, right, left):
+        return {hand: {"rotation": [rotation[0], turn, rotation[2]], "translation": place, "scale": [big] * 3} for hand, place, turn in (right, left)}
+    rest = hand([0, 0, 0], ("thirdperson_righthand", [2.5, 3, 1], 90), ("thirdperson_lefthand", [2.5, 3, 1], -90))
+    rest |= hand([0, 0, 0], ("firstperson_righthand", [2, 1, 0], 10), ("firstperson_lefthand", [2, 1, 0], 10))
+    block = hand([35, 0, 0], ("thirdperson_righthand", [2, 4, -2], 45), ("thirdperson_lefthand", [2, 4, -2], -45))
+    block |= hand([0, 0, 0], ("firstperson_righthand", [-4, 4, 0], 0), ("firstperson_lefthand", [-4, 4, 0], 0))
+    texture = {"layer0": "crystalbound:item/" + name}
+    write(assets / f"models/item/{name}.json", {"parent": "minecraft:item/generated", "textures": texture, "display": rest})
+    write(assets / f"models/item/{name}_blocking.json", {"parent": "minecraft:item/generated", "textures": texture, "display": block})
+    write(assets / f"items/{name}.json", {"model": {"type": "minecraft:condition", "property": "minecraft:using_item",
+                                                    "on_false": {"type": "minecraft:model", "model": "crystalbound:item/" + name},
+                                                    "on_true": {"type": "minecraft:model", "model": f"crystalbound:item/{name}_blocking"}}})
+
+
 def generate(write, assets, data, lang, item):
     sets, weapons, accessories = [], [], []
+    for kind in ("buckler", "kite", "tower"):
+        lang["shield.crystalbound." + kind] = {"buckler": "Buckler", "kite": "Kite Shield", "tower": "Tower Shield"}[kind]
     lang["item.crystalbound.crown_fragment"] = "Crown Fragment"
     lang["item.crystalbound.crown_fragment.info"] = "Needed for the chestplate and the weapon of every boss"
     sprite("item/crown_fragment.png", CROWN, palette(((232, 184, 74), (232, 184, 74), (226, 74, 92))))
@@ -230,4 +336,11 @@ def generate(write, assets, data, lang, item):
         sprite(f"item/{relic}.png", RELICS[relic], pal)
         item(assets, relic)
         lang["item.crystalbound." + relic], lang[f"item.crystalbound.{relic}.info"] = relic_name, relic_text
-    write(assets.parent.parent / "crystalbound_gear.json", {"sets": sets, "weapons": weapons, "accessories": accessories})
+    shields = []
+    for name, (title, kind, boss, text) in SHIELDS.items():
+        colors, material, level = BOSSES[boss][1], BOSSES[boss][4], BOSSES[boss][5]
+        shields.append({"id": name, "kind": kind, "level": level + 5, "material": material, "boss": True})
+        shield(write, assets, name, kind, colors)
+        lang["item.crystalbound." + name], lang[f"item.crystalbound.{name}.info"] = title, text
+        recipe(name, ["MMM", "MCM", " M "], material)
+    write(assets.parent.parent / "crystalbound_gear.json", {"sets": sets, "weapons": weapons, "accessories": accessories, "shields": shields})
