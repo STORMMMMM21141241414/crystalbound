@@ -85,7 +85,9 @@ public class ArenaTest implements FabricClientGameTest {
 		boolean fog = biome == RareBiome.MIST_MARSH;
 		int far = fog ? 66 : 112;
 		look(context, game, middle.get().offset(-far, fog ? 54 : 88, -far), middle.get().offset(fog ? 15 : 0, 8, fog ? 15 : 0), "aerial_" + biome.id());
-		look(context, game, middle.get().offset(fog ? 122 : 146, 20, 24), middle.get().offset(80, 17, 0), "gate_" + biome.id());
+		int gateX = fog ? 122 : 146;
+		int top = game.getServer().computeOnServer(s -> s.overworld().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, middle.get().getX() + gateX, middle.get().getZ() + 24)) - middle.get().getY();
+		look(context, game, middle.get().offset(gateX, Math.max(20, top + 6), 24), middle.get().offset(80, 17, 0), "gate_" + biome.id());
 		look(context, game, middle.get().offset(-30, 5, -9), middle.get().offset(20, 17, 4), "ring_" + biome.id());
 	}
 
@@ -118,17 +120,20 @@ public class ArenaTest implements FabricClientGameTest {
 		Direction out = new Direction[] {Direction.EAST, Direction.SOUTH, Direction.WEST, Direction.NORTH}[gate];
 		ArrayDeque<BlockPos> next = new ArrayDeque<>();
 		Set<BlockPos> seen = new HashSet<>();
+		StringBuilder begins = new StringBuilder();
 		for (int side = -10; side <= 10; side++) {
 			BlockPos column = floor.relative(out, REACH + 4).relative(out.getClockWise(), side);
-			for (int y = floor.getY() + 45; y > floor.getY() - 45; y--) {
+			for (int y = floor.getY() + 90; y > floor.getY() - 90; y--) {
 				var state = level.getBlockState(column.atY(y));
 				// Not on top of a tree.
-				if (state.is(Blocks.WATER) || state.isSolidRender() && !state.is(BlockTags.LOGS) && !state.is(BlockTags.LEAVES)) {
+				if (state.is(Blocks.WATER) || !state.getCollisionShape(level, column.atY(y)).isEmpty() && !state.is(BlockTags.LOGS) && !state.is(BlockTags.LEAVES)) {
 					next.add(column.atY(state.is(Blocks.WATER) ? y : y + 1));
+					begins.append(' ').append(state.getBlock().getDescriptionId().replace("block.minecraft.", "")).append(y - floor.getY());
 					break;
 				}
 			}
 		}
+		System.out.println("[arena] gate " + gate + " begins at" + begins);
 		int nearest = 999;
 		while (!next.isEmpty()) {
 			BlockPos at = next.poll();
@@ -136,7 +141,7 @@ public class ArenaTest implements FabricClientGameTest {
 			int along = from.getX() * out.getStepX() + from.getZ() * out.getStepZ();
 			int across = Math.abs(from.getX() * out.getStepZ()) + Math.abs(from.getZ() * out.getStepX());
 			boolean water = level.getBlockState(at).is(Blocks.WATER);
-			if (along > REACH + 6 || across > 14 || Math.abs(from.getY()) > 60 || !free(level, at) || !free(level, at.above()) || !water && free(level, at.below()) || !seen.add(at)) {
+			if (along > REACH + 6 || across > 14 || Math.abs(from.getY()) > 95 || !free(level, at) || !free(level, at.above()) || !water && free(level, at.below()) || !seen.add(at)) {
 				continue;
 			}
 			if (along > 50 || from.getY() == 1) {
