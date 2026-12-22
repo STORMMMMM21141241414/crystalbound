@@ -1,4 +1,5 @@
 {
+  "icon": "minecraft:furnace",
   "level": 5,
   "cost": 2,
   "recipes": [

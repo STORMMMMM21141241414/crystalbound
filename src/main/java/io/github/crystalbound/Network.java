@@ -26,8 +26,9 @@ public final class Network {
 		}
 	}
 
-	public record PackInfo(String id, int level, int cost) {
+	public record PackInfo(String id, String icon, int level, int cost) {
 		static final StreamCodec<RegistryFriendlyByteBuf, PackInfo> CODEC = StreamCodec.composite(ByteBufCodecs.STRING_UTF8, PackInfo::id,
+				ByteBufCodecs.STRING_UTF8, PackInfo::icon,
 				ByteBufCodecs.VAR_INT, PackInfo::level, ByteBufCodecs.VAR_INT, PackInfo::cost, PackInfo::new);
 	}
 
@@ -80,7 +81,7 @@ public final class Network {
 	}
 
 	static void sendPacks(ServerPlayer player) {
-		send(player, new PacksPayload(ModData.packs().stream().map(p -> new PackInfo(p.id(), p.level(), p.cost())).toList()));
+		send(player, new PacksPayload(ModData.packs().stream().map(p -> new PackInfo(p.id(), p.icon(), p.level(), p.cost())).toList()));
 	}
 
 	static void send(ServerPlayer player, CustomPacketPayload payload) {

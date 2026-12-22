@@ -17,7 +17,11 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
+import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
@@ -68,7 +72,7 @@ public class PlayTest implements FabricClientGameTest {
 			looks(context, server);
 			catching(context, server);
 			fighting(context, server);
-			menus(context);
+			menus(context, server);
 			server.runOnServer(s -> {
 				Teams.recall(player(s));
 				player(s).setHealth(player(s).getMaxHealth());
@@ -196,7 +200,7 @@ public class PlayTest implements FabricClientGameTest {
 			PalEntity pal = Teams.active(p);
 			check(pal != null && pal.isOwnedBy(p), "the call key brings the companion out");
 			pal.setHealth(pal.getMaxHealth());
-			pal.setCustomName(net.minecraft.network.chat.Component.literal("Sparky"));
+			pal.setCustomName(Component.literal("Sparky"));
 
 			PalEntity moss = spawn(p, ModEntities.MOSSBUCK, 0, 12);
 			PalEntity weasel = spawn(p, ModEntities.SPARKWEASEL, 4, 12);
@@ -242,19 +246,67 @@ public class PlayTest implements FabricClientGameTest {
 		});
 	}
 
-	private static void menus(ClientGameTestContext context) {
+	/** Moves the mouse onto a button and clicks it. */
+	private static void click(ClientGameTestContext context, String key) {
+		double[] spot = context.computeOnClient(client -> {
+			for (var child : client.screen.children()) {
+				if (child instanceof AbstractWidget widget && widget.getMessage().getString().equals(Component.translatable(key).getString())) {
+					double scale = client.getWindow().getGuiScale();
+					return new double[] {(widget.getX() + widget.getWidth() / 2.0) * scale, (widget.getY() + widget.getHeight() / 2.0) * scale};
+				}
+			}
+			throw new AssertionError("No button " + key + " in " + client.screen);
+		});
+		context.getInput().setCursorPos(spot[0], spot[1]);
+		context.waitTick();
+		context.getInput().pressMouse(0);
+		context.waitTicks(3);
+	}
+
+	private static void menus(ClientGameTestContext context, TestServerContext server) {
+		server.runOnServer(s -> {
+			Teams.join(player(s), new PalData(java.util.UUID.randomUUID(), "mossbuck", 7, 90, 30, 46.8F, java.util.Optional.empty()));
+			Teams.join(player(s), new PalData(java.util.UUID.randomUUID(), "sparkweasel", 5, 20, 2, 21.6F, java.util.Optional.empty()));
+		});
 		context.waitTicks(25);
 		context.takeScreenshot("hud");
-		context.getInput().pressKey(CrystalboundClient.MENU);
+		context.getInput().pressKey(options -> options.keyInventory);
+		context.waitForScreen(InventoryScreen.class);
+		context.waitTicks(5);
+		context.takeScreenshot("inventory");
+		click(context, "screen.crystalbound.title");
 		context.waitForScreen(SkillScreen.class);
+		context.getInput().setCursorPos(0, 0);
 		context.waitTicks(5);
 		context.takeScreenshot("menu_recipes");
-		context.clickScreenButton("screen.crystalbound.tab.stats");
+		click(context, "screen.crystalbound.tab.stats");
+		context.getInput().setCursorPos(0, 0);
 		context.waitTicks(5);
 		context.takeScreenshot("menu_stats");
-		context.clickScreenButton("screen.crystalbound.tab.team");
+		click(context, "screen.crystalbound.tab.team");
+		context.getInput().setCursorPos(0, 0);
 		context.waitTicks(5);
 		context.takeScreenshot("menu_team");
+		click(context, "screen.crystalbound.recall");
+		context.waitTicks(10);
+		server.runOnServer(s -> check(Teams.active(player(s)) == null, "the menu recalls the companion"));
+		context.getInput().pressKey(options -> options.keyInventory);
+		context.waitForScreen(InventoryScreen.class);
+		context.getInput().pressKey(options -> options.keyInventory);
+		context.waitTicks(5);
+		context.getInput().pressKey(CrystalboundClient.MENU);
+		context.waitForScreen(SkillScreen.class);
+		context.getInput().pressKey(CrystalboundClient.MENU);
+		context.waitTicks(5);
+		server.runCommand("gamemode creative @a");
+		context.waitTicks(5);
+		context.getInput().pressKey(options -> options.keyInventory);
+		context.waitForScreen(CreativeModeInventoryScreen.class);
+		context.waitTicks(5);
+		context.takeScreenshot("inventory_creative");
+		click(context, "screen.crystalbound.title");
+		context.waitForScreen(SkillScreen.class);
+		server.runCommand("gamemode survival @a");
 		context.setScreen(() -> null);
 	}
 }

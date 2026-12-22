@@ -13,12 +13,12 @@ import java.util.regex.Pattern;
  * limits an entry to one recipe type, as in {@code minecraft:*@smelting}. A fallback pack only claims recipes
  * that no other pack lists. Recipes in no pack at all stay free.
  */
-public record RecipePack(String id, int level, int cost, boolean fallback, List<Pattern> recipes) {
+public record RecipePack(String id, String icon, int level, int cost, boolean fallback, List<Pattern> recipes) {
 	public static RecipePack parse(String id, JsonObject json) {
 		List<Pattern> patterns = new ArrayList<>();
 		JsonArray array = json.getAsJsonArray("recipes");
 		array.forEach(e -> patterns.add(glob(e.getAsString())));
-		return new RecipePack(id, json.get("level").getAsInt(), json.get("cost").getAsInt(),
+		return new RecipePack(id, json.get("icon").getAsString(), json.get("level").getAsInt(), json.get("cost").getAsInt(),
 				json.has("fallback") && json.get("fallback").getAsBoolean(), List.copyOf(patterns));
 	}
 

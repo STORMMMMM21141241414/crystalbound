@@ -1,4 +1,5 @@
 {
+  "icon": "minecraft:bread",
   "level": 5,
   "cost": 2,
   "fallback": true,

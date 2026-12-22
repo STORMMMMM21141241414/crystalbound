@@ -32,6 +32,7 @@ public class CrystalboundClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		PalRenderers.register();
+		InventoryButton.register();
 		HudElementRegistry.addLast(Crystalbound.id("team"), new TeamHud());
 		HudElementRegistry.addLast(Crystalbound.id("danger"), new DangerHud());
 		ClientPlayNetworking.registerGlobalReceiver(Network.PacksPayload.TYPE, (payload, context) -> packs = payload.packs());
@@ -44,7 +45,7 @@ public class CrystalboundClient implements ClientModInitializer {
 				send(Action.NEXT, "");
 			}
 			while (MENU.consumeClick()) {
-				client.setScreen(new SkillScreen());
+				client.setScreen(new SkillScreen(false));
 			}
 		});
 	}

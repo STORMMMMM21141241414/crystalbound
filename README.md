@@ -7,7 +7,7 @@ Im Spiel ist alles auf Englisch, die Kreaturen heißen dort „Companions“.
 
 1. Im Prism Launcher **Instanz hinzufügen**, Version **26.1.2**, Mod-Loader **Fabric**.
 2. Instanz **bearbeiten › Mods › Mods herunterladen**: **Fabric API** installieren.
-3. Unter **Mods › Datei hinzufügen** die Datei `crystalbound-0.1.0.jar` auswählen.
+3. Unter **Mods › Datei hinzufügen** die Datei `crystalbound-0.2.0.jar` auswählen.
 4. Unter **Einstellungen › Java** muss **Java 25** eingestellt sein. Prism kann es selbst herunterladen.
 5. Instanz starten und eine **neue Welt** anlegen, zum schnellen Ausprobieren mit erlaubten Cheats.
 
@@ -18,6 +18,9 @@ Im Spiel ist alles auf Englisch, die Kreaturen heißen dort „Companions“.
 | R | Companion rufen oder zurückholen |
 | V | Nächsten Companion auswählen |
 | K | Menü: Rezepte, Statpunkte, Team |
+
+Das Menü öffnet sich auch über den Kristall-Knopf im Inventar, neben dem Rezeptbuch (im Kreativmodus links neben dem Fenster).
+Ein goldener Punkt am Knopf zeigt freie Punkte an. **E** oder **Esc** führt zurück ins Inventar.
 
 Die Tasten lassen sich in den Steuerungs-Einstellungen unter „Crystalbound“ ändern.
 
@@ -63,7 +66,7 @@ Alles liegt als JSON unter `src/main/resources/data/crystalbound/`: `pal_species
 Braucht Java 25.
 
 ```
-./gradlew build                # fertige Datei: build/libs/crystalbound-0.1.0.jar
+./gradlew build                # fertige Datei: build/libs/crystalbound-0.2.0.jar
 ./gradlew test                 # Formeln und Daten
 ./gradlew runClientGameTest    # spielt die Kernpunkte in einem echten Client durch
 python3 tools/make_textures.py # Texturen neu zeichnen

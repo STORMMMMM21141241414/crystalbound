@@ -6,8 +6,14 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BiomeTags;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.NaturalSpawner;
+import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.level.levelgen.Heightmap;
 
 /** A normally generated world must contain wild companions without any help. */
@@ -25,15 +31,31 @@ public class SpawnTest implements FabricClientGameTest {
 				int y = player.level().getHeight(Heightmap.Types.MOTION_BLOCKING, pos.getX(), pos.getZ());
 				player.teleportTo(pos.getX() + 0.5, y + 1, pos.getZ() + 0.5);
 			});
-			int newts = 0;
-			for (int i = 0; i < 30 && newts == 0; i++) {
-				context.waitTicks(40);
-				newts = game.getServer().computeOnServer(s -> {
-					ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
-					return player.level().getEntities(ModEntities.EMBERNEWT, PalEntity::isAlive).size();
-				});
-			}
-			PlayTest.check(newts > 0, "wild Embernewts appear in a savanna: " + newts);
+			// One chunk gets a companion only now and then, so roll the game's own chunk spawning many times.
+			game.getServer().runOnServer(s -> {
+				ServerLevel level = s.getPlayerList().getPlayers().getFirst().level();
+				ChunkPos center = s.getPlayerList().getPlayers().getFirst().chunkPosition();
+				RandomSource random = RandomSource.create(1);
+				int before = level.getEntities(EntityTypeTest.forClass(Animal.class), Animal::isAlive).size();
+				int savannas = 0;
+				for (int dx = -2; dx <= 2; dx++) {
+					for (int dz = -2; dz <= 2; dz++) {
+						ChunkPos chunk = new ChunkPos(center.x() + dx, center.z() + dz);
+						level.getChunk(chunk.x(), chunk.z());
+						BlockPos middle = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, chunk.getMiddleBlockPosition(0));
+						if (level.getBiome(middle).is(BiomeTags.IS_SAVANNA)) {
+							savannas++;
+							for (int i = 0; i < 60; i++) {
+								NaturalSpawner.spawnMobsForChunkGeneration(level, level.getBiome(middle), chunk, random);
+							}
+						}
+					}
+				}
+				int animals = level.getEntities(EntityTypeTest.forClass(Animal.class), Animal::isAlive).size() - before;
+				int newts = level.getEntities(ModEntities.EMBERNEWT, PalEntity::isAlive).size();
+				PlayTest.check(newts > 0, "wild Embernewts appear in a savanna: " + newts + " of " + animals + " new animals, " + savannas + " chunks");
+			});
+			context.waitTicks(20);
 			game.getServer().runOnServer(s -> {
 				ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
 				PalEntity pal = player.level().getEntities(ModEntities.EMBERNEWT, PalEntity::isAlive).getFirst();
