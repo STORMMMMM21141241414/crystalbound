@@ -33,6 +33,7 @@ public class CrystalboundClient implements ClientModInitializer {
 	public void onInitializeClient() {
 		PalRenderers.register();
 		InventoryButton.register();
+		LevelBar.register();
 		HudElementRegistry.addLast(Crystalbound.id("team"), new TeamHud());
 		HudElementRegistry.addLast(Crystalbound.id("danger"), new DangerHud());
 		ClientPlayNetworking.registerGlobalReceiver(Network.PacksPayload.TYPE, (payload, context) -> packs = payload.packs());

@@ -176,8 +176,26 @@ def book():
     save(img, "gui/book.png")
 
 
+
+def level_bar():
+    """The bar above the hotbar, 182 x 5, with a notch every ten pixels."""
+    for name, rows, notch in [("background", [(20, 12, 30), (44, 30, 62), (56, 40, 78), (44, 30, 62), (20, 12, 30)], (28, 18, 42)),
+                              ("progress", [(62, 28, 104), (206, 160, 255), (170, 108, 240), (132, 72, 204), (62, 28, 104)], (104, 54, 164))]:
+        img = Image.new("RGBA", (182, 5))
+        for x in range(182):
+            for y, color in enumerate(rows):
+                if x in (0, 181):
+                    color = rows[0] if 0 < y < 4 else None
+                elif x % 10 == 0 and 0 < y < 4:
+                    color = notch
+                if color:
+                    img.putpixel((x, y), color + (255,))
+        save(img, f"gui/sprites/hud/level_bar_{name}.png")
+
+
 embernewt()
 mossbuck()
 sparkweasel()
 items()
 book()
+level_bar()

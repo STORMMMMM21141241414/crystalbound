@@ -7,7 +7,7 @@ Im Spiel ist alles auf Englisch, die Kreaturen heißen dort „Companions“.
 
 1. Im Prism Launcher **Instanz hinzufügen**, Version **26.1.2**, Mod-Loader **Fabric**.
 2. Instanz **bearbeiten › Mods › Mods herunterladen**: **Fabric API** installieren.
-3. Unter **Mods › Datei hinzufügen** die Datei `crystalbound-0.4.0.jar` auswählen.
+3. Unter **Mods › Datei hinzufügen** die Datei `crystalbound-0.4.1.jar` auswählen.
 4. Unter **Einstellungen › Java** muss **Java 25** eingestellt sein. Prism kann es selbst herunterladen.
 5. Instanz starten und eine **neue Welt** anlegen, zum schnellen Ausprobieren mit erlaubten Cheats.
 
@@ -42,7 +42,7 @@ Weitere Befehle: `/crystalbound reset` (Fortschritt löschen), `/crystalbound re
 - **Fangen:** Kristall werfen (Rechtsklick). Die Chance steigt, je weniger Leben das Ziel hat. Der Eisenkristall gibt +15 Prozentpunkte, Köder +10 für 30 Sekunden. Die Netzfalle hält kleine Companions 5 Sekunden fest.
 - **Team:** Drei Plätze, links im Bild. Ist das Team voll, bleibt der Fang im Kristall. Besiegte Companions erholen sich im Team.
 - **Kampf:** Der Companion folgt dir, greift dein Ziel an und nutzt zwei Fähigkeiten. Ein starkes Element macht 1,5-fachen Schaden. Rechtsklick mit leerer Hand lässt ihn sitzen.
-- **Spieler-Level:** Erfahrung fürs Sammeln, Kämpfen und Fangen, 2 Rezeptpunkte und 2 Statpunkte pro Level.
+- **Spieler-Level:** Erfahrung fürs Sammeln, Kämpfen und Fangen, 2 Rezeptpunkte und 2 Statpunkte pro Level. Die lila Leiste über den Inventarplätzen ersetzt die normale Erfahrungsleiste. Minecrafts eigene Level gibt es weiter, sie erscheinen beim Verzaubern und am Amboss.
 - **Rezeptbaum:** Alle Minecraft-Rezepte sind anfangs gesperrt, auch in Ofen, Steinsäge, Schmiedetisch und Crafter. Öfen und Crafter merken sich, was ihre Benutzer freigeschaltet haben. Nach dem Kauf eines Pakets also einmal öffnen.
 - **Gefahrenlevel:** Gegner sind je nach Biom stärker, nachts und in Höhlen zusätzlich.
 
@@ -108,7 +108,7 @@ Nach einer Änderung das Skript laufen lassen und neu bauen. Direkt geänderte D
 Braucht Java 25.
 
 ```
-./gradlew build                # fertige Datei: build/libs/crystalbound-0.4.0.jar
+./gradlew build                # fertige Datei: build/libs/crystalbound-0.4.1.jar
 ./gradlew test                 # Formeln und Daten
 ./gradlew runClientGameTest    # spielt die Kernpunkte in einem echten Client durch
 python3 tools/make_textures.py # Texturen neu zeichnen

@@ -281,6 +281,14 @@ public class PlayTest implements FabricClientGameTest {
 		});
 		context.waitTicks(25);
 		context.takeScreenshot("hud");
+		server.runCommand("experience set @a 7 levels");
+		server.runOnServer(s -> player(s).openMenu(new net.minecraft.world.SimpleMenuProvider((id, inventory, p) ->
+				new net.minecraft.world.inventory.EnchantmentMenu(id, inventory), Component.literal("Enchant"))));
+		context.waitForScreen(net.minecraft.client.gui.screens.inventory.EnchantmentScreen.class);
+		context.waitTicks(3);
+		context.takeScreenshot("enchanting");
+		context.setScreen(() -> null);
+		context.waitTicks(3);
 		context.getInput().pressKey(options -> options.keyInventory);
 		context.waitForScreen(InventoryScreen.class);
 		context.waitTicks(5);

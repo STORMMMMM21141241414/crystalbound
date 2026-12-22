@@ -2,16 +2,13 @@ package io.github.crystalbound.client;
 
 import io.github.crystalbound.PalData;
 import io.github.crystalbound.PalTeam;
-import io.github.crystalbound.core.Leveling;
-import io.github.crystalbound.core.PlayerProgress;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.network.chat.Component;
 
-/** Player level and the team on the left edge. */
+/** The team on the left edge. */
 final class TeamHud implements HudElement {
 	private static final int WIDTH = 92;
 	private static final int ROW = 20;
@@ -25,13 +22,7 @@ final class TeamHud implements HudElement {
 		Font font = client.font;
 		PalTeam team = CrystalboundClient.team();
 		int x = 4;
-		int y = Math.max(4, (graphics.guiHeight() - 16 - team.members().size() * ROW) / 2);
-
-		PlayerProgress progress = CrystalboundClient.progress();
-		graphics.text(font, Component.translatable("hud.crystalbound.level", progress.level()), x, y, 0xFFFFFFFF);
-		float share = progress.level() >= Leveling.MAX_LEVEL ? 1 : (float) progress.experience() / Leveling.needed(progress.level());
-		bar(graphics, x, y + 10, WIDTH, share, 0xFFB47BFF);
-		y += 16;
+		int y = Math.max(4, (graphics.guiHeight() - team.members().size() * ROW) / 2);
 
 		for (int i = 0; i < team.members().size(); i++) {
 			PalData pal = team.members().get(i);
