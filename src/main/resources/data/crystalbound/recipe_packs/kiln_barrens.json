@@ -1,0 +1,15 @@
+{
+  "icon": "crystalbound:kiln_clay",
+  "level": 14,
+  "cost": 2,
+  "recipes": [
+    "crystalbound:kilnfire_sword",
+    "crystalbound:bellows_staff",
+    "crystalbound:terracotta_helmet",
+    "crystalbound:terracotta_chestplate",
+    "crystalbound:terracotta_leggings",
+    "crystalbound:terracotta_boots",
+    "crystalbound:potters_ring",
+    "crystalbound:glazed_shield"
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "type": "crystalbound:pile",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crystalbound:cloud_crook",
+      "count": 7
+    },
+    {
+      "item": "crystalbound:sky_thread",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:hide",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:water_essence",
+      "count": 6
+    },
+    {
+      "item": "minecraft:iron_chestplate",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "crystalbound:skybound_chestplate",
+    "count": 1
+  }
+}

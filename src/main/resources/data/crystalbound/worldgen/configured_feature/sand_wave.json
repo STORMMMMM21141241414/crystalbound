@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "wave",
+    "main": {
+      "Name": "minecraft:smooth_sandstone"
+    },
+    "second": {
+      "Name": "minecraft:sandstone"
+    },
+    "light": {
+      "Name": "minecraft:chiseled_sandstone"
+    },
+    "min": 8,
+    "max": 13
+  }
+}

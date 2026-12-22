@@ -18,11 +18,12 @@ import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfigur
 /** The big things that make a rare or new biome recognizable from afar. */
 public final class LandmarkFeature extends Feature<LandmarkFeature.Config> {
 	/** A feature may only touch the neighbouring chunks. */
-	private static final int REACH = 15;
+	static final int REACH = 15;
 	private static final int ARENA_RADIUS = 118;
 
 	public enum Shape implements StringRepresentable {
 		SPIRE, ARCH, TREE, MUSHROOM, RIBS, FISSURE, COLUMNS, REEDS, DANDELION, PARASOL, LANTERN_TREE, CANDLES, RIBBON, TORII, AMBER, STANDARD, ISLE, CONCH, PIPES, HOLLOW, MOON, CRESCENT, FOLDS, CRANE, HAND, KETTLE, ANTLER,
+		KILN, URN, WAVE, SHIP, KITE, PINWHEEL, VEIN, ROOT_PILLAR, BULB,
 		SLEEPER, CLOUD, DOOR_TREE, GRAVE, IDOL, TOTEM, BUBBLE, FOAM,
 		LAKE, MIRROR, CURTAIN, BLOCK, MESA, DYE, SKULLS,
 		CARROT, GOURD, BLADES, TOOL, STEPS, PAVILION, BED, JELLY, BLOOM,
@@ -92,6 +93,9 @@ public final class LandmarkFeature extends Feature<LandmarkFeature.Config> {
 			case HAND -> brush.hand(size);
 			case KETTLE -> brush.kettle(size);
 			case ANTLER -> brush.antler(size);
+			case KILN, URN, WAVE, SHIP, KITE, PINWHEEL, VEIN, ROOT_PILLAR, BULB -> {
+				return LandmarksA.place(brush, size);
+			}
 			case SLEEPER, CLOUD, DOOR_TREE, GRAVE, IDOL, TOTEM, BUBBLE, FOAM -> new LandmarksB(level, origin, config, random).place(size);
 			case LAKE, MIRROR, CURTAIN, BLOCK, MESA, DYE, SKULLS -> new LandmarksC(level, origin, config, random).place(size);
 			case CARROT, GOURD, BLADES, TOOL, STEPS, PAVILION, BED, JELLY, BLOOM -> new LandmarksD(level, origin, config, random).place(size);
@@ -101,8 +105,8 @@ public final class LandmarkFeature extends Feature<LandmarkFeature.Config> {
 		return true;
 	}
 
-	private record Brush(WorldGenLevel level, BlockPos origin, Config config, RandomSource random) {
-		private void put(double x, double y, double z, BlockState state, boolean replaceSolid) {
+	record Brush(WorldGenLevel level, BlockPos origin, Config config, RandomSource random) {
+		void put(double x, double y, double z, BlockState state, boolean replaceSolid) {
 			int dx = (int) Math.floor(x + 0.5);
 			int dy = (int) Math.floor(y + 0.5);
 			int dz = (int) Math.floor(z + 0.5);
@@ -115,7 +119,7 @@ public final class LandmarkFeature extends Feature<LandmarkFeature.Config> {
 			}
 		}
 
-		private void ball(double x, double y, double z, double radius, BlockState state) {
+		void ball(double x, double y, double z, double radius, BlockState state) {
 			for (double i = -Math.ceil(radius); i <= radius; i++) {
 				for (double j = -Math.ceil(radius); j <= radius; j++) {
 					for (double k = -Math.ceil(radius); k <= radius; k++) {
@@ -133,7 +137,7 @@ public final class LandmarkFeature extends Feature<LandmarkFeature.Config> {
 		}
 
 		/** Height of the ground below a spot next to the origin. */
-		private int ground(double x, double z) {
+		int ground(double x, double z) {
 			int dx = Math.clamp(Math.round(x), -REACH, REACH);
 			int dz = Math.clamp(Math.round(z), -REACH, REACH);
 			return level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, origin.getX() + dx, origin.getZ() + dz) - origin.getY();

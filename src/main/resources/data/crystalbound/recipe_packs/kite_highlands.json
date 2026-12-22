@@ -1,0 +1,14 @@
+{
+  "icon": "crystalbound:sky_thread",
+  "level": 16,
+  "cost": 2,
+  "recipes": [
+    "crystalbound:tether_spear",
+    "crystalbound:galebow",
+    "crystalbound:skybound_helmet",
+    "crystalbound:skybound_chestplate",
+    "crystalbound:skybound_leggings",
+    "crystalbound:skybound_boots",
+    "crystalbound:wind_knot"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "crystalbound:rootlight"
+      }
+    ],
+    "humanoid_baby": [
+      {
+        "texture": "crystalbound:rootlight"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "crystalbound:rootlight"
+      }
+    ]
+  }
+}

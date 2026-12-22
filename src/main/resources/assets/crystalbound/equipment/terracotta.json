@@ -1,0 +1,19 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "crystalbound:terracotta"
+      }
+    ],
+    "humanoid_baby": [
+      {
+        "texture": "crystalbound:terracotta"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "crystalbound:terracotta"
+      }
+    ]
+  }
+}

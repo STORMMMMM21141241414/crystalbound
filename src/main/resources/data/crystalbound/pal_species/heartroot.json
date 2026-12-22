@@ -1,0 +1,14 @@
+{
+  "element": "plant",
+  "health": 126,
+  "attack": 16,
+  "speed": 0.27,
+  "role": "alpha",
+  "secondary": "sap",
+  "abilities": [
+    "root_snare",
+    "ground_slam"
+  ],
+  "realm": "rootlight_caverns",
+  "part": "pulsing_root"
+}

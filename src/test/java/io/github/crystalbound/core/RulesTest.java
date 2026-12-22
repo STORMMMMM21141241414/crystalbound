@@ -121,7 +121,7 @@ class RulesTest {
 		Path assets = Path.of("src/main/resources/assets/crystalbound");
 		var lang = JsonParser.parseString(Files.readString(assets.resolve("lang/en_us.json"))).getAsJsonObject();
 		var registry = JsonParser.parseString(Files.readString(Path.of("src/main/resources/crystalbound_pals.json"))).getAsJsonArray();
-		assertEquals(203, registry.size());
+		assertEquals(223, registry.size());
 		lang.asMap().values().forEach(text -> assertFalse(text.getAsString().contains("_"), text.getAsString()));
 		for (var entry : registry) {
 			String id = entry.getAsJsonObject().get("id").getAsString();

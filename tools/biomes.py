@@ -90,6 +90,9 @@ VILLAGES = {"desert": "badlands", "snowy": "ice_spikes", "taiga": "old_growth_pi
 SPACING, SEPARATION, SALT = 64, 48, 771204331
 
 
+CAVES = {r.id for r in realms.REALMS if r.climate == "cave"}
+
+
 def write(path, value):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(value, indent=2, ensure_ascii=False) + "\n")
@@ -158,12 +161,19 @@ def main():
     write(DATA / "worldgen/structure_set/arenas.json", {
         "placement": {"type": "minecraft:random_spread", "spacing": SPACING, "separation": SEPARATION, "salt": SALT},
         "structures": [{"structure": f"crystalbound:{name}_arena", "weight": 1} for name in BIOMES]})
-    for name, (_, shape, first, second, light, low, high, chance) in ALL_LANDMARKS.items():
+    for name, (home, shape, first, second, light, low, high, chance) in ALL_LANDMARKS.items():
         write(DATA / f"worldgen/configured_feature/{name}.json", {"type": "crystalbound:landmark", "config": {
             "shape": shape, "main": block(first), "second": block(second), "light": block(light), "min": low, "max": high}})
         often = {"type": "minecraft:rarity_filter", "chance": chance} if chance > 0 else {"type": "minecraft:count", "count": -chance}
+        where = [{"type": "minecraft:heightmap", "heightmap": "OCEAN_FLOOR_WG"}]
+        if home in CAVES:
+            # Any height, then down to the floor of the cave
+            where = [{"type": "minecraft:height_range", "height": {"type": "minecraft:uniform", "min_inclusive": {"above_bottom": 8}, "max_inclusive": {"absolute": 80}}},
+                     {"type": "minecraft:environment_scan", "direction_of_search": "down", "max_steps": 12, "target_condition": {"type": "minecraft:solid"},
+                      "allowed_search_condition": {"type": "minecraft:matching_block_tag", "tag": "minecraft:air"}},
+                     {"type": "minecraft:random_offset", "xz_spread": 0, "y_spread": 1}]
         write(DATA / f"worldgen/placed_feature/{name}.json", {"feature": "crystalbound:" + name, "placement": [
-            often, {"type": "minecraft:in_square"}, {"type": "minecraft:heightmap", "heightmap": "OCEAN_FLOOR_WG"}, {"type": "minecraft:biome"}]})
+            often, {"type": "minecraft:in_square"}, *where, {"type": "minecraft:biome"}]})
     for tag, names in TAGS.items():
         write(RES / f"data/minecraft/tags/worldgen/biome/{tag}.json", {"values": ["crystalbound:" + n for n in names + [r.id for r in realms.REALMS if tag == "is_overworld" or tag in r.tags.split()]]})
     for kind, names in VILLAGES.items():

@@ -4,6 +4,7 @@ import io.github.crystalbound.Crystalbound;
 import io.github.crystalbound.ModAttachments;
 import io.github.crystalbound.combat.Combat;
 import io.github.crystalbound.combat.Fighter;
+import io.github.crystalbound.gear.RealmEffectsA;
 import io.github.crystalbound.core.Skill;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -55,7 +56,7 @@ public final class Passives {
 		Movement.tick(player, fighter);
 		if (fighter.healing > 0) {
 			fighter.healing--;
-			player.heal(player.getMaxHealth() * 0.4F / SECOND_WIND_TICKS);
+			player.heal(player.getMaxHealth() * 0.4F / SECOND_WIND_TICKS * RealmEffectsA.wind(player));
 		} else if (player.isAlive() && player.getHealth() < player.getMaxHealth() * 0.3 && player.tickCount - fighter.secondWind > SECOND_WIND_PAUSE && Skills.has(player, Skill.SECOND_WIND)) {
 			fighter.secondWind = player.tickCount;
 			fighter.healing = SECOND_WIND_TICKS;

@@ -66,6 +66,7 @@ public final class GearEffects {
 			modify(player, "bloom_foil", Gear.is(player.getMainHandItem(), "bloom_foil") ? "bloom_foil" : "", Attributes.ATTACK_SPEED, 0.2, Operation.ADD_MULTIPLIED_BASE);
 			reach(player);
 			modify(player, "origami", set, Attributes.FALL_DAMAGE_MULTIPLIER, -0.3, Operation.ADD_MULTIPLIED_BASE);
+			modify(player, "skybound", set, Attributes.FALL_DAMAGE_MULTIPLIER, -0.5, Operation.ADD_MULTIPLIED_BASE);
 			modify(player, "bogmaw", set, Attributes.WATER_MOVEMENT_EFFICIENCY, 0.6, Operation.ADD_VALUE);
 			modify(player, "bogmaw", set, Attributes.KNOCKBACK_RESISTANCE, 0.4, Operation.ADD_VALUE);
 			modify(player, "stormlord", set, Attributes.MOVEMENT_SPEED, 0.1, Operation.ADD_MULTIPLIED_BASE);
@@ -81,6 +82,7 @@ public final class GearEffects {
 				player.removeEffect(MobEffects.POISON);
 			}
 		}
+		RealmEffectsA.tick(player);
 		RealmEffectsB.always(player);
 		RealmEffectsC.tick(player);
 		RealmEffectsE.tick(player);
@@ -160,6 +162,9 @@ public final class GearEffects {
 
 	/** Before a player is hurt. Returns whether the hit does nothing. */
 	public static boolean ignores(ServerPlayer player, DamageSource source, float damage) {
+		if (RealmEffectsA.ignores(player, source)) {
+			return true;
+		}
 		if (source.is(DamageTypeTags.IS_FIRE)) {
 			if (Accessories.wears(player, "halo_shard")) {
 				if (player.invulnerableTime <= 10) {
@@ -440,6 +445,7 @@ public final class GearEffects {
 		}
 		special(player, victim, weapon, third, heavy, melee);
 		RealmEffects.afterHit(player, victim, weapon, third, heavy, melee);
+		RealmEffectsA.afterHit(player, victim, weapon, third, heavy, melee);
 		RealmEffectsB.afterHit(player, victim, weapon, heavy, melee);
 		RealmEffectsC.afterHit(player, victim, weapon, element, third, heavy, melee);
 		RealmEffectsD.afterHit(player, victim, weapon, element, third, heavy, melee);
@@ -551,6 +557,7 @@ public final class GearEffects {
 			Combat.hide(player, 60);
 		}
 		RealmEffects.dodged(player);
+		RealmEffectsA.dodged(player);
 		if (Gear.fullSet(player).equals("shriek")) {
 			burst(player, player.position().add(0, 1, 0), ParticleTypes.END_ROD, 30, 1);
 			player.level().playSound(null, player, ModSounds.VESPERGONG_CALL, SoundSource.PLAYERS, 0.6F, 1.6F);

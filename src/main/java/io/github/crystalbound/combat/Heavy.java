@@ -5,6 +5,7 @@ import io.github.crystalbound.ModComponents;
 import io.github.crystalbound.ModComponents.Weapon;
 import io.github.crystalbound.core.CombatMath;
 import io.github.crystalbound.core.WeaponKind;
+import io.github.crystalbound.gear.RealmEffectsA;
 import io.github.crystalbound.gear.RealmEffectsD;
 import io.github.crystalbound.gear.RealmEffectsE;
 import io.github.crystalbound.gear.RealmEffectsF;
@@ -148,6 +149,9 @@ public final class Heavy {
 	}
 
 	private static void lunge(ServerPlayer player) {
+		if (RealmEffectsA.lunge(player)) {
+			return;
+		}
 		Vec3 way = Vec3.directionFromRotation(0, player.getYRot());
 		double reach = RealmEffectsD.lunge(player, LUNGE);
 		hit(player, victims(player, reach, e -> {
@@ -191,6 +195,7 @@ public final class Heavy {
 		AbstractArrow arrow = item.createArrow(level, ammunition, player, bow);
 		arrow.shootFromRotation(player, player.getXRot(), player.getYRot() + (float) turn, 0, 3.4F, 0.2F);
 		arrow.setBaseDamage(2 * 3 / 3.4 * factor);
+		RealmEffectsA.shot(player, bow, arrow);
 		if (heavy) {
 			((AbstractArrowAccessor) arrow).crystalbound$setPierceLevel((byte) 4);
 			arrow.setAttached(ModAttachments.HEAVY_ARROW, true);

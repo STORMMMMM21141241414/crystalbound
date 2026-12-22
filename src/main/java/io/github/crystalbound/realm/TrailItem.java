@@ -2,6 +2,7 @@ package io.github.crystalbound.realm;
 
 import com.mojang.datafixers.util.Pair;
 import io.github.crystalbound.Crystalbound;
+import io.github.crystalbound.entity.CompanionSpawner;
 import io.github.crystalbound.entity.PalEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -27,6 +28,8 @@ import net.minecraft.world.phys.Vec3;
 public final class TrailItem extends Item {
 	private static final int SEARCH = 4000;
 	private static final int TRIES = 24;
+	/** Most places around somebody in a cave are rock. */
+	private static final int CAVE_TRIES = 400;
 	private static final String[] WAYS = {"south", "south_west", "west", "north_west", "north", "north_east", "east", "south_east"};
 
 	TrailItem(Properties properties) {
@@ -71,16 +74,16 @@ public final class TrailItem extends Item {
 
 	private static PalEntity appear(ServerLevel level, ServerPlayer player, Realms.Realm realm) {
 		EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.getValue(Crystalbound.id(realm.alpha()));
-		for (int i = 0; i < TRIES; i++) {
+		for (int i = 0; i < (realm.ground().cave() ? CAVE_TRIES : TRIES); i++) {
 			double angle = player.getRandom().nextDouble() * Math.PI * 2;
-			double far = 28 + player.getRandom().nextDouble() * 16;
+			double far = realm.ground().cave() ? 14 + player.getRandom().nextDouble() * 26 : 28 + player.getRandom().nextDouble() * 16;
 			int x = (int) Math.floor(player.getX() + Math.cos(angle) * far);
 			int z = (int) Math.floor(player.getZ() + Math.sin(angle) * far);
 			if (!level.isLoaded(new BlockPos(x, player.getBlockY(), z))) {
 				continue;
 			}
-			BlockPos pos = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
-			if ((realm.ground().sea() || level.getFluidState(pos.below()).isEmpty()) && level.noCollision(type.getSpawnAABB(x + 0.5, pos.getY(), z + 0.5))) {
+			BlockPos pos = realm.ground().cave() ? CompanionSpawner.height(level, player, x, z) : new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
+			if (pos != null && (realm.ground().sea() || level.getFluidState(pos.below()).isEmpty()) && level.noCollision(type.getSpawnAABB(x + 0.5, pos.getY(), z + 0.5))) {
 				return (PalEntity) type.spawn(level, pos, EntitySpawnReason.EVENT);
 			}
 		}

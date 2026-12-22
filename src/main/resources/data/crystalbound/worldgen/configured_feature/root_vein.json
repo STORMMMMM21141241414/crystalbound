@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "vein",
+    "main": {
+      "Name": "minecraft:mangrove_roots"
+    },
+    "second": {
+      "Name": "minecraft:muddy_mangrove_roots"
+    },
+    "light": {
+      "Name": "minecraft:ochre_froglight"
+    },
+    "min": 9,
+    "max": 15
+  }
+}

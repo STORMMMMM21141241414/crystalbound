@@ -23,6 +23,8 @@
     "ground": {
       "pools": false,
       "sea": false,
+      "cave": false,
+      "ceiling": "",
       "top": "minecraft:grass_block",
       "under": "minecraft:dirt",
       "patch": "minecraft:pale_moss_block"
@@ -53,6 +55,8 @@
     "ground": {
       "pools": false,
       "sea": false,
+      "cave": false,
+      "ceiling": "",
       "top": "minecraft:grass_block",
       "under": "minecraft:dirt",
       "patch": "minecraft:podzol"
@@ -82,6 +86,8 @@
     "ground": {
       "pools": true,
       "sea": false,
+      "cave": false,
+      "ceiling": "",
       "top": "minecraft:mud",
       "under": "minecraft:mud",
       "patch": "minecraft:grass_block"
@@ -112,6 +118,8 @@
     "ground": {
       "pools": true,
       "sea": false,
+      "cave": false,
+      "ceiling": "",
       "top": "minecraft:grass_block",
       "under": "minecraft:dirt",
       "patch": "minecraft:moss_block"
@@ -141,6 +149,8 @@
     "ground": {
       "pools": false,
       "sea": false,
+      "cave": false,
+      "ceiling": "",
       "top": "minecraft:grass_block",
       "under": "minecraft:dirt",
       "patch": "minecraft:moss_block"
@@ -170,6 +180,8 @@
     "ground": {
       "pools": false,
       "sea": false,
+      "cave": false,
+      "ceiling": "",
       "top": "minecraft:grass_block",
       "under": "minecraft:dirt",
       "patch": "minecraft:coarse_dirt"
@@ -199,6 +211,8 @@
     "ground": {
       "pools": false,
       "sea": true,
+      "cave": false,
+      "ceiling": "",
       "top": "minecraft:sand",
       "under": "minecraft:sand",
       "patch": "minecraft:gravel"
@@ -229,6 +243,8 @@
     "ground": {
       "pools": false,
       "sea": false,
+      "cave": false,
+      "ceiling": "",
       "top": "minecraft:grass_block",
       "under": "minecraft:tuff",
       "patch": "minecraft:dripstone_block"
@@ -258,6 +274,8 @@
     "ground": {
       "pools": false,
       "sea": false,
+      "cave": false,
+      "ceiling": "",
       "top": "minecraft:snow_block",
       "under": "minecraft:snow_block",
       "patch": "minecraft:packed_ice"
@@ -287,6 +305,8 @@
     "ground": {
       "pools": false,
       "sea": true,
+      "cave": false,
+      "ceiling": "",
       "top": "minecraft:calcite",
       "under": "minecraft:diorite",
       "patch": "minecraft:gravel"
@@ -316,6 +336,8 @@
     "ground": {
       "pools": true,
       "sea": false,
+      "cave": false,
+      "ceiling": "",
       "top": "minecraft:mud",
       "under": "minecraft:mud",
       "patch": "minecraft:rooted_dirt"
@@ -345,9 +367,136 @@
     "ground": {
       "pools": false,
       "sea": false,
+      "cave": false,
+      "ceiling": "",
       "top": "minecraft:snow_block",
       "under": "minecraft:dirt",
       "patch": "minecraft:podzol"
+    }
+  },
+  {
+    "id": "kiln_barrens",
+    "material": "kiln_clay",
+    "parts": [
+      "painted_shard",
+      "bellows_lung",
+      "glazed_plate",
+      "oven_wing",
+      "kiln_core"
+    ],
+    "gear": [
+      "kilnfire_sword",
+      "bellows_staff",
+      "terracotta_helmet",
+      "terracotta_chestplate",
+      "terracotta_leggings",
+      "terracotta_boots",
+      "potters_ring",
+      "glazed_shield"
+    ],
+    "boss": "cindrak",
+    "alpha": "motherkiln",
+    "ground": {
+      "pools": false,
+      "sea": false,
+      "cave": false,
+      "ceiling": "",
+      "top": "minecraft:terracotta",
+      "under": "minecraft:terracotta",
+      "patch": "minecraft:packed_mud"
+    }
+  },
+  {
+    "id": "mirage_sea",
+    "material": "mirage_glass",
+    "parts": [
+      "sand_baleen",
+      "shimmer_veil",
+      "glass_stinger",
+      "djinn_sail",
+      "riddle_face"
+    ],
+    "gear": [
+      "dunebreaker",
+      "mirage_bow",
+      "mirage_helmet",
+      "mirage_chestplate",
+      "mirage_leggings",
+      "mirage_boots",
+      "oasis_eye"
+    ],
+    "boss": "",
+    "alpha": "sphinxling",
+    "ground": {
+      "pools": false,
+      "sea": false,
+      "cave": false,
+      "ceiling": "",
+      "top": "minecraft:sand",
+      "under": "minecraft:sandstone",
+      "patch": "minecraft:smooth_sandstone"
+    }
+  },
+  {
+    "id": "kite_highlands",
+    "material": "sky_thread",
+    "parts": [
+      "cut_tether",
+      "pinwheel_plume",
+      "kite_rock_chip",
+      "cloud_crook",
+      "storm_vane"
+    ],
+    "gear": [
+      "tether_spear",
+      "galebow",
+      "skybound_helmet",
+      "skybound_chestplate",
+      "skybound_leggings",
+      "skybound_boots",
+      "wind_knot"
+    ],
+    "boss": "",
+    "alpha": "vanelord",
+    "ground": {
+      "pools": false,
+      "sea": false,
+      "cave": false,
+      "ceiling": "",
+      "top": "minecraft:grass_block",
+      "under": "minecraft:dirt",
+      "patch": "minecraft:stone"
+    }
+  },
+  {
+    "id": "rootlight_caverns",
+    "material": "root_light",
+    "parts": [
+      "vein_segment",
+      "crystal_cap",
+      "stone_curl",
+      "bright_weave",
+      "pulsing_root"
+    ],
+    "gear": [
+      "rootpiercer",
+      "gleamrod",
+      "rootlight_helmet",
+      "rootlight_chestplate",
+      "rootlight_leggings",
+      "rootlight_boots",
+      "glowvein_pin"
+    ],
+    "boss": "",
+    "alpha": "heartroot",
+    "ground": {
+      "pools": false,
+      "sea": false,
+      "cave": true,
+      "ceiling": "minecraft:rooted_dirt",
+      "top": "minecraft:rooted_dirt",
+      "under": "minecraft:packed_mud",
+      "patch": "minecraft:moss_block"
     }
   },
   {
@@ -374,6 +523,8 @@
     "ground": {
       "pools": false,
       "sea": false,
+      "cave": false,
+      "ceiling": "",
       "top": "minecraft:grass_block",
       "under": "minecraft:dirt",
       "patch": "minecraft:pale_moss_block"
@@ -403,6 +554,8 @@
     "ground": {
       "pools": false,
       "sea": false,
+      "cave": false,
+      "ceiling": "",
       "top": "minecraft:podzol",
       "under": "minecraft:dirt",
       "patch": "minecraft:coarse_dirt"
@@ -432,6 +585,8 @@
     "ground": {
       "pools": false,
       "sea": false,
+      "cave": false,
+      "ceiling": "",
       "top": "minecraft:grass_block",
       "under": "minecraft:dirt",
       "patch": "minecraft:moss_block"
@@ -462,6 +617,8 @@
     "ground": {
       "pools": true,
       "sea": false,
+      "cave": false,
+      "ceiling": "",
       "top": "minecraft:grass_block",
       "under": "minecraft:mud",
       "patch": "minecraft:mud"
@@ -491,6 +648,8 @@
     "ground": {
       "pools": false,
       "sea": false,
+      "cave": false,
+      "ceiling": "",
       "top": "minecraft:grass_block",
       "under": "minecraft:dirt",
       "patch": "minecraft:calcite"
@@ -521,6 +680,8 @@
     "ground": {
       "pools": false,
       "sea": false,
+      "cave": false,
+      "ceiling": "",
       "top": "minecraft:snow_block",
       "under": "minecraft:packed_ice",
       "patch": "minecraft:packed_ice"
@@ -550,6 +711,8 @@
     "ground": {
       "pools": false,
       "sea": false,
+      "cave": false,
+      "ceiling": "",
       "top": "minecraft:red_sand",
       "under": "minecraft:orange_terracotta",
       "patch": "minecraft:yellow_terracotta"
@@ -579,6 +742,8 @@
     "ground": {
       "pools": false,
       "sea": false,
+      "cave": false,
+      "ceiling": "",
       "top": "minecraft:grass_block",
       "under": "minecraft:dirt",
       "patch": "minecraft:coarse_dirt"
@@ -608,6 +773,8 @@
     "ground": {
       "pools": false,
       "sea": false,
+      "cave": false,
+      "ceiling": "",
       "top": "minecraft:grass_block",
       "under": "minecraft:stone",
       "patch": "minecraft:calcite"
@@ -637,6 +804,8 @@
     "ground": {
       "pools": false,
       "sea": true,
+      "cave": false,
+      "ceiling": "",
       "top": "minecraft:mud",
       "under": "minecraft:clay",
       "patch": "minecraft:moss_block"
@@ -667,6 +836,8 @@
     "ground": {
       "pools": false,
       "sea": true,
+      "cave": false,
+      "ceiling": "",
       "top": "minecraft:packed_mud",
       "under": "minecraft:dripstone_block",
       "patch": "minecraft:mossy_cobblestone"
@@ -696,6 +867,8 @@
     "ground": {
       "pools": false,
       "sea": false,
+      "cave": false,
+      "ceiling": "",
       "top": "minecraft:coarse_dirt",
       "under": "minecraft:smooth_basalt",
       "patch": "minecraft:blackstone"
@@ -726,6 +899,8 @@
     "ground": {
       "pools": false,
       "sea": false,
+      "cave": false,
+      "ceiling": "",
       "top": "minecraft:grass_block",
       "under": "minecraft:dirt",
       "patch": "minecraft:moss_block"
@@ -755,6 +930,8 @@
     "ground": {
       "pools": false,
       "sea": false,
+      "cave": false,
+      "ceiling": "",
       "top": "minecraft:grass_block",
       "under": "minecraft:dirt",
       "patch": "minecraft:coarse_dirt"
@@ -784,6 +961,8 @@
     "ground": {
       "pools": false,
       "sea": false,
+      "cave": false,
+      "ceiling": "",
       "top": "minecraft:snow_block",
       "under": "minecraft:packed_ice",
       "patch": "minecraft:blue_ice"
@@ -813,6 +992,8 @@
     "ground": {
       "pools": true,
       "sea": false,
+      "cave": false,
+      "ceiling": "",
       "top": "minecraft:grass_block",
       "under": "minecraft:dirt",
       "patch": "minecraft:mud"

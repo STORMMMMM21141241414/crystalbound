@@ -85,6 +85,34 @@
       17
     ]
   },
+  "crystalbound:kiln_barrens": {
+    "climate": "warm",
+    "levels": [
+      14,
+      18
+    ]
+  },
+  "crystalbound:mirage_sea": {
+    "climate": "warm",
+    "levels": [
+      15,
+      21
+    ]
+  },
+  "crystalbound:kite_highlands": {
+    "climate": "mountain",
+    "levels": [
+      16,
+      20
+    ]
+  },
+  "crystalbound:rootlight_caverns": {
+    "climate": "cave",
+    "levels": [
+      17,
+      22
+    ]
+  },
   "crystalbound:dream_meadow": {
     "climate": "temperate",
     "levels": [

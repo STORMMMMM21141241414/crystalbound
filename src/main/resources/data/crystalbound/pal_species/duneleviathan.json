@@ -1,0 +1,14 @@
+{
+  "element": "earth",
+  "health": 74,
+  "attack": 12,
+  "speed": 0.27,
+  "role": "charger",
+  "secondary": "bone",
+  "abilities": [
+    "ram",
+    "ground_slam"
+  ],
+  "realm": "mirage_sea",
+  "part": "sand_baleen"
+}

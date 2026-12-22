@@ -1,0 +1,14 @@
+{
+  "element": "plant",
+  "health": 88,
+  "attack": 14,
+  "speed": 0.21,
+  "role": "breaker",
+  "secondary": "sap",
+  "abilities": [
+    "ground_slam",
+    "spore_cloud"
+  ],
+  "realm": "rootlight_caverns",
+  "part": "bright_weave"
+}

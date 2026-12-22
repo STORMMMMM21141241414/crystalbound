@@ -7,7 +7,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 
 /** Abilities that go on for a while. They are not saved. */
-final class Zones {
+public final class Zones {
 	private static final class Zone {
 		final IntPredicate tick;
 		int age;
@@ -35,7 +35,7 @@ final class Zones {
 	}
 
 	/** Called every tick with the age from 0 on, until it returns false. */
-	static void add(IntPredicate tick) {
+	public static void add(IntPredicate tick) {
 		double strength = Abilities.strength;
 		ZONES.add(new Zone(strength == 1 ? tick : age -> {
 			Abilities.strength = strength;
@@ -47,7 +47,7 @@ final class Zones {
 		}));
 	}
 
-	static void later(int ticks, Runnable action) {
+	public static void later(int ticks, Runnable action) {
 		add(age -> {
 			if (age < ticks) {
 				return true;

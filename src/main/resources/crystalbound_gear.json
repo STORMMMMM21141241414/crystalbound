@@ -139,6 +139,30 @@
       "realm": "antler_forest"
     },
     {
+      "id": "terracotta",
+      "level": 18,
+      "material": "kiln_clay",
+      "realm": "kiln_barrens"
+    },
+    {
+      "id": "mirage",
+      "level": 21,
+      "material": "mirage_glass",
+      "realm": "mirage_sea"
+    },
+    {
+      "id": "skybound",
+      "level": 20,
+      "material": "sky_thread",
+      "realm": "kite_highlands"
+    },
+    {
+      "id": "rootlight",
+      "level": 22,
+      "material": "root_light",
+      "realm": "rootlight_caverns"
+    },
+    {
       "id": "dreamer",
       "level": 23,
       "material": "dream_wool",
@@ -517,6 +541,70 @@
       "realm": "antler_forest"
     },
     {
+      "id": "kilnfire_sword",
+      "kind": "sword",
+      "level": 18,
+      "element": "earth",
+      "material": "kiln_clay",
+      "realm": "kiln_barrens"
+    },
+    {
+      "id": "bellows_staff",
+      "kind": "staff",
+      "level": 18,
+      "element": "fire",
+      "material": "kiln_clay",
+      "realm": "kiln_barrens"
+    },
+    {
+      "id": "dunebreaker",
+      "kind": "spear",
+      "level": 21,
+      "element": "earth",
+      "material": "mirage_glass",
+      "realm": "mirage_sea"
+    },
+    {
+      "id": "mirage_bow",
+      "kind": "bow",
+      "level": 21,
+      "element": "neutral",
+      "material": "mirage_glass",
+      "realm": "mirage_sea"
+    },
+    {
+      "id": "tether_spear",
+      "kind": "spear",
+      "level": 20,
+      "element": "neutral",
+      "material": "sky_thread",
+      "realm": "kite_highlands"
+    },
+    {
+      "id": "galebow",
+      "kind": "bow",
+      "level": 20,
+      "element": "lightning",
+      "material": "sky_thread",
+      "realm": "kite_highlands"
+    },
+    {
+      "id": "rootpiercer",
+      "kind": "spear",
+      "level": 22,
+      "element": "plant",
+      "material": "root_light",
+      "realm": "rootlight_caverns"
+    },
+    {
+      "id": "gleamrod",
+      "kind": "staff",
+      "level": 22,
+      "element": "lightning",
+      "material": "root_light",
+      "realm": "rootlight_caverns"
+    },
+    {
       "id": "slumber_staff",
       "kind": "staff",
       "level": 23,
@@ -867,6 +955,22 @@
       "realm": "antler_forest"
     },
     {
+      "id": "potters_ring",
+      "realm": "kiln_barrens"
+    },
+    {
+      "id": "oasis_eye",
+      "realm": "mirage_sea"
+    },
+    {
+      "id": "wind_knot",
+      "realm": "kite_highlands"
+    },
+    {
+      "id": "glowvein_pin",
+      "realm": "rootlight_caverns"
+    },
+    {
       "id": "dreamcatcher",
       "realm": "dream_meadow"
     },
@@ -973,6 +1077,13 @@
       "level": 13,
       "material": "chime_stone",
       "realm": "chime_hollows"
+    },
+    {
+      "id": "glazed_shield",
+      "kind": "kite",
+      "level": 18,
+      "material": "kiln_clay",
+      "realm": "kiln_barrens"
     },
     {
       "id": "castle_gate",

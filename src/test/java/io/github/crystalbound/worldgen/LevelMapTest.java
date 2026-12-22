@@ -62,11 +62,15 @@ class LevelMapTest {
 		/** The name of the biome on the surface. */
 		String biome(int x, int z) {
 			// High above the ground there are no caves.
-			Holder<Biome> normal = normal(x, 300, z);
+			return biome(x, 300, z);
+		}
+
+		String biome(int x, int y, int z) {
+			Holder<Biome> normal = normal(x, y, z);
 			String id = normal.unwrapKey().orElseThrow().identifier().toString();
 			WorldBiomes.Column column = biomes.column(x, z, this::ocean);
-			RareBiome rare = column.rare(BiomeHolders.isOcean(normal), false);
 			BiomeLevels.Entry entry = table.entry(id);
+			RareBiome rare = column.rare(BiomeHolders.isOcean(normal), entry != null && entry.climate().equals("cave"));
 			return rare != null ? rare.key.identifier().toString() : entry == null ? id : column.choose(entry).id();
 		}
 	}
@@ -84,13 +88,16 @@ class LevelMapTest {
 	/** Nobody should have to search for the new biomes for hours. */
 	@Test
 	void newBiomesAreNotFarAway() throws IOException {
-		List<String> ids = List.of("whisperfield", "lanternwood", "candlefen", "ribbon_rivers", "petalfall_vale", "amber_steppe", "shellsong_coast", "chime_hollows", "moonsnow_fields", "paper_isles", "witchroot_mire", "antler_forest", "dream_meadow", "gravewood", "idol_jungle", "bubble_marsh", "mirror_lakes", "aurora_shelf", "saffron_mesas", "giants_garden", "cloudstep_peaks", "abyss_gardens", "sunken_library", "ember_orchard", "bloodrose_thicket", "twilight_reach", "frostglass_spires", "soulwillow_valley");
+		List<String> ids = List.of("whisperfield", "lanternwood", "candlefen", "ribbon_rivers", "petalfall_vale", "amber_steppe", "shellsong_coast", "chime_hollows", "moonsnow_fields", "paper_isles", "witchroot_mire", "antler_forest", "kiln_barrens", "mirage_sea", "kite_highlands", "rootlight_caverns", "dream_meadow", "gravewood", "idol_jungle", "bubble_marsh", "mirror_lakes", "aurora_shelf", "saffron_mesas", "giants_garden", "cloudstep_peaks", "abyss_gardens", "sunken_library", "ember_orchard", "bloodrose_thicket", "twilight_reach", "frostglass_spires", "soulwillow_valley");
 		var planned = levels("crystalbound").getAsJsonObject();
 		Map<String, int[]> ranges = new HashMap<>();
 		for (String id : ids) {
 			var range = planned.getAsJsonObject("crystalbound:" + id).getAsJsonArray("levels");
-			ranges.put(id, new int[] {range.get(0).getAsInt(), range.get(1).getAsInt()});
+			// Caves are more dangerous than what is above them.
+			int bonus = table.entry("crystalbound:" + id).climate().equals("cave") ? WorldLevel.CAVE_BONUS : 0;
+			ranges.put(id, new int[] {range.get(0).getAsInt() - bonus, range.get(1).getAsInt() - bonus});
 		}
+		Set<String> caves = ids.stream().filter(id -> table.entry("crystalbound:" + id).climate().equals("cave")).collect(java.util.stream.Collectors.toSet());
 		// Once around in every world, for all of them together.
 		List<Map<String, Integer>> worlds = worlds(seed -> {
 			World world = World.of(seed);
@@ -108,9 +115,14 @@ class LevelMapTest {
 					if (missing.stream().noneMatch(id -> here >= ranges.get(id)[0] - 3 && here <= ranges.get(id)[1] + 3)) {
 						continue;
 					}
-					String id = world.biome(x, z).replace("crystalbound:", "");
-					if (missing.remove(id)) {
-						first.put(id, r);
+					for (int y : new int[] {300, 0}) {
+						if (y == 0 && missing.stream().noneMatch(caves::contains)) {
+							continue;
+						}
+						String id = world.biome(x, y, z).replace("crystalbound:", "");
+						if (missing.remove(id)) {
+							first.put(id, r);
+						}
 					}
 				}
 			}

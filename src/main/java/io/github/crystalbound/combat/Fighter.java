@@ -58,6 +58,10 @@ public final class Fighter {
 	/** Whom the Grasping Spear pulls as soon as the stab is over. */
 	public final java.util.List<net.minecraft.world.entity.LivingEntity> pulled = new java.util.ArrayList<>();
 
+	/** When a Terracotta Set last kept fire from the ground away, and when a lunge with the Dunebreaker began. */
+	public int groundFire = -1000;
+	public int ducking = -1000;
+
 	/** Hits of the Slumber Staff since somebody fell asleep, and when the bubble of the Bubbleguard Set burst, 0 if it is there. */
 	public int dreams;
 	public int bubble;

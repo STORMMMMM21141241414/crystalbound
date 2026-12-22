@@ -1,0 +1,14 @@
+{
+  "element": "plant",
+  "health": 64,
+  "attack": 13,
+  "speed": 0.32,
+  "role": "stalker",
+  "secondary": "shell",
+  "abilities": [
+    "pounce",
+    "root_snare"
+  ],
+  "realm": "rootlight_caverns",
+  "part": "vein_segment"
+}

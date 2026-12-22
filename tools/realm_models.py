@@ -1826,7 +1826,8 @@ def hornfather(p):
     antler(p, "staff_b", "staff", (0, -13, 0), (0, 0, -.4), bone, 6, tines=2, side=-1)
 
 
-import realm_models_c  # noqa: E402,F401  the later biomes, needs the helpers above
+import realm_models_a  # noqa: E402,F401, the later biomes, need the helpers above
+import realm_models_c  # noqa: E402,F401
 import realm_models_d  # noqa: E402,F401
 import realm_models_e  # noqa: E402,F401
 import realm_models_f  # noqa: E402,F401

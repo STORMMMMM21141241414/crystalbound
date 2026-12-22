@@ -1,0 +1,14 @@
+{
+  "icon": "crystalbound:mirage_glass",
+  "level": 15,
+  "cost": 2,
+  "recipes": [
+    "crystalbound:dunebreaker",
+    "crystalbound:mirage_bow",
+    "crystalbound:mirage_helmet",
+    "crystalbound:mirage_chestplate",
+    "crystalbound:mirage_leggings",
+    "crystalbound:mirage_boots",
+    "crystalbound:oasis_eye"
+  ]
+}

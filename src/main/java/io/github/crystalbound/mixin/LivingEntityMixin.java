@@ -6,6 +6,7 @@ import com.llamalad7.mixinextras.sugar.Local;
 import io.github.crystalbound.combat.Combat;
 import io.github.crystalbound.entity.PalEntity;
 import io.github.crystalbound.gear.GearEffects;
+import io.github.crystalbound.gear.RealmEffectsA;
 import io.github.crystalbound.gear.RealmEffectsB;
 import io.github.crystalbound.gear.RealmEffectsF;
 import net.minecraft.server.level.ServerLevel;
@@ -55,10 +56,10 @@ abstract class LivingEntityMixin {
 		return pushable && !((Object) this instanceof Player player && RealmEffectsF.slips(player));
 	}
 
-	/** Soulwillow Set. */
+	/** Soulwillow Set and Glowvein Pin. */
 	@ModifyVariable(method = "heal", at = @At("HEAD"), argsOnly = true)
 	private float crystalbound$healing(float amount) {
-		return (Object) this instanceof ServerPlayer player ? amount * RealmEffectsF.healing(player) : amount;
+		return (Object) this instanceof ServerPlayer player ? amount * RealmEffectsF.healing(player) * RealmEffectsA.healing(player) : amount;
 	}
 
 	/** Hexbound Set. */

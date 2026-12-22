@@ -1,0 +1,30 @@
+{
+  "type": "crystalbound:pile",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crystalbound:bright_weave",
+      "count": 7
+    },
+    {
+      "item": "crystalbound:root_light",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:sap",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:plant_essence",
+      "count": 6
+    },
+    {
+      "item": "minecraft:diamond_chestplate",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "crystalbound:rootlight_chestplate",
+    "count": 1
+  }
+}

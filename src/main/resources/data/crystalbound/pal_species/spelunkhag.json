@@ -1,0 +1,14 @@
+{
+  "element": "earth",
+  "health": 62,
+  "attack": 12,
+  "speed": 0.23,
+  "role": "disruptor",
+  "secondary": "bone",
+  "abilities": [
+    "rock_throw",
+    "sonic_pulse"
+  ],
+  "realm": "rootlight_caverns",
+  "part": "stone_curl"
+}

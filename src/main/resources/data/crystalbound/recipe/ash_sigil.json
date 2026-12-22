@@ -1,19 +1,30 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "crystalbound:pile",
   "category": "misc",
-  "key": {
-    "C": "minecraft:iron_ingot",
-    "S": "minecraft:coal",
-    "M": "minecraft:basalt",
-    "L": "crystalbound:fire_essence"
-  },
-  "pattern": [
-    "CSC",
-    "MLM",
-    "CSC"
+  "ingredients": [
+    {
+      "item": "crystalbound:painted_shard",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:bellows_lung",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:glazed_plate",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:oven_wing",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:kiln_core",
+      "count": 4
+    }
   ],
   "result": {
-    "count": 1,
-    "id": "crystalbound:ash_sigil"
+    "id": "crystalbound:ash_sigil",
+    "count": 1
   }
 }

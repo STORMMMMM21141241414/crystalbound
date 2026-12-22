@@ -1,0 +1,14 @@
+{
+  "element": "lightning",
+  "health": 118,
+  "attack": 15,
+  "speed": 0.29,
+  "role": "alpha",
+  "secondary": "feather",
+  "abilities": [
+    "lightning_leap",
+    "static_burst"
+  ],
+  "realm": "kite_highlands",
+  "part": "storm_vane"
+}
