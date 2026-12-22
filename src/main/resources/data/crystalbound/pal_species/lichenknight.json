@@ -1,0 +1,14 @@
+{
+  "element": "earth",
+  "health": 80,
+  "attack": 15,
+  "speed": 0.29,
+  "role": "charger",
+  "secondary": "bone",
+  "abilities": [
+    "ram",
+    "rock_throw"
+  ],
+  "realm": "gravewood",
+  "part": "lichen_mail"
+}

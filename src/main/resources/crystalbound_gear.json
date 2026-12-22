@@ -139,6 +139,30 @@
       "realm": "antler_forest"
     },
     {
+      "id": "dreamer",
+      "level": 23,
+      "material": "dream_wool",
+      "realm": "dream_meadow"
+    },
+    {
+      "id": "gravewood",
+      "level": 25,
+      "material": "grave_bark",
+      "realm": "gravewood"
+    },
+    {
+      "id": "jade",
+      "level": 27,
+      "material": "idol_jade",
+      "realm": "idol_jungle"
+    },
+    {
+      "id": "bubbleguard",
+      "level": 26,
+      "material": "bubble_skin",
+      "realm": "bubble_marsh"
+    },
+    {
       "id": "reflection",
       "level": 28,
       "material": "mirror_shard",
@@ -493,6 +517,70 @@
       "realm": "antler_forest"
     },
     {
+      "id": "slumber_staff",
+      "kind": "staff",
+      "level": 23,
+      "element": "neutral",
+      "material": "dream_wool",
+      "realm": "dream_meadow"
+    },
+    {
+      "id": "stitchblade",
+      "kind": "sword",
+      "level": 23,
+      "element": "neutral",
+      "material": "dream_wool",
+      "realm": "dream_meadow"
+    },
+    {
+      "id": "threshold_blade",
+      "kind": "sword",
+      "level": 25,
+      "element": "neutral",
+      "material": "grave_bark",
+      "realm": "gravewood"
+    },
+    {
+      "id": "raven_bow",
+      "kind": "bow",
+      "level": 25,
+      "element": "neutral",
+      "material": "grave_bark",
+      "realm": "gravewood"
+    },
+    {
+      "id": "totem_staff",
+      "kind": "staff",
+      "level": 27,
+      "element": "earth",
+      "material": "idol_jade",
+      "realm": "idol_jungle"
+    },
+    {
+      "id": "plumed_spear",
+      "kind": "spear",
+      "level": 27,
+      "element": "lightning",
+      "material": "idol_jade",
+      "realm": "idol_jungle"
+    },
+    {
+      "id": "bubble_wand",
+      "kind": "staff",
+      "level": 26,
+      "element": "water",
+      "material": "bubble_skin",
+      "realm": "bubble_marsh"
+    },
+    {
+      "id": "popping_bow",
+      "kind": "bow",
+      "level": 26,
+      "element": "fire",
+      "material": "bubble_skin",
+      "realm": "bubble_marsh"
+    },
+    {
       "id": "mirrorblade",
       "kind": "sword",
       "level": 28,
@@ -779,6 +867,22 @@
       "realm": "antler_forest"
     },
     {
+      "id": "dreamcatcher",
+      "realm": "dream_meadow"
+    },
+    {
+      "id": "raven_eye",
+      "realm": "gravewood"
+    },
+    {
+      "id": "idol_bead",
+      "realm": "idol_jungle"
+    },
+    {
+      "id": "bubble_ring",
+      "realm": "bubble_marsh"
+    },
+    {
       "id": "hand_mirror",
       "realm": "mirror_lakes"
     },
@@ -869,6 +973,13 @@
       "level": 13,
       "material": "chime_stone",
       "realm": "chime_hollows"
+    },
+    {
+      "id": "castle_gate",
+      "kind": "tower",
+      "level": 26,
+      "material": "bubble_skin",
+      "realm": "bubble_marsh"
     },
     {
       "id": "runeblock",

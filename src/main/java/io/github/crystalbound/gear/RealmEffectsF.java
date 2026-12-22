@@ -141,7 +141,7 @@ public final class RealmEffectsF {
 
 	/** Focus a skill costs right now. */
 	public static int cost(ServerPlayer player, Skill skill) {
-		return skill != Skill.BLINK && player.tickCount - state(player).blinked < FREE && Accessories.wears(player, "twilight_thread") ? 0 : skill.focus;
+		return skill != Skill.BLINK && player.tickCount - state(player).blinked < FREE && Accessories.wears(player, "twilight_thread") ? 0 : RealmEffectsB.focus(player, skill.focus);
 	}
 
 	/** After a skill was used and paid. */

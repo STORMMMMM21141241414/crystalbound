@@ -1,0 +1,14 @@
+{
+  "icon": "crystalbound:idol_jade",
+  "level": 21,
+  "cost": 2,
+  "recipes": [
+    "crystalbound:totem_staff",
+    "crystalbound:plumed_spear",
+    "crystalbound:jade_helmet",
+    "crystalbound:jade_chestplate",
+    "crystalbound:jade_leggings",
+    "crystalbound:jade_boots",
+    "crystalbound:idol_bead"
+  ]
+}

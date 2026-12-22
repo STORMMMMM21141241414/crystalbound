@@ -23,6 +23,7 @@ public final class LandmarkFeature extends Feature<LandmarkFeature.Config> {
 
 	public enum Shape implements StringRepresentable {
 		SPIRE, ARCH, TREE, MUSHROOM, RIBS, FISSURE, COLUMNS, REEDS, DANDELION, PARASOL, LANTERN_TREE, CANDLES, RIBBON, TORII, AMBER, STANDARD, ISLE, CONCH, PIPES, HOLLOW, MOON, CRESCENT, FOLDS, CRANE, HAND, KETTLE, ANTLER,
+		SLEEPER, CLOUD, DOOR_TREE, GRAVE, IDOL, TOTEM, BUBBLE, FOAM,
 		LAKE, MIRROR, CURTAIN, BLOCK, MESA, DYE, SKULLS,
 		CARROT, GOURD, BLADES, TOOL, STEPS, PAVILION, BED, JELLY, BLOOM,
 		SHELVES, TOME, SCROLL, ORCHARD, HEAP, ROSE, BRIARS, HEDGE,
@@ -91,6 +92,7 @@ public final class LandmarkFeature extends Feature<LandmarkFeature.Config> {
 			case HAND -> brush.hand(size);
 			case KETTLE -> brush.kettle(size);
 			case ANTLER -> brush.antler(size);
+			case SLEEPER, CLOUD, DOOR_TREE, GRAVE, IDOL, TOTEM, BUBBLE, FOAM -> new LandmarksB(level, origin, config, random).place(size);
 			case LAKE, MIRROR, CURTAIN, BLOCK, MESA, DYE, SKULLS -> new LandmarksC(level, origin, config, random).place(size);
 			case CARROT, GOURD, BLADES, TOOL, STEPS, PAVILION, BED, JELLY, BLOOM -> new LandmarksD(level, origin, config, random).place(size);
 			case SHELVES, TOME, SCROLL, ORCHARD, HEAP, ROSE, BRIARS, HEDGE -> new LandmarksE(level, origin, config, random).place(size);

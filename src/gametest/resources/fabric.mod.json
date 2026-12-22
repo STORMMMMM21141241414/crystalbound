@@ -21,6 +21,7 @@
       "io.github.crystalbound.test.LevelMapTest",
       "io.github.crystalbound.test.VillageTest",
       "io.github.crystalbound.test.RealmTest",
+      "io.github.crystalbound.test.RealmBTest",
       "io.github.crystalbound.test.RealmCTest",
       "io.github.crystalbound.test.RealmDTest",
 			"io.github.crystalbound.test.RealmETest",

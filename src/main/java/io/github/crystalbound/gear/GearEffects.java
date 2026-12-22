@@ -60,6 +60,7 @@ public final class GearEffects {
 			Accessories.tick(player);
 			String set = Gear.fullSet(player);
 			RealmEffects.tick(player, set);
+			RealmEffectsB.tick(player, set);
 			RealmEffectsD.tick(player, set);
 			modify(player, "whisper", RealmEffects.onGrass(player) ? set : "", Attributes.MOVEMENT_SPEED, 0.05, Operation.ADD_MULTIPLIED_BASE);
 			modify(player, "bloom_foil", Gear.is(player.getMainHandItem(), "bloom_foil") ? "bloom_foil" : "", Attributes.ATTACK_SPEED, 0.2, Operation.ADD_MULTIPLIED_BASE);
@@ -80,6 +81,7 @@ public final class GearEffects {
 				player.removeEffect(MobEffects.POISON);
 			}
 		}
+		RealmEffectsB.always(player);
 		RealmEffectsC.tick(player);
 		RealmEffectsE.tick(player);
 		RealmEffectsF.tick(player);
@@ -141,6 +143,7 @@ public final class GearEffects {
 			case "hollow" -> player.tickCount - Combat.fighter(player).dodgedAt <= 40 ? 1.35 : 1;
 			default -> 1;
 		};
+		factor *= RealmEffectsB.factor(player, victim);
 		if (player.getHealth() >= player.getMaxHealth() && Accessories.wears(player, "khans_tooth")) {
 			factor *= 1.05;
 		}
@@ -173,7 +176,7 @@ public final class GearEffects {
 		if (source.is(DamageTypeTags.IS_LIGHTNING) && Accessories.wears(player, "bolt_prong") && player.invulnerableTime <= 10) {
 			Combat.addFocus(player, 50);
 		}
-		if (RealmEffectsC.ignores(player, source) || RealmEffectsE.ignores(player, source)) {
+		if (RealmEffectsC.ignores(player, source) || RealmEffectsE.ignores(player, source) || RealmEffectsB.ignores(player, source, damage)) {
 			return true;
 		}
 		if (damage >= 2 && player.invulnerableTime <= 10 && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) && ready(player, "tiny_temple", 600)) {
@@ -437,6 +440,7 @@ public final class GearEffects {
 		}
 		special(player, victim, weapon, third, heavy, melee);
 		RealmEffects.afterHit(player, victim, weapon, third, heavy, melee);
+		RealmEffectsB.afterHit(player, victim, weapon, heavy, melee);
 		RealmEffectsC.afterHit(player, victim, weapon, element, third, heavy, melee);
 		RealmEffectsD.afterHit(player, victim, weapon, element, third, heavy, melee);
 		RealmEffectsE.afterHit(player, victim, weapon, element, third, heavy, melee);
@@ -448,6 +452,7 @@ public final class GearEffects {
 
 	/** After an enemy was defeated in any way. */
 	public static void defeated(ServerPlayer player) {
+		RealmEffectsB.defeated(player);
 		RealmEffectsD.defeated(player);
 		RealmEffectsE.defeated(player);
 		if (Gear.fullSet(player).equals("matron")) {

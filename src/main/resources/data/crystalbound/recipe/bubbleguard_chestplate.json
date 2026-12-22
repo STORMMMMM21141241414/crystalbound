@@ -1,0 +1,30 @@
+{
+  "type": "crystalbound:pile",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crystalbound:soap_skin",
+      "count": 7
+    },
+    {
+      "item": "crystalbound:bubble_skin",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:hide",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:water_essence",
+      "count": 6
+    },
+    {
+      "item": "minecraft:diamond_chestplate",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "crystalbound:bubbleguard_chestplate",
+    "count": 1
+  }
+}

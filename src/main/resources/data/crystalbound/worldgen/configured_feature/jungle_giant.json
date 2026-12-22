@@ -1,0 +1,20 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "tree",
+    "main": {
+      "Name": "minecraft:jungle_wood"
+    },
+    "second": {
+      "Name": "minecraft:jungle_leaves",
+      "Properties": {
+        "persistent": "true"
+      }
+    },
+    "light": {
+      "Name": "minecraft:verdant_froglight"
+    },
+    "min": 16,
+    "max": 30
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "element": "plant",
+  "health": 100,
+  "attack": 15,
+  "speed": 0.19,
+  "role": "breaker",
+  "secondary": "sap",
+  "abilities": [
+    "ground_slam",
+    "root_snare"
+  ],
+  "realm": "gravewood",
+  "part": "mourning_veil"
+}

@@ -1,0 +1,14 @@
+{
+  "element": "neutral",
+  "health": 122,
+  "attack": 17,
+  "speed": 0.27,
+  "role": "alpha",
+  "secondary": "core_dust",
+  "abilities": [
+    "sonic_pulse",
+    "void_blink"
+  ],
+  "realm": "dream_meadow",
+  "part": "music_box"
+}

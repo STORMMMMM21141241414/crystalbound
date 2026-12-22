@@ -1,0 +1,30 @@
+{
+  "type": "crystalbound:pile",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crystalbound:cold_doorknob",
+      "count": 8
+    },
+    {
+      "item": "crystalbound:grave_bark",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:bone",
+      "count": 4
+    },
+    {
+      "item": "#crystalbound:essences",
+      "count": 8
+    },
+    {
+      "item": "minecraft:diamond_sword",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "crystalbound:threshold_blade",
+    "count": 1
+  }
+}

@@ -221,7 +221,12 @@ public enum PalAbility {
 	protected abstract void land(Strike s, PalEntity pal, ServerLevel level);
 
 	public void land(Strike strike) {
-		land(strike, strike.pal(), strike.level());
+		strike.pal().casting = true;
+		try {
+			land(strike, strike.pal(), strike.level());
+		} finally {
+			strike.pal().casting = false;
+		}
 	}
 
 	/** Without a warning. */

@@ -201,8 +201,8 @@ def main():
                                                  "role": extras[name][1], "secondary": extras[name][0], "abilities": abilities.split(),
                                                  **({"realm": realms.OWNER[name][0].id, "part": realms.OWNER[name][1].part} if name in realms.OWNER else {})})
         write(DATA / f"tags/worldgen/biome/spawns_{name}.json", {"values": sorted(homes[name])})
-        lang[f"entity.crystalbound.{name}"] = name.capitalize()
-        lang[f"item.crystalbound.{name}_spawn_egg"] = name.capitalize() + " Spawn Egg"
+        lang[f"entity.crystalbound.{name}"] = name.replace("_", " ").title()
+        lang[f"item.crystalbound.{name}_spawn_egg"] = name.replace("_", " ").title() + " Spawn Egg"
         width, height = model.hitbox()
         registry.append({"id": name, "width": width, "height": height, "habitat": habitat, "fire_immune": "fire" in flags,
                          "alpha": extras[name][1] == "alpha"})
@@ -235,7 +235,7 @@ def overview(path, cell=200):
         for x, kind in enumerate(kinds):
             picture = ALL[kind].preview(cell - 34)
             img.paste(picture, (330 + x * cell + 17, y * cell + 4), picture)
-            draw.text((330 + x * cell + cell // 2, y * cell + cell - 16), kind.capitalize(), fill=(255, 224, 150), font_size=18, anchor="mm")
+            draw.text((330 + x * cell + cell // 2, y * cell + cell - 16), kind.replace("_", " ").title(), fill=(255, 224, 150), font_size=18, anchor="mm")
     img.save(path)
 
 

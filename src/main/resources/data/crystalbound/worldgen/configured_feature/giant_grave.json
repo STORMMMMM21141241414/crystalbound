@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "grave",
+    "main": {
+      "Name": "minecraft:stone_bricks"
+    },
+    "second": {
+      "Name": "minecraft:mossy_stone_bricks"
+    },
+    "light": {
+      "Name": "minecraft:soul_lantern"
+    },
+    "min": 9,
+    "max": 15
+  }
+}

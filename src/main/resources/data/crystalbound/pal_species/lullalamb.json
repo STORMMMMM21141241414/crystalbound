@@ -1,0 +1,14 @@
+{
+  "element": "neutral",
+  "health": 68,
+  "attack": 13,
+  "speed": 0.25,
+  "role": "disruptor",
+  "secondary": "hide",
+  "abilities": [
+    "sonic_pulse",
+    "spore_cloud"
+  ],
+  "realm": "dream_meadow",
+  "part": "lullaby_fleece"
+}

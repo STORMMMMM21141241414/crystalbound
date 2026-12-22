@@ -1,6 +1,7 @@
 package io.github.crystalbound.client;
 
 import io.github.crystalbound.ModAttachments;
+import io.github.crystalbound.gear.RealmEffectsB;
 import io.github.crystalbound.core.CombatMath;
 import io.github.crystalbound.core.Skill;
 import io.github.crystalbound.core.SkillBook;
@@ -70,7 +71,7 @@ public final class CombatHud implements HudElement {
 
 	private static void slot(GuiGraphicsExtractor graphics, Minecraft client, int x, int y, int number, Skill skill) {
 		graphics.fill(x, y, x + SLOT, y + SLOT, FRAME);
-		boolean poor = client.player.getAttachedOrElse(ModAttachments.FOCUS, 0) < skill.focus && !client.player.hasInfiniteMaterials();
+		boolean poor = client.player.getAttachedOrElse(ModAttachments.FOCUS, 0) < RealmEffectsB.focus(client.player, skill.focus) && !client.player.hasInfiniteMaterials();
 		graphics.fill(x + 1, y + 1, x + SLOT - 1, y + SLOT - 1, EMPTY);
 		graphics.pose().pushMatrix();
 		graphics.pose().translate(x + 1, y + 1);

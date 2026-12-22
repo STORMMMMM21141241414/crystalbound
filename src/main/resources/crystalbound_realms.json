@@ -351,6 +351,123 @@
     }
   },
   {
+    "id": "dream_meadow",
+    "material": "dream_wool",
+    "parts": [
+      "lullaby_fleece",
+      "lit_stitching",
+      "dream_down",
+      "puppet_string",
+      "music_box"
+    ],
+    "gear": [
+      "slumber_staff",
+      "stitchblade",
+      "dreamer_helmet",
+      "dreamer_chestplate",
+      "dreamer_leggings",
+      "dreamer_boots",
+      "dreamcatcher"
+    ],
+    "boss": "mycelia",
+    "alpha": "nightmarezzo",
+    "ground": {
+      "pools": false,
+      "sea": false,
+      "top": "minecraft:grass_block",
+      "under": "minecraft:dirt",
+      "patch": "minecraft:pale_moss_block"
+    }
+  },
+  {
+    "id": "gravewood",
+    "material": "grave_bark",
+    "parts": [
+      "cold_doorknob",
+      "obituary_quill",
+      "mourning_veil",
+      "lichen_mail",
+      "sextons_light"
+    ],
+    "gear": [
+      "threshold_blade",
+      "raven_bow",
+      "gravewood_helmet",
+      "gravewood_chestplate",
+      "gravewood_leggings",
+      "gravewood_boots",
+      "raven_eye"
+    ],
+    "boss": "",
+    "alpha": "sexton",
+    "ground": {
+      "pools": false,
+      "sea": false,
+      "top": "minecraft:podzol",
+      "under": "minecraft:dirt",
+      "patch": "minecraft:coarse_dirt"
+    }
+  },
+  {
+    "id": "idol_jungle",
+    "material": "idol_jade",
+    "parts": [
+      "spitting_head",
+      "jade_beak",
+      "gilded_mask",
+      "war_paint",
+      "idol_heart"
+    ],
+    "gear": [
+      "totem_staff",
+      "plumed_spear",
+      "jade_helmet",
+      "jade_chestplate",
+      "jade_leggings",
+      "jade_boots",
+      "idol_bead"
+    ],
+    "boss": "",
+    "alpha": "sunken_idol",
+    "ground": {
+      "pools": false,
+      "sea": false,
+      "top": "minecraft:grass_block",
+      "under": "minecraft:dirt",
+      "patch": "minecraft:moss_block"
+    }
+  },
+  {
+    "id": "bubble_marsh",
+    "material": "bubble_skin",
+    "parts": [
+      "song_bubble",
+      "swamp_gas",
+      "tower_shell",
+      "soap_skin",
+      "tiny_world"
+    ],
+    "gear": [
+      "bubble_wand",
+      "popping_bow",
+      "bubbleguard_helmet",
+      "bubbleguard_chestplate",
+      "bubbleguard_leggings",
+      "bubbleguard_boots",
+      "bubble_ring",
+      "castle_gate"
+    ],
+    "boss": "",
+    "alpha": "worldinabottle",
+    "ground": {
+      "pools": true,
+      "sea": false,
+      "top": "minecraft:grass_block",
+      "under": "minecraft:mud",
+      "patch": "minecraft:mud"
+    }
+  },
+  {
     "id": "mirror_lakes",
     "material": "mirror_shard",
     "parts": [

@@ -1,0 +1,14 @@
+{
+  "element": "water",
+  "health": 76,
+  "attack": 14,
+  "speed": 0.24,
+  "role": "disruptor",
+  "secondary": "core_dust",
+  "abilities": [
+    "sonic_pulse",
+    "water_jet"
+  ],
+  "realm": "bubble_marsh",
+  "part": "song_bubble"
+}

@@ -50,7 +50,7 @@ Weitere Befehle: `/crystalbound reset` (Fortschritt löschen), `/crystalbound re
 
 ## Was neu ist seit 0.8.1
 
-- **Companions sind Gegner.** Man fängt sie nicht mehr. Jede der 183 Arten hat eine von acht Rollen und kämpft entsprechend. Bis Level 4 greifen sie nur an, wenn man sie angreift.
+- **Companions sind Gegner.** Man fängt sie nicht mehr. Jede der 203 Arten hat eine von acht Rollen und kämpft entsprechend. Bis Level 4 greifen sie nur an, wenn man sie angreift.
 - **Neuer Kampf** mit Schlagfolgen, schweren Schlägen, Haltung und Fokus.
 - **Fünf Skill-Bäume** mit 50 Skills.
 - **Reinforcing Forge** statt Verzaubern.
@@ -160,6 +160,10 @@ Ein Mist Marsh liegt immer in der Nähe des Starts. Die Kampffläche ist überal
 | Paper Isles | 10–16 | im Meer, Inseln aus gefaltetem Papier | Origamanta, Inkscribe, Cutoutlaw, Tomecrab | **Thousandfold** |
 | Witchroot Mire | 11–16 | wo sonst Sümpfe sind | Cauldronkin, Hexhand, Poppetling, Mirecrone | **Coventree** |
 | Antler Forest | 12–17 | wo sonst Taiga und Schnee sind | Tinehound, Velvetwight, Runebuck, Pinebeard | **Hornfather** |
+| Dream Meadow | 19–23 | zwischen Ebenen und Wäldern, die Hügel sind schlafende Riesen | Lullalamb, Teddygeist, Pillowisp, Marionyx | **Nightmarezzo** |
+| Gravewood | 20–25 | zwischen Ebenen und Wäldern, in den Stämmen sind Türen | Doorwraith, Ravenscribe, Mournoak, Lichenknight | **Sexton** |
+| Idol Jungle | 21–27 | wo sonst Sümpfe und Dschungel sind | Totemtrio, Quetzaling, Vinepriest, Panthergeist | **Sunken Idol** |
+| Bubble Marsh | 22–26 | wo sonst Sümpfe und Dschungel sind | Bubblebard, Popgoblin, Snailcastle, Mirrornewt | **Worldinabottle** |
 | Mirror Lakes | 24–28 | wo sonst Wiesen und Wälder sind | Reflectra, Prismhart, Undertwin, Silverknight | **Narcissara** |
 | Aurora Shelf | 26–31 | wo sonst Taiga und Schnee sind | Curtainwraith, Icevalkyr, Glimmerseal, Runeglacier | **Borealis** |
 | Saffron Mesas | 28–34 | wo sonst Savannen und Wüsten sind | Dyedervish, Vulturoyal, Stackskull, Spicewyrm | **Caravanghost** |
@@ -187,6 +191,10 @@ Ein Mist Marsh liegt immer in der Nähe des Starts. Die Kampffläche ist überal
 | Paper Isles | **Origami**: 30 % weniger Fallschaden | **Foldblade**: ein schwerer Treffer klappt es um, lang reicht es 1,5 Blöcke weiter, kurz schlägt es 25 % schneller. **Calligraph Staff**: Kugeln ziehen eine Tintenlinie, die alle darauf verletzt | **Folded Compass**: zeigt beim Schleichen den Weg zur nächsten passenden Arena |
 | Witchroot Mire | **Hexbound**: Gift wirkt nur halb so lange | **Brewstaff**: jede Kugel hat ein zufälliges Element. **Grasping Spear**: ein schwerer Stich zieht Gegner heran | **Hex Charm**: vergiftete Companions geben 50 % mehr Essenz |
 | Antler Forest | **Antlerguard**: 15 % mehr Haltung | **Tine Longspear**: ein schwerer Stich lässt bluten. **Velvet Bow**: wer dich noch nicht bemerkt hat, weiß 2 Sekunden lang nicht, wer geschossen hat | **Hunt Horn**: Companions, die 5 Level unter dir sind, greifen nicht mehr von selbst an |
+| Dream Meadow | **Dreamer**: Langsamkeit, Übelkeit, Blindheit und Dunkelheit wirken nicht | **Slumber Staff**: jeder fünfte Treffer schläfert 3 Sekunden ein, nur Bosse nicht. **Stitchblade**: jeder Sieg heilt 8 % des Lebens | **Dreamcatcher**: alle 2 Sekunden 1 Fokus |
+| Gravewood | **Gravewood**: Schleichen ist viel schneller | **Threshold Blade**: Treffer von hinten machen 30 % mehr Schaden. **Raven Bow**: ein schwerer Schuss markiert 10 Sekunden lang, Pfeile fliegen von selbst zu markierten Gegnern | **Raven Eye**: zeigt Gegner bis 20 Blöcke weit durch Wände |
+| Idol Jungle | **Jade**: 10 % weniger Schaden von Fähigkeiten der Companions und von Bossen | **Totem Staff**: drei Kugeln verschiedener Elemente auf einmal. **Plumed Spear**: der Sturmstoß geht in der Luft dorthin, wohin man schaut | **Idol Bead**: taumelnde Gegner taumeln eine Sekunde länger |
+| Bubble Marsh | **Bubbleguard**: eine Blase fängt alle 20 Sekunden einen Treffer ab | **Bubble Wand**: Kugeln schließen Gegner 1,5 Sekunden lang ein, denselben höchstens alle 6 Sekunden. **Popping Bow**: Pfeile platzen und verletzen alle daneben. Dazu der Schild **Castle Gate** (Tower Shield): schützt Mitspieler bis 5 Blöcke dahinter | **Bubble Ring**: Skills kosten 5 % weniger Fokus |
 | Mirror Lakes | **Reflection**: jedes zehnte Geschoss prallt ab | **Mirrorblade**: ein Spiegelbild wiederholt den letzten Schlag der Combo mit halber Kraft. **Prism Bow**: ein voll gespannter Schuss trifft zwei weitere Gegner | **Hand Mirror**: ein Treffer mit einem anderen Element als dem letzten gibt 10 Fokus, höchstens alle 2 Sekunden |
 | Aurora Shelf | **Aurora**: jedes zehnte Geschoss eines Companions fliegt zurück | **Aurora Staff**: die Geschosse wechseln im Flug ihr Element. **Valkyr Lance**: ein schwerer Stich friert ein, der nächste Treffer lässt das Eis zerspringen | **Northern Tiara**: Eis aus deinen Skills hält 2 Sekunden länger. Dazu der Schild **Runeblock**: wer ihn trifft, wird langsamer |
 | Saffron Mesas | **Saffron**: je weniger Leben du hast, desto weniger Schaden nimmst du, bis zu 20 % | **Dervish Sword**: die Combo endet in einer Drehung, die alle um dich herum trifft. **Vulture Bow**: 20 % mehr Schaden an Gegnern unter halbem Leben | **Gilded Coin**: Dörfer zahlen 15 % mehr Smaragde |
@@ -206,7 +214,7 @@ In den Ribbon Rivers fliegen Flüsse in Bögen durch die Luft. Man kann in ihnen
 - Die **Recipe Scroll** eines Bioms lehrt alle seine Rezepte. Companions dort lassen sie selten fallen, ihr Alpha viel öfter. Man kann die Rezepte auch im Buch für 2 Punkte lernen.
 - Neue Rezepte brauchen **ganze Stapel**: Alle Teile einer Zutat liegen in einem Feld. Das Rezeptbuch legt sie von selbst richtig hin.
 - Die **Alpha Trail** verkauft der Hunter im Dorf für 6 Smaragde. In einem neuen Biom führt sie zum Alpha, sonst zeigt sie den Weg zum nächsten neuen Biom.
-- Das **Bog Sigil** für Gulgrath besteht jetzt aus Teilen der fünf Arten im Candlefen, das **Canyon Sigil** für Vespergong aus denen der Chime Hollows, das **Crystal Sigil** für Prismara aus denen der Mirror Lakes, das **Titan Sigil** für Ossuron aus denen von Giant's Garden, das **Abyss Sigil** für Karkathel aus denen der Sunken Library und das **Glacier Sigil** für Hrimgard aus denen der Frostglass Spires.
+- Das **Bog Sigil** für Gulgrath besteht jetzt aus Teilen der fünf Arten im Candlefen, das **Canyon Sigil** für Vespergong aus denen der Chime Hollows, das **Spore Sigil** für Mycelia aus denen der Dream Meadow, das **Crystal Sigil** für Prismara aus denen der Mirror Lakes, das **Titan Sigil** für Ossuron aus denen von Giant's Garden, das **Abyss Sigil** für Karkathel aus denen der Sunken Library und das **Glacier Sigil** für Hrimgard aus denen der Frostglass Spires.
 
 ## Dörfer
 
@@ -234,7 +242,7 @@ Jeder Boss wird mit seinem Sigil am Altarblock in der Mitte der Arena gerufen, b
 | Bog Sigil | Bog Sigil | je 4 Teile der fünf Arten im Candlefen |
 | Canyon Sigil | Canyon Sigil | je 4 Teile der fünf Arten in den Chime Hollows |
 | Ash Sigil | Ash Sigil | 4 Eisenbarren, 2 Kohle, 2 Basalt, 1 Feuer-Essenz |
-| Spore Sigil | Spore Sigil | 4 Eisenbarren, 2 rote Pilze, 2 braune Pilze, 1 Pflanzen-Essenz |
+| Spore Sigil | Spore Sigil | je 4 Teile der fünf Arten in der Dream Meadow |
 | Crystal Sigil | Crystal Sigil | je 4 Teile der fünf Arten in den Mirror Lakes |
 | Titan Sigil | Titan Sigil | je 4 Teile der fünf Arten in Giant's Garden |
 | Abyss Sigil | Abyss Sigil | je 4 Teile der fünf Arten in der Sunken Library |
@@ -346,7 +354,7 @@ Nach dem großen Angriff ist jeder von ihnen erschöpft und nimmt mehr Schaden. 
 
 ## Noch offen
 
-1. 16 weitere Biome mit je fünf Companions und ihrer Ausrüstung
+1. 12 weitere Biome mit je fünf Companions und ihrer Ausrüstung
 
 ## Werte ändern
 

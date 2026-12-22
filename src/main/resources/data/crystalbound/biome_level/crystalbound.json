@@ -85,6 +85,34 @@
       17
     ]
   },
+  "crystalbound:dream_meadow": {
+    "climate": "temperate",
+    "levels": [
+      19,
+      23
+    ]
+  },
+  "crystalbound:gravewood": {
+    "climate": "temperate",
+    "levels": [
+      20,
+      25
+    ]
+  },
+  "crystalbound:idol_jungle": {
+    "climate": "wet",
+    "levels": [
+      21,
+      27
+    ]
+  },
+  "crystalbound:bubble_marsh": {
+    "climate": "wet",
+    "levels": [
+      22,
+      26
+    ]
+  },
   "crystalbound:mirror_lakes": {
     "climate": "temperate",
     "levels": [

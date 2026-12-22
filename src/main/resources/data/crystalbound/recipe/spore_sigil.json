@@ -1,19 +1,30 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "crystalbound:pile",
   "category": "misc",
-  "key": {
-    "C": "minecraft:iron_ingot",
-    "S": "minecraft:red_mushroom",
-    "M": "minecraft:brown_mushroom",
-    "L": "crystalbound:plant_essence"
-  },
-  "pattern": [
-    "CSC",
-    "MLM",
-    "CSC"
+  "ingredients": [
+    {
+      "item": "crystalbound:lullaby_fleece",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:lit_stitching",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:dream_down",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:puppet_string",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:music_box",
+      "count": 4
+    }
   ],
   "result": {
-    "count": 1,
-    "id": "crystalbound:spore_sigil"
+    "id": "crystalbound:spore_sigil",
+    "count": 1
   }
 }

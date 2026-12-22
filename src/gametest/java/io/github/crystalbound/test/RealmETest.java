@@ -215,6 +215,7 @@ public class RealmETest implements FabricClientGameTest {
 
 		server(s -> {
 			ServerPlayer p = player(s);
+			p.teleportTo(p.level(), 60.5, p.getY(), 0.5, Set.of(), 0, 0, true);
 			GearTest.hands(p, "phoenix_bow");
 			Zombie far = GearTest.zombie(p, 0, 10);
 			GearTest.zombie(p, 0, 5);

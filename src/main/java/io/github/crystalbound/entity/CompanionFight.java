@@ -52,7 +52,7 @@ final class CompanionFight extends Goal {
 	private int bite;
 	private int special;
 	private int heal;
-	private final int[] cooldowns = new int[2];
+	private final int[] cooldowns = new int[3];
 	private int sinceHit = 1000;
 	private boolean hidden;
 	private double orbit;

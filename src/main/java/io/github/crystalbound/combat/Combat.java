@@ -17,6 +17,7 @@ import io.github.crystalbound.core.WeaponKind;
 import io.github.crystalbound.entity.PalEntity;
 import io.github.crystalbound.forge.Reinforced;
 import io.github.crystalbound.gear.GearEffects;
+import io.github.crystalbound.gear.RealmEffectsB;
 import io.github.crystalbound.gear.RealmEffectsC;
 import io.github.crystalbound.gear.RealmEffectsE;
 import io.github.crystalbound.gear.RealmEffectsF;
@@ -184,6 +185,34 @@ public final class Combat {
 		}
 	}
 
+	public static boolean marked(LivingEntity enemy) {
+		EnemyState state = enemy.getAttached(ModAttachments.ENEMY);
+		return state != null && state.marked > enemy.tickCount;
+	}
+
+	/** It can do nothing for a while. Unlike {@link #stagger} it does not take more damage. */
+	public static void hold(Mob mob, int ticks) {
+		enemy(mob).held = Math.max(enemy(mob).held, ticks);
+		if (mob instanceof PalEntity pal) {
+			pal.interrupt();
+		}
+	}
+
+	public static boolean held(LivingEntity mob) {
+		EnemyState state = mob.getAttached(ModAttachments.ENEMY);
+		return state != null && state.held > 0;
+	}
+
+	/** Whether a bubble may catch it. Then none can for a while. */
+	public static boolean bubble(Mob mob, int rest) {
+		EnemyState state = enemy(mob);
+		if (state.bubble > mob.tickCount) {
+			return false;
+		}
+		state.bubble = mob.tickCount + rest;
+		return true;
+	}
+
 	/** Enemies lose the player for a while. */
 	public static void hide(ServerPlayer player, int ticks) {
 		fighter(player).hiddenUntil = player.tickCount + ticks;
@@ -216,7 +245,7 @@ public final class Combat {
 
 	private static float armor(ServerPlayer player, DamageSource source, float damage) {
 		Fighter fighter = fighter(player);
-		double result = damage;
+		double result = damage * RealmEffectsB.ability(player, source);
 		if (Skills.has(player, Skill.TOUGH_SKIN)) {
 			result *= 0.92;
 		}
@@ -373,7 +402,7 @@ public final class Combat {
 	/** It can do nothing for a while and takes more damage. */
 	public static void stagger(Mob mob, int ticks) {
 		EnemyState state = enemy(mob);
-		state.staggered = Math.max(state.staggered, ticks);
+		state.staggered = Math.max(state.staggered, ticks + RealmEffectsB.longer(mob));
 		state.posture = state.max;
 		mob.setAttached(ModAttachments.POSTURE, state.shown());
 		if (mob instanceof PalEntity pal) {
@@ -397,14 +426,15 @@ public final class Combat {
 			}
 			// A boss goes on, but it is hurt more.
 			if (!(mob instanceof Boss)) {
-				mob.getNavigation().stop();
-				mob.setJumping(false);
-				mob.setXxa(0);
-				mob.setYya(0);
-				mob.setZza(0);
+				stop(mob);
 				return true;
 			}
 			return false;
+		}
+		if (state.held > 0) {
+			RealmEffectsB.holding(mob, --state.held);
+			stop(mob);
+			return true;
 		}
 		if (++state.sinceHit > CombatMath.ENEMY_REST && state.posture < state.max) {
 			state.posture = Math.min(state.max, state.posture + CombatMath.ENEMY_RECOVERY * state.max / 100);
@@ -413,6 +443,14 @@ public final class Combat {
 			}
 		}
 		return false;
+	}
+
+	private static void stop(Mob mob) {
+		mob.getNavigation().stop();
+		mob.setJumping(false);
+		mob.setXxa(0);
+		mob.setYya(0);
+		mob.setZza(0);
 	}
 
 	// ---- players ----
@@ -522,9 +560,9 @@ public final class Combat {
 		}
 		for (Player holder : player.level().players()) {
 			if (holder != player && holder instanceof ServerPlayer shield && holder.isBlocking() && holder.getUseItem().get(ModComponents.SHIELD) == ShieldKind.TOWER
-					&& holder.distanceToSqr(player) < 2.5 * 2.5
+					&& holder.distanceToSqr(player) < Math.pow(RealmEffectsB.shelter(holder), 2)
 					&& CombatMath.inFront(holder.getYHeadRot(), from.x - holder.getX(), from.z - holder.getZ(), 90)
-					&& CombatMath.inFront(holder.getYHeadRot() + 180, player.getX() - holder.getX(), player.getZ() - holder.getZ(), 60)) {
+					&& CombatMath.inFront(holder.getYHeadRot() + 180, player.getX() - holder.getX(), player.getZ() - holder.getZ(), RealmEffectsB.shelterAngle(holder))) {
 				double stopped = damage * ShieldKind.TOWER.blocked;
 				if (player.invulnerableTime <= 10) {
 					payGuard(shield, stopped * ShieldKind.TOWER.posture * Reinforcing.posture(Reinforced.steps(shield.getUseItem())));

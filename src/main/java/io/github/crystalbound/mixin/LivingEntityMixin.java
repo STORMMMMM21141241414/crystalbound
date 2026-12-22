@@ -6,6 +6,7 @@ import com.llamalad7.mixinextras.sugar.Local;
 import io.github.crystalbound.combat.Combat;
 import io.github.crystalbound.entity.PalEntity;
 import io.github.crystalbound.gear.GearEffects;
+import io.github.crystalbound.gear.RealmEffectsB;
 import io.github.crystalbound.gear.RealmEffectsF;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -64,6 +65,12 @@ abstract class LivingEntityMixin {
 	@ModifyVariable(method = "addEffect(Lnet/minecraft/world/effect/MobEffectInstance;Lnet/minecraft/world/entity/Entity;)Z", at = @At("HEAD"), argsOnly = true)
 	private MobEffectInstance crystalbound$effect(MobEffectInstance effect) {
 		return (Object) this instanceof ServerPlayer player ? GearEffects.effect(player, effect) : effect;
+	}
+
+	/** Dreamer Set. */
+	@ModifyReturnValue(method = "canBeAffected", at = @At("RETURN"))
+	private boolean crystalbound$immune(boolean can, MobEffectInstance effect) {
+		return can && !RealmEffectsB.immune((LivingEntity) (Object) this, effect);
 	}
 
 	/** Tidesong Set. The client moves its own player, so both sides ask. */

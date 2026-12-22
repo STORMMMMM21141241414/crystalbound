@@ -4,6 +4,7 @@ import io.github.crystalbound.Loot;
 import io.github.crystalbound.MobScaling;
 import io.github.crystalbound.ModData;
 import io.github.crystalbound.combat.Combat;
+import io.github.crystalbound.gear.RealmEffectsB;
 import io.github.crystalbound.core.CombatMath;
 import io.github.crystalbound.core.Leveling;
 import io.github.crystalbound.core.PalSpecies;
@@ -224,9 +225,12 @@ public class PalEntity extends PathfinderMob implements Enemy {
 		setHealth(input.getFloatOr("Health", health));
 	}
 
+	/** Whether what it does right now is an ability. */
+	boolean casting;
+
 	/** {@code factor} scales the attack value. */
 	public boolean strike(ServerLevel level, LivingEntity target, double factor) {
-		return target.hurtServer(level, damageSources().mobAttack(this), (float) (getAttributeValue(Attributes.ATTACK_DAMAGE) * factor));
+		return target.hurtServer(level, damageSources().mobAttack(this), (float) (getAttributeValue(Attributes.ATTACK_DAMAGE) * factor * (casting ? RealmEffectsB.ability(target) : 1)));
 	}
 
 	@Override
