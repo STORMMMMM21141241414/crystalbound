@@ -3,8 +3,11 @@ package io.github.crystalbound.entity;
 import io.github.crystalbound.Loot;
 import io.github.crystalbound.MobScaling;
 import io.github.crystalbound.ModData;
+import io.github.crystalbound.combat.Combat;
+import io.github.crystalbound.core.CombatMath;
 import io.github.crystalbound.core.Leveling;
 import io.github.crystalbound.core.PalSpecies;
+import io.github.crystalbound.core.Role;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -30,7 +33,6 @@ import net.minecraft.world.entity.ai.behavior.BehaviorUtils;
 import net.minecraft.world.entity.ai.control.SmoothSwimmingMoveControl;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
-import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
@@ -63,9 +65,8 @@ public class PalEntity extends PathfinderMob implements Enemy {
 	/** The attack values stem from fights between companions; players have less health. */
 	private static final double DAMAGE = 0.6;
 
-	private int abilityPause;
-	private final int[] cooldowns = new int[2];
 	private int attackAnimation;
+	private CompanionFight fight;
 
 	private final Habitat habitat;
 
@@ -134,11 +135,28 @@ public class PalEntity extends PathfinderMob implements Enemy {
 	@Override
 	protected void registerGoals() {
 		goalSelector.addGoal(0, new FloatGoal(this));
-		goalSelector.addGoal(3, new MeleeAttackGoal(this, 1.2, true));
+		fight = new CompanionFight(this);
+		goalSelector.addGoal(3, fight);
 		goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 1.0));
 		goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 8));
 		goalSelector.addGoal(8, new RandomLookAroundGoal(this));
-		targetSelector.addGoal(1, new HurtByTargetGoal(this));
+		targetSelector.addGoal(1, new HurtByTargetGoal(this) {
+			@Override
+			public void start() {
+				super.start();
+				// Nobody attacks one of a swarm alone.
+				if (species().role() == Role.SWARM) {
+					alertOthers();
+				}
+			}
+
+			@Override
+			protected void alertOther(Mob other, LivingEntity attacker) {
+				if (other.getType() == PalEntity.this.getType()) {
+					super.alertOther(other, attacker);
+				}
+			}
+		});
 		targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false, (target, level) -> distanceToSqr(target) < SIGHT * SIGHT) {
 			@Override
 			public boolean canUse() {
@@ -223,30 +241,36 @@ public class PalEntity extends PathfinderMob implements Enemy {
 				e -> e != this && e.isAlive() && (e == getTarget() || e instanceof Player && canAttack(e) && hasLineOfSight(e)));
 	}
 
+	/** Ends the attack it is preparing. */
+	public void interrupt() {
+		fight.interrupt();
+	}
+
+	/** Those with a shield hold it up between their attacks. */
+	public boolean guards(Vec3 from) {
+		return species().shield() && fight.guarding() && CombatMath.inFront(yBodyRot, from.x - getX(), from.z - getZ(), 75);
+	}
+
+	void showAttack(ServerLevel level) {
+		level.broadcastEntityEvent(this, ATTACK_EVENT);
+	}
+
 	@Override
-	protected void customServerAiStep(ServerLevel level) {
-		super.customServerAiStep(level);
-		if (abilityPause > 0) {
-			abilityPause--;
-		}
-		List<String> abilities = species().abilities();
-		LivingEntity target = getTarget();
-		for (int i = 0; i < Math.min(cooldowns.length, abilities.size()); i++) {
-			if (cooldowns[i] > 0) {
-				cooldowns[i]--;
-			} else if (abilityPause == 0 && target != null && target.isAlive() && canAttack(target) && hasLineOfSight(target)) {
-				PalAbility ability = PalAbility.parse(abilities.get(i));
-				// The nearest point counts, otherwise nobody would reach a flying dragon.
-				double reach = Math.sqrt(target.getBoundingBox().distanceToSqr(position()));
-				if (distanceTo(target) >= ability.minRange && reach <= ability.maxRange) {
-					// A second hit right after the first would do nothing.
-					abilityPause = 12;
-					cooldowns[i] = ability.cooldown;
-					level.broadcastEntityEvent(this, ATTACK_EVENT);
-					ability.use(this, level, target);
-				}
+	public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
+		boolean diving = fight.diving();
+		boolean hurt = super.hurtServer(level, source, damage);
+		if (hurt) {
+			fight.noticeHit();
+			if (diving && isAlive() && source.getEntity() instanceof Player) {
+				Combat.stagger(this, CombatMath.STAGGER_TICKS);
 			}
 		}
+		return hurt;
+	}
+
+	@Override
+	public boolean causeFallDamage(double distance, float factor, DamageSource source) {
+		return species().role() != Role.FLYER && super.causeFallDamage(distance, factor, source);
 	}
 
 	@Override

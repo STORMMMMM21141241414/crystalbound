@@ -309,5 +309,12 @@
   "item.crystalbound.dish_chorusprite": "Chorus Souffle",
   "item.crystalbound.dish_starwisp": "Stardust Lemonade",
   "item.crystalbound.dish_shulkite": "Shulker Fondue",
-  "item.crystalbound.dish.effect": "%s (%s)"
+  "item.crystalbound.dish.effect": "%s (%s)",
+  "item.crystalbound.fire_staff": "Fire Staff",
+  "item.crystalbound.plant_staff": "Plant Staff",
+  "item.crystalbound.earth_staff": "Earth Staff",
+  "item.crystalbound.lightning_staff": "Lightning Staff",
+  "item.crystalbound.water_staff": "Water Staff",
+  "pack.crystalbound.staffs": "Staffs",
+  "pack.crystalbound.staffs.info": "Staffs that shoot the essence of an element"
 }

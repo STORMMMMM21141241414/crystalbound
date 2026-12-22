@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "E": "crystalbound:lightning_essence",
+    "C": "minecraft:copper_ingot",
+    "S": "minecraft:stick"
+  },
+  "pattern": [
+    "EEE",
+    "ECE",
+    " S "
+  ],
+  "result": {
+    "id": "crystalbound:lightning_staff",
+    "count": 1
+  }
+}

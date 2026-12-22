@@ -1,0 +1,143 @@
+package io.github.crystalbound.combat;
+
+import io.github.crystalbound.ModComponents.Weapon;
+import io.github.crystalbound.ModEntities;
+import io.github.crystalbound.ModItems;
+import io.github.crystalbound.core.Element;
+import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrowableItemProjectile;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+
+/** A flying essence, from the staff of a player or from a companion that fights from afar. */
+public class Bolt extends ThrowableItemProjectile {
+	private static final int LIFE = 50;
+	private static final double BLAST = 3;
+
+	private Weapon weapon;
+	private float damage;
+	private boolean charged;
+	private Element element = Element.NEUTRAL;
+
+	public Bolt(EntityType<? extends Bolt> type, Level level) {
+		super(type, level);
+	}
+
+	private static Bolt create(LivingEntity owner, Element element, double damage) {
+		Bolt bolt = new Bolt(ModEntities.BOLT, owner.level());
+		bolt.setOwner(owner);
+		bolt.element = element;
+		bolt.damage = (float) damage;
+		bolt.setItem(new ItemStack(element == Element.NEUTRAL ? ModItems.MEMORY_SHARD : ModItems.essence(element)));
+		return bolt;
+	}
+
+	static void shoot(ServerPlayer player, Weapon weapon, double damage, boolean charged) {
+		Bolt bolt = create(player, weapon.element(), damage);
+		bolt.weapon = weapon;
+		bolt.charged = charged;
+		bolt.setPos(player.getEyePosition().add(player.getLookAngle().scale(0.4)).add(0, -0.15, 0));
+		bolt.shootFromRotation(player, player.getXRot(), player.getYRot(), 0, charged ? 1.3F : 1.8F, 0);
+		player.level().addFreshEntity(bolt);
+		player.level().playSound(null, player, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.2F, charged ? 0.6F : 1.3F);
+	}
+
+	/** Slow enough to step aside. */
+	public static void shoot(Mob shooter, Element element, Vec3 at, double damage) {
+		Bolt bolt = create(shooter, element, damage);
+		Vec3 from = new Vec3(shooter.getX(), shooter.getY(0.65), shooter.getZ());
+		bolt.setPos(from);
+		Vec3 way = at.subtract(from);
+		bolt.shoot(way.x, way.y, way.z, 0.85F, 0);
+		shooter.level().addFreshEntity(bolt);
+		shooter.level().playSound(null, shooter, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.HOSTILE, 1, 0.8F);
+	}
+
+	Weapon weapon() {
+		return weapon;
+	}
+
+	boolean charged() {
+		return charged;
+	}
+
+	@Override
+	protected Item getDefaultItem() {
+		return ModItems.MEMORY_SHARD;
+	}
+
+	@Override
+	protected double getDefaultGravity() {
+		return 0;
+	}
+
+	private ParticleOptions trail() {
+		return switch (element) {
+			case FIRE -> ParticleTypes.FLAME;
+			case PLANT -> ParticleTypes.HAPPY_VILLAGER;
+			case EARTH -> ParticleTypes.WAX_ON;
+			case LIGHTNING -> ParticleTypes.ELECTRIC_SPARK;
+			case WATER -> ParticleTypes.SPLASH;
+			case NEUTRAL -> ParticleTypes.END_ROD;
+		};
+	}
+
+	@Override
+	public void tick() {
+		super.tick();
+		if (level() instanceof ServerLevel level) {
+			level.sendParticles(trail(), getX(), getY() + 0.1, getZ(), charged ? 6 : 2, charged ? 0.25 : 0.06, charged ? 0.25 : 0.06, charged ? 0.25 : 0.06, 0.01);
+			if (tickCount > LIFE) {
+				discard();
+			}
+		}
+	}
+
+	@Override
+	protected boolean canHitEntity(Entity target) {
+		// Companions do not shoot each other in the back.
+		return super.canHitEntity(target) && (!(getOwner() instanceof Mob mob) || target instanceof Player || target == mob.getTarget());
+	}
+
+	@Override
+	protected void onHitEntity(EntityHitResult hit) {
+		super.onHitEntity(hit);
+		if (!charged && level() instanceof ServerLevel level) {
+			strike(level, hit.getEntity());
+		}
+	}
+
+	private void strike(ServerLevel level, Entity target) {
+		target.hurtServer(level, getOwner() instanceof Mob mob ? damageSources().mobProjectile(this, mob) : damageSources().thrown(this, getOwner()), damage);
+	}
+
+	@Override
+	protected void onHit(HitResult hit) {
+		super.onHit(hit);
+		if (level() instanceof ServerLevel level) {
+			if (charged) {
+				level.getEntitiesOfClass(LivingEntity.class, AABB.ofSize(position(), BLAST * 2, BLAST * 2, BLAST * 2),
+						e -> e != getOwner() && e.isAlive() && canHitEntity(e) && e.getBoundingBox().distanceToSqr(position()) < BLAST * BLAST).forEach(e -> strike(level, e));
+				level.sendParticles(ParticleTypes.EXPLOSION, getX(), getY(), getZ(), 1, 0, 0, 0, 0);
+				level.playSound(null, blockPosition(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 0.6F, 1.5F);
+			}
+			level.sendParticles(trail(), getX(), getY(), getZ(), charged ? 60 : 12, charged ? 1.2 : 0.15, charged ? 1.2 : 0.15, charged ? 1.2 : 0.15, 0.08);
+			discard();
+		}
+	}
+}

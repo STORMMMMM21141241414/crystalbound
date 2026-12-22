@@ -2,6 +2,8 @@ package io.github.crystalbound;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import io.github.crystalbound.combat.EnemyState;
+import io.github.crystalbound.combat.Fighter;
 import io.github.crystalbound.core.PlayerProgress;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -46,6 +48,23 @@ public final class ModAttachments {
 	/** Recipe packs known to the players who opened this furnace or crafter. */
 	public static final AttachmentType<Set<String>> OPERATOR_PACKS =
 			AttachmentRegistry.createPersistent(Crystalbound.id("operator_packs"), STRINGS);
+
+	/** Pays for abilities, 0 to 100. */
+	public static final AttachmentType<Integer> FOCUS = AttachmentRegistry.create(Crystalbound.id("focus"), b -> b
+			.persistent(Codec.INT).syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.targetOnly()));
+
+	/** What is left of a player's posture for blocking, 0 to 100. */
+	public static final AttachmentType<Integer> GUARD = AttachmentRegistry.create(Crystalbound.id("guard"), b -> b
+			.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.targetOnly()));
+
+	/** Posture of an enemy in percent, or below 0 how many ticks it is staggered. */
+	public static final AttachmentType<Integer> POSTURE = AttachmentRegistry.create(Crystalbound.id("posture"), b -> b
+			.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all()));
+
+	/** Only on the server, while the player or enemy is loaded. */
+	public static final AttachmentType<Fighter> FIGHTER = AttachmentRegistry.create(Crystalbound.id("fighter"));
+	public static final AttachmentType<EnemyState> ENEMY = AttachmentRegistry.create(Crystalbound.id("enemy"));
+	public static final AttachmentType<Boolean> HEAVY_ARROW = AttachmentRegistry.create(Crystalbound.id("heavy_arrow"));
 
 	private ModAttachments() {
 	}

@@ -5,6 +5,7 @@ import com.google.gson.annotations.SerializedName;
 import io.github.crystalbound.boss.BossEffect;
 import io.github.crystalbound.boss.DragonBoss;
 import io.github.crystalbound.boss.DragonKind;
+import io.github.crystalbound.combat.Bolt;
 import io.github.crystalbound.entity.Habitat;
 import io.github.crystalbound.entity.PalEntity;
 import java.io.IOException;
@@ -50,6 +51,10 @@ public final class ModEntities {
 	public static final EntityType<DragonBoss> NOCTYRR = dragon(DragonKind.NOCTYRR, 5, 11);
 	public static final EntityType<BossEffect> BOSS_EFFECT = register("boss_effect",
 			EntityType.Builder.<BossEffect>of(BossEffect::new, MobCategory.MISC).noLootTable().noSave().sized(1, 1).clientTrackingRange(16).updateInterval(20));
+
+	/** Flying essence of staffs and companions. */
+	public static final EntityType<Bolt> BOLT = register("bolt",
+			EntityType.Builder.<Bolt>of(Bolt::new, MobCategory.MISC).noLootTable().noSave().sized(0.35F, 0.35F).clientTrackingRange(6).updateInterval(2));
 
 	private record Entry(String id, float width, float height, String habitat, @SerializedName("fire_immune") boolean fireImmune) {
 	}

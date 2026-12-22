@@ -1,5 +1,6 @@
 package io.github.crystalbound;
 
+import io.github.crystalbound.combat.Combat;
 import io.github.crystalbound.entity.CompanionSpawner;
 import io.github.crystalbound.worldgen.WorldGen;
 import net.fabricmc.api.ModInitializer;
@@ -20,11 +21,13 @@ public class Crystalbound implements ModInitializer {
 		ModSounds.register();
 		ModParticles.register();
 		ModEntities.register();
+		ModComponents.register();
 		ModItems.register();
 		Network.register();
 		Progression.register();
 		RecipeLock.register();
 		Loot.register();
+		Combat.register();
 		CompanionSpawner.register();
 		MobScaling.register();
 		ModCommands.register();

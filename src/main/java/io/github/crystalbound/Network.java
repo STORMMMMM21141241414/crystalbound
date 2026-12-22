@@ -1,5 +1,6 @@
 package io.github.crystalbound;
 
+import io.github.crystalbound.combat.Heavy;
 import java.util.List;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
@@ -9,9 +10,10 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.phys.Vec3;
 
 public final class Network {
-	public enum Action { BUY, SPEND }
+	public enum Action { BUY, SPEND, CHARGE, HEAVY, CAST }
 
 	/** A button or key press. The server checks everything itself. */
 	public record ActionPayload(Action action, String argument) implements CustomPacketPayload {
@@ -54,6 +56,19 @@ public final class Network {
 		}
 	}
 
+	/** Ground that a companion is about to hit: a circle, or with a length above 0 a line. */
+	public record MarkPayload(Vec3 at, float yaw, float size, float length, int ticks, int element) implements CustomPacketPayload {
+		public static final Type<MarkPayload> TYPE = new Type<>(Crystalbound.id("mark"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, MarkPayload> CODEC = StreamCodec.composite(Vec3.STREAM_CODEC, MarkPayload::at,
+				ByteBufCodecs.FLOAT, MarkPayload::yaw, ByteBufCodecs.FLOAT, MarkPayload::size, ByteBufCodecs.FLOAT, MarkPayload::length,
+				ByteBufCodecs.VAR_INT, MarkPayload::ticks, ByteBufCodecs.VAR_INT, MarkPayload::element, MarkPayload::new);
+
+		@Override
+		public Type<MarkPayload> type() {
+			return TYPE;
+		}
+	}
+
 	private Network() {
 	}
 
@@ -61,6 +76,7 @@ public final class Network {
 		PayloadTypeRegistry.serverboundPlay().register(ActionPayload.TYPE, ActionPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(PacksPayload.TYPE, PacksPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(DangerPayload.TYPE, DangerPayload.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(MarkPayload.TYPE, MarkPayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(ActionPayload.TYPE, (payload, context) -> handle(context.player(), payload));
 		ServerLifecycleEvents.SYNC_DATA_PACK_CONTENTS.register((player, joined) -> sendPacks(player));
 	}
@@ -69,6 +85,9 @@ public final class Network {
 		switch (payload.action()) {
 			case BUY -> Progression.buy(player, payload.argument());
 			case SPEND -> Progression.spend(player, payload.argument());
+			case CHARGE -> Heavy.charge(player);
+			case HEAVY -> Heavy.release(player);
+			case CAST -> Heavy.cast(player);
 		}
 	}
 
@@ -76,7 +95,7 @@ public final class Network {
 		send(player, new PacksPayload(ModData.packs().stream().map(p -> new PackInfo(p.id(), p.icon(), p.level(), p.cost())).toList()));
 	}
 
-	static void send(ServerPlayer player, CustomPacketPayload payload) {
+	public static void send(ServerPlayer player, CustomPacketPayload payload) {
 		if (ServerPlayNetworking.canSend(player, payload.type())) {
 			ServerPlayNetworking.send(player, payload);
 		}

@@ -1,8 +1,11 @@
 package io.github.crystalbound.entity;
 
+import io.github.crystalbound.ModData;
+import io.github.crystalbound.core.Role;
 import java.util.List;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
@@ -83,7 +86,7 @@ public final class CompanionSpawner {
 		if (type == null) {
 			return false;
 		}
-		int size = random.nextIntBetweenInclusive(1, 3);
+		int size = swarm(type) ? 4 : random.nextIntBetweenInclusive(1, 3);
 		boolean any = false;
 		for (int i = 0; i < size; i++) {
 			BlockPos spot = i == 0 ? pos : pos.offset(random.nextIntBetweenInclusive(-3, 3), 0, random.nextIntBetweenInclusive(-3, 3));
@@ -93,6 +96,10 @@ public final class CompanionSpawner {
 			}
 		}
 		return any;
+	}
+
+	private static boolean swarm(EntityType<?> type) {
+		return ModData.species(BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath()).role() == Role.SWARM;
 	}
 
 	/** One of the kinds that live here. */

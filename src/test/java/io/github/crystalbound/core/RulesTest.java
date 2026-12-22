@@ -141,4 +141,15 @@ class RulesTest {
 		assertEquals(RareBiomeMap.SALT, placement.get("salt").getAsInt());
 		assertEquals(11, set.getAsJsonArray("structures").size());
 	}
+
+	/** The example of the plan: ten damage on a kite shield cost 20 posture, and six hits defeat a normal companion on any level. */
+	@Test
+	void combatNumbersMatchThePlan() {
+		assertEquals(20, 10 * ShieldKind.KITE.blocked * ShieldKind.KITE.posture, 1e-9);
+		assertEquals(16, CombatMath.weaponDamage(50), 1e-9);
+		for (int level : new int[] {1, 10, 25, 50}) {
+			assertEquals(6, 30 * Leveling.companionScale(level) / CombatMath.weaponDamage(level), 1.2, "level " + level);
+		}
+		assertTrue(CombatMath.inFront(0, 0, 5, 90) && !CombatMath.inFront(0, 0, -5, 90) && CombatMath.inFront(90, -3, 0.5, 30));
+	}
 }

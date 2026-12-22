@@ -72,11 +72,11 @@ final class Marks {
 	}
 
 	/** At the beginning many at once, so that the mark is there immediately. */
-	private static double first(boolean first) {
+	static double first(boolean first) {
 		return first ? 6 : 1;
 	}
 
-	private static void ring(Vec3 at, double radius, double density, int left, int[] colors) {
+	static void ring(Vec3 at, double radius, double density, int left, int[] colors) {
 		// Very large rings need fewer, because they are only seen from far away.
 		for (int i = count(Math.PI * 2 * Math.min(radius, 24) * density); i > 0; i--) {
 			ringPoint(at, radius, left, colors);
@@ -114,6 +114,19 @@ final class Marks {
 		for (int i = count(effect.size() * FRONT * 2); i > 0; i--) {
 			double across = (RANDOM.nextDouble() * 2 - 1) * half;
 			add(at.x + x * effect.length() * t + z * across, at.y, at.z + z * effect.length() * t - x * across, Math.min(3, left), colors);
+		}
+	}
+
+	/** Two edges and a front that runs along them. */
+	static void lane(Vec3 at, Vec3 way, double width, double length, double t, double density, int left, int[] colors) {
+		for (int i = count(length * 2 * density); i > 0; i--) {
+			double along = RANDOM.nextDouble() * length;
+			double across = RANDOM.nextBoolean() ? width / 2 : -width / 2;
+			add(at.x + way.x * along + way.z * across, at.y, at.z + way.z * along - way.x * across, left, colors);
+		}
+		for (int i = count(width * 3); i > 0; i--) {
+			double across = (RANDOM.nextDouble() - 0.5) * width;
+			add(at.x + way.x * length * t + way.z * across, at.y, at.z + way.z * length * t - way.x * across, Math.min(3, left), colors);
 		}
 	}
 

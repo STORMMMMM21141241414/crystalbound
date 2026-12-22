@@ -16,6 +16,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import org.lwjgl.glfw.GLFW;
 
 public class CrystalboundClient implements ClientModInitializer {
@@ -33,10 +34,14 @@ public class CrystalboundClient implements ClientModInitializer {
 		PalRenderers.register();
 		DragonRenderer.register();
 		Marks.register();
+		Telegraphs.register();
+		Attacking.register();
+		EntityRendererRegistry.register(ModEntities.BOLT, context -> new ThrownItemRenderer<>(context, 0.8F, true));
 		EntityRendererRegistry.register(ModEntities.BOSS_EFFECT, BossEffectRenderer::new);
 		InventoryButton.register();
 		LevelBar.register();
 		HudElementRegistry.addLast(Crystalbound.id("danger"), new DangerHud());
+		HudElementRegistry.addLast(Crystalbound.id("combat"), new CombatHud());
 		ClientPlayNetworking.registerGlobalReceiver(Network.PacksPayload.TYPE, (payload, context) -> packs = payload.packs());
 		ClientPlayNetworking.registerGlobalReceiver(Network.DangerPayload.TYPE, (payload, context) -> DangerHud.show(payload));
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {

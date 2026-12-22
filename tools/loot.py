@@ -104,6 +104,9 @@ CUP = [".....oo.....", ".....cc.....", "....oggo....", "....ogGo....", "...ogggg
 PLATE = ["............", "....ssss....", "..ssSsssss..", ".sSssssSsss.", ".sssssssSss.", ".ssSsssssss.", "osssssSssdso", "obhhbbbbbbbo", ".oobbbbbdoo.",
          "...oooooo..."]
 
+STAFF = ["............ooo.", "...........obbho", "..........obwhbo", "..........obhbdo", ".........o.obdo.", "........ogo.oo..", ".......oeGo.....",
+         "......oemo......", ".....oemo.......", "....oemo........", "...oemo.........", "..oemo..........", ".oemo...........", "oemo............", "omo.............", ".o.............."]
+
 
 def tint(color, f):
     return tuple(max(0, min(255, int(c * f + (40 if f > 1 else 0)))) for c in color)
@@ -113,9 +116,9 @@ def tones(color):
     return dict(o=tint(color, .38), b=color, h=tint(color, 1.12), d=tint(color, .72), w=(255, 255, 255), s=tint(color, 1.3))
 
 
-def item(assets, name):
+def item(assets, name, parent="generated"):
     write(assets / f"items/{name}.json", {"model": {"type": "minecraft:model", "model": f"crystalbound:item/{name}"}})
-    write(assets / f"models/item/{name}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"crystalbound:item/{name}"}})
+    write(assets / f"models/item/{name}.json", {"parent": "minecraft:item/" + parent, "textures": {"layer0": f"crystalbound:item/{name}"}})
 
 
 def write(path, value):
@@ -135,6 +138,16 @@ def generate(res, species, colors, lang):
         sprite(f"item/{name}.png", rows, tones(color))
         item(assets, name)
         lang[f"item.crystalbound.{name}"] = SECONDARY[name]
+    for name, color in ESSENCES.items():
+        sprite(f"item/{name}_staff.png", STAFF, dict(tones(color), e=(146, 104, 66), m=(104, 72, 46), g=(236, 196, 84), G=(180, 136, 48)))
+        item(assets, f"{name}_staff", "handheld")
+        lang[f"item.crystalbound.{name}_staff"] = name.capitalize() + " Staff"
+        write(data / f"recipe/{name}_staff.json", {"type": "minecraft:crafting_shaped", "category": "equipment",
+                                                   "key": {"E": f"crystalbound:{name}_essence", "C": "minecraft:copper_ingot", "S": "minecraft:stick"},
+                                                   "pattern": ["EEE", "ECE", " S "], "result": {"id": f"crystalbound:{name}_staff", "count": 1}})
+    write(data / "recipe_packs/staffs.json", {"icon": "crystalbound:fire_staff", "level": 5, "cost": 2, "recipes": ["crystalbound:*_staff"]})
+    lang["pack.crystalbound.staffs"] = "Staffs"
+    lang["pack.crystalbound.staffs.info"] = "Staffs that shoot the essence of an element"
     sprite("item/memory_shard.png", SHARD, dict(tones((104, 206, 214)), w=(255, 255, 255)))
     item(assets, "memory_shard")
     lang["item.crystalbound.memory_shard"] = "Memory Shard"

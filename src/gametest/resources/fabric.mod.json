@@ -5,6 +5,7 @@
   "environment": "client",
   "entrypoints": {
     "fabric-client-gametest": [
+      "io.github.crystalbound.test.CombatTest",
       "io.github.crystalbound.test.PlayTest",
       "io.github.crystalbound.test.SpawnTest",
       "io.github.crystalbound.test.PalsTest",

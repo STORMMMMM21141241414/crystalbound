@@ -4,6 +4,7 @@ import com.google.gson.Gson;
 import io.github.crystalbound.boss.DragonKind;
 import io.github.crystalbound.boss.SigilItem;
 import io.github.crystalbound.core.Element;
+import io.github.crystalbound.core.WeaponKind;
 import io.github.crystalbound.entity.PalEntity;
 import io.github.crystalbound.worldgen.RareBiome;
 import java.io.IOException;
@@ -42,6 +43,7 @@ public final class ModItems {
 	private static final List<Item> ALL = new ArrayList<>();
 
 	private static final Map<Element, Item> ESSENCES = new EnumMap<>(Element.class);
+	private static final Map<Element, Item> STAFFS = new EnumMap<>(Element.class);
 	public static final Item MEMORY_SHARD;
 
 	static {
@@ -52,6 +54,13 @@ public final class ModItems {
 		}
 		for (String material : List.of("hide", "claw", "shell", "feather", "silk", "bone", "sap", "core_dust")) {
 			item(material, Item::new, new Item.Properties());
+		}
+		for (Element element : Element.values()) {
+			if (element != Element.NEUTRAL) {
+				ModComponents.Weapon staff = new ModComponents.Weapon(WeaponKind.STAFF, 8, element);
+				STAFFS.put(element, item(element.id() + "_staff", Item::new, new Item.Properties().durability(300).repairable(essence(element))
+						.component(ModComponents.WEAPON, staff).attributes(ModComponents.attributes(staff))));
+			}
 		}
 		MEMORY_SHARD = item("memory_shard", Item::new, new Item.Properties().rarity(Rarity.UNCOMMON));
 	}
@@ -65,6 +74,11 @@ public final class ModItems {
 	/** Of any element but neutral. */
 	public static Item essence(Element element) {
 		return ESSENCES.get(element);
+	}
+
+	/** Of any element but neutral. */
+	public static Item staff(Element element) {
+		return STAFFS.get(element);
 	}
 
 	private record Dish(String species, boolean drink, int nutrition, List<Effect> effects) {
