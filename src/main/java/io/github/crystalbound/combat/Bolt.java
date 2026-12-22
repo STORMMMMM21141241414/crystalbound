@@ -7,6 +7,7 @@ import io.github.crystalbound.core.Element;
 import io.github.crystalbound.gear.Gear;
 import io.github.crystalbound.gear.GearEffects;
 import io.github.crystalbound.gear.RealmEffects;
+import io.github.crystalbound.gear.RealmEffectsA;
 import java.util.function.Consumer;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -38,6 +39,9 @@ public class Bolt extends ThrowableItemProjectile {
 	private boolean charged;
 	private boolean grows;
 	private boolean writes;
+	private boolean splits;
+	/** Whom the bolt this one comes from has hit. */
+	private Entity passed;
 	private Vec3 from = Vec3.ZERO;
 	private Element element = Element.NEUTRAL;
 	/** Done to whoever a spell hits. */
@@ -61,6 +65,7 @@ public class Bolt extends ThrowableItemProjectile {
 		Bolt bolt = create(player, element, damage);
 		bolt.weapon = element == weapon.element() ? weapon : new Weapon(weapon.kind(), weapon.level(), element);
 		bolt.writes = Gear.is(player.getMainHandItem(), "calligraph_staff");
+		bolt.splits = RealmEffectsA.splits(player);
 		bolt.charged = charged;
 		bolt.grows = Gear.is(player.getMainHandItem(), "lunar_rod");
 		bolt.setPos(player.getEyePosition().add(player.getLookAngle().scale(0.4)).add(0, -0.15, 0));
@@ -93,6 +98,10 @@ public class Bolt extends ThrowableItemProjectile {
 	/** Element of a spell, null for a staff and companions. */
 	Element spellElement() {
 		return effect == null ? null : element;
+	}
+
+	public Element element() {
+		return element;
 	}
 
 	Weapon weapon() {
@@ -139,7 +148,7 @@ public class Bolt extends ThrowableItemProjectile {
 	@Override
 	protected boolean canHitEntity(Entity target) {
 		// Companions do not shoot each other in the back.
-		return super.canHitEntity(target) && (!(getOwner() instanceof Mob mob) || target instanceof Player || target == mob.getTarget());
+		return super.canHitEntity(target) && target != passed && (!(getOwner() instanceof Mob mob) || target instanceof Player || target == mob.getTarget());
 	}
 
 	@Override
@@ -174,8 +183,28 @@ public class Bolt extends ThrowableItemProjectile {
 			}
 			level.sendParticles(trail(element), getX(), getY(), getZ(), charged ? 60 : 12, charged ? 1.2 : 0.15, charged ? 1.2 : 0.15, charged ? 1.2 : 0.15, 0.08);
 			write(hit instanceof EntityHitResult entity ? entity.getEntity() : null);
+			if (splits && getOwner() instanceof ServerPlayer player) {
+				split(level, player, hit instanceof EntityHitResult entity ? entity.getEntity() : null);
+			}
 			discard();
 		}
+	}
+
+	/** Three small ones, to the nearest others or anywhere. */
+	private void split(ServerLevel level, ServerPlayer player, Entity hit) {
+		Vec3 at = hit == null ? position().subtract(getDeltaMovement().normalize().scale(0.3)) : hit.getBoundingBox().getCenter();
+		var others = Heavy.victims(player, at, 7, e -> e != hit && e.distanceToSqr(at) < 49).stream().sorted(java.util.Comparator.comparingDouble(e -> e.distanceToSqr(at))).limit(3).toList();
+		double turn = random.nextDouble() * Math.PI * 2;
+		for (int n = 0; n < 3; n++) {
+			Bolt small = create(player, element, damage * 0.35);
+			small.passed = hit;
+			small.weapon = weapon;
+			small.setPos(at);
+			Vec3 way = n < others.size() ? others.get(n).getBoundingBox().getCenter().subtract(at) : new Vec3(Math.cos(turn + n * 2.1), 0.2, Math.sin(turn + n * 2.1));
+			small.shoot(way.x, way.y, way.z, 1.1F, 0);
+			level.addFreshEntity(small);
+		}
+		level.playSound(null, blockPosition(), SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.PLAYERS, 0.8F, 1.6F);
 	}
 
 	private void write(Entity hit) {

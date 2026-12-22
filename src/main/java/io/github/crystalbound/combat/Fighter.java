@@ -56,6 +56,10 @@ public final class Fighter {
 	/** Whom the Grasping Spear pulls as soon as the stab is over. */
 	public final java.util.List<net.minecraft.world.entity.LivingEntity> pulled = new java.util.ArrayList<>();
 
+	/** When a Terracotta Set last kept fire from the ground away, and when a lunge with the Dunebreaker began. */
+	public int groundFire = -1000;
+	public int ducking = -1000;
+
 	public double posture = CombatMath.MAX_POSTURE;
 	public int lastBlock = -1000;
 	public boolean raised;

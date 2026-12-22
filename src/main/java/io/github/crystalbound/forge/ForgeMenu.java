@@ -8,6 +8,7 @@ import io.github.crystalbound.core.Element;
 import io.github.crystalbound.core.PlayerProgress;
 import io.github.crystalbound.core.Reinforcing;
 import io.github.crystalbound.gear.Gear;
+import io.github.crystalbound.gear.RealmEffectsA;
 import java.util.function.Predicate;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
@@ -102,7 +103,7 @@ public class ForgeMenu extends AbstractContainerMenu {
 				if (!Reinforced.possible(item) || step > Reinforcing.MAX) {
 					yield null;
 				}
-				yield offer(item, Reinforcing.essences(step), Reinforcing.parts(step), Reinforcing.level(step));
+				yield offer(item, RealmEffectsA.essences(player, Reinforcing.essences(step)), Reinforcing.parts(step), Reinforcing.level(step));
 			}
 			case REPAIR -> {
 				if (!item.isDamaged()) {

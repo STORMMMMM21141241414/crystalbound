@@ -61,7 +61,7 @@ public final class CompanionSpawner {
 	}
 
 	/** On the surface for players who see the sky, otherwise on a floor at about their own height. */
-	private static BlockPos height(ServerLevel level, ServerPlayer player, int x, int z) {
+	public static BlockPos height(ServerLevel level, ServerPlayer player, int x, int z) {
 		if (!level.isLoaded(new BlockPos(x, player.getBlockY(), z))) {
 			return null;
 		}

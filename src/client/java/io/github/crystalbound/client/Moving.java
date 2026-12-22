@@ -1,5 +1,6 @@
 package io.github.crystalbound.client;
 
+import io.github.crystalbound.gear.RealmEffectsA;
 import io.github.crystalbound.Network.Action;
 import io.github.crystalbound.core.Skill;
 import io.github.crystalbound.core.SkillBook;
@@ -89,7 +90,7 @@ public final class Moving {
 		if (jump && airTicks > 2 && !jumped && book.has(Skill.DOUBLE_JUMP) && !player.getAbilities().mayfly) {
 			jumped = true;
 			Vec3 speed = player.getDeltaMovement();
-			player.setDeltaMovement(speed.x, 0.52, speed.z);
+			player.setDeltaMovement(speed.x, RealmEffectsA.jump(player, 0.52), speed.z);
 			send("double_jump");
 			return;
 		}

@@ -361,7 +361,7 @@ public final class Abilities {
 	}
 
 	/** It can still attack, but not move. A boss is only slowed. */
-	private static void bind(ServerPlayer player, LivingEntity enemy, int ticks) {
+	public static void bind(ServerPlayer player, LivingEntity enemy, int ticks) {
 		if (Combat.isBoss(enemy)) {
 			enemy.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, ticks, 1), player);
 			return;

@@ -17,6 +17,7 @@ import io.github.crystalbound.core.WeaponKind;
 import io.github.crystalbound.entity.PalEntity;
 import io.github.crystalbound.forge.Reinforced;
 import io.github.crystalbound.gear.GearEffects;
+import io.github.crystalbound.gear.RealmEffectsA;
 import io.github.crystalbound.skill.Movement;
 import io.github.crystalbound.skill.Skills;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
@@ -96,6 +97,7 @@ public final class Combat {
 		if (!(source.getEntity() instanceof ServerPlayer player)) {
 			return damage;
 		}
+		RealmEffectsA.twins(victim, source);
 		Fighter fighter = fighter(player);
 		Weapon weapon = weapon(source, player);
 		double result = damage;
@@ -213,7 +215,7 @@ public final class Combat {
 
 	private static float armor(ServerPlayer player, DamageSource source, float damage) {
 		Fighter fighter = fighter(player);
-		double result = damage;
+		double result = damage * RealmEffectsA.factor(player, source);
 		if (Skills.has(player, Skill.TOUGH_SKIN)) {
 			result *= 0.92;
 		}
