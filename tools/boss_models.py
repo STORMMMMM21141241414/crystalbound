@@ -168,7 +168,7 @@ def solareth():
     return p
 
 
-# ---- Noctyrr: a scaly raptor on two legs, yellow lightning ----
+# ---- Noctyrr: a scaly dragon that stands upright, yellow lightning ----
 def noctyrr():
     p = Pal("noctyrr")
     hide = M("23252b", "30333b", "17181d").spots("2c2f37", 0.14, 2)
@@ -183,7 +183,7 @@ def noctyrr():
     p.box("body", (-4, -3, -8.5), (8, 11, 2), plate)
     for side, s in SIDES:
         name = "leg_" + side
-        p.part(name, (s * 9, 0, 0), (-0.6, -s * 0.22, -s * 0.1), "body", ("leg", 0 if s < 0 else PI, 0.4))
+        p.part(name, (s * 9, 0, 0), (-0.6, -s * 0.5, -s * 0.24), "body", ("leg", 0 if s < 0 else PI, 0.4))
         p.box(name, (-5.5, -5, -7), (11, 20, 13), hide)
         p.box(name, (s * 1.5 - 5, -6, -8), (10, 13, 12), plate)
         p.part(name + "_shin", (0, 13, -1), (1.1, 0, 0), name)
@@ -192,25 +192,29 @@ def noctyrr():
         p.box(name + "_shin", (-0.5, 4, -4.4), (1, 8, 1), bolt)
         p.part(name + "_ankle", (0, 12, 1), (-0.95, 0, 0), name + "_shin")
         p.box(name + "_ankle", (-3, -1, -3), (6, 12, 6), hide)
-        p.part(name + "_foot", (0, 9, 0), (0.45, 0, s * 0.1), name + "_ankle")
+        p.part(name + "_foot", (0, 9, 0), (0.45, 0, s * 0.18), name + "_ankle")
         p.box(name + "_foot", (-5.5, 0, -11), (11, 4, 15), plate)
         for x in (-4, 0, 4):
             p.box(name + "_foot", (x - 1, 1, -15), (2, 3, 5), M(claw))
         p.box(name + "_foot", (-1, 1, 3), (2, 3, 4), M(claw))
 
-    # Slim body that leans forward over the legs, with belly plates in front and scales along the back.
+    # Upright body, broad shoulders over a narrow waist, with belly plates in front and scales along the back.
     belly = M("6a6f78", "868c96", "3c4048").low("2a2d34", 1)
-    p.part("torso", (0, -3, -1), (0.55, 0, 0), "body", ("nod", 1, 0.3))
-    p.box("torso", (-7.5, -15, -6), (15, 17, 13), hide)
+    p.part("torso", (0, -4, 0), (0.06, 0, 0), "body", ("nod", 1, 0.3))
+    p.box("torso", (-6.5, -15, -5.5), (13, 17, 11), hide)
     p.part("chest", (0, -13, 0), (0.12, 0, 0), "torso")
-    p.box("chest", (-9.5, -16, -8), (19, 18, 16), hide)
-    p.box("chest", (-7.5, -19, -6.5), (15, 5, 13), hide)
-    for part, rows, w, z in (("torso", (-13, -9, -5, -1), 11, -7.2), ("chest", (-15, -11, -7, -3), 13, -9.2)):
+    p.box("chest", (-12, -17, -8), (24, 13, 15), hide)
+    p.box("chest", (-9, -5, -7), (18, 7, 13), hide)
+    p.box("chest", (-8, -20, -6), (16, 4, 12), hide)
+    for s in (-1, 1):
+        q = p.part(f"pectoral{s}", (s * 6.2, -11, -8), (0.12, 0, s * 0.12), "chest")
+        p.box(q, (-5, -5, -2), (10, 9, 3), plate)
+    for part, rows, w, z in (("torso", (-13, -9, -5, -1), 9, -6.7), ("chest", (-15, -11, -7, -3), 6, -9.6)):
         for y in rows:
             p.box(part, (-w / 2, y, z), (w, 4, 2), belly)
     for s in (-1, 1):
-        for x, y, h in ((7.4, -13, 5), (8.4, -9, 6), (7.6, -4, 4)):
-            p.box("chest", (s * x - 0.5, y, -8.6), (1, h, 1), bolt)
+        for y, h, x in ((-14, 5, 3.6), (-9, 5, 3.9)):
+            p.box("chest", (s * x - 0.5, y, -10.6), (1, h, 1), bolt)
     for part, ys, w, z in (("chest", (-14, -8, -2), 11, 7), ("torso", (-9, -3), 10, 6)):
         for n, y in enumerate(ys):
             q = p.part(f"scale_{part}{n}", (0, y, z), (-0.45, 0, 0), part)
@@ -219,26 +223,36 @@ def noctyrr():
             p.box(t, (-1, -1.5, 0), (2, 3, 7), bolt.back("fff3b8", 2))
     for s in (-1, 1):
         for n, (y, z) in enumerate(((-13, 1), (-8, 3), (-3, 1))):
-            q = p.part(f"flank{n}{s}", (s * 9, y, z), (0, 0, -s * 0.18), "chest")
+            q = p.part(f"flank{n}{s}", (s * (12 if y < -5 else 9), y, z), (0, 0, s * 0.12), "chest")
             p.box(q, (-1, -3, -4), (2, 6, 8), plate)
 
-    # Lean arms, held in front of the chest, with long claws.
+    # Powerful arms, spread wide with open claws.
     for side, s in SIDES:
-        a = p.part("arm_" + side, (s * 9.5, -11, -3), (-0.35, 0, -s * 0.3), "chest", ("arm", 0 if s > 0 else PI, 0.4))
-        p.box(a, (-2.5, -2, -3), (5, 13, 6), hide)
-        p.box(a, (s * 0.8 - 2.5, -3, -3.5), (5, 7, 7), plate)
-        f = p.part("forearm_" + side, (0, 10, 0), (-1.35, 0, s * 0.3), a)
-        p.box(f, (-2, -1, -2), (4, 12, 4), hide)
-        p.box(f, (-2.5, 0, 0), (5, 9, 3), plate)
-        q = p.part("elbow_" + side, (0, 0, 2.5), (0.5, 0, 0), f)
-        p.box(q, (-0.5, -7, -0.5), (1, 7, 2), bone)
-        for n, (x, z, tilt) in enumerate(((-1.8, -1, 0.25), (0, -1.4, 0), (1.8, -1, -0.25), (0, 1.8, 0))):
-            q = p.part(f"claw_{side}{n}", (x, 10, z), (0.45 if n < 3 else -0.5, 0, tilt), f)
-            p.box(q, (-0.5, 0, -0.5), (1, 6, 1), M(claw))
+        a = p.part("arm_" + side, (s * 13, -13, 0), (0.15, 0, -s * 0.75), "chest", ("arm", 0 if s > 0 else PI, 0.4))
+        p.box(a, (-4.5, -4, -4.5), (9, 9, 9), hide)
+        p.box(a, (-3.5, 3, -3.5), (7, 11, 7), hide)
+        q = p.part("shoulder_" + side, (s * 1.5, -3, 0), (0, 0, s * 0.3), a)
+        p.box(q, (-5, -3, -5.5), (10, 5, 11), plate)
+        p.box(q, (-3.5, -4.5, -3.5), (7, 2, 7), plate)
+        t = p.part("shoulderspine_" + side, (0, -4, 0), (-0.5, 0, s * 0.3), q)
+        p.box(t, (-1.5, -8, -1.5), (3, 8, 3), bone.high("ffc81e", 2))
+        f = p.part("forearm_" + side, (0, 13, 0), (-0.95, 0, s * 0.45), a)
+        p.box(f, (-4, -2, -4), (8, 14, 8), hide)
+        p.box(f, (-4.5, 0, 0), (9, 10, 5), plate)
+        p.box(f, (s * 4.2 - 0.5, 1, -2.5), (1, 8, 1), bolt)
+        q = p.part("elbow_" + side, (0, 0, 4), (0.55, 0, 0), f)
+        p.box(q, (-1, -9, -1), (2, 9, 3), bone)
+        h = p.part("hand_" + side, (0, 12, 0), (-0.35, 0, 0), f)
+        p.box(h, (-4, -1, -2.5), (8, 5, 5), hide)
+        for n, (x, y, z, pitch, tilt) in enumerate(((-3.2, 3.5, 0, 0.15, 0.3), (0, 3.5, 0, 0.05, 0), (3.2, 3.5, 0, 0.15, -0.3), (-s * 4, 1, 0, 0, s * 1.0))):
+            q = p.part(f"claw_{side}{n}", (x, y, z), (pitch, 0, tilt), h)
+            p.box(q, (-1, 0, -1), (2, 4, 2), hide)
+            t = p.part(f"clawtip_{side}{n}", (0, 3.5, 0), (-0.5, 0, 0), q)
+            p.box(t, (-0.5, 0, -0.5), (1, 5, 1), M(claw))
 
     # Neck in an S, thinner towards the head.
-    neck = [((13, 14, -9), hide, -1.55, 0), ((11, 12, -10), hide, -0.2, 0), ((9, 10, -9), hide, 0.35, 0), ((8, 9, -8), hide, 0.5, 0)]
-    end, tip = chain(p, "neck", (0, -15, 0), neck, "chest", 0.15)
+    neck = [((14, 13, -8), hide, -1.25, 0), ((12, 11, -8), hide, -0.15, 0), ((10, 10, -8), hide, 0.35, 0), ((8, 9, -7), hide, 0.55, 0)]
+    end, tip = chain(p, "neck", (0, -17, 0), neck, "chest", 0.15)
     for n, (size, _, _, _) in enumerate(neck):
         w, h, d = size
         for k in (0, 1):
@@ -250,7 +264,7 @@ def noctyrr():
 
     # Long, flat dragon head.
     dark = M("5a1a10", "7a2a14", "3a100a")
-    p.part("head", tip, (0.45, 0, 0), end, ("look", 0, 1))
+    p.part("head", tip, (0.4, 0, 0), end, ("look", 0, 1))
     p.box("head", (-5, -4.5, -7), (10, 8, 9), hide)
     p.box("head", (-4, -3, -14), (8, 5, 8), hide)
     p.box("head", (-3, -2.4, -21), (6, 4, 8), hide)
@@ -281,7 +295,7 @@ def noctyrr():
 
     # Wings of hanging blades, each broken sideways like a bolt of lightning.
     for side, s in SIDES:
-        a = p.part("wing_" + side, (s * 6, -12, 6), (-0.45, -s * 0.4, -s * 0.85), "chest", ("flap", 0 if s > 0 else PI, 0.2))
+        a = p.part("wing_" + side, (s * 6, -12, 6), (0.05, -s * 0.4, -s * 0.85), "chest", ("flap", 0 if s > 0 else PI, 0.2))
         p.box(a, (0 if s > 0 else -26, -2.5, -2.5), (26, 5, 5), hide)
         p.box(a, (5 if s > 0 else -19, -3.5, -3), (14, 4, 6), plate)
         f = p.part("fore_" + side, (s * 25, 0, 0), (0, -s * 0.1, s * 0.5), a)
@@ -296,8 +310,8 @@ def noctyrr():
             p.box(q, (-2.5 + s * 5.5, 2 * half - 7, 0.3), (3, 8, 1), bolt)
 
     # Tail: down to the ground and up again, ending in a two-pronged lightning rod.
-    tail = [((15, 13, 12), hide, -0.3, 0.05), ((13, 11, 13), hide, -0.05, 0.1), ((11, 9, 13), hide, 0.12, 0.12), ((9, 8, 13), hide, 0.16, 0.12),
-            ((7, 6, 13), hide, 0.16, 0.12), ((5, 5, 12), hide, 0.14, 0.1)]
+    tail = [((15, 13, 12), hide, -0.5, 0.1), ((13, 11, 13), hide, 0.0, 0.18), ((11, 9, 13), hide, 0.3, 0.2), ((9, 8, 13), hide, 0.35, 0.2),
+            ((7, 6, 13), hide, 0.35, 0.16), ((5, 5, 12), hide, 0.25, 0.1)]
     end, tip = chain(p, "tail", (0, 0, 6), tail, "body", 0.4)
     for n, (size, _, _, _) in enumerate(tail):
         w, h, d = size
