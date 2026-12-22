@@ -104,22 +104,101 @@ RELICS |= {
 }
 
 
-def shield_shape(kind, sign):
-    """The front of a shield with a rim and a sign on it."""
-    def inside(x, y, less=0):
+# Width and height of the plate, and the size of a buckler, kite shield and tower shield in the hand is one pixel for each of these.
+PLATES = {"buckler": (7, 8), "kite": (12, 22), "tower": (14, 24)}
+
+
+def plate_inside(kind, x, y):
+    """Whether there is a pixel of the plate, seen from the front."""
+    w, h = PLATES[kind]
+    # The corners of a buckler are cut off, a kite shield gets narrower in steps at its lower end.
+    less = (1 if y in (0, h - 1) else 0) if kind == "buckler" else max(0, y - (h - 5)) if kind == "kite" else 0
+    return 0 <= y < h and less <= x < w - less
+
+
+def shield_sheet(kind, plate, trim, glow):
+    """Front, back and handle on one picture of 32 x 32."""
+    img = Image.new("RGBA", (32, 32))
+    w, h = PLATES[kind]
+    metal = {"h": shade(trim, 1.35), "b": trim, "d": shade(trim, .72), "o": shade(trim, .45)}
+    rng = random.Random(kind)
+    knots = {(x, y): rng.random() for x in range(w) for y in range(h)}
+
+    def wood(x, y):
+        # Boards two pixels wide with dark gaps, here and there a lighter or darker piece.
+        tone = (1.0, .84, 1.1, .9)[x // 2 % 4] * (.74 if x % 4 == 3 else 1)
+        return shade(plate, tone * (1.14 if knots[x, y // 3] > .8 else .8 if knots[x, y // 3] < .16 else 1))
+
+    def edge(x, y):
+        return any(not plate_inside(kind, x + a, y + b) for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+
+    def rim(x, y):
+        return metal["h" if (y == 0 or x == 0) and x + y < w * .8 else "d" if x > w // 2 and y > h // 3 or y > h * .8 else "b"]
+
+    def front(x, y):
         if kind == "buckler":
-            return x * x + y * y < (5.6 - less) ** 2
+            # Boards within a dark ring, and a boss in the middle for the hand behind it.
+            if edge(x, y):
+                return shade(trim, .8 if (x + y) % 3 else 1.05)
+            if x == 3 and y in (3, 4):
+                return metal["o"]
+            return shade(glow, 1 if x + y < 7 else .78) if x == 3 and y in (2, 5) or x in (2, 4) and y in (3, 4) else wood(x, y)
+        if edge(x, y):
+            return rim(x, y)
         if kind == "kite":
-            return abs(x) < (5.8 - less if y < -1 else (5.8 - less) * (1 - ((y + 1) / 8.6) ** 1.8)) and y > -7.4 + less and y < 7.4 - less
-        return abs(x) < 5.4 - less and abs(y) < 7.4 - less and abs(x) + abs(y) < 11.6 - less
-    return drawn(lambda x, y: None if not inside(x, y) else ("t" if x + y < 2 else "T") if not inside(x, y, 1.3) else sign(x, y) or lit(x, y))
+            return glow if (x, y) in ((2, 3), (9, 3), (2, 13), (9, 13)) else wood(x, y)
+        # Tower: a second line inside the rim, four bands and a round boss.
+        cx, cy = x - 6.5, y - 11.5
+        r = (cx * cx + cy * cy) ** .5
+        if r < 1.2:
+            return shade(glow, 1.15)
+        if r < 2.2:
+            return metal["o"]
+        if r < 3.6:
+            return metal["h" if cx + cy < -1.5 else "d" if cx + cy > 1.5 else "b"]
+        for top in (3, 9, 13, 19):
+            if top <= y < top + 2:
+                return metal["d" if y == top + 1 else "h" if x < 5 else "b"]
+        return shade(trim, .55) if x in (1, w - 2) else wood(x, y)
+
+    for y in range(h):
+        for x in range(w):
+            if plate_inside(kind, x, y):
+                img.putpixel((x, y), tuple(front(x, y)[:3]) + (255,))
+                back = shade(trim, .75) if edge(x, y) else shade(wood(x, y), .82)
+                img.putpixel((16 + x, y), tuple(back[:3]) + (255,))
+    # The handle, from the side with a hole for the hand, from above and from behind.
+    grip = (112, 78, 46) if kind == "buckler" else shade(trim, .8)
+    for y in range(6):
+        for x in range(10):
+            hole = x < 6 and 1 < x < 5 and 0 < y < 5
+            img.putpixel((x, 25 + y), tuple(shade(grip, .3 if hole else (1.1, .85)[(x + y) % 2])[:3]) + (255,))
+    return img
 
 
-SIGNS = {
-    "slag_bulwark": lambda x, y: "G" if y > -3.6 and y < 1.4 and abs(x) < 3.2 and y > -1.4 - 2.4 * (abs(x) % 2 < .9) else None,
-    "temple_gate": lambda x, y: "h" if y < -2.6 and y > -5.6 and abs(x) < y + 6.6 else "h" if -2.6 < y < 4.4 and abs(abs(x) - 2.4) < .7 else "G" if -1 < y < 4.4 and abs(x) < 1.6 else "h" if 4.4 <= y < 5.6 and abs(x) < 3.6 else None,
-    "ivory_wall": lambda x, y: "w" if abs((x * x + (y - 3) ** 2) ** .5 - 3.4) < .9 and y > -2 and abs(x) > 1 else "G" if abs(x) + abs(y + 3) < 2 else None,
-}
+def shield_elements(kind):
+    """The plate stands in front of the hand, the handle reaches back to it."""
+    w, h = PLATES[kind]
+    rows = []
+    for y in range(h):
+        xs = [x for x in range(w) if plate_inside(kind, x, y)]
+        if rows and rows[-1][:2] == (xs[0], xs[-1] + 1):
+            rows[-1] = (*rows[-1][:3], y + 1)
+        else:
+            rows.append((xs[0], xs[-1] + 1, y, y + 1))
+
+    def face(x0, y0, x1, y1):
+        return {"uv": [x0 / 2, y0 / 2, x1 / 2, y1 / 2], "texture": "#sheet"}
+    left, top = -(w // 2), h // 2
+    boxes = [{"from": [left + a, top - d, 1], "to": [left + b, top - c, 2], "faces": {
+        "south": face(a, c, b, d), "north": face(16 + b, c, 16 + a, d), "east": face(b - 1, c, b, d), "west": face(a, c, a + 1, d),
+        "up": face(a, c, b, c + 1), "down": face(a, d - 1, b, d)}} for a, b, c, d in rows]
+    x = 0 if kind == "buckler" else -1
+    side = {"east": face(0, 25, 6, 31), "west": face(0, 25, 6, 31), "up": face(6, 25, 8, 31), "down": face(6, 25, 8, 31), "north": face(8, 25, 10, 31)}
+    boxes.append({"from": [x, -3, -5], "to": [x + (1 if kind == "buckler" else 2), 3, 1], "faces": side})
+    return boxes
+
+
 CROWN = ["................", ".o....o......o..", "oGo..oGo....oGo.", "obo..obo...obbo.", "obbo.obbo.obbbo.", "obbbobbbbobbbo..", "ohbbbbbbbbbbo...", "ohGbbbGbbbdo....",
          "ohbbbbbbbdo.....", "obbbdddddo......", "oooooooo........"]
 
@@ -267,37 +346,50 @@ ICONS = {
 }
 
 
-def shield(write, assets, name, kind, colors, sign):
-    """The picture with some depth, held in front of the arm, and turned to the front while blocking."""
-    sprite(f"item/{name}.png", shield_shape(kind, sign), palette(colors))
-    big = {"buckler": .95, "kite": 1.15, "tower": 1.35}[kind]
+def place(rotation, translation, scale=1):
+    return {"rotation": rotation, "translation": translation, "scale": [scale] * 3}
 
-    # For the eyes of the holder much smaller, and only its upper part reaches into the picture.
-    low = big * .52
 
-    def hand(rotation, right, left, size=big):
-        return {hand: {"rotation": [rotation[0], turn, rotation[2]], "translation": place, "scale": [size] * 3} for hand, place, turn in (right, left)}
+def shield(write, assets, name, kind, colors):
+    """A plate with a handle. In the hand it is held like the shield of Minecraft."""
+    path = assets / f"textures/item/{name}.png"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    shield_sheet(kind, *colors).save(path)
+    small = kind == "buckler"
+    ground = place([0, 0, 0], [4, 5, 2] if small else [2, 4, 2], .5 if small else .25)
+    common = {"gui": place([15, -25, -5], [6, 5.75, 0] if small else [2, 3, 0], 1.25 if small else .65 if kind == "kite" else .6), "ground": ground,
+              "fixed": place([0, 180, 0], [-7, 8, -8] if small else [-4.5, 4.5, -5], 1 if small else .55), "on_shelf": place([0, 0, 0], [11, 18.5, 8.7], 1.4)}
+    rest = {"thirdperson_righthand": place([0, 90, 0], [10, 6, -4]), "thirdperson_lefthand": place([0, 90, 0], [10, 6, 12]),
+            "firstperson_righthand": place([0, 180, 5], [-10, 10.5 if small else 1.75, -10], 1.25), "firstperson_lefthand": place([0, 180, 5], [10, 9 if small else 0, -10], 1.25)}
+    block = {"thirdperson_righthand": place([45, 155, 0], [-3.49, 11, -2]), "thirdperson_lefthand": place([45, 155, 0], [11.51, 7, 2.5]),
+             "firstperson_righthand": place([0, 180, -5], [-15, 13 if small else 3.25, -11], 1.25), "firstperson_lefthand": place([0, 180, -5], [5, 15 if small else 5, -11], 1.25)}
+    for suffix, hands in (("", rest), ("_blocking", block)):
+        write(assets / f"models/item/{name}{suffix}.json", {"gui_light": "front", "textures": {"sheet": "crystalbound:item/" + name, "particle": "crystalbound:item/" + name},
+                                                            "elements": shield_elements(kind), "display": common | hands})
+    model = {"type": "minecraft:condition", "property": "minecraft:using_item", "on_false": {"type": "minecraft:model", "model": "crystalbound:item/" + name},
+             "on_true": {"type": "minecraft:model", "model": f"crystalbound:item/{name}_blocking"}}
+    write(assets / f"items/{name}.json", {"model": model})
+    return model
 
-    def eyes(x, top, turn, tilt):
-        """Its upper edge {top} below the middle of the view."""
-        place = [x, round((.52 - top - low / 2) * 16, 2), 0]
-        return hand([0, 0, tilt], ("firstperson_righthand", place, turn), ("firstperson_lefthand", place, turn), round(low, 3))
-    rest = hand([0, 0, 0], ("thirdperson_righthand", [2.5, 3, 1], 90), ("thirdperson_lefthand", [2.5, 3, 1], -90))
-    rest |= eyes(.5, .27, 10, -4)
-    block = hand([35, 0, 0], ("thirdperson_righthand", [2, 4, -2], 45), ("thirdperson_lefthand", [2, 4, -2], -45))
-    block |= eyes(-3, .14, 0, -4)
-    texture = {"layer0": "crystalbound:item/" + name}
-    write(assets / f"models/item/{name}.json", {"parent": "minecraft:item/generated", "textures": texture, "display": rest})
-    write(assets / f"models/item/{name}_blocking.json", {"parent": "minecraft:item/generated", "textures": texture, "display": block})
-    write(assets / f"items/{name}.json", {"model": {"type": "minecraft:condition", "property": "minecraft:using_item",
-                                                    "on_false": {"type": "minecraft:model", "model": "crystalbound:item/" + name},
-                                                    "on_true": {"type": "minecraft:model", "model": f"crystalbound:item/{name}_blocking"}}})
+
+def plain_shield(write, assets):
+    """The shield of Minecraft is a kite shield, too. With a banner on it, it keeps its own shape."""
+    ours = shield(write, assets, "wooden_kite", "kite", ((112, 80, 34), (112, 114, 122), (112, 114, 122)))
+    (assets / "items/wooden_kite.json").unlink()
+
+    def theirs(model):
+        return {"type": "minecraft:special", "base": "minecraft:item/" + model, "model": {"type": "minecraft:shield"},
+                "transformation": {"left_rotation": [0, 0, 0, 1], "right_rotation": [0, 0, 0, 1], "scale": [1, -1, -1], "translation": [0, 0, 0]}}
+    write(assets.parent / "minecraft/items/shield.json", {"model": {"type": "minecraft:condition", "property": "minecraft:has_component", "component": "minecraft:base_color",
+          "on_false": ours, "on_true": {"type": "minecraft:condition", "property": "minecraft:using_item", "on_false": theirs("shield"), "on_true": theirs("shield_blocking")}}})
 
 
 def generate(write, assets, data, lang, item):
     sets, weapons, accessories, shields = [], [], [], []
     for kind in ("buckler", "kite", "tower"):
         lang["shield.crystalbound." + kind] = {"buckler": "Buckler", "kite": "Kite Shield", "tower": "Tower Shield"}[kind]
+    lang["shield.crystalbound.buckler.info"] = "Only parries: raise it right before a hit and you take no damage. Too early or too late and it hits with full force"
+    plain_shield(write, assets)
     lang["item.crystalbound.crown_fragment"] = "Crown Fragment"
     lang["item.crystalbound.crown_fragment.info"] = "Needed for the chestplate and the weapon of every boss"
     sprite("item/crown_fragment.png", CROWN, palette(((232, 184, 74), (232, 184, 74), (226, 74, 92))))
@@ -352,9 +444,9 @@ def generate(write, assets, data, lang, item):
         item(assets, name)
         lang["item.crystalbound." + name], lang[f"item.crystalbound.{name}.info"] = title, text
 
-    def guard(name, title, kind, text, colors, sign, level, material, **origin):
+    def guard(name, title, kind, text, colors, level, material, **origin):
         shields.append({"id": name, "kind": kind, "level": level, "material": material, **origin})
-        shield(write, assets, name, kind, colors, sign)
+        shield(write, assets, name, kind, colors)
         lang["item.crystalbound." + name], lang[f"item.crystalbound.{name}.info"] = title, text
 
     for boss, ((set_id, set_name, bonus), colors, (arm, arm_name, kind, element, text), (relic, relic_name, relic_text), material, level) in BOSSES.items():
@@ -367,7 +459,7 @@ def generate(write, assets, data, lang, item):
         recipe(arm, shapes["weapon"], material)
     for name, (title, kind, boss, text) in SHIELDS.items():
         colors, material, level = BOSSES[boss][1], BOSSES[boss][4], BOSSES[boss][5]
-        guard(name, title, kind, text, colors, SIGNS[name], level + 5, material, boss=True)
+        guard(name, title, kind, text, colors, level + 5, material, boss=True)
         recipe(name, ["MMM", "MCM", " M "], material)
     for r in realms.REALMS:
         level, material = r.level[1], r.material[0]
@@ -376,7 +468,7 @@ def generate(write, assets, data, lang, item):
             arms(name, title, kind, k.element, text, colors, level, material, extra, realm=r.id)
         name, title, text, colors = r.accessory
         accessory(name, title, text, colors, drawn(realms.PICTURES[name]), realm=r.id)
-        for name, (title, kind, _, text, colors, sign) in r.shields.items():
-            guard(name, title, kind, text, colors, sign, level, material, realm=r.id)
+        for name, (title, kind, _, text, colors, _) in r.shields.items():
+            guard(name, title, kind, text, colors, level, material, realm=r.id)
     realms.recipes(write, data)
     write(assets.parent.parent / "crystalbound_gear.json", {"sets": sets, "weapons": weapons, "accessories": accessories, "shields": shields})

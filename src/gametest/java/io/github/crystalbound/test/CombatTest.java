@@ -235,6 +235,12 @@ public class CombatTest implements FabricClientGameTest {
 			double perfect = hit(game, 10, 2);
 			context.waitTicks(1);
 			check(perfect == 0 && guard(game) == 100 && game.getServer().computeOnServer(s -> Combat.focus(player(s))) == 10, "perfect block with " + kind + ": " + perfect);
+			if (kind == ShieldKind.BUCKLER) {
+				context.takeScreenshot("shield_" + kind.id());
+				context.getInput().releaseKey(options -> options.keyUse);
+				parry(context, game, full);
+				continue;
+			}
 			context.waitTicks(12);
 			double blocked = hit(game, 10, 2);
 			context.waitTicks(2);
@@ -254,6 +260,32 @@ public class CombatTest implements FabricClientGameTest {
 		context.getInput().holdKey(options -> options.keyUse);
 		context.waitTicks(5);
 		game.getServer().runOnServer(s -> check(!player(s).isBlocking(), "a staff needs both hands"));
+		context.getInput().releaseKey(options -> options.keyUse);
+	}
+
+	/** A buckler stops all of a hit or nothing, and one try takes a while. */
+	private static void parry(ClientGameTestContext context, TestSingleplayerContext game, double full) {
+		context.waitTicks(40);
+		check(Math.abs(hit(game, 10, 2) - full) < 0.1, "a buckler that hangs down stops nothing");
+		context.getInput().holdKey(options -> options.keyUse);
+		context.waitTicks(3);
+		check(Math.abs(hit(game, 10, -2) - full) < 0.1, "nothing is parried from behind");
+		context.waitTicks(8);
+		context.getInput().releaseKey(options -> options.keyUse);
+		game.getServer().runOnServer(s -> check(!player(s).isBlocking() && player(s).getCooldowns().isOnCooldown(player(s).getOffhandItem()), "it goes down by itself and rests"));
+		check(Math.abs(hit(game, 10, 2) - full) < 0.1 && guard(game) == 100, "too early: the hit does full damage");
+		context.getInput().pressKey(options -> options.keyUse);
+		context.waitTicks(3);
+		check(Math.abs(hit(game, 10, 2) - full) < 0.1, "clicking again at once does not help");
+		context.waitTicks(30);
+		context.getInput().holdKey(options -> options.keyUse);
+		context.waitTicks(3);
+		check(hit(game, 10, 2) == 0 && hit(game, 60, 2) == 0, "a parry stops even a strong hit");
+		context.getInput().releaseKey(options -> options.keyUse);
+		context.waitTicks(16);
+		context.getInput().holdKey(options -> options.keyUse);
+		context.waitTicks(3);
+		check(hit(game, 10, 2) == 0, "after a parry the next one is soon possible");
 		context.getInput().releaseKey(options -> options.keyUse);
 	}
 

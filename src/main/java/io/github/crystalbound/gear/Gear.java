@@ -106,12 +106,13 @@ public final class Gear {
 		}
 		for (Shield shield : all.shields) {
 			ShieldKind kind = ShieldKind.parse(shield.kind);
+			Component name = Component.translatable("shield.crystalbound." + kind.id()).withStyle(style -> style.withColor(ChatFormatting.GOLD).withItalic(false));
+			Component effect = info("item.crystalbound." + shield.id + ".info");
 			Item item = ModItems.item(shield.id, ShieldItem::new, properties(shield.level, shield.boss).durability(300 + 30 * shield.level).repairable(ModItems.byName(shield.material))
 					.equippableUnswappable(EquipmentSlot.OFFHAND).component(ModComponents.SHIELD, kind)
 					.component(DataComponents.USE_EFFECTS, ModComponents.slowdown(kind)).component(DataComponents.BLOCKS_ATTACKS, ModComponents.blocking(kind))
 					.component(DataComponents.BREAK_SOUND, SoundEvents.SHIELD_BREAK)
-					.component(DataComponents.LORE, lore(Component.translatable("shield.crystalbound." + kind.id()).withStyle(style -> style.withColor(ChatFormatting.GOLD).withItalic(false)),
-							info("item.crystalbound." + shield.id + ".info"))));
+					.component(DataComponents.LORE, kind == ShieldKind.BUCKLER ? lore(name, info("shield.crystalbound.buckler.info"), effect) : lore(name, effect)));
 			remember(item, shield.material, shield.realm);
 		}
 		for (Accessory accessory : all.accessories) {

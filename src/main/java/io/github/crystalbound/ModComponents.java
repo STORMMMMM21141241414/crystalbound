@@ -82,7 +82,9 @@ public final class ModComponents {
 
 	/** Combat takes care of posture and perfect blocks, this only stops the damage. */
 	public static BlocksAttacks blocking(ShieldKind kind) {
-		return new BlocksAttacks(0, 0, List.of(new BlocksAttacks.DamageReduction(90, Optional.empty(), 0, (float) kind.blocked)),
+		// What a buckler stops is decided by the moment, in Combat.
+		float blocked = kind == ShieldKind.BUCKLER ? 1 : (float) kind.blocked;
+		return new BlocksAttacks(0, 0, List.of(new BlocksAttacks.DamageReduction(90, Optional.empty(), 0, blocked)),
 				new BlocksAttacks.ItemDamageFunction(3, 1, 1), Optional.empty(), Optional.of(SoundEvents.SHIELD_BLOCK), Optional.of(SoundEvents.SHIELD_BREAK));
 	}
 
@@ -104,8 +106,8 @@ public final class ModComponents {
 			});
 			context.modify(Items.BOW, builder -> builder.set(WEAPON, new Weapon(WeaponKind.BOW, 10, Element.NEUTRAL)));
 			context.modify(Items.CROSSBOW, builder -> builder.set(WEAPON, new Weapon(WeaponKind.BOW, 20, Element.NEUTRAL)));
-			context.modify(Items.SHIELD, builder -> builder.set(SHIELD, ShieldKind.BUCKLER)
-					.set(DataComponents.USE_EFFECTS, slowdown(ShieldKind.BUCKLER)).set(DataComponents.BLOCKS_ATTACKS, blocking(ShieldKind.BUCKLER)));
+			context.modify(Items.SHIELD, builder -> builder.set(SHIELD, ShieldKind.KITE)
+					.set(DataComponents.USE_EFFECTS, slowdown(ShieldKind.KITE)).set(DataComponents.BLOCKS_ATTACKS, blocking(ShieldKind.KITE)));
 		});
 	}
 }

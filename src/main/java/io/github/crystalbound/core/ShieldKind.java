@@ -2,9 +2,9 @@ package io.github.crystalbound.core;
 
 import java.util.Locale;
 
-/** Light shields are fast and good for perfect blocks, heavy ones stop nearly everything. */
+/** A buckler only parries: a hit in the first moment does nothing, any other hits with full force. Heavy shields stop nearly everything. */
 public enum ShieldKind {
-	BUCKLER(0.6, 3, 0.8, 7),
+	BUCKLER(0, 0, 0.8, 7),
 	KITE(0.8, 2.5, 0.6, 5),
 	TOWER(0.95, 2, 0.4, 3);
 

@@ -478,13 +478,16 @@ public final class Combat {
 			raised = false;
 		}
 		if (raised != fighter.raised) {
-			fighter.raised = raised;
 			if (raised) {
-				fighter.fresh = player.tickCount - fighter.loweredAt >= CombatMath.PERFECT_PAUSE;
-				fighter.raisedAt = player.tickCount;
+				raise(player, fighter, shield);
 			} else {
+				fighter.raised = false;
 				fighter.loweredAt = player.tickCount;
 			}
+		}
+		// The moment for a parry is over, the arm goes down.
+		if (raised && shield.get(ModComponents.SHIELD) == ShieldKind.BUCKLER && player.tickCount - fighter.raisedAt > ShieldKind.BUCKLER.perfectTicks) {
+			player.stopUsingItem();
 		}
 		if (fighter.posture < CombatMath.MAX_POSTURE && player.tickCount - fighter.lastBlock > CombatMath.GUARD_REST) {
 			fighter.posture = Math.min(CombatMath.MAX_POSTURE, fighter.posture + CombatMath.GUARD_RECOVERY * GearEffects.recovery(player));
@@ -492,6 +495,17 @@ public final class Combat {
 		int shown = (int) Math.ceil(fighter.posture);
 		if (shown != player.getAttachedOrElse(ModAttachments.GUARD, (int) CombatMath.MAX_POSTURE)) {
 			player.setAttached(ModAttachments.GUARD, shown);
+		}
+	}
+
+	private static void raise(ServerPlayer player, Fighter fighter, ItemStack shield) {
+		fighter.raised = true;
+		fighter.fresh = player.tickCount - fighter.loweredAt >= CombatMath.PERFECT_PAUSE;
+		fighter.raisedAt = player.tickCount;
+		if (shield.get(ModComponents.SHIELD) == ShieldKind.BUCKLER) {
+			// Each try counts, so nobody can parry by clicking all the time.
+			fighter.fresh = true;
+			player.getCooldowns().addCooldown(shield, ShieldKind.BUCKLER.perfectTicks + CombatMath.PARRY_PAUSE);
 		}
 	}
 
@@ -512,14 +526,15 @@ public final class Combat {
 		Fighter fighter = fighter(player);
 		if (!fighter.raised) {
 			// Raised since the last tick.
-			fighter.raised = true;
-			fighter.fresh = player.tickCount - fighter.loweredAt >= CombatMath.PERFECT_PAUSE;
-			fighter.raisedAt = player.tickCount;
+			raise(player, fighter, player.getUseItem());
 		}
 		ServerLevel level = player.level();
 		if (fighter.fresh && player.tickCount - fighter.raisedAt <= kind.perfectTicks) {
 			addFocus(player, CombatMath.FOCUS_PERFECT_BLOCK);
 			GearEffects.parried(player, source);
+			if (kind == ShieldKind.BUCKLER) {
+				player.getCooldowns().addCooldown(player.getUseItem(), kind.perfectTicks + CombatMath.PARRY_AGAIN);
+			}
 			Vec3 at = player.getEyePosition().add(player.getLookAngle().scale(0.8));
 			level.sendParticles(ParticleTypes.END_ROD, at.x, at.y - 0.3, at.z, 12, 0.25, 0.25, 0.25, 0.12);
 			level.playSound(null, player, SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, 0.35F, 1.9F);
@@ -531,6 +546,9 @@ public final class Combat {
 				}
 			}
 			return damage;
+		}
+		if (kind == ShieldKind.BUCKLER) {
+			return 0;
 		}
 		GearEffects.blocked(player, blocked);
 		RealmEffectsC.blocked(player, source);

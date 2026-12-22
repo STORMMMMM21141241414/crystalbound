@@ -7,7 +7,7 @@ Im Spiel ist alles auf Englisch, die Kreaturen heißen dort „Companions“.
 
 1. Im Prism Launcher **Instanz hinzufügen**, Version **26.1.2**, Mod-Loader **Fabric**.
 2. Instanz **bearbeiten › Mods › Mods herunterladen**: **Fabric API** installieren.
-3. Unter **Mods › Datei hinzufügen** die Datei `crystalbound-0.12.1.jar` auswählen.
+3. Unter **Mods › Datei hinzufügen** die Datei `crystalbound-0.13.0.jar` auswählen.
 4. Unter **Einstellungen › Java** muss **Java 25** eingestellt sein. Prism kann es selbst herunterladen.
 5. Instanz starten und eine **neue Welt** anlegen, zum schnellen Ausprobieren mit erlaubten Cheats. In alten Welten gilt die neue Verteilung der Biome nur für neu erzeugte Gebiete.
 
@@ -79,6 +79,12 @@ Bereits verzauberte Gegenstände behalten ihre Verzauberungen.
 | Stab | Elementschaden aus der Ferne | aufgeladene Kugel |
 
 Es gibt einen Stab für jedes Element. Schilde schützen nur nach vorne und kosten eigene Haltung. Wer genau im richtigen Moment blockt, verliert keine.
+
+| Schildart | Hält ab | Perfekter Block |
+|---|---|---|
+| Buckler | nur Paraden: im richtigen Moment gehoben kein Schaden, sonst voller Schaden | die ersten 7 Ticks, danach senkt er sich und ruht 1 Sekunde |
+| Kite Shield (auch der normale Schild) | 80 % | die ersten 5 Ticks |
+| Tower Shield | 95 %, auch für Mitspieler dahinter | die ersten 3 Ticks |
 
 ## Beute und Skills
 
@@ -394,7 +400,7 @@ Nach einer Änderung das Skript laufen lassen und neu bauen. Direkt geänderte D
 Braucht Java 25.
 
 ```
-./gradlew build                # fertige Datei: build/libs/crystalbound-0.12.1.jar
+./gradlew build                # fertige Datei: build/libs/crystalbound-0.13.0.jar
 ./gradlew test                 # Formeln und Daten
 ./gradlew runClientGameTest    # spielt die Kernpunkte in einem echten Client durch
 python3 tools/make_textures.py # Texturen neu zeichnen

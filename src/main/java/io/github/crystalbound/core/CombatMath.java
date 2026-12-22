@@ -30,6 +30,10 @@ public final class CombatMath {
 	public static final int GUARD_REST = 40;
 	/** Per tick, 25 in a second. */
 	public static final double GUARD_RECOVERY = 1.25;
+	/** Ticks a buckler rests after a parry that hit nothing. */
+	public static final int PARRY_PAUSE = 20;
+	/** The same after one that worked. */
+	public static final int PARRY_AGAIN = 5;
 	/** Without this pause, raising the shield again and again would make every block perfect. */
 	public static final int PERFECT_PAUSE = 15;
 
