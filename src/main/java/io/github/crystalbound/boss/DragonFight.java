@@ -206,7 +206,7 @@ public final class DragonFight {
 	}
 
 	private void findTarget(ServerLevel level) {
-		if (target == null || !target.isAlive() || !near(target) || !boss.canHit(target) || boss.tickCount % 120 == 0) {
+		if (target == null || !target.isAlive() || !near(target) || !boss.canHit(target)) {
 			List<ServerPlayer> victims = level.getPlayers(p -> boss.canHit(p) && near(p));
 			if (!victims.isEmpty()) {
 				target = victims.get(random().nextInt(victims.size()));
@@ -233,7 +233,13 @@ public final class DragonFight {
 		if (pause > 0) {
 			pause--;
 		} else if (!manual && boss.canHit(target)) {
-			next(distance);
+			double off = Math.abs(Mth.wrapDegrees(yawTo(target.position()) - boss.getYRot()));
+			// Somebody close behind gets the tail, for all others it turns around first.
+			if (off > 20 && !(off > 100 && distance < 14)) {
+				face(7);
+			} else {
+				next(distance);
+			}
 		}
 	}
 
@@ -321,6 +327,8 @@ public final class DragonFight {
 	}
 
 	private void rest() {
+		// Between two attacks it may choose somebody else, but never during one.
+		target = null;
 		pause = AttackChoice.pause(boss.enraged(), random().nextDouble());
 		start(DragonMove.IDLE);
 	}

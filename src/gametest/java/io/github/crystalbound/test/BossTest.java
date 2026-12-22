@@ -11,6 +11,7 @@ import io.github.crystalbound.boss.DragonBoss;
 import io.github.crystalbound.boss.DragonKind;
 import io.github.crystalbound.boss.DragonMove;
 import io.github.crystalbound.core.PlayerProgress;
+import io.github.crystalbound.entity.PalEntity;
 import io.github.crystalbound.worldgen.RareBiome;
 import java.util.ArrayList;
 import java.util.EnumSet;
@@ -21,6 +22,7 @@ import java.util.function.IntFunction;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderSet;
@@ -30,8 +32,10 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.TicketType;
+import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -82,6 +86,8 @@ public class BossTest implements FabricClientGameTest {
 				() -> turningPoints(DragonKind.NOCTYRR),
 				() -> death(DragonKind.SOLARETH),
 				() -> death(DragonKind.NOCTYRR),
+				() -> targeting(DragonKind.SOLARETH),
+				() -> targeting(DragonKind.NOCTYRR),
 				() -> altar(RareBiome.ELDER_GROVE, DragonKind.SOLARETH, ModItems.SUN_SIGIL),
 				() -> altar(RareBiome.STORM_REEF, DragonKind.NOCTYRR, ModItems.STORM_SIGIL));
 		String[] part = System.getenv().getOrDefault("BOSS", "0/1").split("/");
@@ -327,6 +333,123 @@ public class BossTest implements FabricClientGameTest {
 		});
 		clear();
 		return before - after;
+	}
+
+	// ---- Whom it attacks ----
+	/** A free fight without orders: from all sides, with a runner, with players who must not be attacked and with companions. */
+	private void targeting(DragonKind kind) {
+		summon(kind, new Vec3(0, 0, 18));
+		until(kind.id() + " awakens", 200, () -> dragon.move().ordinal() > DragonMove.STAGGER.ordinal());
+		for (Vec3 side : new Vec3[] {new Vec3(0, 0, 18), new Vec3(18, 0, 0), new Vec3(0, 0, -18), new Vec3(-18, 0, 0)}) {
+			check(fight(260, t -> side) > 0, kind.id() + " hits a player at " + side);
+		}
+		// Around the middle at the speed of a sprint.
+		aims.clear();
+		float run = fight(700, t -> new Vec3(Math.cos(t * 0.27 / 16) * 16, 0, Math.sin(t * 0.27 / 16) * 16));
+		// Running is the way to dodge, so not every attack hits. But every one has to be meant for the runner.
+		check(aims.size() >= 3 && aims.stream().allMatch(a -> a.endsWith("ok")), kind.id() + " aims at a runner: " + aims + ", damage " + run);
+
+		server(s -> player(s).setGameMode(GameType.CREATIVE));
+		until(kind.id() + " calms down", 500, () -> dragon.move() == DragonMove.IDLE);
+		context.waitTicks(20);
+		boolean[] calm = {true};
+		for (int t = 0; t < 150; t++) {
+			context.waitTick();
+			server(s -> calm[0] &= dragon.move() == DragonMove.IDLE);
+		}
+		check(calm[0], kind.id() + " does not attack in creative mode");
+
+		// A second player in survival mode, on the other side.
+		FakePlayer[] second = new FakePlayer[1];
+		server(s -> {
+			stand(player(s), new Vec3(-20, 0, 0));
+			second[0] = FakePlayer.get(player(s).level());
+			second[0].setGameMode(GameType.SURVIVAL);
+			Vec3 spot = Vec3.atBottomCenterOf(middle).add(20, 0, 0);
+			second[0].snapTo(spot.x, spot.y, spot.z);
+			player(s).level().addNewPlayer(second[0]);
+		});
+		until(kind.id() + " attacks the second player", 200, () -> dragon.move() != DragonMove.IDLE);
+		String aim = game.getServer().computeOnServer(s -> aim(second[0]));
+		check(aim.endsWith("ok"), kind.id() + " aims at the second player: " + aim);
+		server(s -> {
+			player(s).level().removePlayerImmediately(second[0], Entity.RemovalReason.DISCARDED);
+			player(s).setGameMode(GameType.SURVIVAL);
+		});
+		check(fight(300, t -> new Vec3(-20, 0, 0)) > 0, kind.id() + " turns to the first player when the second is gone");
+
+		// A companion helps and gets hit, a wild creature next to it does not.
+		PalEntity[] pals = new PalEntity[2];
+		float[] health = new float[1];
+		Set<String> wild = new java.util.TreeSet<>();
+		server(s -> {
+			for (int i = 0; i < 2; i++) {
+				pals[i] = ModEntities.MOSSBUCK.spawn(player(s).level(), BlockPos.containing(dragon.position()).offset(i * 2 - 1, 0, 7), EntitySpawnReason.COMMAND);
+				pals[i].getAttribute(Attributes.MAX_HEALTH).setBaseValue(1024);
+				pals[i].setHealth(1024);
+			}
+			pals[1].setNoAi(true);
+			pals[0].tame(player(s));
+			hit(s, 1);
+		});
+		int[] helped = {0};
+		for (int t = 0; t < 600; t++) {
+			context.waitTick();
+			server(s -> {
+				player(s).setHealth(1024);
+				helped[0] += dragon.getLastHurtByMob() == pals[0] ? 1 : 0;
+				if (pals[1].getLastDamageSource() != null) {
+					wild.add(pals[1].getLastDamageSource().getMsgId() + (pals[1].getLastDamageSource().getEntity() == dragon ? " by the dragon" : ""));
+				}
+				if (s.getTickCount() % 20 == 0) {
+					// Close to the dragon, where the wild one gets into the attacks too.
+					Vec3 spot = dragon.position().add(0, 0, 8);
+					pals[1].setPos(spot.x, pals[0].getY(), spot.z);
+				}
+			});
+		}
+		server(s -> {
+			health[0] = pals[0].getHealth();
+			pals[0].discard();
+			pals[1].discard();
+		});
+		clear();
+		check(helped[0] > 0, "a companion attacks " + kind.id());
+		check(health[0] < 1024, kind.id() + " also hits companions: " + (1024 - health[0]));
+		check(wild.stream().noneMatch(source -> source.endsWith("dragon")), kind.id() + " spares wild creatures, other damage: " + wild);
+	}
+
+	/** The attack that has just begun, by how many degrees it looks past somebody and how far away they are. The tail is for those behind. */
+	private String aim(Entity whom) {
+		double yaw = Math.toDegrees(Math.atan2(dragon.getX() - whom.getX(), whom.getZ() - dragon.getZ()));
+		double off = Math.abs(Mth.wrapDegrees(yaw - dragon.getYRot()));
+		double distance = dragon.position().subtract(whom.position()).horizontalDistance();
+		boolean tail = (dragon.move() == DragonMove.TAIL_WHIP || dragon.move() == DragonMove.TAIL_SWEEP) && distance < 15;
+		return dragon.move() + " " + Math.round(off) + " degrees " + Math.round(distance) + " blocks " + (off < 30 || tail ? "ok" : "missed");
+	}
+
+	/** Every attack that began after a pause during {@link #fight}, and whether it was towards the player. */
+	private final List<String> aims = new ArrayList<>();
+
+	/** Lets the dragon do what it wants. Returns the lost health. */
+	private float fight(int ticks, IntFunction<Vec3> place) {
+		DragonMove[] before = {null};
+		server(s -> player(s).setHealth(1024));
+		for (int t = 0; t < ticks; t++) {
+			Vec3 spot = place.apply(t);
+			if (t == 0 || !spot.equals(place.apply(t - 1))) {
+				server(s -> stand(player(s), spot));
+			}
+			context.waitTick();
+			server(s -> {
+				DragonMove move = dragon.move();
+				if (before[0] == DragonMove.IDLE && move != DragonMove.IDLE) {
+					aims.add(aim(player(s)));
+				}
+				before[0] = move;
+			});
+		}
+		return 1024 - game.getServer().computeOnServer(s -> player(s).getHealth());
 	}
 
 	// ---- Course of a fight ----
