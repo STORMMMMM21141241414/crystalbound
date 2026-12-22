@@ -1,0 +1,107 @@
+package io.github.crystalbound.core;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import com.google.gson.JsonParser;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+
+class RulesTest {
+	private static final Path DATA = Path.of("src/main/resources/data/crystalbound");
+
+	private static List<RecipePack> packs() throws IOException {
+		List<RecipePack> packs = new ArrayList<>();
+		try (var files = Files.list(DATA.resolve("recipe_packs"))) {
+			for (Path f : files.toList()) {
+				packs.add(RecipePack.parse(f.getFileName().toString().replace(".json", ""),
+						JsonParser.parseString(Files.readString(f)).getAsJsonObject()));
+			}
+		}
+		return packs;
+	}
+
+	private static String packOf(String recipe, String type) throws IOException {
+		return RecipePack.find(packs(), recipe, type).map(RecipePack::id).orElse(null);
+	}
+
+	@Test
+	void catchChanceMatchesDesignExamples() {
+		assertEquals(0.48, CatchMath.chance(0.6, 6, 24, 0, 0), 1e-9);
+		assertEquals(0.63, CatchMath.chance(0.6, 6, 24, 0.15, 0), 1e-9);
+		assertEquals(0.95, CatchMath.chance(0.9, 0, 24, 0.4, 0.15), 1e-9);
+	}
+
+	@Test
+	void desertZombieMatchesDesignExample() {
+		assertEquals(36, 20 * DangerMath.health(20), 1e-9);
+		assertEquals(4.2, 3 * DangerMath.damage(20), 1e-9);
+		assertEquals(14, 10 * DangerMath.experience(20), 1e-9);
+	}
+
+	@Test
+	void twentyLogsReachLevelTwoAndBuyWood() throws IOException {
+		PlayerProgress p = PlayerProgress.EMPTY;
+		for (int i = 0; i < 20; i++) {
+			p = p.addExperience(2);
+		}
+		assertEquals(2, p.level());
+		RecipePack wood = packs().stream().filter(x -> x.id().equals("wood")).findFirst().orElseThrow();
+		p = p.buy(wood);
+		assertTrue(p.packs().contains("wood"));
+		assertEquals(0, p.recipePoints());
+		assertSame(p, p.buy(wood));
+	}
+
+	@Test
+	void levelIsCapped() {
+		PlayerProgress p = PlayerProgress.EMPTY.addExperience(10_000_000);
+		assertEquals(50, p.level());
+		assertEquals(98, p.statPoints());
+		assertEquals(0, p.experience());
+	}
+
+	@Test
+	void statsAreCappedAndResettable() {
+		PlayerProgress p = PlayerProgress.EMPTY.addExperience(10_000_000);
+		for (int i = 0; i < 40; i++) {
+			p = p.spend(PlayerStat.HEALTH);
+		}
+		assertEquals(30, p.points(PlayerStat.HEALTH));
+		assertEquals(68, p.statPoints());
+		assertEquals(98, p.resetStats().statPoints());
+	}
+
+	@Test
+	void everythingUpToIronCrystalIsAffordableAtItsLevel() throws IOException {
+		for (RecipePack pack : packs()) {
+			int spent = packs().stream().filter(o -> o.level() <= pack.level()).mapToInt(RecipePack::cost).sum();
+			if (pack.level() == 12) {
+				assertTrue(spent <= 2 * 13, "cost " + spent);
+			}
+		}
+	}
+
+	@Test
+	void recipesFindTheirPack() throws IOException {
+		assertEquals("wood", packOf("minecraft:oak_planks", "crafting"));
+		assertEquals("chest_and_bed", packOf("minecraft:red_bed", "crafting"));
+		assertEquals("iron", packOf("minecraft:iron_pickaxe", "crafting"));
+		assertEquals("everyday", packOf("minecraft:bread", "crafting"));
+		assertEquals("furnace", packOf("minecraft:iron_ingot_from_smelting_raw_iron", "smelting"));
+		assertNull(packOf("othermod:machine", "smelting"));
+		assertNull(packOf("othermod:machine", "crafting"));
+	}
+
+	@Test
+	void elementsFormACycle() {
+		assertEquals(Element.STRONG, Element.FIRE.multiplierAgainst(Element.PLANT));
+		assertEquals(Element.WEAK, Element.PLANT.multiplierAgainst(Element.FIRE));
+		for (Element e : Element.values()) {
+			assertFalse(e.beats(e));
+		}
+	}
+}

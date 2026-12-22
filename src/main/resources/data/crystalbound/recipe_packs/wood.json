@@ -1,0 +1,15 @@
+{
+  "level": 2,
+  "cost": 2,
+  "recipes": [
+    "minecraft:*_planks",
+    "minecraft:stick",
+    "minecraft:crafting_table",
+    "minecraft:wooden_sword",
+    "minecraft:wooden_pickaxe",
+    "minecraft:wooden_axe",
+    "minecraft:wooden_shovel",
+    "minecraft:wooden_hoe",
+    "minecraft:wooden_spear"
+  ]
+}

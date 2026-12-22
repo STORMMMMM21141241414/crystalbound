@@ -1,0 +1,12 @@
+{
+  "level": 5,
+  "cost": 2,
+  "recipes": [
+    "minecraft:stone_sword",
+    "minecraft:stone_pickaxe",
+    "minecraft:stone_axe",
+    "minecraft:stone_shovel",
+    "minecraft:stone_hoe",
+    "minecraft:stone_spear"
+  ]
+}

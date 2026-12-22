@@ -1,0 +1,9 @@
+{
+  "level": 3,
+  "cost": 2,
+  "recipes": [
+    "minecraft:chest",
+    "minecraft:*_bed",
+    "minecraft:dye_*_bed"
+  ]
+}

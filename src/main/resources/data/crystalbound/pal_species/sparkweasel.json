@@ -1,0 +1,15 @@
+{
+  "element": "lightning",
+  "health": 18,
+  "attack": 4,
+  "speed": 0.32,
+  "catch_rate": 0.5,
+  "favorite_food": "minecraft:sweet_berries",
+  "abilities": [
+    "lightning_leap",
+    "chain_spark"
+  ],
+  "work": {
+    "transporting": 2
+  }
+}

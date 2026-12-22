@@ -1,0 +1,49 @@
+package io.github.crystalbound.test;
+
+import io.github.crystalbound.ModEntities;
+import io.github.crystalbound.entity.PalEntity;
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BiomeTags;
+import net.minecraft.world.level.levelgen.Heightmap;
+
+/** A normally generated world must contain wild companions without any help. */
+public class SpawnTest implements FabricClientGameTest {
+	@Override
+	public void runTest(ClientGameTestContext context) {
+		try (TestSingleplayerContext game = context.worldBuilder().setUseConsistentSettings(false).create()) {
+			game.getServer().runCommand("gamemode creative @a");
+			game.getServer().runOnServer(s -> {
+				ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
+				var found = player.level().findClosestBiome3d(b -> b.is(BiomeTags.IS_SAVANNA), player.blockPosition(), 6400, 32, 64);
+				PlayTest.check(found != null, "a savanna exists");
+				BlockPos pos = found.getFirst();
+				player.level().getChunk(pos);
+				int y = player.level().getHeight(Heightmap.Types.MOTION_BLOCKING, pos.getX(), pos.getZ());
+				player.teleportTo(pos.getX() + 0.5, y + 1, pos.getZ() + 0.5);
+			});
+			int newts = 0;
+			for (int i = 0; i < 30 && newts == 0; i++) {
+				context.waitTicks(40);
+				newts = game.getServer().computeOnServer(s -> {
+					ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
+					return player.level().getEntities(ModEntities.EMBERNEWT, PalEntity::isAlive).size();
+				});
+			}
+			PlayTest.check(newts > 0, "wild Embernewts appear in a savanna: " + newts);
+			game.getServer().runOnServer(s -> {
+				ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
+				PalEntity pal = player.level().getEntities(ModEntities.EMBERNEWT, PalEntity::isAlive).getFirst();
+				player.teleportTo(pal.getX(), pal.getY() + 1.5, pal.getZ() - 4);
+				player.setYRot(0);
+			});
+			context.waitTicks(40);
+			context.getInput().lookAt(0, 25);
+			context.waitTicks(5);
+			context.takeScreenshot("wild_embernewt");
+		}
+	}
+}

@@ -1,0 +1,11 @@
+{
+  "level": 5,
+  "cost": 2,
+  "recipes": [
+    "minecraft:furnace",
+    "minecraft:torch",
+    "minecraft:*@smelting",
+    "minecraft:*@blasting",
+    "minecraft:*@smoking"
+  ]
+}
