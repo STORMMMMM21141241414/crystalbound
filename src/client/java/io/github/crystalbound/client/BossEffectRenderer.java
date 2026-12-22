@@ -115,7 +115,9 @@ public final class BossEffectRenderer extends EntityRenderer<BossEffect, BossEff
 		double x = eye.x - s.x;
 		double z = eye.z - s.z;
 		double outside = switch (s.kind) {
-			case CIRCLE -> s.own ? 9 : Math.hypot(x, z) - s.size;
+			case CIRCLE -> Math.hypot(x, z) - s.size;
+			// Only its blast. The wave itself has to stay visible.
+			case RING -> s.own || s.age - s.delay > 11 ? 9 : Math.hypot(x, z) - 6;
 			case LINE -> {
 				double along = -Mth.sin(s.yaw) * x + Mth.cos(s.yaw) * z;
 				double across = Math.abs(Mth.cos(s.yaw) * x + Mth.sin(s.yaw) * z) - s.size / 2;
@@ -124,7 +126,7 @@ public final class BossEffectRenderer extends EntityRenderer<BossEffect, BossEff
 			case NOVA -> 1.2;
 			default -> 9;
 		};
-		return Mth.clampedLerp((float) outside / 2, 0.25F, 1);
+		return Mth.clampedLerp((float) outside / 2, 0.16F, 1);
 	}
 
 	// ---- warnings ----
@@ -177,7 +179,11 @@ public final class BossEffectRenderer extends EntityRenderer<BossEffect, BossEff
 		if (!s.harmless && after >= 0) {
 			switch (s.kind) {
 				case CIRCLE -> blast(b, s.size > 8 ? 5 : s.size, s.size <= 8, after, s.seed, c);
-				case RING -> blast(b, 5, true, after, s.seed, c);
+				case RING -> {
+					if (!s.own) {
+						blast(b, 5, true, after, s.seed, c);
+					}
+				}
 				case NOVA -> blast(b, 13, true, after, s.seed, c);
 				default -> { }
 			}
@@ -190,8 +196,8 @@ public final class BossEffectRenderer extends EntityRenderer<BossEffect, BossEff
 				if (s.harmless) {
 					return;
 				}
-				b.band(0, s.size * (1 + t * 0.4F), FLOOR, c.main, 0.8F * fade, 0.1F * fade);
-				b.band(s.size * (0.8F + t), s.size * (1 + t), FLOOR + 0.05F, c.core, 0, 0.8F * fade);
+				b.band(0, s.size, FLOOR, c.main, 0.8F * fade, 0.1F * fade);
+				b.band(s.size * (0.6F + 0.3F * t), s.size * (0.9F + 0.1F * t), FLOOR + 0.05F, c.core, 0, 0.8F * fade);
 				if (s.own) {
 					b.curtain(s.size * (0.4F + 0.6F * Math.min(1, after / 3)), 3 * (1 - t), c.main, 0.6F * fade);
 					for (int i = 0; i < 16; i++) {
@@ -290,8 +296,9 @@ public final class BossEffectRenderer extends EntityRenderer<BossEffect, BossEff
 		}
 		float dust = after / 22;
 		if (dust < 1) {
-			float radius = size * (1 + 2.4F * slow(dust));
-			b.band(radius * 0.6F, radius, FLOOR + 0.08F, DUST, 0, 0.4F * (1 - dust));
+			// Stays where the blast hits. Only real waves run outwards, because those hurt.
+			float radius = size * (0.5F + 0.5F * slow(dust));
+			b.band(radius * 0.4F, radius, FLOOR + 0.08F, DUST, 0, 0.4F * (1 - dust));
 			b.curtain(radius, 1.2F + size * 0.25F, DUST, 0.38F * (1 - dust));
 		}
 		if (!fire) {
@@ -578,7 +585,7 @@ public final class BossEffectRenderer extends EntityRenderer<BossEffect, BossEff
 		}
 
 		private static float crest(int i, float age) {
-			return 1.05F + 0.22F * Mth.sin(i * 2.4F + age * 1.3F);
+			return 0.85F + 0.15F * Mth.sin(i * 2.4F + age * 1.3F);
 		}
 
 		private void ringQuad(float a, float z, float r1, float ya1, float yz1, float r2, float ya2, float yz2, int c1, float a1, int c2, float a2) {

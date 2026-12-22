@@ -13,6 +13,8 @@ public final class EffectMath {
 	private static final double BREATH_HEIGHT = 5;
 
 	public static final double WAVE_HEIGHT = 1;
+	/** A jump gets 1.25 high and stays above this for eight ticks. A wave passes in three or four. */
+	public static final double WAVE_JUMP = 0.6;
 	public static final double WAVE_THICKNESS = 0.8;
 	/** Strikes from the sky reach this high, so that small jumps or steps do not help. */
 	private static final double STRIKE_HEIGHT = 14;
@@ -44,9 +46,12 @@ public final class EffectMath {
 		return reaches(dy) && along >= -half && along <= length + half && Math.abs(across(dx, dz, yaw)) <= width / 2 + half;
 	}
 
-	/** Only feet near the ground are hit, so a jump at the right time clears the wave. */
-	public static boolean wave(double dx, double dy, double dz, double half, double radius) {
-		return dy > BELOW && dy < WAVE_HEIGHT && Math.abs(Math.hypot(dx, dz) - radius) <= WAVE_THICKNESS + half;
+	/**
+	 * Only feet near the ground are hit, so a jump at the right time clears the wave.
+	 * {@code jump}: how far the feet are above their own floor, so that a jump also helps inside a crater.
+	 */
+	public static boolean wave(double dx, double dy, double dz, double half, double radius, double jump) {
+		return dy > BELOW && dy < WAVE_HEIGHT && jump < WAVE_JUMP && Math.abs(Math.hypot(dx, dz) - radius) <= WAVE_THICKNESS + half;
 	}
 
 	/** The neck turns half as far as the breath: direction of the mouth as seen from the feet. {@code middle}: middle of the sweep. */

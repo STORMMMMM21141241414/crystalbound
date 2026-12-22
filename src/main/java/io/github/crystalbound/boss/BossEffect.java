@@ -40,7 +40,7 @@ public class BossEffect extends Entity {
 		CIRCLE,
 		/** size: width, length, yaw, extra: 1 for a lance that starts between the prongs of the tail. */
 		LINE,
-		/** size: speed, length: largest radius. */
+		/** size: speed, length: largest radius, extra: 1 for the small wave of a blow, which already has its own blast. */
 		RING,
 		/** size: inner radius, length: outer radius. */
 		DONUT,
@@ -108,6 +108,12 @@ public class BossEffect extends Entity {
 	/** {@code speed} in blocks per tick. */
 	public static BossEffect ring(DragonBoss owner, Vec3 ground, float speed, float maxRadius, int delay, float damage) {
 		return spawn(owner, Kind.RING, ground, delay, damage, speed, maxRadius, 0, 0);
+	}
+
+	/** A blow of the dragon with the small wave that runs out from it. */
+	public static void blow(DragonBoss owner, Vec3 ground, float radius, int delay, float damage) {
+		circle(owner, ground, radius, delay, damage);
+		spawn(owner, Kind.RING, ground, delay, damage * 0.4F, 0.6F, radius + 8, 0, 1);
 	}
 
 	public static BossEffect donut(DragonBoss owner, Vec3 ground, float inner, float outer, int delay, float damage) {
@@ -303,7 +309,7 @@ public class BossEffect extends Entity {
 				if (tickCount >= delay() && waveRadius(tickCount) <= length() + size()) {
 					float radius = waveRadius(tickCount);
 					for (LivingEntity e : near(level, radius + 2)) {
-						if (EffectMath.wave(dx(e), dy(e), dz(e), half(e), radius) && lastHits.put(e.getId(), tickCount) == null) {
+						if (EffectMath.wave(dx(e), dy(e), dz(e), half(e), radius, jump(level, e)) && lastHits.put(e.getId(), tickCount) == null) {
 							strike(level, e, 0.8);
 						}
 					}
@@ -346,7 +352,7 @@ public class BossEffect extends Entity {
 				}
 			}
 			case RING -> {
-				if (strikes) {
+				if (strikes && extra() == 0) {
 					wreckage.crater(position(), 5.5, 1.6, 40);
 				}
 			}
@@ -445,6 +451,16 @@ public class BossEffect extends Entity {
 		return e.getZ() - getZ();
 	}
 
+	/** How far the feet are above the floor right below them. */
+	private double jump(ServerLevel level, Entity e) {
+		if (e.onGround()) {
+			return 0;
+		}
+		Vec3 feet = e.position().add(0, 0.05, 0);
+		HitResult hit = level.clip(new ClipContext(feet, feet.add(0, -4, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
+		return hit.getType() == HitResult.Type.MISS ? 4 : feet.y - hit.getLocation().y;
+	}
+
 	private static double half(Entity e) {
 		return e.getBbWidth() / 2;
 	}
@@ -468,7 +484,7 @@ public class BossEffect extends Entity {
 				sound(level, position(), ModSounds.OVERLOAD, 7, pitch);
 				sound(level, position(), SoundEvents.GENERIC_EXPLODE.value(), 5, 0.6F);
 			}
-			case RING -> sound(level, position(), ModSounds.SHOCKWAVE, 6, pitch);
+			case RING -> sound(level, position(), ModSounds.SHOCKWAVE, extra() == 1 ? 2.5F : 6, extra() == 1 ? pitch * 1.3F : pitch);
 			case NOVA -> {
 				sound(level, position(), ModSounds.NOVA, 9, 1);
 				sound(level, position(), SoundEvents.GENERIC_EXPLODE.value(), 8, 0.5F);
@@ -522,7 +538,7 @@ public class BossEffect extends Entity {
 				}
 			}
 			case RING -> {
-				if (strikes) {
+				if (strikes && extra() == 0) {
 					clientStrike.strike(position(), 2.4F);
 					blast();
 				}

@@ -7,7 +7,7 @@ Im Spiel ist alles auf Englisch, die Kreaturen heißen dort „Companions“.
 
 1. Im Prism Launcher **Instanz hinzufügen**, Version **26.1.2**, Mod-Loader **Fabric**.
 2. Instanz **bearbeiten › Mods › Mods herunterladen**: **Fabric API** installieren.
-3. Unter **Mods › Datei hinzufügen** die Datei `crystalbound-0.7.0.jar` auswählen.
+3. Unter **Mods › Datei hinzufügen** die Datei `crystalbound-0.7.1.jar` auswählen.
 4. Unter **Einstellungen › Java** muss **Java 25** eingestellt sein. Prism kann es selbst herunterladen.
 5. Instanz starten und eine **neue Welt** anlegen, zum schnellen Ausprobieren mit erlaubten Cheats.
 
@@ -87,6 +87,7 @@ In der Mitte steht ein Altar. In Elder Grove und Storm Reef lässt sich dort ein
 - Beide haben 1000 Leben. Jeder weitere Spieler verringert den Schaden, den sie nehmen, so als hätten sie 50 % mehr Leben.
 - Leuchtende Flächen am Boden zeigen, wo gleich etwas einschlägt. Nach jedem Angriff folgt eine kurze Pause zum Zuschlagen.
 - Bei halbem Leben brüllen sie und werden schneller. Danach und noch einmal bei einem Viertel kommt der große Angriff.
+- Jeder leuchtende Ring, der über den Boden nach außen läuft, macht Schaden. Mit einem Sprung im richtigen Moment kommt man darüber, auch in einem Krater.
 - Betäubt nehmen sie 1,5-fachen Schaden.
 - Der Sieg gibt allen Beteiligten 1000 Erfahrung, dazu Diamanten, Eisenkristalle, Netherit und mehr.
 - Sind 10 Sekunden lang alle Spieler tot oder fort, verschwindet der Drache und das Sigil liegt wieder auf dem Altar.
@@ -96,7 +97,7 @@ In der Mitte steht ein Altar. In Elder Grove und Storm Reef lässt sich dort ein
 
 | Solareth | So weicht man aus |
 |---|---|
-| Biss | zur Seite oder nach hinten gehen |
+| Biss | zur Seite oder nach hinten gehen und über die kleine Welle springen |
 | Feueratem, schwenkt von einer Seite zur anderen | dicht unter das Kinn laufen oder hinter eine Säule |
 | Drei Salven aus Federn | hinter eine Säule oder durch die Lücken |
 | Schwanzschlag im Kreis | mindestens 11 Blöcke Abstand |
@@ -106,7 +107,7 @@ In der Mitte steht ein Altar. In Elder Grove und Storm Reef lässt sich dort ein
 
 | Noctyrr | So weicht man aus |
 |---|---|
-| Zwei Krallenhiebe und ein Schlag mit beiden | hinter ihn laufen, dann über die Welle springen |
+| Zwei Krallenhiebe und ein Schlag mit beiden | hinter ihn laufen, bei jedem Schlag über die Welle springen |
 | Sprung auf eine markierte Stelle | weglaufen und über die Welle springen |
 | Sturmlauf | vor eine Säule stellen und ausweichen: rennt er dagegen, ist er betäubt |
 | Blitze in Strahlen, versetzten Strahlen und Kreisen | in die Lücken gehen, nach jedem Schlag wechseln |
@@ -191,7 +192,7 @@ Nach einer Änderung das Skript laufen lassen und neu bauen. Direkt geänderte D
 Braucht Java 25.
 
 ```
-./gradlew build                # fertige Datei: build/libs/crystalbound-0.7.0.jar
+./gradlew build                # fertige Datei: build/libs/crystalbound-0.7.1.jar
 ./gradlew test                 # Formeln und Daten
 ./gradlew runClientGameTest    # spielt die Kernpunkte in einem echten Client durch
 python3 tools/make_textures.py # Texturen neu zeichnen

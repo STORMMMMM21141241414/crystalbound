@@ -37,10 +37,12 @@ class EffectMathTest {
 
 	@Test
 	void waveCanBeJumpedOver() {
-		assertTrue(EffectMath.wave(10, 0, 0, HALF, 10));
-		assertFalse(EffectMath.wave(10, 1.1, 0, HALF, 10));
-		assertFalse(EffectMath.wave(7, 0, 0, HALF, 10));
-		assertFalse(EffectMath.wave(13, 0, 0, HALF, 10));
+		assertTrue(EffectMath.wave(10, 0, 0, HALF, 10, 0));
+		assertFalse(EffectMath.wave(10, 0.8, 0, HALF, 10, 0.8));
+		assertTrue(EffectMath.wave(10, -2, 0, HALF, 10, 0), "standing in a crater");
+		assertFalse(EffectMath.wave(10, -1.2, 0, HALF, 10, 0.8), "jumping in a crater");
+		assertFalse(EffectMath.wave(7, 0, 0, HALF, 10, 0));
+		assertFalse(EffectMath.wave(13, 0, 0, HALF, 10, 0));
 	}
 
 	@Test

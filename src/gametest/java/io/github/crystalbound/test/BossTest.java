@@ -6,6 +6,7 @@ import io.github.crystalbound.Crystalbound;
 import io.github.crystalbound.ModEntities;
 import io.github.crystalbound.ModItems;
 import io.github.crystalbound.Progression;
+import io.github.crystalbound.boss.BossEffect;
 import io.github.crystalbound.boss.DragonBoss;
 import io.github.crystalbound.boss.DragonKind;
 import io.github.crystalbound.boss.DragonMove;
@@ -59,7 +60,7 @@ public class BossTest implements FabricClientGameTest {
 	public void runTest(ClientGameTestContext context) {
 		this.context = context;
 		List<Runnable> cases = List.of(
-				() -> move(DragonKind.SOLARETH, DragonMove.BITE, 15, 40, at(0, 0, 10), at(0, 0, -14)),
+				() -> move(DragonKind.SOLARETH, DragonMove.BITE, 15, 40, at(0, 0, 10), at(0, 0, -24)),
 				() -> move(DragonKind.SOLARETH, DragonMove.BREATH, 46, 90, at(0, 0, 18), at(0, 0, 4)),
 				() -> move(DragonKind.SOLARETH, DragonMove.FEATHERS, 34, 110, at(0, 0, 18), at(0, 0, 30)),
 				() -> move(DragonKind.SOLARETH, DragonMove.TAIL_WHIP, 20, 40, at(0, 0, -8), at(0, 0, 13)),
@@ -74,6 +75,7 @@ public class BossTest implements FabricClientGameTest {
 				() -> move(DragonKind.NOCTYRR, DragonMove.TAIL_SWEEP, 20, 40, at(0, 0, -8), at(0, 0, 14)),
 				() -> move(DragonKind.NOCTYRR, DragonMove.OVERLOAD, 81, 200, at(0, 0, 24), t -> new Vec3(0, 0, (t + 10) / 30 % 2 == 0 ? 6 : 18)),
 				this::charge,
+				this::waves,
 				() -> turningPoints(DragonKind.SOLARETH),
 				() -> turningPoints(DragonKind.NOCTYRR),
 				() -> death(DragonKind.SOLARETH),
@@ -222,6 +224,60 @@ public class BossTest implements FabricClientGameTest {
 		until("without a pillar noctyrr skids", 90, () -> dragon.move() == DragonMove.SKID);
 		check(game.getServer().computeOnServer(s -> player(s).getHealth()) == 1024, "the charge can be avoided");
 		clear();
+	}
+
+	// ---- Waves ----
+	/** With the real jump key: every wave hurts who stands still and spares who jumps, also inside a crater. */
+	private void waves() {
+		check(wave(false, 0.8F, 20, 0) > 0, "a wave hurts");
+		check(wave(true, 0.8F, 20, 0) == 0, "a jump clears the wave");
+		check(wave(false, 0.8F, 20, 2) > 0, "a wave hurts in a crater");
+		check(wave(true, 0.8F, 20, 2) == 0, "a jump clears the wave in a crater");
+		check(wave(true, 0.6F, 20, 0) == 0, "a jump clears the slow wave of a blow");
+		// The waves of the real moves, from outside of their marked circles.
+		for (DragonMove move : new DragonMove[] {DragonMove.CLAWS, DragonMove.LEAP}) {
+			check(play(DragonKind.NOCTYRR, move, -1, 100, at(0, 0, move == DragonMove.LEAP ? -16 : -9)) > 0, move.id() + " sends out waves");
+		}
+		check(play(DragonKind.SOLARETH, DragonMove.BITE, -1, 60, at(6.5, 0, 8.5)) > 0, "bite sends out a wave");
+	}
+
+	private float wave(boolean jump, float speed, float reach, int deep) {
+		int distance = 12;
+		summon(DragonKind.NOCTYRR, new Vec3(0, 0, distance));
+		server(s -> {
+			// One move that does nothing, and a pit under the player.
+			dragon.fight().order(DragonMove.IDLE);
+			for (BlockPos pos : BlockPos.betweenClosed(middle.offset(-2, -deep, distance - 2), middle.offset(2, -1, distance + 2))) {
+				if (deep > 0) {
+					player(s).level().setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
+				}
+			}
+			if (deep > 0) {
+				for (BlockPos pos : BlockPos.betweenClosed(middle.offset(-2, -deep - 1, distance - 2), middle.offset(2, -deep - 1, distance + 2))) {
+					player(s).level().setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState());
+				}
+			}
+		});
+		context.waitTicks(15);
+		float before = game.getServer().computeOnServer(s -> player(s).getHealth());
+		server(s -> BossEffect.ring(dragon, Vec3.atBottomCenterOf(middle), speed, reach, 10, 20));
+		context.waitTicks((int) (10 + distance / speed) - 5);
+		if (jump) {
+			context.getInput().holdKeyFor(options -> options.keyJump, 2);
+			context.waitTicks(23);
+		} else {
+			context.waitTicks(25);
+		}
+		float after = game.getServer().computeOnServer(s -> player(s).getHealth());
+		server(s -> {
+			for (BlockPos pos : BlockPos.betweenClosed(middle.offset(-2, -deep, distance - 2), middle.offset(2, -1, distance + 2))) {
+				if (deep > 0) {
+					player(s).level().setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState());
+				}
+			}
+		});
+		clear();
+		return before - after;
 	}
 
 	// ---- Course of a fight ----

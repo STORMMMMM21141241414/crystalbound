@@ -375,7 +375,7 @@ public final class DragonFight {
 			face(9);
 		}
 		if (age == 3) {
-			BossEffect.circle(boss, ground(ahead(8.5, 0)), 3.4F, 12, 30);
+			BossEffect.blow(boss, waveGround(ahead(8.5, 0)), 3.4F, 12, 30);
 		}
 		if (age >= 11 && age < 15) {
 			step(forward(boss.getYRot()), 0.5);
@@ -518,7 +518,7 @@ public final class DragonFight {
 		if (age == 8) {
 			boss.sound(ModSounds.SLAM, 0.8F);
 			if (!toNova) {
-				BossEffect.ring(boss, ground(boss.position()), 0.8F, 26, 0, 20);
+				BossEffect.ring(boss, waveGround(boss.position()), 0.8F, 26, 0, 20);
 			}
 		}
 	}
@@ -545,13 +545,13 @@ public final class DragonFight {
 			}
 		}
 		if (age == 4) {
-			BossEffect.circle(boss, ground(ahead(5.5, side)), 4.6F, 11, 24);
+			BossEffect.blow(boss, waveGround(ahead(5.5, side)), 4.6F, 11, 24);
 		} else if (age == 18) {
-			BossEffect.circle(boss, ground(ahead(6, -side)), 4.6F, 11, 24);
+			BossEffect.blow(boss, waveGround(ahead(6, -side)), 4.6F, 11, 24);
 		} else if (age == 34) {
 			BossEffect.circle(boss, ground(ahead(7, 0)), 5.5F, 14, 34);
 		} else if (age == 48) {
-			BossEffect.ring(boss, ground(ahead(7, 0)), 0.75F, 20, 0, 18);
+			BossEffect.ring(boss, waveGround(ahead(7, 0)), 0.75F, 20, 0, 18);
 		}
 		if (age == 12 || age == 26 || age == 44) {
 			boss.sound(ModSounds.SWIPE, 0.8F);
@@ -586,9 +586,9 @@ public final class DragonFight {
 		if (age == 40) {
 			altitude = 0;
 			boss.sound(ModSounds.SLAM, 0.6F);
-			BossEffect.ring(boss, ground(boss.position()), 0.8F, 28, 0, 20);
+			BossEffect.ring(boss, waveGround(boss.position()), 0.8F, 28, 0, 20);
 			if (boss.enraged() && !toOverload) {
-				BossEffect.ring(boss, ground(boss.position()), 0.8F, 28, 16, 20);
+				BossEffect.ring(boss, waveGround(boss.position()), 0.8F, 28, 16, 20);
 			}
 		}
 	}
@@ -823,6 +823,16 @@ public final class DragonFight {
 	/** Where effects are drawn. In the arena the ground is flat. */
 	private Vec3 ground(Vec3 spot) {
 		return new Vec3(spot.x, arena ? home.y : floorAt(spot), spot.z);
+	}
+
+	/** Without an arena the dragon may stand in its own crater, but a wave has to run over the ground around it. */
+	private Vec3 waveGround(Vec3 spot) {
+		Vec3 ground = ground(spot);
+		double y = ground.y;
+		for (int i = 0; i < 8 && !arena; i++) {
+			y = Math.max(y, Math.min(ground.y + 2, floorAt(spot.add(Math.cos(i * Math.PI / 4) * 8, 0, Math.sin(i * Math.PI / 4) * 8))));
+		}
+		return new Vec3(ground.x, y, ground.z);
 	}
 
 	/** What the dragon stands on: the steps of the altar, or the landscape for a dragon without an arena. */
