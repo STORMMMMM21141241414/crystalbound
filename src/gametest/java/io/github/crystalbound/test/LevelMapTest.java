@@ -129,22 +129,20 @@ public class LevelMapTest implements FabricClientGameTest {
 			check(same == 16, "the marsh surrounds the whole arena");
 			check(Math.abs(PlaceLevel.at(level, center) - 5) <= 3, "the marsh has level " + PlaceLevel.at(level, center));
 			// Creative flight, so that nobody falls down while the picture is taken.
-			fly(player(s), level, center.offset(-90, 60, -90), -45, 25);
+			fly(player(s), level, center.offset(-65, 45, -65), -45, 30);
 			return center;
 		});
 		check(altar != null, "marsh visited");
-		context.waitTicks(160);
-		context.takeScreenshot("marsh_" + seed);
+		BiomeTest.picture(context, "marsh_" + seed);
 	}
 
 	private static void place(ClientGameTestContext context, TestSingleplayerContext game, int x, int z, String name) {
 		game.getServer().runOnServer(s -> {
 			ServerLevel level = s.overworld();
 			int y = level.getChunk(x >> 4, z >> 4).getHeight(Heightmap.Types.WORLD_SURFACE, x & 15, z & 15) + 1;
-			fly(player(s), level, new BlockPos(x, y + 25, z), 45, 25);
+			fly(player(s), level, new BlockPos(x, y + 40, z), 45, 28);
 		});
-		context.waitTicks(100);
-		context.takeScreenshot("place_" + name);
+		BiomeTest.picture(context, "place_" + name);
 		game.getServer().runOnServer(s -> {
 			ServerLevel level = s.overworld();
 			int expected = PlaceLevel.of(level).surface(x, z);

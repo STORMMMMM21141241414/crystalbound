@@ -137,7 +137,7 @@ public class BiomeTest implements FabricClientGameTest {
 	}
 
 	/** Looks at the sky while the chunks load, because drawing them again and again is what takes the most time. */
-	private static void picture(ClientGameTestContext context, String name) {
+	static void picture(ClientGameTestContext context, String name) {
 		long start = System.nanoTime();
 		context.waitTicks(4);
 		float pitch = context.computeOnClient(mc -> mc.player.getXRot());
