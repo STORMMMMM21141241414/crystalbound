@@ -1,6 +1,7 @@
 package io.github.crystalbound.mixin;
 
-import io.github.crystalbound.worldgen.RareBiomeMap;
+import io.github.crystalbound.worldgen.BiomeLevels;
+import io.github.crystalbound.worldgen.WorldBiomes;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
@@ -21,7 +22,7 @@ abstract class RandomStateMixin {
 	private Climate.Sampler sampler;
 
 	@Inject(method = "<init>", at = @At("TAIL"))
-	private void crystalbound$rareBiomes(NoiseGeneratorSettings settings, HolderGetter<NormalNoise.NoiseParameters> noises, long seed, CallbackInfo info) {
-		((RareBiomeMap.Carrier) (Object) sampler).crystalbound$setRareBiomes(new RareBiomeMap(seed));
+	private void crystalbound$biomes(NoiseGeneratorSettings settings, HolderGetter<NormalNoise.NoiseParameters> noises, long seed, CallbackInfo info) {
+		((WorldBiomes.Carrier) (Object) sampler).crystalbound$setBiomes(new WorldBiomes(seed, sampler, BiomeLevels.current()));
 	}
 }

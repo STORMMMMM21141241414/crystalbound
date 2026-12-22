@@ -1,22 +1,22 @@
 package io.github.crystalbound.mixin;
 
-import io.github.crystalbound.worldgen.RareBiomeMap;
+import io.github.crystalbound.worldgen.WorldBiomes;
 import net.minecraft.world.level.biome.Climate;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 
 @Mixin(Climate.Sampler.class)
-abstract class ClimateSamplerMixin implements RareBiomeMap.Carrier {
+abstract class ClimateSamplerMixin implements WorldBiomes.Carrier {
 	@Unique
-	private RareBiomeMap crystalbound$map;
+	private WorldBiomes crystalbound$biomes;
 
 	@Override
-	public RareBiomeMap crystalbound$rareBiomes() {
-		return crystalbound$map;
+	public WorldBiomes crystalbound$biomes() {
+		return crystalbound$biomes;
 	}
 
 	@Override
-	public void crystalbound$setRareBiomes(RareBiomeMap map) {
-		crystalbound$map = map;
+	public void crystalbound$setBiomes(WorldBiomes biomes) {
+		crystalbound$biomes = biomes;
 	}
 }

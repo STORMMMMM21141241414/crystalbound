@@ -3,7 +3,6 @@ package io.github.crystalbound.worldgen;
 import io.github.crystalbound.Crystalbound;
 import java.util.List;
 import java.util.Locale;
-import java.util.stream.Stream;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.biome.Biome;
@@ -78,9 +77,6 @@ public enum RareBiome {
 	public record Arena(Style style, Block moat, Block accent, Block trim, Block light, Block crown, List<Block> floor, List<Block> wall) {
 	}
 
-	public static final List<RareBiome> LAND = Stream.of(values()).filter(b -> !b.sea).toList();
-	public static final List<RareBiome> SEA = Stream.of(values()).filter(b -> b.sea).toList();
-
 	public final boolean sea;
 	public final Block top;
 	public final Block under;
@@ -98,5 +94,21 @@ public enum RareBiome {
 
 	public String id() {
 		return name().toLowerCase(Locale.ROOT);
+	}
+
+	/** The biome appears only where the level of the place is at most {@link RareBiomeMap#TOLERANCE} away from this. */
+	public int bossLevel() {
+		return switch (this) {
+			case MIST_MARSH -> 5;
+			case ECHO_CANYON -> 10;
+			case ASH_BASIN -> 15;
+			case GLOWSHROOM_HOLLOW -> 20;
+			case CRYSTAL_FOREST -> 25;
+			case TITAN_BONEYARD -> 30;
+			case SUNKEN_KINGDOM -> 35;
+			case GLACIER_CROWN -> 40;
+			case VOID_RIFT -> 45;
+			case ELDER_GROVE, STORM_REEF -> 50;
+		};
 	}
 }

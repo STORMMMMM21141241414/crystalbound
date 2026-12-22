@@ -10,7 +10,8 @@
       "io.github.crystalbound.test.PalsTest",
       "io.github.crystalbound.test.WildTest",
       "io.github.crystalbound.test.BiomeTest",
-      "io.github.crystalbound.test.BossTest"
+      "io.github.crystalbound.test.BossTest",
+      "io.github.crystalbound.test.LevelMapTest"
     ]
   },
   "depends": { "crystalbound": "*" }

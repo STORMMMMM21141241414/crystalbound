@@ -43,6 +43,9 @@ public final class ModAttachments {
 	public static final AttachmentType<Set<String>> OPERATOR_PACKS =
 			AttachmentRegistry.createPersistent(Crystalbound.id("operator_packs"), STRINGS);
 
+	/** On chunks whose biomes were chosen by the level of the place. Older ones keep the level of their biome. */
+	public static final AttachmentType<Boolean> LEVEL_MAP = AttachmentRegistry.createPersistent(Crystalbound.id("level_map"), Codec.BOOL);
+
 	private ModAttachments() {
 	}
 

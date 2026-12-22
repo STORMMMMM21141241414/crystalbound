@@ -11,7 +11,7 @@ RES = Path(__file__).parent.parent / "src/main/resources"
 DATA = RES / "data/crystalbound"
 FROG = "pearlescent_froglight"
 
-# id: temperature, rain, danger, colours (sky fog water water_fog grass foliage), particle and its chance, vanilla plants, extra attributes
+# id: temperature, rain, level in worlds from before 0.9 (now in RareBiome.java), colours (sky fog water water_fog grass foliage), particle and its chance, vanilla plants, extra attributes
 # Vanilla plants have to keep the order they have in the biomes of the game.
 BIOMES = {
     "ash_basin": (2.0, False, 25, "4a4240 6b5a52 4c4644 1c1614 6a645c 5a5048", ("ash", .06), "patch_dead_bush", {"fog_end_distance": 260.0}),
@@ -80,8 +80,10 @@ TAGS = {
     "spawns_snow_foxes": ["glacier_crown"],
     "without_wandering_trader_spawns": ["void_rift"],
 }
+# Normal biomes in which Minecraft would not build villages. Without them there would be none on high levels.
+VILLAGES = {"desert": "badlands", "snowy": "ice_spikes", "taiga": "old_growth_pine_taiga old_growth_spruce_taiga windswept_forest"}
 # In chunks, the same values as in RareBiomeMap.java.
-SPACING, SEPARATION, SALT = 128, 48, 771204331
+SPACING, SEPARATION, SALT = 64, 48, 771204331
 
 
 def write(path, value):
@@ -157,6 +159,8 @@ def main():
             often, {"type": "minecraft:in_square"}, {"type": "minecraft:heightmap", "heightmap": "OCEAN_FLOOR_WG"}, {"type": "minecraft:biome"}]})
     for tag, names in TAGS.items():
         write(RES / f"data/minecraft/tags/worldgen/biome/{tag}.json", {"values": ["crystalbound:" + n for n in names]})
+    for kind, names in VILLAGES.items():
+        write(RES / f"data/minecraft/tags/worldgen/biome/has_structure/village_{kind}.json", {"values": mc(names)})
     write(DATA / "biome_danger/rare.json", {"crystalbound:" + n: b[2] for n, b in BIOMES.items()})
     lang_file = RES / "assets/crystalbound/lang/en_us.json"
     lang = json.loads(lang_file.read_text())
