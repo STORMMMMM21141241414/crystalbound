@@ -1,0 +1,15 @@
+{
+  "element": "lightning",
+  "health": 24,
+  "attack": 6,
+  "speed": 0.29,
+  "catch_rate": 0.45,
+  "favorite_food": "minecraft:cod",
+  "abilities": [
+    "static_burst",
+    "chain_spark"
+  ],
+  "work": {
+    "generating": 2
+  }
+}

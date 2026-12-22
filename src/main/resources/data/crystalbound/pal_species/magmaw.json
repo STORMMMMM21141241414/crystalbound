@@ -1,0 +1,15 @@
+{
+  "element": "fire",
+  "health": 40,
+  "attack": 8,
+  "speed": 0.24,
+  "catch_rate": 0.35,
+  "favorite_food": "minecraft:magma_cream",
+  "abilities": [
+    "heat_wave",
+    "ground_slam"
+  ],
+  "work": {
+    "smelting": 3
+  }
+}

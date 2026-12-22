@@ -1,0 +1,15 @@
+{
+  "element": "earth",
+  "health": 28,
+  "attack": 7,
+  "speed": 0.27,
+  "catch_rate": 0.45,
+  "favorite_food": "minecraft:spider_eye",
+  "abilities": [
+    "pounce",
+    "spore_cloud"
+  ],
+  "work": {
+    "mining": 2
+  }
+}

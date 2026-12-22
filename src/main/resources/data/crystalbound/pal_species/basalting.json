@@ -1,0 +1,15 @@
+{
+  "element": "earth",
+  "health": 58,
+  "attack": 9,
+  "speed": 0.2,
+  "catch_rate": 0.25,
+  "favorite_food": "minecraft:blackstone",
+  "abilities": [
+    "ground_slam",
+    "rock_throw"
+  ],
+  "work": {
+    "mining": 3
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "element": "earth",
+  "health": 52,
+  "attack": 7,
+  "speed": 0.19,
+  "catch_rate": 0.3,
+  "favorite_food": "minecraft:popped_chorus_fruit",
+  "abilities": [
+    "rock_throw",
+    "ground_slam"
+  ],
+  "work": {
+    "mining": 3
+  }
+}

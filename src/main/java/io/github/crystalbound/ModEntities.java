@@ -1,43 +1,80 @@
 package io.github.crystalbound;
 
+import com.google.gson.Gson;
+import com.google.gson.annotations.SerializedName;
+import io.github.crystalbound.entity.Habitat;
 import io.github.crystalbound.entity.PalEntity;
 import io.github.crystalbound.entity.ThrownCatchItem;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.Reader;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
-import java.util.function.Predicate;
+import java.util.Locale;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
-import net.fabricmc.fabric.api.biome.v1.BiomeSelectionContext;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.tags.BiomeTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.world.entity.SpawnPlacements;
-import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.levelgen.Heightmap;
 
+/** Entity types must exist before data packs load, so the list of species is part of the jar (see tools/pals.py). */
 public final class ModEntities {
-	public static final EntityType<PalEntity> EMBERNEWT = pal("embernewt", 0.8F, 0.7F, true);
-	public static final EntityType<PalEntity> MOSSBUCK = pal("mossbuck", 1.1F, 1.4F, false);
-	public static final EntityType<PalEntity> SPARKWEASEL = pal("sparkweasel", 0.6F, 0.6F, false);
-	public static final List<EntityType<PalEntity>> PALS = List.of(EMBERNEWT, MOSSBUCK, SPARKWEASEL);
+	private static final List<EntityType<PalEntity>> TYPES = new ArrayList<>();
+	public static final List<EntityType<PalEntity>> PALS = Collections.unmodifiableList(TYPES);
+
+	static {
+		for (Entry entry : readEntries()) {
+			TYPES.add(pal(entry));
+		}
+	}
+
+	public static final EntityType<PalEntity> EMBERNEWT = byName("embernewt");
+	public static final EntityType<PalEntity> MOSSBUCK = byName("mossbuck");
+	public static final EntityType<PalEntity> SPARKWEASEL = byName("sparkweasel");
 
 	public static final EntityType<ThrownCatchItem> THROWN_CATCH_ITEM = register("thrown_catch_item",
 			EntityType.Builder.<ThrownCatchItem>of(ThrownCatchItem::new, MobCategory.MISC)
 					.noLootTable().sized(0.25F, 0.25F).clientTrackingRange(4).updateInterval(10));
 
+	private record Entry(String id, float width, float height, String habitat, @SerializedName("fire_immune") boolean fireImmune) {
+	}
+
 	private ModEntities() {
 	}
 
-	private static EntityType<PalEntity> pal(String name, float width, float height, boolean fireImmune) {
-		EntityType.Builder<PalEntity> builder = EntityType.Builder.of(PalEntity::new, MobCategory.CREATURE)
-				.noLootTable().sized(width, height).clientTrackingRange(10);
-		return register(name, fireImmune ? builder.fireImmune() : builder);
+	private static Entry[] readEntries() {
+		try (Reader reader = new InputStreamReader(ModEntities.class.getResourceAsStream("/crystalbound_pals.json"), StandardCharsets.UTF_8)) {
+			return new Gson().fromJson(reader, Entry[].class);
+		} catch (IOException e) {
+			throw new UncheckedIOException(e);
+		}
+	}
+
+	private static EntityType<PalEntity> pal(Entry entry) {
+		Habitat habitat = Habitat.valueOf(entry.habitat().toUpperCase(Locale.ROOT));
+		EntityType.Builder<PalEntity> builder = EntityType.Builder.<PalEntity>of((type, level) -> new PalEntity(type, level, habitat), habitat.category)
+				.noLootTable().sized(entry.width(), entry.height()).clientTrackingRange(10);
+		EntityType<PalEntity> type = register(entry.id(), entry.fireImmune() ? builder.fireImmune() : builder);
+		FabricDefaultAttributeRegistry.register(type, PalEntity.createAttributes());
+		boolean water = habitat == Habitat.WATER;
+		SpawnPlacements.register(type, water ? SpawnPlacementTypes.NO_RESTRICTIONS : SpawnPlacementTypes.ON_GROUND,
+				water ? Heightmap.Types.OCEAN_FLOOR : Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+				(t, level, reason, pos, random) -> PalEntity.canSpawn(t, habitat, level, reason, pos));
+		BiomeModifications.addSpawn(BiomeSelectors.tag(TagKey.create(Registries.BIOME, Crystalbound.id("spawns_" + entry.id()))),
+				habitat.category, type, habitat.spawnWeight, 1, 3);
+		return type;
 	}
 
 	private static <T extends Entity> EntityType<T> register(String name, EntityType.Builder<T> builder) {
@@ -45,18 +82,11 @@ public final class ModEntities {
 		return Registry.register(BuiltInRegistries.ENTITY_TYPE, key, builder.build(key));
 	}
 
-	static void register() {
-		for (EntityType<PalEntity> type : PALS) {
-			FabricDefaultAttributeRegistry.register(type, PalEntity.createAttributes());
-			SpawnPlacements.register(type, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, PalEntity::canSpawn);
-		}
-		spawn(EMBERNEWT, BiomeSelectors.includeByKey(Biomes.DESERT).or(BiomeSelectors.tag(BiomeTags.IS_SAVANNA)));
-		spawn(MOSSBUCK, BiomeSelectors.tag(BiomeTags.IS_FOREST).or(BiomeSelectors.tag(BiomeTags.IS_TAIGA)));
-		spawn(SPARKWEASEL, BiomeSelectors.includeByKey(Biomes.PLAINS, Biomes.SUNFLOWER_PLAINS)
-				.or(BiomeSelectors.tag(BiomeTags.IS_MOUNTAIN)));
+	public static EntityType<PalEntity> byName(String name) {
+		return PALS.stream().filter(t -> BuiltInRegistries.ENTITY_TYPE.getKey(t).getPath().equals(name)).findFirst().orElseThrow();
 	}
 
-	private static void spawn(EntityType<PalEntity> type, Predicate<BiomeSelectionContext> where) {
-		BiomeModifications.addSpawn(where, MobCategory.CREATURE, type, 10, 1, 3);
+	/** Loads this class, which registers everything. */
+	static void register() {
 	}
 }

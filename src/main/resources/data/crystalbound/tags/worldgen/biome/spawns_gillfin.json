@@ -1,0 +1,12 @@
+{
+  "values": [
+    "minecraft:cold_ocean",
+    "minecraft:deep_frozen_ocean",
+    "minecraft:frozen_ocean",
+    "minecraft:frozen_river",
+    "minecraft:lukewarm_ocean",
+    "minecraft:ocean",
+    "minecraft:river",
+    "minecraft:warm_ocean"
+  ]
+}

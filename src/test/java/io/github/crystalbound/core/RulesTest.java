@@ -104,4 +104,24 @@ class RulesTest {
 			assertFalse(e.beats(e));
 		}
 	}
+
+	@Test
+	void everySpeciesIsComplete() throws IOException {
+		Path assets = Path.of("src/main/resources/assets/crystalbound");
+		var lang = JsonParser.parseString(Files.readString(assets.resolve("lang/en_us.json"))).getAsJsonObject();
+		var registry = JsonParser.parseString(Files.readString(Path.of("src/main/resources/crystalbound_pals.json"))).getAsJsonArray();
+		assertEquals(63, registry.size());
+		for (var entry : registry) {
+			String id = entry.getAsJsonObject().get("id").getAsString();
+			PalSpecies species = PalSpecies.parse(id, JsonParser.parseString(Files.readString(DATA.resolve("pal_species/" + id + ".json"))).getAsJsonObject());
+			assertEquals(2, species.abilities().size(), id);
+			species.abilities().forEach(io.github.crystalbound.entity.PalAbility::parse);
+			assertTrue(lang.has("entity.crystalbound." + id) && lang.has("item.crystalbound." + id + "_spawn_egg"), id);
+			for (String file : List.of("pal_models/" + id + ".json", "textures/entity/" + id + ".png", "textures/item/" + id + "_spawn_egg.png",
+					"items/" + id + "_spawn_egg.json", "models/item/" + id + "_spawn_egg.json")) {
+				assertTrue(Files.exists(assets.resolve(file)), file);
+			}
+			assertTrue(Files.exists(DATA.resolve("tags/worldgen/biome/spawns_" + id + ".json")), id);
+		}
+	}
 }

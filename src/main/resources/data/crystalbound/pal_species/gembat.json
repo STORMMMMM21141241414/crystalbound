@@ -1,0 +1,16 @@
+{
+  "element": "earth",
+  "health": 20,
+  "attack": 5,
+  "speed": 0.31,
+  "catch_rate": 0.5,
+  "favorite_food": "minecraft:amethyst_shard",
+  "abilities": [
+    "sonic_pulse",
+    "gale"
+  ],
+  "work": {
+    "mining": 1,
+    "transporting": 1
+  }
+}

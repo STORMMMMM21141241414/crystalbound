@@ -1,0 +1,15 @@
+{
+  "element": "plant",
+  "health": 20,
+  "attack": 4,
+  "speed": 0.29,
+  "catch_rate": 0.6,
+  "favorite_food": "minecraft:glow_berries",
+  "abilities": [
+    "spore_cloud",
+    "pounce"
+  ],
+  "work": {
+    "harvesting": 2
+  }
+}

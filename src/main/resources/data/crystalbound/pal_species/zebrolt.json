@@ -1,0 +1,16 @@
+{
+  "element": "lightning",
+  "health": 32,
+  "attack": 5,
+  "speed": 0.34,
+  "catch_rate": 0.45,
+  "favorite_food": "minecraft:golden_carrot",
+  "abilities": [
+    "ram",
+    "static_burst"
+  ],
+  "work": {
+    "generating": 2,
+    "transporting": 1
+  }
+}

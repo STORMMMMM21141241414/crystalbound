@@ -1,0 +1,15 @@
+{
+  "element": "earth",
+  "health": 18,
+  "attack": 4,
+  "speed": 0.28,
+  "catch_rate": 0.6,
+  "favorite_food": "minecraft:rabbit",
+  "abilities": [
+    "rock_throw",
+    "pounce"
+  ],
+  "work": {
+    "mining": 1
+  }
+}

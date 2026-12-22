@@ -1,0 +1,16 @@
+{
+  "element": "fire",
+  "health": 26,
+  "attack": 6,
+  "speed": 0.31,
+  "catch_rate": 0.45,
+  "favorite_food": "minecraft:blaze_powder",
+  "abilities": [
+    "ember_spit",
+    "gale"
+  ],
+  "work": {
+    "smelting": 1,
+    "transporting": 2
+  }
+}

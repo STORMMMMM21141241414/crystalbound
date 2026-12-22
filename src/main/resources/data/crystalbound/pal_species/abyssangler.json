@@ -1,0 +1,15 @@
+{
+  "element": "neutral",
+  "health": 36,
+  "attack": 8,
+  "speed": 0.25,
+  "catch_rate": 0.3,
+  "favorite_food": "minecraft:ink_sac",
+  "abilities": [
+    "sonic_pulse",
+    "pounce"
+  ],
+  "work": {
+    "generating": 1
+  }
+}

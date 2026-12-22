@@ -1,0 +1,15 @@
+{
+  "element": "plant",
+  "health": 30,
+  "attack": 6,
+  "speed": 0.25,
+  "catch_rate": 0.45,
+  "favorite_food": "minecraft:chorus_fruit",
+  "abilities": [
+    "spore_cloud",
+    "void_blink"
+  ],
+  "work": {
+    "harvesting": 3
+  }
+}

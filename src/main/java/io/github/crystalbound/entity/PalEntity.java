@@ -19,7 +19,7 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.RandomSource;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -29,29 +29,37 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.SpawnGroupData;
+import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.behavior.BehaviorUtils;
+import net.minecraft.world.entity.ai.control.SmoothSwimmingMoveControl;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.FollowOwnerGoal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.PanicGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.SitWhenOrderedToGoal;
 import net.minecraft.world.entity.ai.goal.TemptGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.OwnerHurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.OwnerHurtTargetGoal;
+import net.minecraft.world.entity.ai.navigation.AmphibiousPathNavigation;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
@@ -73,17 +81,91 @@ public class PalEntity extends TamableAnimal {
 	private final int[] cooldowns = new int[2];
 	private int attackAnimation;
 
-	public PalEntity(EntityType<? extends PalEntity> type, Level level) {
+	private final Habitat habitat;
+
+	public PalEntity(EntityType<? extends PalEntity> type, Level level, Habitat habitat) {
 		super(type, level);
+		this.habitat = habitat;
+		if (habitat == Habitat.WATER) {
+			setPathfindingMalus(PathType.WATER, 0);
+			moveControl = new SmoothSwimmingMoveControl(this, 85, 10, 0.3F, 1, false);
+			navigation = new AmphibiousPathNavigation(this, level);
+			goalSelector.removeAllGoals(goal -> goal instanceof FloatGoal || goal instanceof WaterAvoidingRandomStrollGoal);
+			goalSelector.addGoal(6, new RandomStrollGoal(this, 1.0, 40) {
+				@Override
+				protected Vec3 getPosition() {
+					return isInWater() ? BehaviorUtils.getRandomSwimmablePos(mob, 10, 7) : super.getPosition();
+				}
+			});
+		}
 	}
 
 	public static AttributeSupplier.Builder createAttributes() {
 		return Animal.createAnimalAttributes().add(Attributes.ATTACK_DAMAGE, 4).add(Attributes.FOLLOW_RANGE, 24);
 	}
 
-	public static boolean canSpawn(EntityType<PalEntity> type, LevelAccessor level, EntitySpawnReason reason, BlockPos pos, RandomSource random) {
-		return level.getBlockState(pos.below()).isSolidRender()
-				&& (EntitySpawnReason.ignoresLightRequirements(reason) || isBrightEnoughToSpawn(level, pos));
+	public static boolean canSpawn(EntityType<PalEntity> type, Habitat habitat, LevelAccessor level, EntitySpawnReason reason, BlockPos pos) {
+		if (habitat == Habitat.WATER) {
+			if (level.getFluidState(pos).is(FluidTags.WATER)) {
+				return true;
+			}
+			if (!SpawnPlacementTypes.ON_GROUND.isSpawnPositionOk(level, pos, type)) {
+				return false;
+			}
+		}
+		return needsNoLight(habitat) || EntitySpawnReason.ignoresLightRequirements(reason) || isBrightEnoughToSpawn(level, pos);
+	}
+
+	private static boolean needsNoLight(Habitat habitat) {
+		return habitat == Habitat.CAVE || habitat == Habitat.NETHER || habitat == Habitat.END;
+	}
+
+	public Habitat habitat() {
+		return habitat;
+	}
+
+	/** Animals avoid the dark, which would also keep them from spawning there. */
+	@Override
+	public float getWalkTargetValue(BlockPos pos, LevelReader level) {
+		return habitat == Habitat.LAND ? super.getWalkTargetValue(pos, level) : 0;
+	}
+
+	@Override
+	public boolean checkSpawnObstruction(LevelReader level) {
+		return habitat == Habitat.WATER ? level.isUnobstructed(this) : super.checkSpawnObstruction(level);
+	}
+
+	/** Cave species keep spawning like bats, so forgotten ones have to make room. */
+	@Override
+	public boolean removeWhenFarAway(double distanceSquared) {
+		return habitat == Habitat.CAVE && !isTame() && !isBaited() && !hasCustomName();
+	}
+
+	@Override
+	public boolean isPushedByFluid() {
+		return habitat != Habitat.WATER;
+	}
+
+	@Override
+	protected void travelInWater(Vec3 input, double gravity, boolean falling, double oldY) {
+		if (habitat != Habitat.WATER) {
+			super.travelInWater(input, gravity, falling, oldY);
+			return;
+		}
+		moveRelative(getSpeed(), input);
+		move(MoverType.SELF, getDeltaMovement());
+		setDeltaMovement(getDeltaMovement().scale(0.9));
+	}
+
+	/** The usual search only accepts dry ground. */
+	@Override
+	public void tryToTeleportToOwner() {
+		if (habitat == Habitat.WATER && getOwner() instanceof LivingEntity owner && owner.isInWater()) {
+			snapTo(owner.getX(), owner.getY(), owner.getZ(), getYRot(), getXRot());
+			getNavigation().stop();
+		} else {
+			super.tryToTeleportToOwner();
+		}
 	}
 
 	@Override

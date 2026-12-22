@@ -1,0 +1,15 @@
+{
+  "element": "plant",
+  "health": 34,
+  "attack": 7,
+  "speed": 0.31,
+  "catch_rate": 0.35,
+  "favorite_food": "minecraft:fern",
+  "abilities": [
+    "pounce",
+    "root_snare"
+  ],
+  "work": {
+    "harvesting": 2
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "element": "plant",
+  "health": 32,
+  "attack": 4,
+  "speed": 0.18,
+  "catch_rate": 0.6,
+  "favorite_food": "minecraft:brown_mushroom",
+  "abilities": [
+    "spore_cloud",
+    "root_snare"
+  ],
+  "work": {
+    "harvesting": 1
+  }
+}

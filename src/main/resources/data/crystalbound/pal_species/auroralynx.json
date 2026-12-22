@@ -1,0 +1,15 @@
+{
+  "element": "lightning",
+  "health": 26,
+  "attack": 6,
+  "speed": 0.33,
+  "catch_rate": 0.4,
+  "favorite_food": "minecraft:salmon",
+  "abilities": [
+    "static_burst",
+    "pounce"
+  ],
+  "work": {
+    "generating": 2
+  }
+}

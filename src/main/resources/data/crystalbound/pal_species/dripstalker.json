@@ -1,0 +1,15 @@
+{
+  "element": "earth",
+  "health": 34,
+  "attack": 7,
+  "speed": 0.27,
+  "catch_rate": 0.4,
+  "favorite_food": "minecraft:spider_eye",
+  "abilities": [
+    "rock_throw",
+    "pounce"
+  ],
+  "work": {
+    "mining": 2
+  }
+}

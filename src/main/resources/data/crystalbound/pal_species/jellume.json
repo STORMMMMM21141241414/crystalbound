@@ -1,0 +1,16 @@
+{
+  "element": "water",
+  "health": 22,
+  "attack": 5,
+  "speed": 0.22,
+  "catch_rate": 0.55,
+  "favorite_food": "minecraft:glow_ink_sac",
+  "abilities": [
+    "static_burst",
+    "spore_cloud"
+  ],
+  "work": {
+    "watering": 1,
+    "generating": 1
+  }
+}

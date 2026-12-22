@@ -1,0 +1,16 @@
+{
+  "element": "plant",
+  "health": 34,
+  "attack": 4,
+  "speed": 0.19,
+  "catch_rate": 0.6,
+  "favorite_food": "minecraft:seagrass",
+  "abilities": [
+    "root_snare",
+    "water_jet"
+  ],
+  "work": {
+    "watering": 2,
+    "harvesting": 1
+  }
+}

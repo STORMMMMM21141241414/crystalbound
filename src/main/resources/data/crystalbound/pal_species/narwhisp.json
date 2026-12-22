@@ -1,0 +1,15 @@
+{
+  "element": "water",
+  "health": 40,
+  "attack": 7,
+  "speed": 0.27,
+  "catch_rate": 0.35,
+  "favorite_food": "minecraft:salmon",
+  "abilities": [
+    "frost_breath",
+    "ram"
+  ],
+  "work": {
+    "cooling": 2
+  }
+}

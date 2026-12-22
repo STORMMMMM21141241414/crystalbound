@@ -1,0 +1,15 @@
+{
+  "element": "plant",
+  "health": 18,
+  "attack": 4,
+  "speed": 0.28,
+  "catch_rate": 0.55,
+  "favorite_food": "minecraft:pink_petals",
+  "abilities": [
+    "spore_cloud",
+    "gale"
+  ],
+  "work": {
+    "harvesting": 2
+  }
+}

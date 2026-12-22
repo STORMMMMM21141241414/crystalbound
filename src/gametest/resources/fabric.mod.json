@@ -6,7 +6,9 @@
   "entrypoints": {
     "fabric-client-gametest": [
       "io.github.crystalbound.test.PlayTest",
-      "io.github.crystalbound.test.SpawnTest"
+      "io.github.crystalbound.test.SpawnTest",
+      "io.github.crystalbound.test.PalsTest",
+      "io.github.crystalbound.test.WildTest"
     ]
   },
   "depends": { "crystalbound": "*" }

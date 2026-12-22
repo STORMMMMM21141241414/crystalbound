@@ -1,0 +1,15 @@
+{
+  "element": "earth",
+  "health": 30,
+  "attack": 6,
+  "speed": 0.27,
+  "catch_rate": 0.5,
+  "favorite_food": "minecraft:wheat",
+  "abilities": [
+    "ram",
+    "rock_throw"
+  ],
+  "work": {
+    "mining": 2
+  }
+}

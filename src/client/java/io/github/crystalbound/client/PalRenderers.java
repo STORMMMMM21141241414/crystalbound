@@ -1,7 +1,9 @@
 package io.github.crystalbound.client;
 
+import com.google.gson.JsonObject;
 import io.github.crystalbound.Crystalbound;
 import io.github.crystalbound.ModEntities;
+import io.github.crystalbound.entity.Habitat;
 import io.github.crystalbound.entity.PalEntity;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
@@ -9,11 +11,12 @@ import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 
-/** The only place that ties entity types to models, so Blender models can replace the box models here. */
+/** The only place that ties entity types to models. */
 final class PalRenderers {
 	private static final double NAME_RANGE_SQUARED = 16 * 16;
 
@@ -21,23 +24,23 @@ final class PalRenderers {
 	}
 
 	static void register() {
-		pal(ModEntities.EMBERNEWT, "embernewt", 0.4F, PalModel::embernewt);
-		pal(ModEntities.MOSSBUCK, "mossbuck", 0.6F, PalModel::mossbuck);
-		pal(ModEntities.SPARKWEASEL, "sparkweasel", 0.3F, PalModel::sparkweasel);
+		ModEntities.PALS.forEach(PalRenderers::pal);
 		EntityRendererRegistry.register(ModEntities.THROWN_CATCH_ITEM, ThrownItemRenderer::new);
 	}
 
-	private static void pal(EntityType<PalEntity> type, String name, float shadow, ModelLayerRegistry.TexturedLayerDefinitionProvider model) {
+	private static void pal(EntityType<PalEntity> type) {
+		String name = BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath();
+		JsonObject model = PalModel.read(name);
 		ModelLayerLocation layer = new ModelLayerLocation(Crystalbound.id(name), "main");
-		ModelLayerRegistry.registerModelLayer(layer, model);
-		EntityRendererRegistry.register(type, context -> new Renderer(context, layer, name, shadow));
+		ModelLayerRegistry.registerModelLayer(layer, () -> PalModel.layer(model));
+		EntityRendererRegistry.register(type, context -> new Renderer(context, layer, name, model, type.getWidth() * 0.55F));
 	}
 
 	private static final class Renderer extends MobRenderer<PalEntity, PalRenderState, PalModel> {
 		private final Identifier texture;
 
-		Renderer(EntityRendererProvider.Context context, ModelLayerLocation layer, String name, float shadow) {
-			super(context, new PalModel(context.bakeLayer(layer)), shadow);
+		Renderer(EntityRendererProvider.Context context, ModelLayerLocation layer, String name, JsonObject model, float shadow) {
+			super(context, new PalModel(context.bakeLayer(layer), model), shadow);
 			texture = Crystalbound.id("textures/entity/" + name + ".png");
 		}
 
@@ -50,6 +53,7 @@ final class PalRenderers {
 		public void extractRenderState(PalEntity pal, PalRenderState state, float partialTick) {
 			super.extractRenderState(pal, state, partialTick);
 			state.attack = pal.attackProgress(partialTick);
+			state.swimming = pal.isInWater() && pal.habitat() == Habitat.WATER;
 		}
 
 		@Override

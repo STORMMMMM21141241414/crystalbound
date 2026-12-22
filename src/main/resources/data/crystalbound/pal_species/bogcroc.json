@@ -1,0 +1,15 @@
+{
+  "element": "water",
+  "health": 40,
+  "attack": 8,
+  "speed": 0.23,
+  "catch_rate": 0.35,
+  "favorite_food": "minecraft:chicken",
+  "abilities": [
+    "tidal_wave",
+    "pounce"
+  ],
+  "work": {
+    "watering": 2
+  }
+}

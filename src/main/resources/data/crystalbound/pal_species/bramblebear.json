@@ -1,0 +1,15 @@
+{
+  "element": "plant",
+  "health": 46,
+  "attack": 8,
+  "speed": 0.23,
+  "catch_rate": 0.3,
+  "favorite_food": "minecraft:honeycomb",
+  "abilities": [
+    "ground_slam",
+    "root_snare"
+  ],
+  "work": {
+    "harvesting": 3
+  }
+}

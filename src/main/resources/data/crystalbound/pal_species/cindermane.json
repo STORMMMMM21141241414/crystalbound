@@ -1,0 +1,15 @@
+{
+  "element": "fire",
+  "health": 38,
+  "attack": 8,
+  "speed": 0.29,
+  "catch_rate": 0.3,
+  "favorite_food": "minecraft:beef",
+  "abilities": [
+    "heat_wave",
+    "pounce"
+  ],
+  "work": {
+    "smelting": 3
+  }
+}
