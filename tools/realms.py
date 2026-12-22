@@ -434,7 +434,7 @@ REALMS = [
           ("saffron", "Saffron Set", "The less health you have, the less damage you take, up to 20%", ((224, 140, 40), (168, 60, 40), (48, 152, 176))),
           ("gilded_coin", "Gilded Coin", "Villages pay 15% more emeralds", ((244, 196, 72), (176, 124, 40), (216, 64, 56)))),
     Realm("giants_garden", (29, 33), "temperate", ("giant_fiber", "Giant Fiber", (124, 168, 76)),
-          (.8, True, "8cc8f0 d0ecf4 48a8d8 184c70 6cc048 58b03c", ("happy_villager", .0004), "patch_grass_plain flower_default patch_tall_grass", {}),
+          (.8, True, "8cc8f0 d0ecf4 48a8d8 184c70 6cc048 58b03c", ("happy_villager", .0004), "patch_tall_grass_2 flower_default patch_grass_plain", {}),
           {"top": GRASS, "under": DIRT, "patch": "minecraft:coarse_dirt"},
           {"giant_carrot": ("carrot", "orange_concrete", "azalea_leaves[persistent=true]", "shroomlight", 9, 15, 7), "giant_pumpkin": ("gourd", "pumpkin", "stripped_oak_wood", "jack_o_lantern", 6, 9, 9),
            "giant_grass": ("blades", "lime_concrete", "green_concrete", "verdant_froglight", 10, 20, 2), "lost_tool": ("tool", "iron_block", "stripped_oak_wood", "redstone_block", 14, 20, 18)},
