@@ -4,7 +4,7 @@ import java.util.List;
 
 /** Which attack comes next. No game classes in here, so that it can be tested on its own. */
 public final class AttackChoice {
-	/** {@code close}: also used against somebody behind the dragon, whatever the distance says. */
+	/** {@code close}: also used against somebody behind the dragon. */
 	private record Option(DragonMove move, int weight, double min, double max, boolean close) {
 	}
 
@@ -41,6 +41,11 @@ public final class AttackChoice {
 			}
 		}
 		throw new IllegalStateException("No attack of " + kind + " for distance " + distance);
+	}
+
+	/** Whether {@link #choose} has an attack against somebody behind the dragon. If not, it has to turn around first. */
+	public static boolean reachesBehind(DragonKind kind, double distance, DragonMove last) {
+		return (kind == DragonKind.SOLARETH ? SOLARETH : NOCTYRR).stream().anyMatch(o -> o.close && o.move != last && distance <= o.max);
 	}
 
 	/** Pause after an attack, in ticks. */

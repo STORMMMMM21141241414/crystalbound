@@ -60,4 +60,20 @@ class AttackChoiceTest {
 	void anEnragedDragonRestsLess() {
 		assertTrue(AttackChoice.pause(true, 1) < AttackChoice.pause(false, 0));
 	}
+
+	@Test
+	void onlyTheTailIsUsedBackwards() {
+		for (DragonKind kind : DragonKind.values()) {
+			for (DragonMove last : DragonMove.values()) {
+				for (double distance = 0; distance < 40; distance += 0.5) {
+					for (double roll = 0; roll < 1 && AttackChoice.reachesBehind(kind, distance, last); roll += 0.1) {
+						DragonMove move = AttackChoice.choose(kind, distance, true, last, roll);
+						assertTrue(move == DragonMove.TAIL_WHIP || move == DragonMove.TAIL_SWEEP, move + " at " + distance);
+					}
+				}
+			}
+			assertTrue(AttackChoice.reachesBehind(kind, 5, null));
+			assertFalse(AttackChoice.reachesBehind(kind, 12, null));
+		}
+	}
 }

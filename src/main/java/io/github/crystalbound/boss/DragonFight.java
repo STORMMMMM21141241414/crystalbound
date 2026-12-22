@@ -235,7 +235,7 @@ public final class DragonFight {
 		} else if (!manual && boss.canHit(target)) {
 			double off = Math.abs(Mth.wrapDegrees(yawTo(target.position()) - boss.getYRot()));
 			// Somebody close behind gets the tail, for all others it turns around first.
-			if (off > 20 && !(off > 100 && distance < 14)) {
+			if (off > 20 && !(off > 100 && AttackChoice.reachesBehind(boss.kind(), distance, last))) {
 				face(7);
 			} else {
 				next(distance);
@@ -251,7 +251,7 @@ public final class DragonFight {
 			signatures++;
 			signature();
 		} else {
-			boolean behind = distance < 14 && Math.abs(Mth.wrapDegrees(yawTo(target.position()) - boss.getYRot())) > 100;
+			boolean behind = Math.abs(Mth.wrapDegrees(yawTo(target.position()) - boss.getYRot())) > 100;
 			passes = boss.enraged() ? 3 : 1 + random().nextInt(2);
 			repeats = boss.enraged() ? 1 : 0;
 			last = AttackChoice.choose(boss.kind(), distance, behind, last, random().nextDouble());
