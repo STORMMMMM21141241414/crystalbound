@@ -1,0 +1,14 @@
+{
+  "element": "fire",
+  "health": 18,
+  "attack": 4,
+  "speed": 0.3,
+  "role": "flyer",
+  "secondary": "silk",
+  "abilities": [
+    "ember_spit",
+    "gale"
+  ],
+  "realm": "lanternwood",
+  "part": "wick_core"
+}

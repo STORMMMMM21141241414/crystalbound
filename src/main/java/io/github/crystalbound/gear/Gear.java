@@ -8,6 +8,7 @@ import io.github.crystalbound.core.CombatMath;
 import io.github.crystalbound.core.Element;
 import io.github.crystalbound.core.ShieldKind;
 import io.github.crystalbound.core.WeaponKind;
+import io.github.crystalbound.realm.Realms;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.Reader;
@@ -17,12 +18,14 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.LivingEntity;
@@ -41,16 +44,16 @@ import net.minecraft.world.item.equipment.Equippable;
 
 /** Sets, weapons and accessories out of what companions and bosses leave. The list is made by tools/gear.py, what they do is in {@link GearEffects}. */
 public final class Gear {
-	private record ArmorSet(String id, int level, String material, boolean boss) {
+	private record ArmorSet(String id, int level, String material, boolean boss, String realm) {
 	}
 
-	private record Arms(String id, String kind, int level, String element, String material, boolean boss) {
+	private record Arms(String id, String kind, int level, String element, String material, boolean boss, String realm) {
 	}
 
 	private record Accessory(String id, boolean boss) {
 	}
 
-	private record Shield(String id, String kind, int level, String material, boolean boss) {
+	private record Shield(String id, String kind, int level, String material, boolean boss, String realm) {
 	}
 
 	private record Everything(List<ArmorSet> sets, List<Arms> weapons, List<Accessory> accessories, List<Shield> shields) {
@@ -58,6 +61,9 @@ public final class Gear {
 
 	private static final List<ArmorType> PARTS = List.of(ArmorType.HELMET, ArmorType.CHESTPLATE, ArmorType.LEGGINGS, ArmorType.BOOTS);
 	private static final Map<Item, String> SETS = new HashMap<>();
+
+	/** What the last steps at the Reinforcing Forge need, for everything that needs something special. */
+	private static final Map<Item, Predicate<ItemStack>> RARE_PARTS = new HashMap<>();
 
 	private Gear() {
 	}
@@ -83,7 +89,7 @@ public final class Gear {
 				properties.component(DataComponents.ATTACK_RANGE, ModComponents.SPEAR_RANGE);
 			}
 			Function<Item.Properties, Item> factory = weapon.kind() == WeaponKind.BOW ? BowItem::new : Item::new;
-			ModItems.item(arms.id, factory, properties);
+			remember(ModItems.item(arms.id, factory, properties), arms.material, arms.realm);
 		}
 		for (ArmorSet set : all.sets) {
 			for (ArmorType part : PARTS) {
@@ -95,21 +101,44 @@ public final class Gear {
 						.component(DataComponents.LORE, lore(Component.translatable("set.crystalbound." + set.id).withStyle(style -> style.withColor(ChatFormatting.GOLD).withItalic(false)),
 								info("set.crystalbound." + set.id + ".info"))));
 				SETS.put(item, set.id);
+				remember(item, set.material, set.realm);
 			}
 		}
 		for (Shield shield : all.shields) {
 			ShieldKind kind = ShieldKind.parse(shield.kind);
-			ModItems.item(shield.id, ShieldItem::new, properties(shield.level, shield.boss).durability(300 + 30 * shield.level).repairable(ModItems.byName(shield.material))
+			Item item = ModItems.item(shield.id, ShieldItem::new, properties(shield.level, shield.boss).durability(300 + 30 * shield.level).repairable(ModItems.byName(shield.material))
 					.equippableUnswappable(EquipmentSlot.OFFHAND).component(ModComponents.SHIELD, kind)
 					.component(DataComponents.USE_EFFECTS, ModComponents.slowdown(kind)).component(DataComponents.BLOCKS_ATTACKS, ModComponents.blocking(kind))
 					.component(DataComponents.BREAK_SOUND, SoundEvents.SHIELD_BREAK)
 					.component(DataComponents.LORE, lore(Component.translatable("shield.crystalbound." + kind.id()).withStyle(style -> style.withColor(ChatFormatting.GOLD).withItalic(false)),
 							info("item.crystalbound." + shield.id + ".info"))));
+			remember(item, shield.material, shield.realm);
 		}
 		for (Accessory accessory : all.accessories) {
 			ModItems.item(accessory.id, AccessoryItem::new, new Item.Properties().stacksTo(1).rarity(accessory.boss ? Rarity.EPIC : Rarity.RARE)
 					.component(DataComponents.LORE, lore(info("item.crystalbound." + accessory.id + ".info"))));
 		}
+	}
+
+	/** Gear of a biome needs an untouched part from there, that of a boss its material. */
+	private static void remember(Item item, String material, String realm) {
+		if (realm == null) {
+			Item wanted = ModItems.byName(material);
+			RARE_PARTS.put(item, stack -> stack.is(wanted));
+		} else {
+			TagKey<Item> wanted = Realms.byId(realm).pristine();
+			RARE_PARTS.put(item, stack -> stack.is(wanted));
+		}
+	}
+
+	/** Whether this part can take the item to +6 and further. */
+	public static boolean fits(ItemStack part, ItemStack item) {
+		return RARE_PARTS.getOrDefault(item.getItem(), stack -> stack.is(ModItems.RARE_PARTS_TAG)).test(part);
+	}
+
+	/** Whether any rare part does for this item. */
+	public static boolean anyPart(ItemStack item) {
+		return !RARE_PARTS.containsKey(item.getItem());
 	}
 
 	private static Item.Properties properties(int level, boolean boss) {

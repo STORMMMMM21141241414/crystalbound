@@ -47,6 +47,9 @@ public final class Fighter {
 	public int ivory = -10000;
 	public int temple = -10000;
 
+	/** Hits of the Candlebrand that still burn. */
+	public int candle;
+
 	public double posture = CombatMath.MAX_POSTURE;
 	public int lastBlock = -1000;
 	public boolean raised;

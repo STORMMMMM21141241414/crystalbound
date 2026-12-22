@@ -274,6 +274,7 @@ public class Townsman extends AbstractVillager {
 			for (String material : Quest.MATERIALS) {
 				getOffers().add(new MerchantOffer(new ItemCost(ModItems.byName(material), 5), new ItemStack(Items.EMERALD), 12, 0, 0));
 			}
+			getOffers().add(new MerchantOffer(new ItemCost(Items.EMERALD, 6), new ItemStack(ModItems.byName("alpha_trail")), 4, 0, 0));
 		} else if (role() == Role.ESSENCE_TRADER) {
 			for (Element given : Element.values()) {
 				for (Element wanted : Element.values()) {

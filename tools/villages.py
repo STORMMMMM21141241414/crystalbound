@@ -408,44 +408,43 @@ def trader(h):
 
 
 def yard(h):
-    h.box(1, 0, 0, 13, 0, 14, "yard")
-    h.box(1, 1, 0, 13, 4, 14, "air")
-    h.walls(1, 0, 0, 13, 0, 14, "base")
-    h.walls(1, 1, 0, 13, 1, 14, "fence")
-    for x in (1, 7, 13):
-        for z in (0, 14):
+    # Not larger than the smithy, or many villages have no gap for it.
+    h.box(1, 0, 0, 11, 0, 12, "yard")
+    h.box(1, 1, 0, 11, 4, 12, "air")
+    h.walls(1, 0, 0, 11, 0, 12, "base")
+    h.walls(1, 1, 0, 11, 1, 12, "fence")
+    for x in (1, 6, 11):
+        for z in (0, 12):
             h.box(x, 1, z, x, 2, z, "log")
             h.lantern(x, 3, z, False)
-    h.box(1, 1, 6, 1, 3, 6, "log")
-    h.box(1, 1, 8, 1, 3, 8, "log")
-    h.box(1, 4, 5, 1, 4, 9, "roofblock")
-    h.set(1, 3, 7, "air")
-    h.set(1, 1, 7, "air")
-    h.set(1, 2, 7, "air")
-    h.set(0, 4, 7, h.s["cloth"] + "_wall_banner[facing=west]", {"id": "minecraft:banner"})
+    h.box(1, 1, 5, 1, 3, 5, "log")
+    h.box(1, 1, 7, 1, 3, 7, "log")
+    h.box(1, 4, 4, 1, 4, 8, "roofblock")
+    h.box(1, 1, 6, 1, 3, 6, "air")
+    h.set(0, 4, 6, h.s["cloth"] + "_wall_banner[facing=west]", {"id": "minecraft:banner"})
     # Fighting ground: a ring, three dummies and targets for archers
-    for x in range(4, 11):
-        for z in range(3, 12):
-            far = ((x - 7) / 3.4) ** 2 + ((z - 7) / 4.4) ** 2
+    for x in range(3, 10):
+        for z in range(2, 11):
+            far = ((x - 6) / 3.2) ** 2 + ((z - 6) / 4.2) ** 2
             if far < 1:
                 h.set(x, 0, z, "smooth_stone" if far > .55 else "sand" if h.style != "desert" else "red_sand")
-    for z in (4, 7, 10):
-        h.people.append((9, 1, z, "training_dummy", {"Rotation": 90.0}))
-    for z, y in ((2, 2), (3, 1), (12, 2)):
-        h.box(12, 1, z, 12, max(1, y - 1), z, "hay_block[axis=y]")
-        h.set(12, y, z, "target")
-    h.set(12, 1, 11, "hay_block[axis=x]")
+    for z in (3, 6, 9):
+        h.people.append((8, 1, z, "training_dummy", {"Rotation": 90.0}))
+    for z, y in ((1, 2), (2, 1), (10, 2)):
+        h.box(10, 1, z, 10, max(1, y - 1), z, "hay_block[axis=y]")
+        h.set(10, y, z, "target")
+    h.set(10, 1, 9, "hay_block[axis=x]")
     # A roof for the trainer
-    for z in (10, 13):
+    for z in (8, 11):
         h.box(2, 1, z, 2, 3, z, "fence")
         h.box(5, 1, z, 5, 3, z, "fence")
-    h.box(2, 4, 10, 5, 4, 13, "slab[type=bottom]")
-    h.set(3, 1, 13, "barrel[facing=up]", {"id": "minecraft:barrel"})
-    h.set(4, 1, 13, "smithing_table")
-    h.lantern(4, 3, 12)
-    h.set(4, 4, 12, "plank")
-    h.person(3, 1, 11, "trainer", 135.0)
-    h.entrance(0, 7)
+    h.box(2, 4, 8, 5, 4, 11, "slab[type=bottom]")
+    h.set(3, 1, 11, "barrel[facing=up]", {"id": "minecraft:barrel"})
+    h.set(4, 1, 11, "smithing_table")
+    h.lantern(4, 3, 10)
+    h.set(4, 4, 10, "plank")
+    h.person(3, 1, 9, "trainer", 135.0)
+    h.entrance(0, 6)
 
 
 def healing(h):

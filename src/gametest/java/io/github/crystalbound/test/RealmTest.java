@@ -1,0 +1,470 @@
+package io.github.crystalbound.test;
+
+import static io.github.crystalbound.test.PlayTest.check;
+
+import io.github.crystalbound.Crystalbound;
+import io.github.crystalbound.Loot;
+import io.github.crystalbound.ModBlocks;
+import io.github.crystalbound.ModData;
+import io.github.crystalbound.ModItems;
+import io.github.crystalbound.Progression;
+import io.github.crystalbound.combat.Combat;
+import io.github.crystalbound.entity.PalEntity;
+import io.github.crystalbound.gear.Accessories;
+import io.github.crystalbound.gear.Gear;
+import io.github.crystalbound.gear.GearEffects;
+import io.github.crystalbound.realm.PileRecipe;
+import io.github.crystalbound.realm.Realms;
+import java.util.List;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.concurrent.atomic.AtomicReference;
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.client.CameraType;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.TicketType;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.monster.zombie.Zombie;
+import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.ContainerLevelAccess;
+import net.minecraft.world.inventory.CraftingMenu;
+import net.minecraft.world.inventory.RecipeBookMenu;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.NaturalSpawner;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CrafterBlock;
+import net.minecraft.world.level.block.entity.CrafterBlockEntity;
+import net.minecraft.world.level.entity.EntityTypeTest;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.AABB;
+
+/** The new biomes: how they look, who lives there, what can be made of it. REALM=craft, gear or the name of a biome runs only that part. */
+public class RealmTest implements FabricClientGameTest {
+	private static ServerPlayer player(MinecraftServer server) {
+		return server.getPlayerList().getPlayers().getFirst();
+	}
+
+	private static ItemStack stack(String name, int count) {
+		return GearTest.stack(name).copyWithCount(count);
+	}
+
+	@Override
+	public void runTest(ClientGameTestContext context) {
+		String part = System.getenv().getOrDefault("REALM", "all");
+		if (part.equals("all") || part.equals("craft") || part.equals("gear")) {
+			try (TestSingleplayerContext game = context.worldBuilder().create()) {
+				GearTest.prepare(context, game);
+				if (!part.equals("gear")) {
+					loot(game);
+					scroll(context, game);
+					craft(context, game);
+					crafter(context, game);
+				}
+				if (!part.equals("craft")) {
+					sets(context, game);
+					relics(context, game);
+					weapons(context, game);
+				}
+			}
+		}
+		for (Realms.Realm realm : Realms.ALL) {
+			if (part.equals("all") || part.equals(realm.id())) {
+				try (TestSingleplayerContext game = context.worldBuilder().setUseConsistentSettings(false).create()) {
+					visit(context, game, realm);
+				}
+			}
+		}
+	}
+
+	private static void loot(TestSingleplayerContext game) {
+		game.getServer().runOnServer(s -> {
+			RandomSource random = RandomSource.create(7);
+			for (Realms.Realm realm : Realms.ALL) {
+				for (String id : io.github.crystalbound.ModEntities.PALS.stream().map(t -> net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(t).getPath()).filter(i -> realm.id().equals(ModData.species(i).realm())).toList()) {
+					var species = ModData.species(id);
+					int part = 0;
+					int pristine = 0;
+					int foreign = 0;
+					for (int i = 0; i < 2000; i++) {
+						for (ItemStack stack : Loot.roll(species, 5, 0, random)) {
+							String name = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
+							part += name.equals(species.part()) ? 1 : 0;
+							pristine += name.equals("pristine_" + species.part()) ? 1 : 0;
+							foreign += Realms.ALL.stream().anyMatch(o -> o != realm && (o.parts().contains(name) || o.material().equals(name))) ? 1 : 0;
+						}
+					}
+					check(part > 600 && pristine > 4 && pristine < part && foreign == 0, id + " leaves its part: " + part + ", pristine " + pristine);
+				}
+			}
+		});
+	}
+
+	private static void scroll(ClientGameTestContext context, TestSingleplayerContext game) {
+		game.getServer().runOnServer(s -> {
+			ServerPlayer p = player(s);
+			for (Realms.Realm realm : Realms.ALL) {
+				check(!Progression.get(p).packs().contains(realm.id()), realm.id() + " is not known yet");
+				p.setItemInHand(InteractionHand.MAIN_HAND, stack(realm.id() + "_scroll", 2));
+				p.gameMode.useItem(p, p.level(), p.getMainHandItem(), InteractionHand.MAIN_HAND);
+				check(Progression.get(p).packs().contains(realm.id()) && p.getMainHandItem().getCount() == 1, "a scroll teaches " + realm.id());
+				p.gameMode.useItem(p, p.level(), p.getMainHandItem(), InteractionHand.MAIN_HAND);
+				check(p.getMainHandItem().getCount() == 1, "a second one is not wasted");
+			}
+			p.getInventory().clearContent();
+		});
+		context.waitTicks(5);
+	}
+
+	private static RecipeHolder<?> recipe(MinecraftServer s, String id) {
+		return s.getRecipeManager().byKey(ResourceKey.create(Registries.RECIPE, Crystalbound.id(id))).orElseThrow();
+	}
+
+	private static void craft(ClientGameTestContext context, TestSingleplayerContext game) {
+		game.getServer().runOnServer(s -> {
+			ServerPlayer p = player(s);
+			var piles = ((PileRecipe) recipe(s, "parasol_saber").value()).piles();
+			for (var pile : piles) {
+				p.getInventory().add(new ItemStack(pile.item().items().findFirst().orElseThrow(), pile.count() + 1));
+			}
+			p.openMenu(new net.minecraft.world.SimpleMenuProvider((id, inventory, who) -> new CraftingMenu(id, inventory, ContainerLevelAccess.create(p.level(), p.blockPosition())),
+					net.minecraft.network.chat.Component.literal("Crafting")));
+		});
+		context.waitTicks(10);
+		game.getServer().runOnServer(s -> {
+			ServerPlayer p = player(s);
+			CraftingMenu menu = (CraftingMenu) p.containerMenu;
+			menu.handlePlacement(false, false, recipe(s, "parasol_saber"), p.level(), p.getInventory());
+			check(Gear.is(menu.getSlot(0).getItem(), "parasol_saber"), "the recipe book lays out piles");
+			check(menu.getSlot(1).getItem().getCount() == 8, "each in one slot: " + menu.getSlot(1).getItem());
+		});
+		context.waitTicks(10);
+		context.takeScreenshot("pile_recipe");
+		game.getServer().runOnServer(s -> {
+			// One item less is not enough.
+			CraftingMenu menu = (CraftingMenu) player(s).containerMenu;
+			menu.getSlot(1).remove(1);
+			menu.broadcastChanges();
+			check(menu.getSlot(0).getItem().isEmpty(), "seven of eight are too few");
+			menu.handlePlacement(false, false, recipe(s, "parasol_saber"), player(s).level(), player(s).getInventory());
+		});
+		context.waitTicks(5);
+		context.runOnClient(mc -> mc.gameMode.handleContainerInput(mc.player.containerMenu.containerId, 0, 0, ContainerInput.QUICK_MOVE, mc.player));
+		context.waitTicks(5);
+		game.getServer().runOnServer(s -> {
+			ServerPlayer p = player(s);
+			check(p.getInventory().countItem(ModItems.byName("parasol_saber")) == 1, "one saber");
+			int left = p.containerMenu.getItems().stream().filter(i -> i.is(ModItems.byName("drift_parasol"))).mapToInt(ItemStack::getCount).sum();
+			check(left <= 1, "the whole pile is used, left " + left);
+			// Without the ingredients the book shows what is missing.
+			var action = ((RecipeBookMenu) p.containerMenu).handlePlacement(false, false, recipe(s, "wick_wand"), p.level(), p.getInventory());
+			check(action == RecipeBookMenu.PostPlaceAction.PLACE_GHOST_RECIPE, "what is missing is only shown");
+			var shown = recipe(s, "wick_wand");
+			s.getRecipeManager().listDisplaysForRecipe((ResourceKey) shown.id(), entry ->
+					p.connection.send(new net.minecraft.network.protocol.game.ClientboundPlaceGhostRecipePacket(p.containerMenu.containerId, entry.display())));
+		});
+		context.waitTicks(10);
+		context.takeScreenshot("pile_ghost");
+		context.runOnClient(mc -> mc.player.closeContainer());
+		context.waitTicks(5);
+	}
+
+	private static void crafter(ClientGameTestContext context, TestSingleplayerContext game) {
+		AtomicReference<BlockPos> at = new AtomicReference<>();
+		game.getServer().runOnServer(s -> {
+			ServerPlayer p = player(s);
+			p.getInventory().clearContent();
+			at.set(p.blockPosition().offset(12, 0, 0));
+			p.level().setBlockAndUpdate(at.get(), Blocks.CRAFTER.defaultBlockState());
+			CrafterBlockEntity crafter = (CrafterBlockEntity) p.level().getBlockEntity(at.get());
+			var piles = ((PileRecipe) recipe(s, "parasol_saber").value()).piles();
+			for (int i = 0; i < piles.size(); i++) {
+				crafter.setItem(i, new ItemStack(piles.get(i).item().items().findFirst().orElseThrow(), piles.get(i).count()));
+			}
+			p.level().setBlockAndUpdate(at.get().below(), Blocks.REDSTONE_BLOCK.defaultBlockState());
+		});
+		context.waitTicks(20);
+		game.getServer().runOnServer(s -> {
+			ServerLevel level = player(s).level();
+			CrafterBlockEntity crafter = (CrafterBlockEntity) level.getBlockEntity(at.get());
+			long sabers = level.getEntitiesOfClass(ItemEntity.class, new AABB(at.get()).inflate(6), i -> Gear.is(i.getItem(), "parasol_saber")).size();
+			check(sabers == 1 && crafter.isEmpty(), "a crafter uses whole piles, too: " + sabers + ", empty " + crafter.isEmpty());
+			level.setBlockAndUpdate(at.get(), Blocks.AIR.defaultBlockState());
+			level.setBlockAndUpdate(at.get().below(), Blocks.GRASS_BLOCK.defaultBlockState());
+		});
+	}
+
+	private static void sets(ClientGameTestContext context, TestSingleplayerContext game) {
+		double[] usual = new double[1];
+		game.getServer().runOnServer(s -> {
+			GearTest.hands(player(s), null);
+			usual[0] = player(s).getSpeed();
+		});
+		for (String set : new String[] {"whisper", "lantern", "fenwalker"}) {
+			game.getServer().runOnServer(s -> GearTest.wear(player(s), set));
+			context.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
+			context.waitTicks(25);
+			context.takeScreenshot("set_" + set);
+			context.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+			game.getServer().runOnServer(s -> {
+				ServerPlayer p = player(s);
+				check(Gear.fullSet(p).equals(set), "all four parts of " + set);
+				Zombie z = GearTest.zombie(p, 0, 4);
+				boolean faster = p.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED) > usual[0] * 1.04;
+				check(faster == set.equals("whisper"), set + " and speed on grass");
+				check(p.level().getBlockState(BlockPos.containing(p.getEyePosition())).is(ModBlocks.GLOW) == set.equals("lantern"), set + " and light");
+				check(p.getVisibilityPercent(z) < 0.7 == set.equals("fenwalker"), set + " and being seen: " + p.getVisibilityPercent(z));
+			});
+			GearTest.clear(game);
+		}
+		BlockPos[] light = new BlockPos[1];
+		game.getServer().runOnServer(s -> {
+			GearTest.wear(player(s), "lantern");
+			light[0] = BlockPos.containing(player(s).getEyePosition());
+		});
+		context.waitTicks(15);
+		game.getServer().runOnServer(s -> GearTest.wear(player(s), null));
+		context.waitTicks(40);
+		game.getServer().runOnServer(s -> check(!player(s).level().getBlockState(light[0]).is(ModBlocks.GLOW), "the light goes out"));
+	}
+
+	private static void relics(ClientGameTestContext context, TestSingleplayerContext game) {
+		game.getServer().runOnServer(s -> {
+			ServerPlayer p = player(s);
+			long before = Progression.get(p).experience();
+			Progression.addExperience(p, 20);
+			long gained = Progression.get(p).experience() - before;
+			GearTest.relic(p, "wish_locket");
+			check(GearEffects.experience(p, 100) == 105 && gained == 20, "more experience with the Wish Locket");
+			GearTest.relic(p, "guiding_lamp");
+			p.level().setBlockAndUpdate(p.blockPosition().offset(3, 0, 6), Blocks.CHEST.defaultBlockState());
+		});
+		context.waitTicks(25);
+		context.takeScreenshot("guiding_lamp");
+		game.getServer().runOnServer(s -> {
+			ServerPlayer p = player(s);
+			p.level().setBlockAndUpdate(p.blockPosition().offset(3, 0, 6), Blocks.AIR.defaultBlockState());
+			p.level().setBlockAndUpdate(p.blockPosition().offset(-2, 0, 5), Blocks.STONE_PRESSURE_PLATE.defaultBlockState());
+			GearTest.relic(p, "vigil_candle");
+		});
+		context.waitTicks(25);
+		context.takeScreenshot("vigil_candle");
+		game.getServer().runOnServer(s -> {
+			ServerPlayer p = player(s);
+			p.level().setBlockAndUpdate(p.blockPosition().offset(-2, 0, 5), Blocks.AIR.defaultBlockState());
+			p.setAttached(io.github.crystalbound.ModAttachments.ACCESSORIES, List.of());
+		});
+	}
+
+	private static void weapons(ClientGameTestContext context, TestSingleplayerContext game) {
+		game.getServer().runOnServer(s -> {
+			GearTest.hands(player(s), "parasol_saber");
+			GearTest.zombie(player(s), 0, 2);
+		});
+		context.waitTicks(5);
+		context.takeScreenshot("weapon_parasol_saber");
+		GearTest.combo(context, game, 3);
+		game.getServer().runOnServer(s -> check(GearTest.zombies(s).getFirst().getY() > player(s).getY() + 0.8, "the third hit lifts: " + GearTest.state(s)));
+		GearTest.clear(game);
+
+		game.getServer().runOnServer(s -> {
+			GearTest.hands(player(s), "masked_spear");
+			GearTest.zombie(player(s), 0, 2);
+		});
+		context.waitTicks(5);
+		context.takeScreenshot("weapon_masked_spear");
+		float[] lost = new float[4];
+		game.getServer().runOnServer(s -> GearTest.zombies(s).getFirst().setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET)));
+		GearTest.combo(context, game, 2);
+		game.getServer().runOnServer(s -> lost[0] = GearTest.zombies(s).getFirst().getHealth());
+		GearTest.hit(context, game);
+		game.getServer().runOnServer(s -> {
+			Zombie z = GearTest.zombies(s).getFirst();
+			float third = lost[0] - z.getHealth();
+			float each = (z.getMaxHealth() - lost[0]) / 2;
+			check(third > each * 1.5, "the third stab hits twice: " + each + " " + third);
+		});
+		GearTest.clear(game);
+
+		game.getServer().runOnServer(s -> {
+			GearTest.hands(player(s), "candlebrand");
+			GearTest.zombie(player(s), 0, 2);
+		});
+		GearTest.heavy(context);
+		context.waitTicks(3);
+		context.takeScreenshot("weapon_candlebrand");
+		game.getServer().runOnServer(s -> {
+			check(!GearTest.zombies(s).getFirst().isOnFire(), "the heavy hit only lights the blade");
+		});
+		GearTest.combo(context, game, 1);
+		game.getServer().runOnServer(s -> check(GearTest.zombies(s).getFirst().isOnFire(), "the next hit burns: " + GearTest.state(s)));
+		GearTest.clear(game);
+
+		for (String weapon : new String[] {"wick_wand", "rumor_bow", "lurebow"}) {
+			game.getServer().runOnServer(s -> {
+				GearTest.hands(player(s), weapon);
+				GearTest.zombie(player(s), 0, 7);
+				GearTest.zombie(player(s), weapon.equals("lurebow") ? 6 : 3, 7.5);
+			});
+			GearTest.heavy(context);
+			context.waitTicks(6);
+			context.takeScreenshot("weapon_" + weapon);
+			context.waitTicks(10);
+			game.getServer().runOnServer(s -> {
+				List<Zombie> all = GearTest.zombies(s).stream().sorted(java.util.Comparator.comparingInt(Zombie::getId)).toList();
+				String state = GearTest.state(s);
+				check(all.getFirst().getHealth() < 1000, weapon + " hits: " + state);
+				switch (weapon) {
+					case "wick_wand" -> check(all.getFirst().isOnFire(), "the wand sets on fire: " + state);
+					case "rumor_bow" -> check(all.getLast().getHealth() < all.getLast().getMaxHealth(), "the arrow jumps on: " + state);
+					default -> check(all.getLast().getX() - player(s).getX() < 4.5, "the lure draws: " + state);
+				}
+			});
+			GearTest.clear(game);
+		}
+
+		game.getServer().runOnServer(s -> {
+			GearTest.hands(player(s), "candlebrand");
+			player(s).setItemInHand(InteractionHand.OFF_HAND, stack("mask_buckler", 1));
+			GearTest.zombie(player(s), 0, 2);
+		});
+		context.waitTicks(10);
+		context.getInput().holdMouse(1);
+		context.waitTicks(3);
+		game.getServer().runOnServer(s -> {
+			Zombie z = GearTest.zombies(s).getFirst();
+			check(!Combat.blinded(z), "it sees");
+			float hurt = GearTest.bite(player(s), z, 5);
+			check(hurt == 0 && Combat.blinded(z), "a perfect block blinds: " + hurt);
+			check(!z.canAttack(player(s)), "the blind attack nobody");
+		});
+		context.takeScreenshot("shield_mask_buckler");
+		context.getInput().releaseMouse(1);
+		context.waitTicks(62);
+		game.getServer().runOnServer(s -> check(!Combat.blinded(GearTest.zombies(s).getFirst()), "not for ever"));
+		GearTest.clear(game);
+	}
+
+	private static void visit(ClientGameTestContext context, TestSingleplayerContext game, Realms.Realm realm) {
+		game.getServer().runCommand("gamemode creative @a");
+		game.getServer().runCommand("time set 5000");
+		game.getServer().runCommand("gamerule minecraft:spawn_mobs false");
+		context.runOnClient(mc -> {
+			mc.options.renderDistance().set(10);
+			mc.options.broadcastOptions();
+			mc.options.hideGui = true;
+		});
+		AtomicReference<BlockPos> spot = new AtomicReference<>();
+		game.getServer().runOnServer(s -> {
+			ServerLevel level = s.overworld();
+			long begin = System.nanoTime();
+			var found = level.findClosestBiome3d(b -> b.is(realm.biome()), BlockPos.ZERO, 6400, 32, 64);
+			check(found != null, realm.id() + " exists");
+			System.out.println("[crystalbound-test] " + realm.id() + " at " + found.getFirst().toShortString() + " after " + (System.nanoTime() - begin) / 1_000_000 + " ms");
+			// From its edge into its middle.
+			BlockPos best = found.getFirst();
+			int most = 0;
+			var climate = level.getChunkSource().randomState().sampler();
+			var source = level.getChunkSource().getGenerator().getBiomeSource();
+			for (int x = -6; x <= 6; x++) {
+				for (int z = -6; z <= 6; z++) {
+					BlockPos at = found.getFirst().offset(x * 32, 0, z * 32);
+					int inside = 0;
+					for (int dx = -3; dx <= 3; dx++) {
+						for (int dz = -3; dz <= 3; dz++) {
+							inside += source.getNoiseBiome((at.getX() + dx * 24) >> 2, 18, (at.getZ() + dz * 24) >> 2, climate).is(realm.biome()) ? 1 : 0;
+						}
+					}
+					if (inside > most) {
+						most = inside;
+						best = at;
+					}
+				}
+			}
+			System.out.println("[crystalbound-test] middle " + best.toShortString() + ", " + most + " of 49");
+			var loading = level.getChunkSource().addTicketAndLoadWithRadius(TicketType.FORCED, new ChunkPos(best.getX() >> 4, best.getZ() >> 4), 10);
+			while (!loading.isDone()) {
+				if (!level.getChunkSource().pollTask()) {
+					Thread.onSpinWait();
+				}
+			}
+			best = best.atY(level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, best.getX(), best.getZ()));
+			spot.set(best);
+			TreeMap<String, Integer> ground = new TreeMap<>();
+			for (int x = -60; x <= 60; x += 3) {
+				for (int z = -60; z <= 60; z += 3) {
+					int y = level.getHeight(Heightmap.Types.OCEAN_FLOOR, best.getX() + x, best.getZ() + z);
+					while (level.getBlockState(new BlockPos(best.getX() + x, y - 1, best.getZ() + z)).is(net.minecraft.tags.BlockTags.LEAVES)
+							|| level.isEmptyBlock(new BlockPos(best.getX() + x, y - 1, best.getZ() + z))) {
+						y--;
+					}
+					ground.merge(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(level.getBlockState(new BlockPos(best.getX() + x, y - 1, best.getZ() + z)).getBlock()).getPath(), 1, Integer::sum);
+				}
+			}
+			System.out.println("[crystalbound-test] ground of " + realm.id() + ": " + ground);
+			String top = realm.ground().top().substring(realm.ground().top().indexOf(':') + 1);
+			check(ground.getOrDefault(top, 0) > 200, "the ground is " + top);
+			BiomeTest.look(player(s), level, best.offset(-50, 26, -50), best.offset(0, 2, 0));
+		});
+		BiomeTest.picture(context, "realm_" + realm.id());
+		game.getServer().runOnServer(s -> BiomeTest.look(player(s), s.overworld(), spot.get().above(3), spot.get().offset(30, 6, 12)));
+		BiomeTest.picture(context, "realm_" + realm.id() + "_near");
+		game.getServer().runCommand("time set 18000");
+		game.getServer().runOnServer(s -> BiomeTest.look(player(s), s.overworld(), spot.get().offset(-20, 10, 0), spot.get().offset(10, 2, 0)));
+		BiomeTest.picture(context, "realm_" + realm.id() + "_night");
+		game.getServer().runCommand("time set 5000");
+		game.getServer().runOnServer(s -> {
+			spawns(s.overworld(), spot.get(), realm);
+			trail(player(s), spot.get(), realm);
+		});
+		context.waitTicks(5);
+	}
+
+	private static void spawns(ServerLevel level, BlockPos spot, Realms.Realm realm) {
+		for (int round = 0; round < 4; round++) {
+			for (int dx = -6; dx <= 6; dx++) {
+				for (int dz = -6; dz <= 6; dz++) {
+					var chunk = level.getChunkSource().getChunkNow((spot.getX() >> 4) + dx, (spot.getZ() >> 4) + dz);
+					for (MobCategory category : chunk == null ? new MobCategory[0] : new MobCategory[] {MobCategory.CREATURE, MobCategory.WATER_CREATURE, MobCategory.AMBIENT}) {
+						for (int i = 0; i < 30; i++) {
+							NaturalSpawner.spawnCategoryForChunk(category, level, chunk, (type, pos, c) -> level.getBiome(pos).is(realm.biome()), (mob, c) -> { });
+						}
+					}
+				}
+			}
+		}
+		TreeMap<String, Integer> kinds = new TreeMap<>();
+		var pals = level.getEntities(EntityTypeTest.forClass(PalEntity.class), PalEntity::isAlive);
+		pals.forEach(pal -> kinds.merge(pal.speciesId(), 1, Integer::sum));
+		var levels = pals.stream().mapToInt(PalEntity::palLevel).summaryStatistics();
+		System.out.println("[crystalbound-test] lives in " + realm.id() + ": " + kinds + ", levels " + levels.getMin() + " to " + levels.getMax());
+		check(kinds.keySet().stream().allMatch(id -> realm.id().equals(ModData.species(id).realm())), "only its own companions: " + kinds);
+		check(kinds.keySet().stream().filter(id -> !id.equals(realm.alpha())).count() == 4, "all four normal kinds appear");
+		pals.forEach(PalEntity::discard);
+	}
+
+	private static void trail(ServerPlayer p, BlockPos spot, Realms.Realm realm) {
+		p.teleportTo(p.level(), spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, Set.of(), 0, 0, true);
+		p.getAbilities().instabuild = false;
+		p.setItemInHand(InteractionHand.MAIN_HAND, stack("alpha_trail", 2));
+		p.gameMode.useItem(p, p.level(), p.getMainHandItem(), InteractionHand.MAIN_HAND);
+		var alphas = p.level().getEntitiesOfClass(PalEntity.class, new AABB(spot).inflate(60), pal -> pal.speciesId().equals(realm.alpha()));
+		check(alphas.size() == 1 && p.getMainHandItem().getCount() == 1, "the trail leads to the Alpha: " + alphas);
+		PalEntity alpha = alphas.getFirst();
+		check(alpha.getMaxHealth() > ModData.species(realm.alpha()).health() * 1.9, "which is strong: " + alpha.getMaxHealth() + ", level " + alpha.palLevel());
+	}
+}

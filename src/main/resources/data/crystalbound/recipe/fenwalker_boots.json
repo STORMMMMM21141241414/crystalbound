@@ -1,0 +1,30 @@
+{
+  "type": "crystalbound:pile",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crystalbound:drowned_clapper",
+      "count": 5
+    },
+    {
+      "item": "crystalbound:fen_wax",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:bone",
+      "count": 3
+    },
+    {
+      "item": "#crystalbound:essences",
+      "count": 4
+    },
+    {
+      "item": "minecraft:copper_boots",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "crystalbound:fenwalker_boots",
+    "count": 1
+  }
+}

@@ -10,6 +10,9 @@
     "crystalbound:glacier_ivory",
     "crystalbound:hollow_iris",
     "crystalbound:sun_feather",
-    "crystalbound:storm_scale"
+    "crystalbound:storm_scale",
+    "#crystalbound:pristine/whisperfield",
+    "#crystalbound:pristine/lanternwood",
+    "#crystalbound:pristine/candlefen"
   ]
 }

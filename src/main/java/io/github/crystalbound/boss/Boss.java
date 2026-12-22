@@ -5,6 +5,7 @@ import io.github.crystalbound.ModSounds;
 import io.github.crystalbound.Progression;
 import io.github.crystalbound.core.BossTrophy;
 import io.github.crystalbound.gear.GearEffects;
+import io.github.crystalbound.realm.Realms;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -248,7 +249,13 @@ public abstract class Boss extends Monster {
 	protected void dropLoot(ServerLevel level, DamageSource source, List<ServerPlayer> fighters) {
 		super.dropAllDeathLoot(level, source);
 		BossTrophy trophy = BossTrophy.valueOf(bossKind.name());
+		Realms.Realm realm = Realms.ofBoss(bossKind.id());
 		for (ServerPlayer player : fighters) {
+			if (realm != null) {
+				for (int i = 4 + random.nextInt(3); i > 0; i--) {
+					give(level, player, ModItems.byName("pristine_" + realm.parts().get(random.nextInt(realm.parts().size()))), 1);
+				}
+			}
 			give(level, player, ModItems.byName(trophy.core), 1);
 			give(level, player, ModItems.byName(trophy.material), 3 + random.nextInt(3));
 			give(level, player, ModItems.MEMORY_SHARD, 3 + random.nextInt(3));

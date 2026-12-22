@@ -1,0 +1,14 @@
+{
+  "icon": "crystalbound:whisper_seed",
+  "level": 1,
+  "cost": 2,
+  "recipes": [
+    "crystalbound:parasol_saber",
+    "crystalbound:rumor_bow",
+    "crystalbound:whisper_helmet",
+    "crystalbound:whisper_chestplate",
+    "crystalbound:whisper_leggings",
+    "crystalbound:whisper_boots",
+    "crystalbound:wish_locket"
+  ]
+}

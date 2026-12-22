@@ -6,6 +6,7 @@ import io.github.crystalbound.core.PalSpecies;
 import io.github.crystalbound.core.PlayerStat;
 import io.github.crystalbound.core.Skill;
 import io.github.crystalbound.entity.PalEntity;
+import io.github.crystalbound.realm.Realms;
 import io.github.crystalbound.skill.Skills;
 import java.util.ArrayList;
 import java.util.List;
@@ -42,6 +43,14 @@ public final class Loot {
 		add(loot, essence(species.element(), random), LootRules.ESSENCE.roll(species.alpha(), level, luck, random::nextDouble));
 		add(loot, secondary(species), LootRules.SECONDARY.roll(species.alpha(), level, luck, random::nextDouble));
 		add(loot, ModItems.MEMORY_SHARD, LootRules.MEMORY_SHARD.roll(species.alpha(), level, luck, random::nextDouble));
+		Realms.Realm realm = species.realm() == null ? null : Realms.byId(species.realm());
+		if (realm != null) {
+			add(loot, ModItems.byName(species.part()), LootRules.PART.roll(species.alpha(), level, luck, random::nextDouble));
+			add(loot, ModItems.byName(realm.material()), LootRules.MATERIAL.roll(species.alpha(), level, luck, random::nextDouble));
+			add(loot, ModItems.byName("pristine_" + species.part()), LootRules.PRISTINE.roll(species.alpha(), level, luck, random::nextDouble));
+			add(loot, ModItems.byName(realm.id() + "_scroll"), LootRules.SCROLL.roll(species.alpha(), level, luck, random::nextDouble));
+			add(loot, ModItems.byName(realm.gear().get(random.nextInt(realm.gear().size()))), LootRules.GEAR.roll(species.alpha(), level, luck, random::nextDouble));
+		}
 		return loot;
 	}
 

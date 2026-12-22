@@ -1,0 +1,14 @@
+{
+  "element": "neutral",
+  "health": 18,
+  "attack": 4,
+  "speed": 0.3,
+  "role": "disruptor",
+  "secondary": "feather",
+  "abilities": [
+    "sonic_pulse",
+    "gale"
+  ],
+  "realm": "whisperfield",
+  "part": "gossip_tongue"
+}

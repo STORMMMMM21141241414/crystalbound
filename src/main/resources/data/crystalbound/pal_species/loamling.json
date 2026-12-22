@@ -1,0 +1,14 @@
+{
+  "element": "earth",
+  "health": 32,
+  "attack": 5,
+  "speed": 0.23,
+  "role": "charger",
+  "secondary": "claw",
+  "abilities": [
+    "ram",
+    "ground_slam"
+  ],
+  "realm": "whisperfield",
+  "part": "living_loam"
+}

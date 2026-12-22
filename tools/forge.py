@@ -25,7 +25,8 @@ TEXTS = {
     "screen.crystalbound.forge.only_tools": "Fittings are for tools only",
     "screen.crystalbound.forge.needs_essence": "Needs %s × %s",
     "screen.crystalbound.forge.needs_essences": "Needs %s essences of one kind",
-    "screen.crystalbound.forge.needs_part": "Needs a rare part: material from a boss",
+    "screen.crystalbound.forge.needs_part": "Needs a rare part: a pristine part or boss material",
+    "screen.crystalbound.forge.needs_own_part": "Needs a rare part from where this item comes from",
     "message.crystalbound.no_enchanting": "Its magic has faded. Use a Reinforcing Forge instead",
 }
 

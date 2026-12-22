@@ -56,6 +56,8 @@ public final class GearEffects {
 		if (player.tickCount % 10 == 0) {
 			Accessories.tick(player);
 			String set = Gear.fullSet(player);
+			RealmEffects.tick(player, set);
+			modify(player, "whisper", RealmEffects.onGrass(player) ? set : "", Attributes.MOVEMENT_SPEED, 0.05, Operation.ADD_MULTIPLIED_BASE);
 			modify(player, "bogmaw", set, Attributes.WATER_MOVEMENT_EFFICIENCY, 0.6, Operation.ADD_VALUE);
 			modify(player, "bogmaw", set, Attributes.KNOCKBACK_RESISTANCE, 0.4, Operation.ADD_VALUE);
 			modify(player, "stormlord", set, Attributes.MOVEMENT_SPEED, 0.1, Operation.ADD_MULTIPLIED_BASE);
@@ -226,6 +228,25 @@ public final class GearEffects {
 		}
 	}
 
+	/** After a block at the very last moment. */
+	public static void parried(ServerPlayer player, DamageSource source) {
+		RealmEffects.parried(player, source);
+	}
+
+	/** How near an enemy has to be to notice somebody, compared to usual. */
+	public static double visibility(ServerPlayer player) {
+		return Gear.fullSet(player).equals("fenwalker") ? 0.6 : 1;
+	}
+
+	public static int experience(ServerPlayer player, int amount) {
+		if (!Accessories.wears(player, "wish_locket")) {
+			return amount;
+		}
+		double more = amount * 0.05;
+		// Small amounts would be rounded away, so the rest becomes a chance.
+		return amount + (int) more + (player.getRandom().nextDouble() < more - (int) more ? 1 : 0);
+	}
+
 	/** How much posture a block costs compared to one without gear. */
 	public static double posture(ServerPlayer player) {
 		return Gear.fullSet(player).equals("drowned_keep") ? 0.67 : 1;
@@ -304,6 +325,7 @@ public final class GearEffects {
 			}
 		}
 		special(player, victim, weapon, third, heavy, melee);
+		RealmEffects.afterHit(player, victim, weapon, third, heavy, melee);
 		if (third && Gear.is(weapon, "nightbolt")) {
 			strike(player, victim, 0.5);
 		}

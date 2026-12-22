@@ -4,6 +4,7 @@ from pathlib import Path
 
 import forge
 import gear
+import realms
 import skills
 from make_textures import sprite
 
@@ -158,7 +159,7 @@ def write(path, value):
 def generate(res, species, colors, lang):
     """colors: the main colours of each kind, for the picture of its dish."""
     assets, data = res / "assets/crystalbound", res / "data/crystalbound"
-    assert set(EXTRAS) == set(species), set(EXTRAS) ^ set(species)
+    assert set(EXTRAS) | set(realms.EXTRAS) == set(species), (set(EXTRAS) | set(realms.EXTRAS)) ^ set(species)
     for name, color in ESSENCES.items():
         sprite(f"item/{name}_essence.png", ORB, tones(color))
         item(assets, f"{name}_essence")
@@ -190,11 +191,12 @@ def generate(res, species, colors, lang):
         sprite(f"item/{material}.png", rows or shapes[material], tones(tone))
         item(assets, material)
         lang[f"item.crystalbound.{material}"] = title
+    pristine = realms.loot(write, assets, data, lang, item, sprite, tones)
     skills.lang(lang)
     forge.generate(write, assets, data, lang, item)
     gear.generate(write, assets, data, lang, item)
     write(data / "tags/item/parts.json", {"values": [f"crystalbound:{m}" for m in MATERIALS]})
-    write(data / "tags/item/rare_parts.json", {"values": [f"crystalbound:{trophy[2]}" for trophy in TROPHIES.values()]})
+    write(data / "tags/item/rare_parts.json", {"values": [f"crystalbound:{trophy[2]}" for trophy in TROPHIES.values()] + pristine})
     write(data / "tags/item/essences.json", {"values": [f"crystalbound:{e}_essence" for e in ESSENCES]})
 
     dishes, seen = [], set()

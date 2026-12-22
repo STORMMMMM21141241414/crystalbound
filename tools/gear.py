@@ -3,6 +3,7 @@ import random
 
 from PIL import Image
 
+import realms
 from make_textures import save, shade, sprite
 
 # boss: set (id, name, bonus), colours (plate, trim, glow), weapon (id, name, kind, element, text), relic (id, name, text), material, level of the boss
@@ -266,9 +267,9 @@ ICONS = {
 }
 
 
-def shield(write, assets, name, kind, colors):
+def shield(write, assets, name, kind, colors, sign):
     """The picture with some depth, held in front of the arm, and turned to the front while blocking."""
-    sprite(f"item/{name}.png", shield_shape(kind, SIGNS[name]), palette(colors))
+    sprite(f"item/{name}.png", shield_shape(kind, sign), palette(colors))
     big = {"buckler": .95, "kite": 1.15, "tower": 1.35}[kind]
 
     def hand(rotation, right, left):
@@ -286,7 +287,7 @@ def shield(write, assets, name, kind, colors):
 
 
 def generate(write, assets, data, lang, item):
-    sets, weapons, accessories = [], [], []
+    sets, weapons, accessories, shields = [], [], [], []
     for kind in ("buckler", "kite", "tower"):
         lang["shield.crystalbound." + kind] = {"buckler": "Buckler", "kite": "Kite Shield", "tower": "Tower Shield"}[kind]
     lang["item.crystalbound.crown_fragment"] = "Crown Fragment"
@@ -302,45 +303,72 @@ def generate(write, assets, data, lang, item):
         write(data / f"recipe/{result}.json", {"type": "minecraft:crafting_shaped", "category": "equipment", "key": key, "pattern": shape,
                                                "result": {"id": "crystalbound:" + result, "count": 1}})
 
-    for boss, ((set_id, set_name, bonus), colors, (arm, arm_name, kind, element, text), (relic, relic_name, relic_text), material, level) in BOSSES.items():
-        # As strong as normal gear five levels above.
-        sets.append({"id": set_id, "level": level + 5, "material": material, "boss": True})
-        weapons.append({"id": arm, "kind": kind, "level": level + 5, "element": element, "material": material, "boss": True})
-        accessories.append({"id": relic, "boss": True})
-        pal = palette(colors)
+    # What follows makes the pictures and texts of one thing and notes it for the game. origin: where it comes from, {"boss": True} or {"realm": id}.
+    def armor(name, title, bonus, colors, level, material, seed, **origin):
+        sets.append({"id": name, "level": level, "material": material, **origin})
         for part, rows in ICONS.items():
-            sprite(f"item/{set_id}_{part}.png", rows, pal)
-            item(assets, f"{set_id}_{part}")
-            lang[f"item.crystalbound.{set_id}_{part}"] = set_name.removesuffix(" Set") + " " + part.capitalize()
-            recipe(f"{set_id}_{part}", shapes[part], material)
-        armour(set_id, colors, boss)
-        layer = [{"texture": "crystalbound:" + set_id}]
-        write(assets / f"equipment/{set_id}.json", {"layers": {"humanoid": layer, "humanoid_baby": layer, "humanoid_leggings": layer}})
-        lang["set.crystalbound." + set_id], lang[f"set.crystalbound.{set_id}.info"] = set_name, bonus
-        if kind == "bow":
-            names = [arm] + [f"{arm}_pulling_{i}" for i in range(3)]
-            for name, rows in zip(names, bow_frames()):
-                sprite(f"item/{name}.png", rows, pal)
-                write(assets / f"models/item/{name}.json", {"parent": "minecraft:item/bow", "textures": {"layer0": "crystalbound:item/" + name}})
+            sprite(f"item/{name}_{part}.png", rows, palette(colors))
+            item(assets, f"{name}_{part}")
+            lang[f"item.crystalbound.{name}_{part}"] = title.removesuffix(" Set") + " " + part.capitalize()
+        armour(name, colors, seed)
+        layer = [{"texture": "crystalbound:" + name}]
+        write(assets / f"equipment/{name}.json", {"layers": {"humanoid": layer, "humanoid_baby": layer, "humanoid_leggings": layer}})
+        lang["set.crystalbound." + name], lang[f"set.crystalbound.{name}.info"] = title, bonus
 
-            def model(name):
-                return {"type": "minecraft:model", "model": "crystalbound:item/" + name}
-            write(assets / f"items/{arm}.json", {"model": {"type": "minecraft:condition", "property": "minecraft:using_item", "on_false": model(arm), "on_true": {
+    def arms(name, title, kind, element, text, colors, level, material, extra="", **origin):
+        weapons.append({"id": name, "kind": kind, "level": level, "element": element, "material": material, **origin})
+        pal = palette(colors)
+        if kind == "bow":
+            names = [name] + [f"{name}_pulling_{i}" for i in range(3)]
+            for n, rows in zip(names, bow_frames()):
+                sprite(f"item/{n}.png", rows, pal)
+                write(assets / f"models/item/{n}.json", {"parent": "minecraft:item/bow", "textures": {"layer0": "crystalbound:item/" + n}})
+
+            def model(n):
+                return {"type": "minecraft:model", "model": "crystalbound:item/" + n}
+            write(assets / f"items/{name}.json", {"model": {"type": "minecraft:condition", "property": "minecraft:using_item", "on_false": model(name), "on_true": {
                 "type": "minecraft:range_dispatch", "property": "minecraft:use_duration", "scale": 0.05, "fallback": model(names[1]),
                 "entries": [{"threshold": .65, "model": model(names[2])}, {"threshold": .9, "model": model(names[3])}]}}})
         else:
-            sprite(f"item/{arm}.png", {"sword": SWORD, "spear": SPEAR, "staff": STAFF}[kind], pal)
-            item(assets, arm, "handheld")
-        lang["item.crystalbound." + arm], lang[f"item.crystalbound.{arm}.info"] = arm_name, text
+            rows = [list(row.ljust(16, ".")) for row in {"sword": SWORD, "spear": SPEAR, "staff": STAFF}[kind]]
+            for pixel in filter(None, extra.split(",")):
+                x, y, color = pixel.split()
+                rows[int(y)][int(x)] = color
+            sprite(f"item/{name}.png", ["".join(row) for row in rows], pal)
+            item(assets, name, "handheld")
+        lang["item.crystalbound." + name], lang[f"item.crystalbound.{name}.info"] = title, text
+
+    def accessory(name, title, text, colors, rows, **origin):
+        accessories.append({"id": name, **origin})
+        sprite(f"item/{name}.png", rows, palette(colors))
+        item(assets, name)
+        lang["item.crystalbound." + name], lang[f"item.crystalbound.{name}.info"] = title, text
+
+    def guard(name, title, kind, text, colors, sign, level, material, **origin):
+        shields.append({"id": name, "kind": kind, "level": level, "material": material, **origin})
+        shield(write, assets, name, kind, colors, sign)
+        lang["item.crystalbound." + name], lang[f"item.crystalbound.{name}.info"] = title, text
+
+    for boss, ((set_id, set_name, bonus), colors, (arm, arm_name, kind, element, text), (relic, relic_name, relic_text), material, level) in BOSSES.items():
+        # As strong as normal gear five levels above.
+        armor(set_id, set_name, bonus, colors, level + 5, material, boss, boss=True)
+        arms(arm, arm_name, kind, element, text, colors, level + 5, material, boss=True)
+        accessory(relic, relic_name, relic_text, colors, RELICS[relic], boss=True)
+        for part in ICONS:
+            recipe(f"{set_id}_{part}", shapes[part], material)
         recipe(arm, shapes["weapon"], material)
-        sprite(f"item/{relic}.png", RELICS[relic], pal)
-        item(assets, relic)
-        lang["item.crystalbound." + relic], lang[f"item.crystalbound.{relic}.info"] = relic_name, relic_text
-    shields = []
     for name, (title, kind, boss, text) in SHIELDS.items():
         colors, material, level = BOSSES[boss][1], BOSSES[boss][4], BOSSES[boss][5]
-        shields.append({"id": name, "kind": kind, "level": level + 5, "material": material, "boss": True})
-        shield(write, assets, name, kind, colors)
-        lang["item.crystalbound." + name], lang[f"item.crystalbound.{name}.info"] = title, text
+        guard(name, title, kind, text, colors, SIGNS[name], level + 5, material, boss=True)
         recipe(name, ["MMM", "MCM", " M "], material)
+    for r in realms.REALMS:
+        level, material = r.level[1], r.material[0]
+        armor(*r.armor, level, material, r.id, realm=r.id)
+        for (name, title, kind, text, colors, extra), k in zip(r.weapons, r.kinds):
+            arms(name, title, kind, k.element, text, colors, level, material, extra, realm=r.id)
+        name, title, text, colors = r.accessory
+        accessory(name, title, text, colors, drawn(realms.PICTURES[name]), realm=r.id)
+        for name, (title, kind, _, text, colors, sign) in r.shields.items():
+            guard(name, title, kind, text, colors, sign, level, material, realm=r.id)
+    realms.recipes(write, data)
     write(assets.parent.parent / "crystalbound_gear.json", {"sets": sets, "weapons": weapons, "accessories": accessories, "shields": shields})

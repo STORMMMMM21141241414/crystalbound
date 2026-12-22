@@ -100,6 +100,10 @@ public final class RecipeLock {
 	static void awardDish(ServerPlayer player, PalEntity pal) {
 		List<RecipeHolder<?>> recipes = player.level().getServer().getRecipeManager().getRecipes().stream()
 				.filter(r -> pal.speciesId().equals(dishOf(r))).toList();
+		if (recipes.isEmpty()) {
+			// Companions of the new biomes are not for eating.
+			return;
+		}
 		player.awardRecipes(recipes);
 		player.sendSystemMessage(Component.translatable("message.crystalbound.new_dish", pal.getType().getDescription(),
 				Component.translatable("item.crystalbound.dish_" + pal.speciesId())));

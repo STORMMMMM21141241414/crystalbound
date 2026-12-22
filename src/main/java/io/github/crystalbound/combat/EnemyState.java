@@ -15,6 +15,9 @@ public final class EnemyState {
 	/** Until this tick of its life it takes more damage. */
 	int marked;
 
+	/** Until this tick of its life it sees nobody. */
+	int blind;
+
 	EnemyState(double max) {
 		this.max = max;
 		posture = max;

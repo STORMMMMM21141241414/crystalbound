@@ -1,0 +1,14 @@
+{
+  "element": "plant",
+  "health": 14,
+  "attack": 3,
+  "speed": 0.29,
+  "role": "swarm",
+  "secondary": "silk",
+  "abilities": [
+    "pounce",
+    "spore_cloud"
+  ],
+  "realm": "whisperfield",
+  "part": "drift_parasol"
+}

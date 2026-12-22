@@ -1,19 +1,30 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "crystalbound:pile",
   "category": "misc",
-  "key": {
-    "L": "minecraft:lantern",
-    "S": "minecraft:slime_ball",
-    "M": "minecraft:mud",
-    "C": "minecraft:copper_ingot"
-  },
-  "pattern": [
-    "CSC",
-    "MLM",
-    "CSC"
+  "ingredients": [
+    {
+      "item": "crystalbound:soft_wax_hand",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:false_flame",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:drowned_clapper",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:reed_hex",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:eternal_wick",
+      "count": 4
+    }
   ],
   "result": {
-    "count": 1,
-    "id": "crystalbound:bog_sigil"
+    "id": "crystalbound:bog_sigil",
+    "count": 1
   }
 }

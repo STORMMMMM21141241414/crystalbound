@@ -1,0 +1,30 @@
+{
+  "type": "crystalbound:pile",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crystalbound:carved_mask",
+      "count": 6
+    },
+    {
+      "item": "crystalbound:lantern_amber",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:sap",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:plant_essence",
+      "count": 6
+    },
+    {
+      "item": "minecraft:shield",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "crystalbound:mask_buckler",
+    "count": 1
+  }
+}

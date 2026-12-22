@@ -3,6 +3,7 @@ package io.github.crystalbound.village;
 import io.github.crystalbound.Crystalbound;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Set;
@@ -19,6 +20,11 @@ import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 public final class VillageHouses {
 	private static final Pattern HOUSES = Pattern.compile("village/(\\w+)/houses");
 	private static final Pattern CENTERS = Pattern.compile("village/(\\w+)/town_centers");
+
+	/** Blocks above a street that houses may use. The watchtower needs all of them. */
+	private static final int ROOM = 21;
+	/** These need the widest gaps, so they choose first. */
+	private static final Pattern LARGE = Pattern.compile("village/\\w+/(smithy|training_yard)\\b");
 
 	private VillageHouses() {
 	}
@@ -46,8 +52,14 @@ public final class VillageHouses {
 		}
 		List<StructurePoolElement> all = new ArrayList<>(own.getShuffledTemplates(random));
 		all.removeIf(built::contains);
+		all.sort(Comparator.comparing(house -> !LARGE.matcher(house.toString()).find()));
 		all.addAll(usual);
 		return all;
+	}
+
+	/** Houses beside a street have to fit into its box, which the game makes only as high as its own houses. */
+	public static int room(StructurePoolElement element, int usual) {
+		return usual > 0 && element.toString().contains("village/") && element.toString().contains("/streets/") ? Math.max(usual, ROOM) : usual;
 	}
 
 	/** Our square in place of the usual one. Abandoned villages stay as they are. */

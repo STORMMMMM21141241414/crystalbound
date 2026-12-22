@@ -6,7 +6,13 @@ import java.util.function.DoubleSupplier;
 public enum LootRules {
 	ESSENCE(1, 1, 2, 1, 4, 6, 1),
 	SECONDARY(0.5, 1, 2, 1, 3, 4, 1),
-	MEMORY_SHARD(0.05, 1, 1, 0.5, 1, 1, 15);
+	MEMORY_SHARD(0.05, 1, 1, 0.5, 1, 1, 15),
+	/** From here on only companions of the new biomes. */
+	PART(0.7, 1, 2, 1, 2, 3, 1),
+	MATERIAL(0.3, 1, 1, 1, 2, 2, 1),
+	PRISTINE(0.08, 1, 1, 0.35, 1, 1, 1),
+	SCROLL(0.02, 1, 1, 0.1, 1, 1, 1),
+	GEAR(0.005, 1, 1, 0.04, 1, 1, 1);
 
 	private final double chance;
 	private final int min;

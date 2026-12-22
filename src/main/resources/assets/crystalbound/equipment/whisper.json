@@ -1,0 +1,19 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "crystalbound:whisper"
+      }
+    ],
+    "humanoid_baby": [
+      {
+        "texture": "crystalbound:whisper"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "crystalbound:whisper"
+      }
+    ]
+  }
+}

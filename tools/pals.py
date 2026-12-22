@@ -3,7 +3,7 @@
 
     python3 tools/make_textures.py && python3 tools/pals.py [overview.png]
 
-A new species needs a model in pal_models.py, a line in SPECIES and its name in BIOMES.
+A new species needs a model in pal_models.py, a line in SPECIES and its name in BIOMES. Those of the new biomes are in realms.py.
 """
 import json
 import sys
@@ -13,6 +13,8 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 import loot
+import realm_models  # noqa: F401, adds its models to ALL
+import realms
 from make_textures import EGG, sprite
 from pal_models import ALL
 
@@ -146,6 +148,9 @@ BIOMES = {
     "crystalbound:storm_reef": "zapeel narwhisp jellume gillfin abyssangler",
 }
 
+SPECIES |= realms.SPECIES
+BIOMES |= realms.HOMES
+
 
 def write(path, value):
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -174,6 +179,7 @@ def main():
                 homes.setdefault(kind, []).append(biome if ":" in biome else "minecraft:" + biome)
     assert set(homes) == set(SPECIES) == set(ALL), set(homes) ^ set(SPECIES) | set(SPECIES) ^ set(ALL)
 
+    extras = loot.EXTRAS | realms.EXTRAS
     lang_file = ASSETS / "lang/en_us.json"
     lang, registry, tags, colors = json.loads(lang_file.read_text()), [], {}, {}
     for name, (element, health, attack, speed, food, abilities, habitat, flags) in SPECIES.items():
@@ -192,20 +198,23 @@ def main():
         write(ASSETS / f"items/{name}_spawn_egg.json", {"model": {"type": "minecraft:model", "model": f"crystalbound:item/{name}_spawn_egg"}})
         write(ASSETS / f"models/item/{name}_spawn_egg.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"crystalbound:item/{name}_spawn_egg"}})
         write(DATA / f"pal_species/{name}.json", {"element": element, "health": health, "attack": attack, "speed": speed,
-                                                 "role": loot.EXTRAS[name][1], "secondary": loot.EXTRAS[name][0], "abilities": abilities.split()})
+                                                 "role": extras[name][1], "secondary": extras[name][0], "abilities": abilities.split(),
+                                                 **({"realm": realms.OWNER[name][0].id, "part": realms.OWNER[name][1].part} if name in realms.OWNER else {})})
         write(DATA / f"tags/worldgen/biome/spawns_{name}.json", {"values": sorted(homes[name])})
         lang[f"entity.crystalbound.{name}"] = name.capitalize()
         lang[f"item.crystalbound.{name}_spawn_egg"] = name.capitalize() + " Spawn Egg"
         width, height = model.hitbox()
-        registry.append({"id": name, "width": width, "height": height, "habitat": habitat, "fire_immune": "fire" in flags})
+        registry.append({"id": name, "width": width, "height": height, "habitat": habitat, "fire_immune": "fire" in flags,
+                         "alpha": extras[name][1] == "alpha"})
         for flag, tag in (("light", "fall_damage_immune"), ("cold", "freeze_immune_entity_types")):
             if flag in flags:
                 tags.setdefault(tag, []).append("crystalbound:" + name)
-        if habitat == WATER:
+        if habitat == WATER or "gills" in flags:
             tags.setdefault("can_breathe_under_water", []).append("crystalbound:" + name)
     loot.generate(RES, SPECIES, colors, lang)
     write(lang_file, lang)
     write(RES / "crystalbound_pals.json", registry)
+    realms.registry(RES / "crystalbound_realms.json")
     for tag, values in tags.items():
         write(RES / f"data/minecraft/tags/entity_type/{tag}.json", {"values": values})
     if len(sys.argv) > 1:

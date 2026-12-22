@@ -3,9 +3,12 @@
     python3 tools/biomes.py
 
 Ground blocks and the look of the arenas are in RareBiome.java, the companions that live there in pals.py.
+The files of the biomes without an arena are written here too, but all about them is in realms.py.
 """
 import json
 from pathlib import Path
+
+import realms
 
 RES = Path(__file__).parent.parent / "src/main/resources"
 DATA = RES / "data/crystalbound"
@@ -65,6 +68,7 @@ LANDMARKS = {
     "storm_arch": ("storm_reef", "arch", "tuff", "deepslate", "sea_lantern", 28, 42, 5),
 }
 
+ALL_LANDMARKS = LANDMARKS | realms.LANDMARKS
 SEA = {"sunken_kingdom", "storm_reef"}
 ORES = ("dirt gravel granite_upper granite_lower diorite_upper diorite_lower andesite_upper andesite_lower tuff coal_upper coal_lower iron_upper "
         "iron_middle iron_small gold gold_lower redstone redstone_lower diamond diamond_medium diamond_large diamond_buried lapis lapis_buried copper")
@@ -96,7 +100,9 @@ def mc(names):
 
 
 def block(name):
-    return {"Name": "minecraft:" + name}
+    """Such as lantern[hanging=true]."""
+    name, _, properties = name.rstrip("]").partition("[")
+    return {"Name": "minecraft:" + name} | ({"Properties": dict(p.split("=") for p in properties.split(","))} if properties else {})
 
 
 def spawners(biome):
@@ -114,7 +120,7 @@ def spawners(biome):
 
 
 def biome_file(name):
-    temperature, rain, _, colors, particle, plants, extra = BIOMES[name]
+    temperature, rain, _, colors, particle, plants, extra = (BIOMES | realms.BIOMES)[name]
     sky, fog, water, water_fog, grass, foliage = ("#" + c for c in colors.split())
     attributes = {
         "minecraft:audio/background_music": {"default": {"min_delay": 6000, "max_delay": 14000, "sound": "minecraft:music.game"}},
@@ -123,7 +129,7 @@ def biome_file(name):
     attributes |= {"minecraft:visual/" + k: v for k, v in extra.items()}
     if particle:
         attributes["minecraft:visual/ambient_particles"] = [{"particle": {"type": "minecraft:" + particle[0]}, "probability": particle[1]}]
-    landmarks = ["crystalbound:" + n for n, l in LANDMARKS.items() if l[0] == name]
+    landmarks = ["crystalbound:" + n for n, l in ALL_LANDMARKS.items() if l[0] == name]
     return {
         "attributes": attributes,
         "carvers": mc("cave cave_extra_underground canyon"),
@@ -142,8 +148,9 @@ def biome_file(name):
 
 
 def main():
-    for name in BIOMES:
+    for name in BIOMES | realms.BIOMES:
         write(DATA / f"worldgen/biome/{name}.json", biome_file(name))
+    for name in BIOMES:
         write(DATA / f"worldgen/structure/{name}_arena.json", {
             "type": "crystalbound:arena", "arena": name, "biomes": "crystalbound:" + name, "step": "surface_structures",
             # Nothing but the boss should disturb a fight.
@@ -151,22 +158,23 @@ def main():
     write(DATA / "worldgen/structure_set/arenas.json", {
         "placement": {"type": "minecraft:random_spread", "spacing": SPACING, "separation": SEPARATION, "salt": SALT},
         "structures": [{"structure": f"crystalbound:{name}_arena", "weight": 1} for name in BIOMES]})
-    for name, (_, shape, first, second, light, low, high, chance) in LANDMARKS.items():
+    for name, (_, shape, first, second, light, low, high, chance) in ALL_LANDMARKS.items():
         write(DATA / f"worldgen/configured_feature/{name}.json", {"type": "crystalbound:landmark", "config": {
             "shape": shape, "main": block(first), "second": block(second), "light": block(light), "min": low, "max": high}})
         often = {"type": "minecraft:rarity_filter", "chance": chance} if chance > 0 else {"type": "minecraft:count", "count": -chance}
         write(DATA / f"worldgen/placed_feature/{name}.json", {"feature": "crystalbound:" + name, "placement": [
             often, {"type": "minecraft:in_square"}, {"type": "minecraft:heightmap", "heightmap": "OCEAN_FLOOR_WG"}, {"type": "minecraft:biome"}]})
     for tag, names in TAGS.items():
-        write(RES / f"data/minecraft/tags/worldgen/biome/{tag}.json", {"values": ["crystalbound:" + n for n in names]})
+        write(RES / f"data/minecraft/tags/worldgen/biome/{tag}.json", {"values": ["crystalbound:" + n for n in names + [r.id for r in realms.REALMS if tag == "is_overworld" or tag in r.tags.split()]]})
     for kind, names in VILLAGES.items():
         write(RES / f"data/minecraft/tags/worldgen/biome/has_structure/village_{kind}.json", {"values": mc(names)})
-    write(DATA / "biome_danger/rare.json", {"crystalbound:" + n: b[2] for n, b in BIOMES.items()})
+    write(DATA / "biome_danger/rare.json", {"crystalbound:" + n: b[2] for n, b in (BIOMES | realms.BIOMES).items()})
+    write(DATA / "biome_level/crystalbound.json", {"crystalbound:" + r.id: {"climate": r.climate, "levels": list(r.level)} for r in realms.REALMS})
     lang_file = RES / "assets/crystalbound/lang/en_us.json"
     lang = json.loads(lang_file.read_text())
-    lang |= {f"biome.crystalbound.{n}": n.replace("_", " ").title() for n in BIOMES}
+    lang |= {f"biome.crystalbound.{n}": n.replace("_", " ").title() for n in BIOMES | realms.BIOMES}
     write(lang_file, lang)
-    print(len(BIOMES), "biomes,", len(LANDMARKS), "landmarks")
+    print(len(BIOMES | realms.BIOMES), "biomes,", len(ALL_LANDMARKS), "landmarks")
 
 
 if __name__ == "__main__":

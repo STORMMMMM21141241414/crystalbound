@@ -50,13 +50,13 @@ public class GearTest implements FabricClientGameTest {
 		return server.getPlayerList().getPlayers().getFirst();
 	}
 
-	private static ItemStack stack(String name) {
+	static ItemStack stack(String name) {
 		ItemStack stack = new ItemStack(ModItems.byName(name));
 		check(!stack.isEmpty(), name + " exists");
 		return stack;
 	}
 
-	private static void wear(ServerPlayer p, String set) {
+	static void wear(ServerPlayer p, String set) {
 		EquipmentSlot[] slots = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
 		for (int i = 0; i < 4; i++) {
 			p.setItemSlot(slots[i], set == null ? ItemStack.EMPTY : stack(set + "_" + PARTS[i]));
@@ -64,7 +64,7 @@ public class GearTest implements FabricClientGameTest {
 	}
 
 	/** It stands still, but can be pushed. */
-	private static Zombie zombie(ServerPlayer p, double x, double z) {
+	static Zombie zombie(ServerPlayer p, double x, double z) {
 		Zombie zombie = EntityType.ZOMBIE.create(p.level(), EntitySpawnReason.COMMAND);
 		zombie.setPos(p.getX() + x, p.getY(), p.getZ() + z);
 		p.level().addFreshEntity(zombie);
@@ -75,11 +75,11 @@ public class GearTest implements FabricClientGameTest {
 		return zombie;
 	}
 
-	private static List<Zombie> zombies(MinecraftServer server) {
+	static List<Zombie> zombies(MinecraftServer server) {
 		return player(server).level().getEntitiesOfClass(Zombie.class, player(server).getBoundingBox().inflate(30));
 	}
 
-	private static void clear(TestSingleplayerContext game) {
+	static void clear(TestSingleplayerContext game) {
 		game.getServer().runOnServer(s -> {
 			zombies(s).forEach(z -> z.discard());
 			player(s).setHealth(player(s).getMaxHealth());
@@ -106,7 +106,7 @@ public class GearTest implements FabricClientGameTest {
 		}
 	}
 
-	private static void prepare(ClientGameTestContext context, TestSingleplayerContext game) {
+	static void prepare(ClientGameTestContext context, TestSingleplayerContext game) {
 		game.getClientLevel().waitForChunksRender();
 		game.getServer().runCommand("time set noon");
 		game.getServer().runCommand("gamerule minecraft:spawn_mobs false");
@@ -380,21 +380,21 @@ public class GearTest implements FabricClientGameTest {
 	}
 
 	/** What a blow of ten takes from an enemy. */
-	private static float blow(ServerPlayer p, LivingEntity enemy) {
+	static float blow(ServerPlayer p, LivingEntity enemy) {
 		enemy.setHealth(enemy.getMaxHealth());
 		enemy.invulnerableTime = 0;
 		enemy.hurtServer(p.level(), p.damageSources().playerAttack(p), 10);
 		return enemy.getMaxHealth() - enemy.getHealth();
 	}
 
-	private static float bite(ServerPlayer p, LivingEntity enemy, float damage) {
+	static float bite(ServerPlayer p, LivingEntity enemy, float damage) {
 		float before = p.getHealth();
 		p.invulnerableTime = 0;
 		p.hurtServer(p.level(), p.damageSources().mobAttack(enemy), damage);
 		return before - p.getHealth();
 	}
 
-	private static void hands(ServerPlayer p, String main) {
+	static void hands(ServerPlayer p, String main) {
 		p.getInventory().clearContent();
 		p.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
 		p.setItemInHand(InteractionHand.MAIN_HAND, main == null ? ItemStack.EMPTY : stack(main));
@@ -461,7 +461,11 @@ public class GearTest implements FabricClientGameTest {
 				game.getServer().runOnServer(s -> check(!player(s).hasEffect(MobEffects.POISON), "poison does nothing"));
 			}
 			if (boss[0].equals("tusk")) {
-				game.getServer().runOnServer(s -> hands(player(s), "crownbrand"));
+				game.getServer().runOnServer(s -> {
+					// That empties the armour slots as well.
+					hands(player(s), "crownbrand");
+					wear(player(s), "tusk");
+				});
 				combo(context, game, 3);
 				game.getServer().runOnServer(s -> check(zombies(s).getFirst().hasEffect(MobEffects.SLOWNESS), "the third hit freezes: " + state(s) + " combo " + Combat.fighter(player(s)).combo + " set " + Gear.fullSet(player(s))));
 			}
@@ -472,7 +476,7 @@ public class GearTest implements FabricClientGameTest {
 		game.getServer().runOnServer(s -> check(player(s).getMaxHealth() == 20 && player(s).getHealth() <= 20, "the hearts go with the set"));
 	}
 
-	private static void relic(ServerPlayer p, String id) {
+	static void relic(ServerPlayer p, String id) {
 		p.setAttached(ModAttachments.ACCESSORIES, List.of());
 		Accessories.set(p, 0, stack(id));
 	}
@@ -513,6 +517,12 @@ public class GearTest implements FabricClientGameTest {
 			check(z.hasEffect(MobEffects.SLOWNESS), "whoever bites freezes");
 			relic(p, "fifth_hand");
 			check(Accessories.open(p) == 3, "a third slot");
+		});
+		// Until the enemy sees the player again.
+		context.waitTicks(80);
+		game.getServer().runOnServer(s -> {
+			ServerPlayer p = player(s);
+			Zombie z = zombies(s).getFirst();
 			relic(p, "spore_child");
 			z.setPos(p.getX(), p.getY(), p.getZ() + 6);
 			z.setTarget(p);
@@ -531,29 +541,34 @@ public class GearTest implements FabricClientGameTest {
 	}
 
 	/** Full hits against the nearest enemy, which is always put back in front of the player. */
-	private static void combo(ClientGameTestContext context, TestSingleplayerContext game, int hits) {
+	static void combo(ClientGameTestContext context, TestSingleplayerContext game, int hits) {
 		game.getServer().runOnServer(s -> Combat.fighter(player(s)).combo = 0);
 		context.waitTicks(25);
 		for (int i = 0; i < hits; i++) {
-			game.getServer().runOnServer(s -> {
-				Zombie z = zombies(s).stream().min(java.util.Comparator.comparingInt(Zombie::getId)).orElseThrow();
-				z.setPos(player(s).getX(), player(s).getY(), player(s).getZ() + 2);
-				z.setDeltaMovement(Vec3.ZERO);
-			});
-			context.waitTicks(10);
-			context.getInput().pressMouse(0);
-			context.waitTicks(8);
+			hit(context, game);
 		}
 	}
 
-	private static void heavy(ClientGameTestContext context) {
+	/** One more hit of the same combo. */
+	static void hit(ClientGameTestContext context, TestSingleplayerContext game) {
+		game.getServer().runOnServer(s -> {
+			Zombie z = zombies(s).stream().min(java.util.Comparator.comparingInt(Zombie::getId)).orElseThrow();
+			z.setPos(player(s).getX(), player(s).getY(), player(s).getZ() + 2);
+			z.setDeltaMovement(Vec3.ZERO);
+		});
+		context.waitTicks(10);
+		context.getInput().pressMouse(0);
+		context.waitTicks(8);
+	}
+
+	static void heavy(ClientGameTestContext context) {
 		context.waitTicks(10);
 		context.getInput().holdMouse(0);
 		context.waitTicks(22);
 		context.getInput().releaseMouse(0);
 	}
 
-	private static String state(MinecraftServer s) {
+	static String state(MinecraftServer s) {
 		return zombies(s).stream().map(z -> z.getHealth() + "/" + z.getMaxHealth() + " " + z.position().subtract(player(s).position()) + z.getActiveEffects()).toList().toString();
 	}
 

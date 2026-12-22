@@ -1,0 +1,14 @@
+{
+  "element": "earth",
+  "health": 36,
+  "attack": 6,
+  "speed": 0.25,
+  "role": "charger",
+  "secondary": "shell",
+  "abilities": [
+    "ram",
+    "rock_throw"
+  ],
+  "realm": "lanternwood",
+  "part": "moss_visor"
+}

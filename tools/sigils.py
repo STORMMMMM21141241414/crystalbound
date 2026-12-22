@@ -5,6 +5,7 @@ from pathlib import Path
 from PIL import Image
 
 from loot import item, write
+import realms
 from make_textures import EGG, save, shade, sprite
 
 RES = Path(__file__).parents[1] / "src/main/resources"
@@ -66,9 +67,14 @@ def main():
         sprite(f"item/{boss}_spawn_egg.png", EGG, dict(o=shade(base, .5)[:3], b=base, h=shade(base, 1.35)[:3], d=shade(base, .75)[:3], s=spot))
         item(assets, f"{boss}_spawn_egg")
         metal, sides, ends, middle = recipe
-        write(data / f"recipe/{name}_sigil.json", {"type": "minecraft:crafting_shaped", "category": "misc",
-                                                   "key": {"C": "minecraft:" + metal, "S": "minecraft:" + ends, "M": "minecraft:" + sides, "L": middle},
-                                                   "pattern": ["CSC", "MLM", "CSC"], "result": {"count": 1, "id": f"crystalbound:{name}_sigil"}})
+        realm = next((r for r in realms.REALMS if r.boss == boss), None)
+        if realm:
+            realms.pile(write, data, name + "_sigil", *((k.part, 4) for k in realm.kinds), category="misc")
+        else:
+            # Until the biome with its parts exists.
+            write(data / f"recipe/{name}_sigil.json", {"type": "minecraft:crafting_shaped", "category": "misc",
+                                                       "key": {"C": "minecraft:" + metal, "S": "minecraft:" + ends, "M": "minecraft:" + sides, "L": middle},
+                                                       "pattern": ["CSC", "MLM", "CSC"], "result": {"count": 1, "id": f"crystalbound:{name}_sigil"}})
         write(data / f"recipe_packs/{name}_sigil.json", {"icon": f"crystalbound:{name}_sigil", "level": level, "cost": 1, "recipes": [f"crystalbound:{name}_sigil"]})
         write(data / f"loot_table/entities/{boss}.json", {"type": "minecraft:entity", "random_sequence": "crystalbound:entities/" + boss, "pools": [
             {"rolls": 1, "entries": [{"type": "minecraft:item", "name": "minecraft:" + what, "weight": 1, "functions": [
@@ -78,6 +84,8 @@ def main():
         lang[f"item.crystalbound.{name}_sigil"] = name.capitalize() + " Sigil"
         lang[f"pack.crystalbound.{name}_sigil"] = name.capitalize() + " Sigil"
         lang[f"pack.crystalbound.{name}_sigil.info"] = f"The sigil that calls {boss.capitalize()} to the altar of the {biome}"
+    gulgrath = next(r for r in realms.REALMS if r.boss == "gulgrath")
+    realms.pile(write, data, "bog_sigil", *((k.part, 4) for k in gulgrath.kinds), category="misc")
     lang["entity.crystalbound.sporeling"] = "Sporeling"
     write(file, lang)
 

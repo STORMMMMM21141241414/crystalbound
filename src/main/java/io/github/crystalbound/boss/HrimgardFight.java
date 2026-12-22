@@ -4,6 +4,7 @@ import io.github.crystalbound.ModSounds;
 import io.github.crystalbound.boss.AttackChoice.Attack;
 import java.util.List;
 
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -46,6 +47,8 @@ public final class HrimgardFight extends BeastFight {
 	private static final int CHARGE_END = 68;
 	private static final int BURST = 140;
 
+	/** Blocks between two shards where the target stands. */
+	private static final double GAP = 4.6;
 	static final List<Attack> ATTACKS = List.of(close(Move.TUSKS, 4, 9), everywhere(Move.STOMP, 3), new Attack(Move.BREATH, 4, 6, 26, false), from(Move.SHARDS, 3, 8), from(Move.CHARGE, 4, 10));
 
 	HrimgardFight(Beast boss) {
@@ -126,14 +129,18 @@ public final class HrimgardFight extends BeastFight {
 			}
 			case TUSKS -> tusks(level, age);
 			case SHARDS -> {
-				if (age < 6 || age == 20 || age == 35) {
+				if (age < 6 || age == 25 || age == 45) {
 					face(20);
 				}
-				if (age == 6 || age == 21 || age == 36) {
+				// The next marks wait until the last shards have passed.
+				if (age == 6 || age == 26 || age == 46) {
 					boss.sound(ModSounds.FROST_WARNING, 1.2F);
-					lanes(ahead(9, 0).add(0, 4.2, 0), boss.enraged() ? 5 : 3, 16, 14);
+					Vec3 trunk = ahead(6, 0).add(0, 4.2, 0);
+					// Close to the boss the shards spread more, so that there is always a gap to stand in.
+					double angle = 2 * Math.toDegrees(Math.asin(Math.min(0.5, GAP / 2 / Math.max(1, flat(spot().subtract(trunk))))));
+					lanes(trunk, boss.enraged() ? 5 : 3, Math.max(16, angle), 14);
 				}
-				if (age == 20 || age == 35 || age == 50) {
+				if (age == 20 || age == 40 || age == 60) {
 					boss.sound(ModSounds.FROST_STRIKE, 1.3F);
 					shoot(1.6F, light());
 				}

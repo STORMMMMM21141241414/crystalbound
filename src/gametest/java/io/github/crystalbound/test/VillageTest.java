@@ -221,7 +221,10 @@ public class VillageTest implements FabricClientGameTest {
 			Progression.addExperience(p, 100000);
 			int points = Progression.get(p).skills().learned().size();
 			check(points == 0, "nothing is learned yet");
+			// Without the materials it costs.
+			p.getAbilities().instabuild = true;
 			io.github.crystalbound.skill.Skills.learn(p, "long_combo");
+			p.getAbilities().instabuild = false;
 			System.out.println("[crystalbound-test] learned " + Progression.get(p).skills().learned());
 			trainer.mobInteract(p, InteractionHand.MAIN_HAND);
 			p.getInventory().add(new ItemStack(ModItems.essence(Element.FIRE), 25));
@@ -239,7 +242,7 @@ public class VillageTest implements FabricClientGameTest {
 				ServerPlayer p = player(s);
 				Townsman trader = person(p, role);
 				trader.mobInteract(p, InteractionHand.MAIN_HAND);
-				check(p.containerMenu instanceof MerchantMenu menu && menu.getOffers().size() == (role == Townsman.Role.HUNTER ? 8 : 20), role.id() + " trades");
+				check(p.containerMenu instanceof MerchantMenu menu && menu.getOffers().size() == (role == Townsman.Role.HUNTER ? 9 : 20), role.id() + " trades");
 			});
 			context.waitTicks(10);
 			context.takeScreenshot("trade_" + role.id());

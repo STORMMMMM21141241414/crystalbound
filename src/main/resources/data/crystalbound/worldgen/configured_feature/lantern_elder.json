@@ -1,0 +1,20 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "lantern_tree",
+    "main": {
+      "Name": "minecraft:dark_oak_wood"
+    },
+    "second": {
+      "Name": "minecraft:dark_oak_leaves"
+    },
+    "light": {
+      "Name": "minecraft:lantern",
+      "Properties": {
+        "hanging": "true"
+      }
+    },
+    "min": 24,
+    "max": 32
+  }
+}

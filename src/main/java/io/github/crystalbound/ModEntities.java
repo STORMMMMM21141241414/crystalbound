@@ -98,7 +98,7 @@ public final class ModEntities {
 		FabricDefaultAttributeRegistry.register(TRAINING_DUMMY, TrainingDummy.createAttributes());
 	}
 
-	private record Entry(String id, float width, float height, String habitat, @SerializedName("fire_immune") boolean fireImmune) {
+	private record Entry(String id, float width, float height, String habitat, @SerializedName("fire_immune") boolean fireImmune, boolean alpha) {
 	}
 
 	private ModEntities() {
@@ -123,7 +123,7 @@ public final class ModEntities {
 				water ? Heightmap.Types.OCEAN_FLOOR : Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
 				(t, level, reason, pos, random) -> PalEntity.canSpawn(t, habitat, level, reason, pos));
 		BiomeModifications.addSpawn(BiomeSelectors.tag(TagKey.create(Registries.BIOME, Crystalbound.id("spawns_" + entry.id()))),
-				habitat.category, type, habitat.spawnWeight, 1, 3);
+				habitat.category, type, entry.alpha() ? 1 : habitat.spawnWeight, 1, entry.alpha() ? 1 : 3);
 		return type;
 	}
 

@@ -1,0 +1,87 @@
+[
+  {
+    "id": "whisperfield",
+    "material": "whisper_seed",
+    "parts": [
+      "drift_parasol",
+      "gossip_tongue",
+      "blade_ear",
+      "living_loam",
+      "mothers_breath"
+    ],
+    "gear": [
+      "parasol_saber",
+      "rumor_bow",
+      "whisper_helmet",
+      "whisper_chestplate",
+      "whisper_leggings",
+      "whisper_boots",
+      "wish_locket"
+    ],
+    "boss": "",
+    "alpha": "windmother",
+    "ground": {
+      "pools": false,
+      "top": "minecraft:grass_block",
+      "under": "minecraft:dirt",
+      "patch": "minecraft:pale_moss_block"
+    }
+  },
+  {
+    "id": "lanternwood",
+    "material": "lantern_amber",
+    "parts": [
+      "wick_core",
+      "carved_mask",
+      "spark_belly",
+      "moss_visor",
+      "first_lantern"
+    ],
+    "gear": [
+      "wick_wand",
+      "masked_spear",
+      "lantern_helmet",
+      "lantern_chestplate",
+      "lantern_leggings",
+      "lantern_boots",
+      "guiding_lamp",
+      "mask_buckler"
+    ],
+    "boss": "",
+    "alpha": "lampbearer",
+    "ground": {
+      "pools": false,
+      "top": "minecraft:grass_block",
+      "under": "minecraft:dirt",
+      "patch": "minecraft:podzol"
+    }
+  },
+  {
+    "id": "candlefen",
+    "material": "fen_wax",
+    "parts": [
+      "soft_wax_hand",
+      "false_flame",
+      "drowned_clapper",
+      "reed_hex",
+      "eternal_wick"
+    ],
+    "gear": [
+      "candlebrand",
+      "lurebow",
+      "fenwalker_helmet",
+      "fenwalker_chestplate",
+      "fenwalker_leggings",
+      "fenwalker_boots",
+      "vigil_candle"
+    ],
+    "boss": "gulgrath",
+    "alpha": "wickfather",
+    "ground": {
+      "pools": true,
+      "top": "minecraft:mud",
+      "under": "minecraft:mud",
+      "patch": "minecraft:grass_block"
+    }
+  }
+]

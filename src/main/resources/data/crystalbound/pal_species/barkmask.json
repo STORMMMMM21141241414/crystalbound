@@ -1,0 +1,14 @@
+{
+  "element": "plant",
+  "health": 38,
+  "attack": 6,
+  "speed": 0.21,
+  "role": "breaker",
+  "secondary": "sap",
+  "abilities": [
+    "ground_slam",
+    "root_snare"
+  ],
+  "realm": "lanternwood",
+  "part": "carved_mask"
+}

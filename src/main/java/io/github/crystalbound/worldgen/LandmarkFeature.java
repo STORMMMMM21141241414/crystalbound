@@ -15,14 +15,14 @@ import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
 
-/** The big things that make a rare biome recognizable from afar. */
+/** The big things that make a rare or new biome recognizable from afar. */
 public final class LandmarkFeature extends Feature<LandmarkFeature.Config> {
 	/** A feature may only touch the neighbouring chunks. */
 	private static final int REACH = 15;
 	private static final int ARENA_RADIUS = 118;
 
 	public enum Shape implements StringRepresentable {
-		SPIRE, ARCH, TREE, MUSHROOM, RIBS, FISSURE, COLUMNS, REEDS;
+		SPIRE, ARCH, TREE, MUSHROOM, RIBS, FISSURE, COLUMNS, REEDS, DANDELION, PARASOL, LANTERN_TREE, CANDLES;
 
 		static final Codec<Shape> CODEC = StringRepresentable.fromEnum(Shape::values);
 
@@ -68,6 +68,10 @@ public final class LandmarkFeature extends Feature<LandmarkFeature.Config> {
 			case FISSURE -> brush.fissure(size);
 			case COLUMNS -> brush.columns(size);
 			case REEDS -> brush.reeds(size);
+			case DANDELION -> brush.dandelion(size);
+			case PARASOL -> brush.parasol(size);
+			case LANTERN_TREE -> brush.lanternTree(size);
+			case CANDLES -> brush.candles(size);
 		}
 		return true;
 	}
@@ -302,6 +306,105 @@ public final class LandmarkFeature extends Feature<LandmarkFeature.Config> {
 				}
 				if (top > height / 2) {
 					put(x, bottom + top + 1, z, config.light, false);
+				}
+			}
+		}
+
+		/** A stem with a white head of seeds, each on its own thin ray. */
+		private void dandelion(int height) {
+			double leanX = (random.nextDouble() - 0.5) * 5;
+			double leanZ = (random.nextDouble() - 0.5) * 5;
+			for (int y = -2; y <= height; y++) {
+				double t = (double) y / height;
+				put(leanX * t * t, y, leanZ * t * t, config.main, false);
+				if (y < 2) {
+					put(leanX * t * t + 1, y, leanZ * t * t, config.main, false);
+					put(leanX * t * t, y, leanZ * t * t + 1, config.main, false);
+				}
+			}
+			ball(leanX, height, leanZ, 1, config.light);
+			double radius = 3 + height / 6.0;
+			int rays = (int) (radius * radius * 3.4);
+			for (int n = 0; n < rays; n++) {
+				// Evenly spread over a ball.
+				double up = 1 - 2 * (n + 0.5) / rays;
+				double around = n * 2.399963;
+				double flat = Math.sqrt(1 - up * up);
+				for (double far : new double[] {radius - 1, radius}) {
+					put(leanX + Math.cos(around) * flat * far, height + up * far, leanZ + Math.sin(around) * flat * far, config.second, false);
+				}
+			}
+		}
+
+		/** A single seed that drifts high above the ground. */
+		private void parasol(int height) {
+			for (int y = 0; y < 5; y++) {
+				put(0, height + y, 0, config.main, false);
+			}
+			put(0, height - 1, 0, config.light, false);
+			for (int i = -4; i <= 4; i++) {
+				for (int k = -4; k <= 4; k++) {
+					double far = Math.hypot(i, k);
+					if (far <= 4.3 && (far < 2.5 || Math.floorMod(i, 2) == 0 || Math.floorMod(k, 2) == 0)) {
+						put(i, height + 5 + (far > 3 ? 1 : 0), k, config.second, false);
+					}
+				}
+			}
+		}
+
+		/** A tree whose fruits are lanterns on chains. */
+		private void lanternTree(int height) {
+			tree(height);
+			for (int n = 0; n < 14 + height; n++) {
+				double angle = random.nextDouble() * Math.PI * 2;
+				double far = 2 + random.nextDouble() * height * 0.4;
+				int x = (int) Math.round(Math.clamp(Math.cos(angle) * far, -REACH, REACH));
+				int z = (int) Math.round(Math.clamp(Math.sin(angle) * far, -REACH, REACH));
+				int y = 4;
+				while (y < height + 6 && level.getBlockState(origin.offset(x, y, z)).isAir()) {
+					y++;
+				}
+				int chain = 1 + random.nextInt(3);
+				if (level.getBlockState(origin.offset(x, y, z)).getBlock() == config.second.getBlock() && y - chain > ground(x, z) + 3) {
+					for (int i = 1; i <= chain; i++) {
+						put(x, y - i, z, Blocks.IRON_CHAIN.defaultBlockState(), false);
+					}
+					put(x, y - chain - 1, z, config.light, false);
+				}
+			}
+		}
+
+		/** A group of candles as thick as trees, with wax that has run down and flames on top. */
+		private void candles(int height) {
+			int count = 1 + random.nextInt(4);
+			for (int n = 0; n < count; n++) {
+				double angle = Math.PI * 2 * n / count + random.nextDouble();
+				double far = n == 0 ? 0 : 3.5 + random.nextDouble() * 3;
+				double x = Math.cos(angle) * far;
+				double z = Math.sin(angle) * far;
+				int tall = n == 0 ? height : 2 + random.nextInt(height * 2 / 3);
+				double radius = 0.8 + tall / 9.0;
+				int bottom = ground(x, z);
+				for (int i = (int) -Math.ceil(radius) - 1; i <= radius + 1; i++) {
+					for (int k = (int) -Math.ceil(radius) - 1; k <= radius + 1; k++) {
+						double from = Math.hypot(i, k);
+						// Outside of the wax some of it has dripped down, more at the foot.
+						int top = from <= radius ? tall - (from < radius - 1 && radius > 1.5 ? 1 : 0) : from <= radius + 1 ? tall - 1 - random.nextInt(tall) : -9;
+						int start = from <= radius ? -3 : top - 1 - random.nextInt(4);
+						for (int y = start; y <= top; y++) {
+							put(x + i, bottom + y, z + k, from <= radius ? config.main : config.second, false);
+						}
+					}
+				}
+				put(x, bottom + tall, z, Blocks.BLACKSTONE_WALL.defaultBlockState(), false);
+				put(x, bottom + tall + 1, z, config.light, false);
+				if (tall > 8) {
+					for (int side = -1; side <= 1; side += 2) {
+						put(x + side, bottom + tall + 1, z, config.light, false);
+						put(x, bottom + tall + 1, z + side, config.light, false);
+					}
+					put(x, bottom + tall + 2, z, config.light, false);
+					put(x, bottom + tall + 3, z, config.light, false);
 				}
 			}
 		}

@@ -65,6 +65,24 @@
       "level": 50,
       "material": "hollow_iris",
       "boss": true
+    },
+    {
+      "id": "whisper",
+      "level": 4,
+      "material": "whisper_seed",
+      "realm": "whisperfield"
+    },
+    {
+      "id": "lantern",
+      "level": 6,
+      "material": "lantern_amber",
+      "realm": "lanternwood"
+    },
+    {
+      "id": "fenwalker",
+      "level": 8,
+      "material": "fen_wax",
+      "realm": "candlefen"
     }
   ],
   "weapons": [
@@ -155,6 +173,54 @@
       "element": "neutral",
       "material": "hollow_iris",
       "boss": true
+    },
+    {
+      "id": "parasol_saber",
+      "kind": "sword",
+      "level": 4,
+      "element": "plant",
+      "material": "whisper_seed",
+      "realm": "whisperfield"
+    },
+    {
+      "id": "rumor_bow",
+      "kind": "bow",
+      "level": 4,
+      "element": "neutral",
+      "material": "whisper_seed",
+      "realm": "whisperfield"
+    },
+    {
+      "id": "wick_wand",
+      "kind": "staff",
+      "level": 6,
+      "element": "fire",
+      "material": "lantern_amber",
+      "realm": "lanternwood"
+    },
+    {
+      "id": "masked_spear",
+      "kind": "spear",
+      "level": 6,
+      "element": "plant",
+      "material": "lantern_amber",
+      "realm": "lanternwood"
+    },
+    {
+      "id": "candlebrand",
+      "kind": "sword",
+      "level": 8,
+      "element": "fire",
+      "material": "fen_wax",
+      "realm": "candlefen"
+    },
+    {
+      "id": "lurebow",
+      "kind": "bow",
+      "level": 8,
+      "element": "water",
+      "material": "fen_wax",
+      "realm": "candlefen"
     }
   ],
   "accessories": [
@@ -201,6 +267,18 @@
     {
       "id": "fifth_hand",
       "boss": true
+    },
+    {
+      "id": "wish_locket",
+      "realm": "whisperfield"
+    },
+    {
+      "id": "guiding_lamp",
+      "realm": "lanternwood"
+    },
+    {
+      "id": "vigil_candle",
+      "realm": "candlefen"
     }
   ],
   "shields": [
@@ -224,6 +302,13 @@
       "level": 45,
       "material": "glacier_ivory",
       "boss": true
+    },
+    {
+      "id": "mask_buckler",
+      "kind": "buckler",
+      "level": 6,
+      "material": "lantern_amber",
+      "realm": "lanternwood"
     }
   ]
 }

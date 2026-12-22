@@ -65,6 +65,9 @@ public class PalEntity extends PathfinderMob implements Enemy {
 	/** The attack values stem from fights between companions; players have less health. */
 	private static final double DAMAGE = 0.6;
 
+	/** An Alpha is a small boss. */
+	private static final double ALPHA_HEALTH = 2;
+
 	private int attackAnimation;
 	private CompanionFight fight;
 
@@ -157,7 +160,7 @@ public class PalEntity extends PathfinderMob implements Enemy {
 				}
 			}
 		});
-		targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false, (target, level) -> distanceToSqr(target) < SIGHT * SIGHT) {
+		targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false, (target, level) -> distanceTo(target) < SIGHT * target.getVisibilityPercent(this)) {
 			@Override
 			public boolean canUse() {
 				return aggressive() && super.canUse();
@@ -193,7 +196,7 @@ public class PalEntity extends PathfinderMob implements Enemy {
 		entityData.set(LEVEL, level);
 		PalSpecies species = species();
 		double scale = Leveling.companionScale(level);
-		getAttribute(Attributes.MAX_HEALTH).setBaseValue(species.health() * scale);
+		getAttribute(Attributes.MAX_HEALTH).setBaseValue(species.health() * scale * (species.alpha() ? ALPHA_HEALTH : 1));
 		getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(species.attack() * DAMAGE * scale);
 		getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(species.speed());
 		setHealth(getMaxHealth() * share);

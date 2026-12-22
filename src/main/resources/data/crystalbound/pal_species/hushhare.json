@@ -1,0 +1,14 @@
+{
+  "element": "earth",
+  "health": 20,
+  "attack": 5,
+  "speed": 0.34,
+  "role": "stalker",
+  "secondary": "hide",
+  "abilities": [
+    "pounce",
+    "rock_throw"
+  ],
+  "realm": "whisperfield",
+  "part": "blade_ear"
+}

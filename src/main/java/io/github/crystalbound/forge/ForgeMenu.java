@@ -7,6 +7,7 @@ import io.github.crystalbound.ModItems;
 import io.github.crystalbound.core.Element;
 import io.github.crystalbound.core.PlayerProgress;
 import io.github.crystalbound.core.Reinforcing;
+import io.github.crystalbound.gear.Gear;
 import java.util.function.Predicate;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
@@ -137,8 +138,8 @@ public class ForgeMenu extends AbstractContainerMenu {
 			problem = Component.translatable("screen.crystalbound.forge.needs_essence", essences, new ItemStack(ModItems.essence(element)).getHoverName());
 		} else if (essence.getCount() < essences) {
 			problem = Component.translatable("screen.crystalbound.forge.needs_essences", essences);
-		} else if (parts > 0 && !container.getItem(PART).is(ModItems.RARE_PARTS_TAG)) {
-			problem = Component.translatable("screen.crystalbound.forge.needs_part");
+		} else if (parts > 0 && !Gear.fits(container.getItem(PART), item)) {
+			problem = Component.translatable(Gear.anyPart(item) ? "screen.crystalbound.forge.needs_part" : "screen.crystalbound.forge.needs_own_part");
 		}
 		return new Offer(essences, parts, problem);
 	}

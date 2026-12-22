@@ -1,0 +1,15 @@
+{
+  "icon": "crystalbound:lantern_amber",
+  "level": 2,
+  "cost": 2,
+  "recipes": [
+    "crystalbound:wick_wand",
+    "crystalbound:masked_spear",
+    "crystalbound:lantern_helmet",
+    "crystalbound:lantern_chestplate",
+    "crystalbound:lantern_leggings",
+    "crystalbound:lantern_boots",
+    "crystalbound:guiding_lamp",
+    "crystalbound:mask_buckler"
+  ]
+}

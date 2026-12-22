@@ -1,0 +1,20 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "candles",
+    "main": {
+      "Name": "minecraft:bone_block",
+      "Properties": {
+        "axis": "y"
+      }
+    },
+    "second": {
+      "Name": "minecraft:smooth_sandstone"
+    },
+    "light": {
+      "Name": "minecraft:ochre_froglight"
+    },
+    "min": 18,
+    "max": 30
+  }
+}

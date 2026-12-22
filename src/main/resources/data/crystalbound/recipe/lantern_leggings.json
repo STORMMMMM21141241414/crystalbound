@@ -1,0 +1,30 @@
+{
+  "type": "crystalbound:pile",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crystalbound:moss_visor",
+      "count": 7
+    },
+    {
+      "item": "crystalbound:lantern_amber",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:shell",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:earth_essence",
+      "count": 6
+    },
+    {
+      "item": "minecraft:copper_leggings",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "crystalbound:lantern_leggings",
+    "count": 1
+  }
+}

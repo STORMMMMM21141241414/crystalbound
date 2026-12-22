@@ -186,6 +186,22 @@ public final class Combat {
 		}
 	}
 
+	/** For a while an enemy cannot find anybody. */
+	public static void blind(Mob mob, int ticks) {
+		enemy(mob).blind = mob.tickCount + ticks;
+		mob.setTarget(null);
+		mob.setLastHurtByMob(null);
+		mob.getNavigation().stop();
+		if (mob instanceof PalEntity pal) {
+			pal.interrupt();
+		}
+	}
+
+	public static boolean blinded(LivingEntity mob) {
+		EnemyState state = mob.getAttached(ModAttachments.ENEMY);
+		return state != null && state.blind > mob.tickCount;
+	}
+
 	public static boolean hidden(LivingEntity target) {
 		return target instanceof ServerPlayer player && player.hasAttached(ModAttachments.FIGHTER) && fighter(player).hiddenUntil > player.tickCount;
 	}
@@ -439,6 +455,7 @@ public final class Combat {
 		ServerLevel level = player.level();
 		if (fighter.fresh && player.tickCount - fighter.raisedAt <= kind.perfectTicks) {
 			addFocus(player, CombatMath.FOCUS_PERFECT_BLOCK);
+			GearEffects.parried(player, source);
 			Vec3 at = player.getEyePosition().add(player.getLookAngle().scale(0.8));
 			level.sendParticles(ParticleTypes.END_ROD, at.x, at.y - 0.3, at.z, 12, 0.25, 0.25, 0.25, 0.12);
 			level.playSound(null, player, SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, 0.35F, 1.9F);

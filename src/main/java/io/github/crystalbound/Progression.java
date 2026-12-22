@@ -6,6 +6,7 @@ import io.github.crystalbound.core.PlayerProgress;
 import io.github.crystalbound.core.PlayerStat;
 import io.github.crystalbound.core.RecipePack;
 import io.github.crystalbound.entity.PalEntity;
+import io.github.crystalbound.gear.GearEffects;
 import io.github.crystalbound.skill.Passives;
 import io.github.crystalbound.village.Quests;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
@@ -91,13 +92,25 @@ public final class Progression {
 
 	public static void addExperience(ServerPlayer player, int amount) {
 		PlayerProgress before = get(player);
-		PlayerProgress after = before.addExperience(amount);
+		PlayerProgress after = before.addExperience(GearEffects.experience(player, amount));
 		set(player, after);
 		if (after.level() > before.level()) {
 			player.sendSystemMessage(Component.translatable("message.crystalbound.level_up", after.level(),
 					(after.level() - before.level()) * PlayerProgress.POINTS_PER_LEVEL));
 			player.level().playSound(null, player.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.7F, 1.2F);
 		}
+	}
+
+	/** From a Recipe Scroll, at any level and without points. Returns whether it was new. */
+	public static boolean learn(ServerPlayer player, String packId) {
+		for (RecipePack pack : ModData.packs()) {
+			if (pack.id().equals(packId) && !get(player).packs().contains(packId)) {
+				set(player, get(player).withPack(packId));
+				RecipeLock.awardPack(player, pack);
+				return true;
+			}
+		}
+		return false;
 	}
 
 	public static void buy(ServerPlayer player, String packId) {

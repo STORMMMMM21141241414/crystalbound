@@ -1,0 +1,23 @@
+{
+  "crystalbound:whisperfield": {
+    "climate": "temperate",
+    "levels": [
+      1,
+      4
+    ]
+  },
+  "crystalbound:lanternwood": {
+    "climate": "temperate",
+    "levels": [
+      2,
+      6
+    ]
+  },
+  "crystalbound:candlefen": {
+    "climate": "wet",
+    "levels": [
+      4,
+      8
+    ]
+  }
+}

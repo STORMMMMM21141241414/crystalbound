@@ -51,9 +51,15 @@ public record PlayerProgress(int level, int experience, int recipePoints, int st
 		if (!canBuy(pack)) {
 			return this;
 		}
+		PlayerProgress next = withPack(pack.id());
+		return new PlayerProgress(level, experience, recipePoints - pack.cost(), statPoints, stats, next.packs, knownSpecies, skills);
+	}
+
+	/** Without paying for it. */
+	public PlayerProgress withPack(String id) {
 		Set<String> owned = new LinkedHashSet<>(packs);
-		owned.add(pack.id());
-		return new PlayerProgress(level, experience, recipePoints - pack.cost(), statPoints, stats, owned, knownSpecies, skills);
+		owned.add(id);
+		return new PlayerProgress(level, experience, recipePoints, statPoints, stats, owned, knownSpecies, skills);
 	}
 
 	/** Returns this unchanged if no point is left or the stat is full. */

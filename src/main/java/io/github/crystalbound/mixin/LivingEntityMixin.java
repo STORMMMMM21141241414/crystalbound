@@ -3,6 +3,7 @@ package io.github.crystalbound.mixin;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.sugar.Local;
 import io.github.crystalbound.combat.Combat;
+import io.github.crystalbound.gear.GearEffects;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
@@ -23,7 +24,12 @@ abstract class LivingEntityMixin {
 	/** Smoke Bomb: nobody finds a hidden player. */
 	@ModifyReturnValue(method = "canAttack", at = @At("RETURN"))
 	private boolean crystalbound$hidden(boolean can, LivingEntity target) {
-		return can && (!Combat.hidden(target) || Combat.isBoss((LivingEntity) (Object) this));
+		return can && !Combat.blinded((LivingEntity) (Object) this) && (!Combat.hidden(target) || Combat.isBoss((LivingEntity) (Object) this));
+	}
+
+	@ModifyReturnValue(method = "getVisibilityPercent", at = @At("RETURN"))
+	private double crystalbound$noticedLater(double visibility) {
+		return (Object) this instanceof ServerPlayer player ? visibility * GearEffects.visibility(player) : visibility;
 	}
 
 	/** Steadfast: no knockback while a heavy hit is charged or lands. */

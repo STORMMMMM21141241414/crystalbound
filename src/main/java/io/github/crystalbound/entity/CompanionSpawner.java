@@ -1,6 +1,7 @@
 package io.github.crystalbound.entity;
 
 import io.github.crystalbound.ModData;
+import io.github.crystalbound.ModEntities;
 import io.github.crystalbound.core.Role;
 import java.util.List;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -29,6 +30,7 @@ public final class CompanionSpawner {
 	private static final int AROUND = 64;
 	private static final int MIN_DISTANCE = 24;
 	private static final int MAX_DISTANCE = 52;
+	private static final double ALPHA_CHANCE = 0.04;
 
 	private CompanionSpawner() {
 	}
@@ -86,7 +88,12 @@ public final class CompanionSpawner {
 		if (type == null) {
 			return false;
 		}
-		int size = swarm(type) ? 4 : random.nextIntBetweenInclusive(1, 3);
+		Role role = role(type);
+		int size = switch (role) {
+			case SWARM -> 4;
+			case ALPHA -> 1;
+			default -> random.nextIntBetweenInclusive(1, 3);
+		};
 		boolean any = false;
 		for (int i = 0; i < size; i++) {
 			BlockPos spot = i == 0 ? pos : pos.offset(random.nextIntBetweenInclusive(-3, 3), 0, random.nextIntBetweenInclusive(-3, 3));
@@ -98,16 +105,22 @@ public final class CompanionSpawner {
 		return any;
 	}
 
-	private static boolean swarm(EntityType<?> type) {
-		return ModData.species(BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath()).role() == Role.SWARM;
+	private static Role role(EntityType<?> type) {
+		return ModData.species(BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath()).role();
 	}
 
-	/** One of the kinds that live here. */
+	/** One of the kinds that live here, seldom the Alpha and never a second one. */
 	private static EntityType<?> pick(ServerLevel level, BlockPos pos, RandomSource random) {
 		MobSpawnSettings settings = level.getBiome(pos).value().getMobSettings();
 		List<EntityType<?>> kinds = java.util.stream.Stream.of(MobCategory.CREATURE, MobCategory.AMBIENT)
 				.flatMap(category -> settings.getMobs(category).unwrap().stream()).map(Weighted::value)
-				.<EntityType<?>>map(MobSpawnSettings.SpawnerData::type).filter(io.github.crystalbound.ModEntities.PALS::contains).toList();
+				.<EntityType<?>>map(MobSpawnSettings.SpawnerData::type).filter(ModEntities.PALS::contains).toList();
+		boolean alpha = random.nextDouble() < ALPHA_CHANCE
+				&& level.getEntitiesOfClass(PalEntity.class, new AABB(pos).inflate(AROUND * 2), pal -> pal.species().alpha()).isEmpty();
+		List<EntityType<?>> wanted = kinds.stream().filter(type -> role(type) == Role.ALPHA == alpha).toList();
+		if (!wanted.isEmpty()) {
+			kinds = wanted;
+		}
 		return kinds.isEmpty() ? null : kinds.get(random.nextInt(kinds.size()));
 	}
 }

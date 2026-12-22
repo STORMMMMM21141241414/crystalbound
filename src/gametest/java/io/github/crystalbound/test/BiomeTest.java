@@ -155,7 +155,7 @@ public class BiomeTest implements FabricClientGameTest {
 		System.out.println("[arena] " + name + ": " + loaded + " chunks, " + (System.nanoTime() - start) / 1_000_000 + " ms");
 	}
 
-	private static void look(ServerPlayer player, ServerLevel level, BlockPos from, BlockPos to) {
+	static void look(ServerPlayer player, ServerLevel level, BlockPos from, BlockPos to) {
 		double dx = to.getX() - from.getX();
 		double dy = to.getY() - from.getY();
 		double dz = to.getZ() - from.getZ();

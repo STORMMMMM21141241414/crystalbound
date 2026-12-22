@@ -1,0 +1,14 @@
+{
+  "element": "fire",
+  "health": 40,
+  "attack": 7,
+  "speed": 0.2,
+  "role": "breaker",
+  "secondary": "sap",
+  "abilities": [
+    "ground_slam",
+    "heat_wave"
+  ],
+  "realm": "candlefen",
+  "part": "soft_wax_hand"
+}

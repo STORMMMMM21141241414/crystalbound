@@ -2,6 +2,7 @@ package io.github.crystalbound;
 
 import io.github.crystalbound.forge.ForgeBlock;
 import io.github.crystalbound.forge.ForgeMenu;
+import io.github.crystalbound.realm.GlowBlock;
 import io.github.crystalbound.village.QuestBoardBlock;
 import java.util.function.Function;
 import net.minecraft.core.Registry;
@@ -20,6 +21,8 @@ public final class ModBlocks {
 			.mapColor(MapColor.DEEPSLATE).strength(3.5F, 6).sound(SoundType.ANVIL).lightLevel(state -> 9).noOcclusion());
 	public static final Block QUEST_BOARD = block("quest_board", QuestBoardBlock::new, BlockBehaviour.Properties.of()
 			.mapColor(MapColor.WOOD).strength(2, 3).sound(SoundType.WOOD).noOcclusion());
+	/** Nothing but light, see the Lantern Set. */
+	public static final Block GLOW = block("glow", GlowBlock::new, BlockBehaviour.Properties.of().replaceable().noCollision().noLootTable().air().lightLevel(state -> 10));
 	public static final MenuType<ForgeMenu> FORGE_MENU = Registry.register(BuiltInRegistries.MENU, Crystalbound.id("reinforcing_forge"),
 			new MenuType<>(ForgeMenu::new, FeatureFlags.VANILLA_SET));
 

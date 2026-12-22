@@ -9,6 +9,7 @@ import io.github.crystalbound.core.WeaponKind;
 import io.github.crystalbound.entity.PalEntity;
 import io.github.crystalbound.forge.Fitting;
 import io.github.crystalbound.gear.Gear;
+import io.github.crystalbound.realm.Realms;
 import io.github.crystalbound.skill.BogCoreItem;
 import io.github.crystalbound.worldgen.RareBiome;
 import java.io.IOException;
@@ -169,6 +170,7 @@ public final class ModItems {
 	}
 
 	static void register() {
+		Realms.registerItems();
 		Gear.register();
 		for (Dish dish : Dish.read()) {
 			dish.register();

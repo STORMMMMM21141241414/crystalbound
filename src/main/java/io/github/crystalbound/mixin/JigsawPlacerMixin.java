@@ -2,8 +2,10 @@ package io.github.crystalbound.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
 import io.github.crystalbound.village.VillageHouses;
 import java.util.List;
+import java.util.OptionalInt;
 import net.minecraft.core.Registry;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece;
@@ -27,5 +29,10 @@ abstract class JigsawPlacerMixin {
 			target = "Lnet/minecraft/world/level/levelgen/structure/pools/StructureTemplatePool;getShuffledTemplates(Lnet/minecraft/util/RandomSource;)Ljava/util/List;"))
 	private List<StructurePoolElement> crystalbound$specialHouses(StructureTemplatePool pool, RandomSource random, Operation<List<StructurePoolElement>> original) {
 		return VillageHouses.first(pools, pool, pieces, random, original.call(pool, random));
+	}
+
+	@WrapOperation(method = "tryPlacingChildren", at = @At(value = "INVOKE", target = "Ljava/util/OptionalInt;orElse(I)I"))
+	private int crystalbound$roomForTowers(OptionalInt height, int other, Operation<Integer> original, @Local(ordinal = 1) StructurePoolElement target) {
+		return VillageHouses.room(target, original.call(height, other));
 	}
 }
