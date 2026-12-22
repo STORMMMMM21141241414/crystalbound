@@ -1,0 +1,14 @@
+{
+  "element": "fire",
+  "health": 178,
+  "attack": 25,
+  "speed": 0.22,
+  "role": "breaker",
+  "secondary": "bone",
+  "abilities": [
+    "ram",
+    "heat_wave"
+  ],
+  "realm": "ember_orchard",
+  "part": "furnace_rib"
+}

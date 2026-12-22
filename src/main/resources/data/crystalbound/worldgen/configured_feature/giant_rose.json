@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "rose",
+    "main": {
+      "Name": "minecraft:green_terracotta"
+    },
+    "second": {
+      "Name": "minecraft:red_concrete"
+    },
+    "light": {
+      "Name": "minecraft:shroomlight"
+    },
+    "min": 12,
+    "max": 22
+  }
+}

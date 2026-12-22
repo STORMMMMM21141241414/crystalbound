@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "briars",
+    "main": {
+      "Name": "minecraft:green_terracotta"
+    },
+    "second": {
+      "Name": "minecraft:stripped_mangrove_wood"
+    },
+    "light": {
+      "Name": "minecraft:shroomlight"
+    },
+    "min": 8,
+    "max": 14
+  }
+}

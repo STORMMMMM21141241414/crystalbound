@@ -50,7 +50,7 @@ Weitere Befehle: `/crystalbound reset` (Fortschritt löschen), `/crystalbound re
 
 ## Was neu ist seit 0.8.1
 
-- **Companions sind Gegner.** Man fängt sie nicht mehr. Jede der 153 Arten hat eine von acht Rollen und kämpft entsprechend. Bis Level 4 greifen sie nur an, wenn man sie angreift.
+- **Companions sind Gegner.** Man fängt sie nicht mehr. Jede der 168 Arten hat eine von acht Rollen und kämpft entsprechend. Bis Level 4 greifen sie nur an, wenn man sie angreift.
 - **Neuer Kampf** mit Schlagfolgen, schweren Schlägen, Haltung und Fokus.
 - **Fünf Skill-Bäume** mit 50 Skills.
 - **Reinforcing Forge** statt Verzaubern.
@@ -166,6 +166,9 @@ Ein Mist Marsh liegt immer in der Nähe des Starts. Die Kampffläche ist überal
 | Giant's Garden | 29–33 | wo sonst Wiesen und Wälder sind | Aphidlancer, Weedtyrant, Pumpqueen, Snailmason | **Scarecolossus** |
 | Cloudstep Peaks | 30–35 | wo sonst Berge sind | Nimbusmonk, Skyscale, Peakoracle, Stairgolem | **Jadegryph** |
 | Abyss Gardens | 31–37 | im Meer | Anemoknight, Lanternbride, Hydrocherub, Trenchwyrm | **Gardenmaw** |
+| Sunken Library | 34–38 | im Meer, Riffe aus Bücherregalen | Quillfish, Folioray, Drowned Scholar, Shelfcrab | **Archivist Eel** |
+| Ember Orchard | 35–40 | wo sonst Savannen und Wüsten sind | Coalreaper, Phoenling, Smokedryad, Cinderbull | **Orchardking** |
+| Bloodrose Thicket | 36–41 | wo sonst Wiesen und Wälder sind | Rosevampire, Thornbeast, Bleeding Heart, Rosewindow | **Countess Briar** |
 
 | Biom | Set | Waffen | Accessoire |
 |---|---|---|---|
@@ -187,6 +190,9 @@ Ein Mist Marsh liegt immer in der Nähe des Starts. Die Kampffläche ist überal
 | Giant's Garden | **Garden**: Blocken kostet 20 % weniger Haltung | **Needle Spear**: ein Stich geht durch und trifft zwei weitere Gegner in der Reihe. **Tyrant Sword**: ein Sieg gibt 8 Sekunden lang 15 % mehr Schaden | **Giant's Thimble**: 4 Herzen mehr |
 | Cloudstep Peaks | **Cloudstep**: Wall Run hält 2 Sekunden länger | **Nimbus Pole**: wächst beim schweren Stich und reicht 3 Blöcke weiter. **Skybow**: je weiter der Schuss, desto mehr Schaden, bis zu 40 % ab 40 Blöcken | **Summit Medal**: 10 % mehr Schaden an Gegnern, die tiefer stehen |
 | Abyss Gardens | **Abyssal**: du kannst unter Wasser atmen | **Coral Saber**: der letzte Schlag der Combo vergiftet. **Bridal Staff**: die Geschosse kreisen erst um dich und fliegen dann mit 15 % mehr Schaden dorthin, wo du hinsiehst | **Abyss Lure**: Alphas erscheinen in deiner Nähe mehr als doppelt so oft |
+| Sunken Library | **Archivist**: Skills machen 10 % mehr Schaden | **Quillbow**: die Pfeile bleiben stecken und explodieren nach einer Sekunde. **Tome Staff**: ein schweres Geschoss wiederholt den letzten Angriffs-Skill mit halber Kraft, höchstens alle 6 Sekunden. Dazu der Schild **Volume Shield**: jedes abgefangene Geschoss gibt 5 Fokus | **Royal Seal**: 5 % mehr Schaden an Bossen |
+| Ember Orchard | **Orchard**: Feuer und Lava schaden dir nicht | **Harvest Sword**: ein Sieg macht den Skill bereit, der am längsten warten müsste. **Phoenix Bow**: die Pfeile fliegen brennend zu dir zurück und treffen alle auf dem Weg | **Ember Seal**: 12 % mehr Schaden mit Feuer-Skills |
+| Bloodrose Thicket | **Bloodrose**: ein Sieg heilt 3 % deines Lebens | **Bloodrose Blade**: der letzte Schlag der Combo lässt bluten, und Wunden bluten doppelt so lange. **Briar Spear**: unter Getroffenen wachsen Dornen, die verletzen und verlangsamen. Dazu der Schild **Rosewindow Shield**: ein perfekter Block heilt 3 % deines Lebens | **Rose Signet**: Treffer gegen blutende Gegner geben doppelt Fokus |
 
 In den Ribbon Rivers fliegen Flüsse in Bögen durch die Luft. Man kann in ihnen hinaufschwimmen.
 
@@ -194,7 +200,7 @@ In den Ribbon Rivers fliegen Flüsse in Bögen durch die Luft. Man kann in ihnen
 - Die **Recipe Scroll** eines Bioms lehrt alle seine Rezepte. Companions dort lassen sie selten fallen, ihr Alpha viel öfter. Man kann die Rezepte auch im Buch für 2 Punkte lernen.
 - Neue Rezepte brauchen **ganze Stapel**: Alle Teile einer Zutat liegen in einem Feld. Das Rezeptbuch legt sie von selbst richtig hin.
 - Die **Alpha Trail** verkauft der Hunter im Dorf für 6 Smaragde. In einem neuen Biom führt sie zum Alpha, sonst zeigt sie den Weg zum nächsten neuen Biom.
-- Das **Bog Sigil** für Gulgrath besteht jetzt aus Teilen der fünf Arten im Candlefen, das **Canyon Sigil** für Vespergong aus denen der Chime Hollows und das **Crystal Sigil** für Prismara aus denen der Mirror Lakes und das **Titan Sigil** für Ossuron aus denen von Giant's Garden.
+- Das **Bog Sigil** für Gulgrath besteht jetzt aus Teilen der fünf Arten im Candlefen, das **Canyon Sigil** für Vespergong aus denen der Chime Hollows das **Crystal Sigil** für Prismara aus denen der Mirror Lakes, das **Titan Sigil** für Ossuron aus denen von Giant's Garden und das **Abyss Sigil** für Karkathel aus denen der Sunken Library.
 
 ## Dörfer
 
@@ -225,7 +231,7 @@ Jeder Boss wird mit seinem Sigil am Altarblock in der Mitte der Arena gerufen, b
 | Spore Sigil | Spore Sigil | 4 Eisenbarren, 2 rote Pilze, 2 braune Pilze, 1 Pflanzen-Essenz |
 | Crystal Sigil | Crystal Sigil | je 4 Teile der fünf Arten in den Mirror Lakes |
 | Titan Sigil | Titan Sigil | je 4 Teile der fünf Arten in Giant's Garden |
-| Abyss Sigil | Abyss Sigil | 4 Goldbarren, 2 Nautilusschalen, 2 Prismarinkristalle, 1 Wasser-Essenz |
+| Abyss Sigil | Abyss Sigil | je 4 Teile der fünf Arten in der Sunken Library |
 | Glacier Sigil | Glacier Sigil | 4 Goldbarren, 2 Diamanten, 2 Blaueis, 1 Eimer Pulverschnee |
 | Void Sigil | Void Sigil | 4 Goldbarren, 2 weinender Obsidian, 2 Enderperlen, 1 Enderauge |
 | Sun Sigil | Dragon Sigils | 4 Goldbarren, 2 Lohenstaub, 2 Diamanten, 1 Feuer-Essenz |
@@ -329,12 +335,12 @@ Nach dem großen Angriff ist jeder von ihnen erschöpft und nimmt mehr Schaden. 
 
 - **Modelle:** Die Companions sind Quader-Modelle aus `tools/pal_models.py`, nicht aus Blender. BlendLib ist noch nicht eingebaut. Die Verbindung steckt nur in `PalRenderers`, dort lassen sich Blender-Modelle später einsetzen.
 - **Zusätzliche Pakete:** „Everyday Crafting“ (Level 5) enthält alle übrigen Minecraft-Rezepte.
-- **Reihenfolge:** Umgesetzt wird jetzt der Umbauplan. Es fehlen noch 37 der 40 neuen Biome.
+- **Reihenfolge:** Umgesetzt wird jetzt der Umbauplan. Was noch fehlt, steht unter „Noch offen“.
 - **Neue Biome:** Eigene Weltgenerierung statt der Bibliothek Biolith, damit die Arena immer genau in der Biommitte liegt.
 
 ## Noch offen
 
-1. 22 weitere Biome mit je fünf Companions und ihrer Ausrüstung
+1. 19 weitere Biome mit je fünf Companions und ihrer Ausrüstung
 
 ## Werte ändern
 

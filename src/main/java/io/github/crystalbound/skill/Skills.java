@@ -11,7 +11,10 @@ import io.github.crystalbound.core.PlayerProgress;
 import io.github.crystalbound.core.Skill;
 import io.github.crystalbound.core.SkillBook;
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.function.Predicate;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -35,6 +38,10 @@ public final class Skills {
 
 	private Skills() {
 	}
+
+	/** What the Tome Staff can repeat. */
+	private static final Set<Skill> ECHOES = EnumSet.of(Skill.WHIRLWIND, Skill.FIRE_BOLT, Skill.FROST_RING, Skill.STONE_SPIKES, Skill.VINE_SNARE, Skill.CHAIN_LIGHTNING, Skill.TIDAL_WAVE, Skill.METEOR,
+			Skill.TEMPEST, Skill.SPORE_FIELD, Skill.CRYSTAL_VOLLEY);
 
 	public static List<Price> prices(Skill skill) {
 		List<Price> prices = new ArrayList<>();
@@ -116,6 +123,29 @@ public final class Skills {
 		Progression.applyStats(player);
 	}
 
+	/** Uses the last skill that hurts enemies once more, for nothing. Returns whether there was one. */
+	public static boolean echo(ServerPlayer player, double strength) {
+		Skill skill = Combat.fighter(player).lastSkill;
+		if (skill == null || !has(player, skill)) {
+			return false;
+		}
+		Abilities.strength = strength;
+		try {
+			return Abilities.use(player, skill);
+		} finally {
+			Abilities.strength = 1;
+		}
+	}
+
+	/** Makes the skill ready that would have to rest longest. */
+	public static void refresh(ServerPlayer player) {
+		Map<Skill, Integer> ready = Combat.fighter(player).ready;
+		ready.entrySet().stream().filter(e -> e.getValue() > player.tickCount).max(Map.Entry.comparingByValue()).ifPresent(e -> {
+			e.setValue(player.tickCount);
+			Network.send(player, new Network.CooldownPayload(e.getKey().ordinal(), 1));
+		});
+	}
+
 	public static void use(ServerPlayer player, String slot) {
 		SkillBook book = Progression.get(player).skills();
 		int number = slot.matches("\\d") ? Integer.parseInt(slot) : -1;
@@ -136,6 +166,9 @@ public final class Skills {
 		}
 		if (!Abilities.use(player, skill)) {
 			return;
+		}
+		if (ECHOES.contains(skill)) {
+			fighter.lastSkill = skill;
 		}
 		if (!player.hasInfiniteMaterials()) {
 			Combat.addFocus(player, -skill.focus);

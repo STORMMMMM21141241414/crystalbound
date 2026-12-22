@@ -1,0 +1,30 @@
+{
+  "type": "crystalbound:pile",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crystalbound:noble_fang",
+      "count": 8
+    },
+    {
+      "item": "crystalbound:bloodrose",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:silk",
+      "count": 4
+    },
+    {
+      "item": "#crystalbound:essences",
+      "count": 8
+    },
+    {
+      "item": "minecraft:netherite_sword",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "crystalbound:bloodrose_blade",
+    "count": 1
+  }
+}

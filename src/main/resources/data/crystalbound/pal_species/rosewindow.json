@@ -1,0 +1,14 @@
+{
+  "element": "fire",
+  "health": 184,
+  "attack": 25,
+  "speed": 0.19,
+  "role": "breaker",
+  "secondary": "shell",
+  "abilities": [
+    "ground_slam",
+    "heat_wave"
+  ],
+  "realm": "bloodrose_thicket",
+  "part": "stained_pane"
+}

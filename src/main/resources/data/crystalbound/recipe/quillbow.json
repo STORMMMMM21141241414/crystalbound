@@ -1,0 +1,30 @@
+{
+  "type": "crystalbound:pile",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crystalbound:inked_quill",
+      "count": 8
+    },
+    {
+      "item": "crystalbound:wet_codex",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:feather",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:water_essence",
+      "count": 8
+    },
+    {
+      "item": "minecraft:bow",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "crystalbound:quillbow",
+    "count": 1
+  }
+}

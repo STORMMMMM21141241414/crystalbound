@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "shelves",
+    "main": {
+      "Name": "minecraft:dark_oak_planks"
+    },
+    "second": {
+      "Name": "minecraft:chiseled_bookshelf"
+    },
+    "light": {
+      "Name": "minecraft:sea_lantern"
+    },
+    "min": 9,
+    "max": 16
+  }
+}

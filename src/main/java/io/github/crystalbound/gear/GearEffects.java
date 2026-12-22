@@ -81,6 +81,7 @@ public final class GearEffects {
 			}
 		}
 		RealmEffectsC.tick(player);
+		RealmEffectsE.tick(player);
 		if (player.getTicksFrozen() > 0 && Gear.fullSet(player).equals("moonsnow")) {
 			player.setTicksFrozen(0);
 		}
@@ -148,7 +149,7 @@ public final class GearEffects {
 		if (victim.hasEffect(MobEffects.SLOWNESS) && Accessories.wears(player, "moon_locket")) {
 			factor *= 1.08;
 		}
-		factor *= RealmEffectsC.factor(player, victim) * RealmEffectsD.factor(player, victim);
+		factor *= RealmEffectsC.factor(player, victim) * RealmEffectsD.factor(player, victim) * RealmEffectsE.factor(player, victim);
 		Vec3 way = player.position().subtract(victim.position()).multiply(1, 0, 1).normalize();
 		return Accessories.wears(player, "sixth_eye") && way.dot(weakSide(victim)) > 0.64 ? factor * 1.25 : factor;
 	}
@@ -171,7 +172,7 @@ public final class GearEffects {
 		if (source.is(DamageTypeTags.IS_LIGHTNING) && Accessories.wears(player, "bolt_prong") && player.invulnerableTime <= 10) {
 			Combat.addFocus(player, 50);
 		}
-		if (RealmEffectsC.ignores(player, source)) {
+		if (RealmEffectsC.ignores(player, source) || RealmEffectsE.ignores(player, source)) {
 			return true;
 		}
 		if (damage >= 2 && player.invulnerableTime <= 10 && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) && ready(player, "tiny_temple", 600)) {
@@ -263,6 +264,7 @@ public final class GearEffects {
 	/** After a block at the very last moment. */
 	public static void parried(ServerPlayer player, DamageSource source) {
 		RealmEffects.parried(player, source);
+		RealmEffectsE.parried(player, source);
 	}
 
 	/** How near an enemy has to be to notice somebody, compared to usual. */
@@ -435,6 +437,7 @@ public final class GearEffects {
 		RealmEffects.afterHit(player, victim, weapon, third, heavy, melee);
 		RealmEffectsC.afterHit(player, victim, weapon, element, third, heavy, melee);
 		RealmEffectsD.afterHit(player, victim, weapon, element, third, heavy, melee);
+		RealmEffectsE.afterHit(player, victim, weapon, element, third, heavy, melee);
 		if (third && Gear.is(weapon, "nightbolt")) {
 			strike(player, victim, 0.5);
 		}
@@ -443,6 +446,7 @@ public final class GearEffects {
 	/** After an enemy was defeated in any way. */
 	public static void defeated(ServerPlayer player) {
 		RealmEffectsD.defeated(player);
+		RealmEffectsE.defeated(player);
 		if (Gear.fullSet(player).equals("matron")) {
 			player.heal(4);
 			burst(player, player.position().add(0, 1, 0), ParticleTypes.HAPPY_VILLAGER, 10, 0.4);

@@ -1,0 +1,30 @@
+{
+  "type": "crystalbound:pile",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crystalbound:rebirth_down",
+      "count": 8
+    },
+    {
+      "item": "crystalbound:ember_fruit",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:feather",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:fire_essence",
+      "count": 8
+    },
+    {
+      "item": "minecraft:bow",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "crystalbound:phoenix_bow",
+    "count": 1
+  }
+}

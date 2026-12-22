@@ -1,19 +1,30 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "crystalbound:pile",
   "category": "misc",
-  "key": {
-    "C": "minecraft:gold_ingot",
-    "S": "minecraft:nautilus_shell",
-    "M": "minecraft:prismarine_crystals",
-    "L": "crystalbound:water_essence"
-  },
-  "pattern": [
-    "CSC",
-    "MLM",
-    "CSC"
+  "ingredients": [
+    {
+      "item": "crystalbound:inked_quill",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:winged_page",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:fishbowl_glass",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:heavy_volume",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:forbidden_scroll",
+      "count": 4
+    }
   ],
   "result": {
-    "count": 1,
-    "id": "crystalbound:abyss_sigil"
+    "id": "crystalbound:abyss_sigil",
+    "count": 1
   }
 }

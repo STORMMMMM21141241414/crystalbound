@@ -1,0 +1,14 @@
+{
+  "element": "fire",
+  "health": 110,
+  "attack": 23,
+  "speed": 0.31,
+  "role": "flyer",
+  "secondary": "feather",
+  "abilities": [
+    "ember_spit",
+    "gale"
+  ],
+  "realm": "ember_orchard",
+  "part": "rebirth_down"
+}

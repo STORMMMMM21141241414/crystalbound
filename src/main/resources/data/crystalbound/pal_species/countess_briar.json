@@ -1,0 +1,14 @@
+{
+  "element": "plant",
+  "health": 230,
+  "attack": 28,
+  "speed": 0.22,
+  "role": "alpha",
+  "secondary": "silk",
+  "abilities": [
+    "root_snare",
+    "spore_cloud"
+  ],
+  "realm": "bloodrose_thicket",
+  "part": "crimson_gown"
+}

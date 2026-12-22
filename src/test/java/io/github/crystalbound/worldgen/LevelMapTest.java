@@ -35,7 +35,7 @@ import org.junit.jupiter.api.Test;
 class LevelMapTest {
 	private static final int WORLDS = 100;
 	/** How far the search for the new biomes goes. */
-	private static final int FAR = 8000;
+	private static final int FAR = 12_000;
 	private static HolderLookup.Provider registries;
 	private static MultiNoiseBiomeSource source;
 	private static BiomeLevels table;
@@ -84,18 +84,31 @@ class LevelMapTest {
 	/** Nobody should have to search for the new biomes for hours. */
 	@Test
 	void newBiomesAreNotFarAway() throws IOException {
-		List<String> ids = List.of("whisperfield", "lanternwood", "candlefen", "ribbon_rivers", "petalfall_vale", "amber_steppe", "shellsong_coast", "chime_hollows", "moonsnow_fields", "paper_isles", "witchroot_mire", "antler_forest", "mirror_lakes", "aurora_shelf", "saffron_mesas", "giants_garden", "cloudstep_peaks", "abyss_gardens");
+		List<String> ids = List.of("whisperfield", "lanternwood", "candlefen", "ribbon_rivers", "petalfall_vale", "amber_steppe", "shellsong_coast", "chime_hollows", "moonsnow_fields", "paper_isles", "witchroot_mire", "antler_forest", "mirror_lakes", "aurora_shelf", "saffron_mesas", "giants_garden", "cloudstep_peaks", "abyss_gardens", "sunken_library", "ember_orchard", "bloodrose_thicket");
 		var planned = levels("crystalbound").getAsJsonObject();
+		Map<String, int[]> ranges = new HashMap<>();
+		for (String id : ids) {
+			var range = planned.getAsJsonObject("crystalbound:" + id).getAsJsonArray("levels");
+			ranges.put(id, new int[] {range.get(0).getAsInt(), range.get(1).getAsInt()});
+		}
 		// Once around in every world, for all of them together.
 		List<Map<String, Integer>> worlds = worlds(seed -> {
 			World world = World.of(seed);
+			WorldLevel level = world.biomes.level;
 			Map<String, Integer> first = new HashMap<>();
 			Set<String> missing = new HashSet<>(ids);
 			for (int r = 0; r < FAR && !missing.isEmpty(); r += 64) {
 				int points = Math.max(1, (int) (r * Math.PI * 2 / 64));
 				for (int i = 0; i < points; i++) {
 					double angle = Math.PI * 2 * i / points;
-					String id = world.biome((int) (Math.cos(angle) * r), (int) (Math.sin(angle) * r)).replace("crystalbound:", "");
+					int x = (int) (Math.cos(angle) * r);
+					int z = (int) (Math.sin(angle) * r);
+					// Only where one of them may be, see biomesFitTheLevelOfTheirPlace.
+					int here = level.surface(x, z);
+					if (missing.stream().noneMatch(id -> here >= ranges.get(id)[0] - 3 && here <= ranges.get(id)[1] + 3)) {
+						continue;
+					}
+					String id = world.biome(x, z).replace("crystalbound:", "");
 					if (missing.remove(id)) {
 						first.put(id, r);
 					}
@@ -107,8 +120,7 @@ class LevelMapTest {
 			List<Integer> far = worlds.stream().map(first -> first.getOrDefault(id, FAR)).sorted().toList();
 			System.out.println(id + ": nearest " + far.getFirst() + ", usual " + far.get(WORLDS / 2) + ", 90 % " + far.get(WORLDS * 9 / 10) + ", farthest " + far.getLast());
 			// The distance at which its lowest level is planned, see levelRisesSmoothlyFromAnEasyStart.
-			int lowest = planned.getAsJsonObject("crystalbound:" + id).getAsJsonArray("levels").get(0).getAsInt();
-			double plan = (lowest - 3.5) / 47 * 10_000;
+			double plan = (ranges.get(id)[0] - 3.5) / 47 * 10_000;
 			assertTrue(far.get(WORLDS / 2) < Math.max(2500, plan + 1200), id + " " + far);
 		}
 	}

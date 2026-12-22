@@ -36,7 +36,15 @@ final class Zones {
 
 	/** Called every tick with the age from 0 on, until it returns false. */
 	static void add(IntPredicate tick) {
-		ZONES.add(new Zone(tick));
+		double strength = Abilities.strength;
+		ZONES.add(new Zone(strength == 1 ? tick : age -> {
+			Abilities.strength = strength;
+			try {
+				return tick.test(age);
+			} finally {
+				Abilities.strength = 1;
+			}
+		}));
 	}
 
 	static void later(int ticks, Runnable action) {

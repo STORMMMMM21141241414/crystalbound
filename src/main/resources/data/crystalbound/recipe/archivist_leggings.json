@@ -1,0 +1,30 @@
+{
+  "type": "crystalbound:pile",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crystalbound:heavy_volume",
+      "count": 7
+    },
+    {
+      "item": "crystalbound:wet_codex",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:shell",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:earth_essence",
+      "count": 6
+    },
+    {
+      "item": "minecraft:netherite_leggings",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "crystalbound:archivist_leggings",
+    "count": 1
+  }
+}

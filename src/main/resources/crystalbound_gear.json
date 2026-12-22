@@ -173,6 +173,24 @@
       "level": 37,
       "material": "abyss_bloom",
       "realm": "abyss_gardens"
+    },
+    {
+      "id": "archivist",
+      "level": 38,
+      "material": "wet_codex",
+      "realm": "sunken_library"
+    },
+    {
+      "id": "orchard",
+      "level": 40,
+      "material": "ember_fruit",
+      "realm": "ember_orchard"
+    },
+    {
+      "id": "bloodrose",
+      "level": 41,
+      "material": "bloodrose",
+      "realm": "bloodrose_thicket"
     }
   ],
   "weapons": [
@@ -551,6 +569,54 @@
       "element": "neutral",
       "material": "abyss_bloom",
       "realm": "abyss_gardens"
+    },
+    {
+      "id": "quillbow",
+      "kind": "bow",
+      "level": 38,
+      "element": "water",
+      "material": "wet_codex",
+      "realm": "sunken_library"
+    },
+    {
+      "id": "tome_staff",
+      "kind": "staff",
+      "level": 38,
+      "element": "neutral",
+      "material": "wet_codex",
+      "realm": "sunken_library"
+    },
+    {
+      "id": "harvest_sword",
+      "kind": "sword",
+      "level": 40,
+      "element": "fire",
+      "material": "ember_fruit",
+      "realm": "ember_orchard"
+    },
+    {
+      "id": "phoenix_bow",
+      "kind": "bow",
+      "level": 40,
+      "element": "fire",
+      "material": "ember_fruit",
+      "realm": "ember_orchard"
+    },
+    {
+      "id": "bloodrose_blade",
+      "kind": "sword",
+      "level": 41,
+      "element": "neutral",
+      "material": "bloodrose",
+      "realm": "bloodrose_thicket"
+    },
+    {
+      "id": "briar_spear",
+      "kind": "spear",
+      "level": 41,
+      "element": "plant",
+      "material": "bloodrose",
+      "realm": "bloodrose_thicket"
     }
   ],
   "accessories": [
@@ -669,6 +735,18 @@
     {
       "id": "abyss_lure",
       "realm": "abyss_gardens"
+    },
+    {
+      "id": "royal_seal",
+      "realm": "sunken_library"
+    },
+    {
+      "id": "ember_seal",
+      "realm": "ember_orchard"
+    },
+    {
+      "id": "rose_signet",
+      "realm": "bloodrose_thicket"
     }
   ],
   "shields": [
@@ -720,6 +798,20 @@
       "level": 31,
       "material": "frozen_aurora",
       "realm": "aurora_shelf"
+    },
+    {
+      "id": "volume_shield",
+      "kind": "tower",
+      "level": 38,
+      "material": "wet_codex",
+      "realm": "sunken_library"
+    },
+    {
+      "id": "rosewindow_shield",
+      "kind": "kite",
+      "level": 41,
+      "material": "bloodrose",
+      "realm": "bloodrose_thicket"
     }
   ]
 }

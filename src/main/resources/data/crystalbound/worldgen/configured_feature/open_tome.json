@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "tome",
+    "main": {
+      "Name": "minecraft:red_terracotta"
+    },
+    "second": {
+      "Name": "minecraft:smooth_quartz"
+    },
+    "light": {
+      "Name": "minecraft:ochre_froglight"
+    },
+    "min": 8,
+    "max": 12
+  }
+}

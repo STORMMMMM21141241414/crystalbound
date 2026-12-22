@@ -13,6 +13,7 @@ import io.github.crystalbound.core.PlayerStat;
 import io.github.crystalbound.core.Skill;
 import io.github.crystalbound.core.WeaponKind;
 import io.github.crystalbound.gear.RealmEffectsC;
+import io.github.crystalbound.gear.RealmEffectsE;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -44,6 +45,9 @@ public final class Abilities {
 
 	private Abilities() {
 	}
+
+	/** Strength of what is used right now, less than 1 for a mere echo. */
+	static double strength = 1;
 
 	/** Returns whether it did something. Otherwise it costs nothing. */
 	static boolean use(ServerPlayer player, Skill skill) {
@@ -80,7 +84,7 @@ public final class Abilities {
 	// ---- tools ----
 
 	private static double power(ServerPlayer player) {
-		return CombatMath.weaponDamage(Progression.get(player).level()) * (1 + Progression.get(player).bonus(PlayerStat.ATTACK));
+		return CombatMath.weaponDamage(Progression.get(player).level()) * (1 + Progression.get(player).bonus(PlayerStat.ATTACK)) * strength;
 	}
 
 	/** Lets {@code factor} be the strength compared to a normal hit. */
@@ -92,7 +96,7 @@ public final class Abilities {
 		fighter.spell = element;
 		try {
 			target.invulnerableTime = Math.min(target.invulnerableTime, 10);
-			boolean hurt = target.hurtServer(player.level(), player.damageSources().indirectMagic(player, player), (float) (power(player) * factor));
+			boolean hurt = target.hurtServer(player.level(), player.damageSources().indirectMagic(player, player), (float) (power(player) * RealmEffectsE.skill(player, element) * factor));
 			if (hurt && target instanceof Mob mob && mob.isAlive()) {
 				Combat.hurtPosture(mob, posture * Combat.postureBonus(player));
 			}
@@ -302,7 +306,7 @@ public final class Abilities {
 	// ---- elements ----
 
 	private static boolean fireBolt(ServerPlayer player) {
-		Bolt.spell(player, Element.FIRE, power(player) * 1.1, 2.2F, target -> {
+		Bolt.spell(player, Element.FIRE, power(player) * RealmEffectsE.skill(player, Element.FIRE) * 1.1, 2.2F, target -> {
 			target.igniteForSeconds(4);
 			Combat.fighter(player).lastElement = Element.FIRE;
 		});

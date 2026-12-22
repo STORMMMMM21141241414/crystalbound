@@ -1,0 +1,30 @@
+{
+  "type": "crystalbound:pile",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crystalbound:hot_sickle",
+      "count": 8
+    },
+    {
+      "item": "crystalbound:ember_fruit",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:claw",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:fire_essence",
+      "count": 8
+    },
+    {
+      "item": "minecraft:netherite_sword",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "crystalbound:harvest_sword",
+    "count": 1
+  }
+}

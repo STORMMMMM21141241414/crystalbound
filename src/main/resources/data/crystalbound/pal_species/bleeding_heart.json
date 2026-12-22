@@ -1,0 +1,14 @@
+{
+  "element": "plant",
+  "health": 118,
+  "attack": 23,
+  "speed": 0.24,
+  "role": "disruptor",
+  "secondary": "sap",
+  "abilities": [
+    "spore_cloud",
+    "root_snare"
+  ],
+  "realm": "bloodrose_thicket",
+  "part": "heart_bloom"
+}

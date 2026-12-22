@@ -1,0 +1,15 @@
+{
+  "icon": "crystalbound:wet_codex",
+  "level": 34,
+  "cost": 2,
+  "recipes": [
+    "crystalbound:quillbow",
+    "crystalbound:tome_staff",
+    "crystalbound:archivist_helmet",
+    "crystalbound:archivist_chestplate",
+    "crystalbound:archivist_leggings",
+    "crystalbound:archivist_boots",
+    "crystalbound:royal_seal",
+    "crystalbound:volume_shield"
+  ]
+}

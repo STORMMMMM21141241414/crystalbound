@@ -1,0 +1,30 @@
+{
+  "type": "crystalbound:pile",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crystalbound:stained_pane",
+      "count": 7
+    },
+    {
+      "item": "crystalbound:bloodrose",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:shell",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:fire_essence",
+      "count": 6
+    },
+    {
+      "item": "minecraft:netherite_leggings",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "crystalbound:bloodrose_leggings",
+    "count": 1
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "type": "crystalbound:pile",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crystalbound:coiled_briar",
+      "count": 8
+    },
+    {
+      "item": "crystalbound:bloodrose",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:claw",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:plant_essence",
+      "count": 8
+    },
+    {
+      "item": "minecraft:netherite_spear",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "crystalbound:briar_spear",
+    "count": 1
+  }
+}

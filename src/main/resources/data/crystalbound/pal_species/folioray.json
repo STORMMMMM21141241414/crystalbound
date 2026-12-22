@@ -1,0 +1,14 @@
+{
+  "element": "neutral",
+  "health": 108,
+  "attack": 22,
+  "speed": 0.31,
+  "role": "flyer",
+  "secondary": "silk",
+  "abilities": [
+    "gale",
+    "sonic_pulse"
+  ],
+  "realm": "sunken_library",
+  "part": "winged_page"
+}

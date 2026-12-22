@@ -1,0 +1,26 @@
+{
+  "type": "crystalbound:pile",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crystalbound:forbidden_scroll",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:wet_codex",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:water_essence",
+      "count": 12
+    },
+    {
+      "item": "minecraft:gold_ingot",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "crystalbound:royal_seal",
+    "count": 1
+  }
+}

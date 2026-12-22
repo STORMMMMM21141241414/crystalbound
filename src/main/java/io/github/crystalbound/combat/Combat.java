@@ -18,6 +18,7 @@ import io.github.crystalbound.entity.PalEntity;
 import io.github.crystalbound.forge.Reinforced;
 import io.github.crystalbound.gear.GearEffects;
 import io.github.crystalbound.gear.RealmEffectsC;
+import io.github.crystalbound.gear.RealmEffectsE;
 import io.github.crystalbound.skill.Movement;
 import io.github.crystalbound.skill.Skills;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
@@ -357,6 +358,11 @@ public final class Combat {
 		}
 	}
 
+	public static boolean bleeds(LivingEntity victim) {
+		EnemyState state = victim.getAttached(ModAttachments.ENEMY);
+		return state != null && state.bleeding > 0;
+	}
+
 	/** A wound that goes on hurting for four seconds. */
 	public static void bleed(ServerPlayer player, LivingEntity victim) {
 		Bleeding.start(player, victim);
@@ -485,6 +491,7 @@ public final class Combat {
 		}
 		GearEffects.blocked(player, blocked);
 		RealmEffectsC.blocked(player, source);
+		RealmEffectsE.blocked(player, source);
 		payGuard(player, blocked * kind.posture * Reinforcing.posture(Reinforced.steps(player.getUseItem())));
 		return blocked;
 	}

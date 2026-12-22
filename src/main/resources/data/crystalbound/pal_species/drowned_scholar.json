@@ -1,0 +1,14 @@
+{
+  "element": "neutral",
+  "health": 116,
+  "attack": 22,
+  "speed": 0.23,
+  "role": "disruptor",
+  "secondary": "core_dust",
+  "abilities": [
+    "void_blink",
+    "sonic_pulse"
+  ],
+  "realm": "sunken_library",
+  "part": "fishbowl_glass"
+}

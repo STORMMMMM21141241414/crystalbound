@@ -41,6 +41,8 @@ public final class Fighter {
 	public int sunblade;
 	public int nextSlash;
 	public final Map<Skill, Integer> ready = new EnumMap<>(Skill.class);
+	/** The last skill that hurts enemies. */
+	public Skill lastSkill;
 
 	/** Damage kept in the Slag Bulwark, and when the Ivory Wall and the Temple Gate were used last. */
 	public double slag;

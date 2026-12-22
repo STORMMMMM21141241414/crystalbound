@@ -1,6 +1,7 @@
 package io.github.crystalbound.combat;
 
 import io.github.crystalbound.ModAttachments;
+import io.github.crystalbound.gear.RealmEffectsE;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -19,7 +20,7 @@ final class Bleeding {
 	static void start(ServerPlayer player, LivingEntity victim) {
 		if (victim instanceof Mob mob && mob.isAlive()) {
 			EnemyState state = Combat.enemy(mob);
-			state.bleeding = TICKS;
+			state.bleeding = TICKS * RealmEffectsE.bleeding(player);
 			state.wound = player.getAttributeValue(Attributes.ATTACK_DAMAGE) * 0.5 * STEP / TICKS;
 			state.woundedBy = player;
 		}

@@ -1,0 +1,30 @@
+{
+  "type": "crystalbound:pile",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crystalbound:heart_bloom",
+      "count": 5
+    },
+    {
+      "item": "crystalbound:bloodrose",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:sap",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:plant_essence",
+      "count": 4
+    },
+    {
+      "item": "minecraft:netherite_boots",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "crystalbound:bloodrose_boots",
+    "count": 1
+  }
+}

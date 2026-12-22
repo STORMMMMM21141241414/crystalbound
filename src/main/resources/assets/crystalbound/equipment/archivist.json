@@ -1,0 +1,19 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "crystalbound:archivist"
+      }
+    ],
+    "humanoid_baby": [
+      {
+        "texture": "crystalbound:archivist"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "crystalbound:archivist"
+      }
+    ]
+  }
+}

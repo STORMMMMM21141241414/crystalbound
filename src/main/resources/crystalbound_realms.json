@@ -524,5 +524,94 @@
       "under": "minecraft:clay",
       "patch": "minecraft:moss_block"
     }
+  },
+  {
+    "id": "sunken_library",
+    "material": "wet_codex",
+    "parts": [
+      "inked_quill",
+      "winged_page",
+      "fishbowl_glass",
+      "heavy_volume",
+      "forbidden_scroll"
+    ],
+    "gear": [
+      "quillbow",
+      "tome_staff",
+      "archivist_helmet",
+      "archivist_chestplate",
+      "archivist_leggings",
+      "archivist_boots",
+      "royal_seal",
+      "volume_shield"
+    ],
+    "boss": "karkathel",
+    "alpha": "archivist_eel",
+    "ground": {
+      "pools": false,
+      "sea": true,
+      "top": "minecraft:packed_mud",
+      "under": "minecraft:dripstone_block",
+      "patch": "minecraft:mossy_cobblestone"
+    }
+  },
+  {
+    "id": "ember_orchard",
+    "material": "ember_fruit",
+    "parts": [
+      "hot_sickle",
+      "rebirth_down",
+      "smoke_bark",
+      "furnace_rib",
+      "last_fruit"
+    ],
+    "gear": [
+      "harvest_sword",
+      "phoenix_bow",
+      "orchard_helmet",
+      "orchard_chestplate",
+      "orchard_leggings",
+      "orchard_boots",
+      "ember_seal"
+    ],
+    "boss": "",
+    "alpha": "orchardking",
+    "ground": {
+      "pools": false,
+      "sea": false,
+      "top": "minecraft:coarse_dirt",
+      "under": "minecraft:smooth_basalt",
+      "patch": "minecraft:blackstone"
+    }
+  },
+  {
+    "id": "bloodrose_thicket",
+    "material": "bloodrose",
+    "parts": [
+      "noble_fang",
+      "coiled_briar",
+      "heart_bloom",
+      "stained_pane",
+      "crimson_gown"
+    ],
+    "gear": [
+      "bloodrose_blade",
+      "briar_spear",
+      "bloodrose_helmet",
+      "bloodrose_chestplate",
+      "bloodrose_leggings",
+      "bloodrose_boots",
+      "rose_signet",
+      "rosewindow_shield"
+    ],
+    "boss": "",
+    "alpha": "countess_briar",
+    "ground": {
+      "pools": false,
+      "sea": false,
+      "top": "minecraft:grass_block",
+      "under": "minecraft:dirt",
+      "patch": "minecraft:moss_block"
+    }
   }
 ]

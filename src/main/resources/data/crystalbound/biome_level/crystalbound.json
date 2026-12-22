@@ -127,5 +127,27 @@
       37
     ],
     "zone": "warm mild cold"
+  },
+  "crystalbound:sunken_library": {
+    "climate": "sea",
+    "levels": [
+      34,
+      38
+    ],
+    "zone": "warm mild cold"
+  },
+  "crystalbound:ember_orchard": {
+    "climate": "warm",
+    "levels": [
+      35,
+      40
+    ]
+  },
+  "crystalbound:bloodrose_thicket": {
+    "climate": "temperate",
+    "levels": [
+      36,
+      41
+    ]
   }
 }
