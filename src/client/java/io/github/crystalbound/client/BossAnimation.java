@@ -4,7 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import io.github.crystalbound.boss.DragonKind;
+import io.github.crystalbound.boss.BossKind;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.Reader;
@@ -14,10 +14,10 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * One keyframe animation of a dragon, read from assets/crystalbound/boss_anims. Those files come from tools/bosses.py, and
+ * One keyframe animation of a boss, read from assets/crystalbound/boss_anims. Those files come from tools/bosses.py, and
  * the calculation is the same as "sample" in tools/boss_anims.py.
  */
-record DragonAnimation(int length, boolean loop, Map<String, Tracks> parts, Track glow) {
+record BossAnimation(int length, boolean loop, Map<String, Tracks> parts, Track glow) {
 	/** Changes of one part of the model. Rotation and position are added to the model, the scale multiplies it. Any may be null. */
 	record Tracks(Track rotation, Track position, Track scale) {
 	}
@@ -38,10 +38,10 @@ record DragonAnimation(int length, boolean loop, Map<String, Tracks> parts, Trac
 		}
 	}
 
-	static Map<String, DragonAnimation> read(DragonKind kind) {
+	static Map<String, BossAnimation> read(BossKind kind) {
 		String path = "/assets/crystalbound/boss_anims/" + kind.id() + ".json";
-		Map<String, DragonAnimation> animations = new HashMap<>();
-		try (Reader reader = new InputStreamReader(DragonAnimation.class.getResourceAsStream(path), StandardCharsets.UTF_8)) {
+		Map<String, BossAnimation> animations = new HashMap<>();
+		try (Reader reader = new InputStreamReader(BossAnimation.class.getResourceAsStream(path), StandardCharsets.UTF_8)) {
 			JsonParser.parseReader(reader).getAsJsonObject().entrySet()
 					.forEach(entry -> animations.put(entry.getKey(), parse(entry.getValue().getAsJsonObject())));
 		} catch (IOException e) {
@@ -50,13 +50,13 @@ record DragonAnimation(int length, boolean loop, Map<String, Tracks> parts, Trac
 		return animations;
 	}
 
-	private static DragonAnimation parse(JsonObject json) {
+	private static BossAnimation parse(JsonObject json) {
 		Map<String, Tracks> parts = new HashMap<>();
 		json.getAsJsonObject("parts").entrySet().forEach(entry -> {
 			JsonObject part = entry.getValue().getAsJsonObject();
 			parts.put(entry.getKey(), new Tracks(track(part, "rot"), track(part, "pos"), track(part, "scale")));
 		});
-		return new DragonAnimation(json.get("length").getAsInt(), json.get("loop").getAsBoolean(), parts, track(json, "glow"));
+		return new BossAnimation(json.get("length").getAsInt(), json.get("loop").getAsBoolean(), parts, track(json, "glow"));
 	}
 
 	private static Track track(JsonObject json, String name) {

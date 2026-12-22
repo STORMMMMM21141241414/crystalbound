@@ -2,7 +2,7 @@ package io.github.crystalbound.client;
 
 import io.github.crystalbound.ModParticles;
 import io.github.crystalbound.boss.BossEffect;
-import io.github.crystalbound.boss.DragonKind;
+import io.github.crystalbound.boss.BossKind;
 import io.github.crystalbound.boss.EffectMath;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry;
 import net.minecraft.client.Minecraft;
@@ -13,6 +13,9 @@ import net.minecraft.world.phys.Vec3;
 final class Marks {
 	private static final int[] SUN = {0xFFD84A, 0xFFB020, 0xFF7A14, 0xFFF6C8};
 	private static final int[] STORM = {0xFFE54A, 0xFFF6B8, 0xFFC41A, 0xFFFFFF};
+	private static final int[] BOG = {0xB6F04A, 0x7FD43A, 0xE4F78A, 0xF6FFD0};
+	/** Not to be blocked, only to be left. The same for every boss. */
+	private static final int[] RED = {0xFF1E1E, 0xFF4A3A, 0xD80A18, 0xFF8A7A};
 	private static final double FLOOR = 0.12;
 	/** Particles for each block of an edge and tick. */
 	private static final double EDGE = 1.3;
@@ -29,7 +32,7 @@ final class Marks {
 	}
 
 	private static void tick(BossEffect effect) {
-		int[] colors = effect.style() == DragonKind.SOLARETH ? SUN : STORM;
+		int[] colors = colors(effect);
 		Vec3 at = effect.position();
 		if (effect.effectKind() == BossEffect.Kind.TEMPEST) {
 			for (int n = 0; n < EffectMath.TEMPEST_BOLTS; n++) {
@@ -49,7 +52,7 @@ final class Marks {
 		double edge = EDGE * first(effect.tickCount <= 1);
 		double size = effect.size();
 		switch (effect.effectKind()) {
-			case CIRCLE, PILLAR -> {
+			case CIRCLE, PILLAR, SPIT -> {
 				ring(at, size, edge, left, colors);
 				ring(at, size * t, FRONT, Math.min(3, left), colors);
 				inside(at, size, left, colors);
@@ -69,6 +72,17 @@ final class Marks {
 			case LINE -> line(effect, at, t, edge, left, colors);
 			default -> { }
 		}
+	}
+
+	private static int[] colors(BossEffect effect) {
+		if (effect.unblockable()) {
+			return RED;
+		}
+		return switch (effect.style()) {
+			case SOLARETH -> SUN;
+			case NOCTYRR -> STORM;
+			case GULGRATH -> BOG;
+		};
 	}
 
 	/** At the beginning many at once, so that the mark is there immediately. */

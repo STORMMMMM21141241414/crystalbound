@@ -2,8 +2,9 @@ package io.github.crystalbound;
 
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
-import io.github.crystalbound.boss.DragonBoss;
-import io.github.crystalbound.boss.DragonMove;
+import io.github.crystalbound.boss.Boss;
+import io.github.crystalbound.boss.BossKind;
+import io.github.crystalbound.boss.BossMove;
 import io.github.crystalbound.core.PlayerProgress;
 import java.util.Comparator;
 import java.util.Locale;
@@ -14,7 +15,7 @@ import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.phys.AABB;
 
-/** Helpers for testing: /crystalbound xp|reset|resetstats|dragon. */
+/** Helpers for testing: /crystalbound xp|reset|resetstats|boss. */
 final class ModCommands {
 	private ModCommands() {
 	}
@@ -26,11 +27,11 @@ final class ModCommands {
 					Progression.addExperience(c.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(c, "amount"));
 					return 1;
 				})))
-				.then(Commands.literal("dragon").then(Commands.argument("move", StringArgumentType.word()).suggests((c, builder) -> {
-					Stream.of(DragonMove.values()).map(DragonMove::id).filter(id -> id.startsWith(builder.getRemainingLowerCase())).forEach(builder::suggest);
+				.then(Commands.literal("boss").then(Commands.argument("move", StringArgumentType.word()).suggests((c, builder) -> {
+					Stream.of(BossKind.values()).flatMap(kind -> kind.moves().stream()).map(BossMove::id).distinct().filter(id -> id.startsWith(builder.getRemainingLowerCase())).forEach(builder::suggest);
 					builder.suggest("fight");
 					return builder.buildFuture();
-				}).executes(c -> dragon(c.getSource(), StringArgumentType.getString(c, "move")))))
+				}).executes(c -> boss(c.getSource(), StringArgumentType.getString(c, "move")))))
 				.then(Commands.literal("resetstats").executes(c -> {
 					var player = c.getSource().getPlayerOrException();
 					Progression.set(player, Progression.get(player).resetStats());
@@ -45,21 +46,21 @@ final class ModCommands {
 				}))));
 	}
 
-	/** The nearest dragon plays one move and waits, or fights on its own again with "fight". */
-	private static int dragon(CommandSourceStack source, String name) {
-		DragonBoss dragon = source.getLevel().getEntitiesOfClass(DragonBoss.class, AABB.ofSize(source.getPosition(), 200, 200, 200)).stream()
+	/** The nearest boss plays one move and waits, or fights on its own again with "fight". */
+	private static int boss(CommandSourceStack source, String name) {
+		Boss boss = source.getLevel().getEntitiesOfClass(Boss.class, AABB.ofSize(source.getPosition(), 200, 200, 200)).stream()
 				.min(Comparator.comparingDouble(d -> d.distanceToSqr(source.getPosition()))).orElse(null);
-		if (dragon == null) {
-			source.sendFailure(Component.translatable("commands.crystalbound.no_dragon"));
+		if (boss == null) {
+			source.sendFailure(Component.translatable("commands.crystalbound.no_boss"));
 			return 0;
 		}
 		if (name.equals("fight")) {
-			dragon.fight().resume();
+			boss.fight().resume();
 			return 1;
 		}
-		for (DragonMove move : DragonMove.values()) {
-			if (name.toLowerCase(Locale.ROOT).equals(move.id()) && move.belongsTo(dragon.kind())) {
-				dragon.fight().order(move);
+		for (BossMove move : boss.bossKind().moves()) {
+			if (name.toLowerCase(Locale.ROOT).equals(move.id())) {
+				boss.fight().order(move);
 				return 1;
 			}
 		}

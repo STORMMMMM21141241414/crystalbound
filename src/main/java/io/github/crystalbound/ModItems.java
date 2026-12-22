@@ -1,6 +1,6 @@
 package io.github.crystalbound;
 
-import io.github.crystalbound.boss.DragonKind;
+import io.github.crystalbound.boss.BossKind;
 import io.github.crystalbound.boss.SigilItem;
 import io.github.crystalbound.entity.PalEntity;
 import io.github.crystalbound.item.CaptureCrystalItem;
@@ -35,8 +35,9 @@ public final class ModItems {
 	public static final Item BAIT = item("bait", Item::new, new Item.Properties());
 	public static final Item NET_TRAP = item("net_trap", NetTrapItem::new, new Item.Properties().stacksTo(16));
 
-	public static final Item SUN_SIGIL = item("sun_sigil", p -> new SigilItem(p, DragonKind.SOLARETH, RareBiome.ELDER_GROVE), new Item.Properties().stacksTo(16));
-	public static final Item STORM_SIGIL = item("storm_sigil", p -> new SigilItem(p, DragonKind.NOCTYRR, RareBiome.STORM_REEF), new Item.Properties().stacksTo(16));
+	public static final Item SUN_SIGIL = item("sun_sigil", p -> new SigilItem(p, BossKind.SOLARETH, RareBiome.ELDER_GROVE), new Item.Properties().stacksTo(16));
+	public static final Item STORM_SIGIL = item("storm_sigil", p -> new SigilItem(p, BossKind.NOCTYRR, RareBiome.STORM_REEF), new Item.Properties().stacksTo(16));
+	public static final Item BOG_SIGIL = item("bog_sigil", p -> new SigilItem(p, BossKind.GULGRATH, RareBiome.MIST_MARSH), new Item.Properties().stacksTo(16));
 
 	private ModItems() {
 	}
@@ -48,12 +49,17 @@ public final class ModItems {
 		return item;
 	}
 
+	/** What calls this boss. */
+	public static Item sigil(BossKind kind) {
+		return ALL.stream().filter(item -> item instanceof SigilItem sigil && sigil.kind == kind).findFirst().orElseThrow();
+	}
+
 	static void register() {
 		for (EntityType<PalEntity> type : ModEntities.PALS) {
 			item(BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath() + "_spawn_egg", SpawnEggItem::new, new Item.Properties().spawnEgg(type));
 		}
-		for (DragonKind kind : DragonKind.values()) {
-			item(kind.id() + "_spawn_egg", SpawnEggItem::new, new Item.Properties().spawnEgg(ModEntities.dragon(kind)));
+		for (BossKind kind : BossKind.values()) {
+			item(kind.id() + "_spawn_egg", SpawnEggItem::new, new Item.Properties().spawnEgg(ModEntities.boss(kind)));
 		}
 		Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, Crystalbound.id("main"), FabricCreativeModeTab.builder()
 				.title(Component.translatable("itemGroup.crystalbound")).icon(() -> new ItemStack(CATCH_CRYSTAL))

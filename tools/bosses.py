@@ -1,4 +1,4 @@
-"""Writes models, textures and animations of the two dragon bosses into the game.
+"""Writes models, textures and animations of all bosses into the game.
 
     python3 tools/bosses.py
 
@@ -8,7 +8,7 @@ import json
 from pathlib import Path
 
 from boss_anims import ANIMS, finish
-from boss_models import noctyrr, solareth
+from boss_models import gulgrath, noctyrr, solareth
 
 ASSETS = Path(__file__).parent.parent / "src/main/resources/assets/crystalbound"
 
@@ -19,13 +19,13 @@ def write(path, value):
 
 
 def main():
-    for dragon in (solareth(), noctyrr()):
-        name = dragon.name
-        write(ASSETS / f"pal_models/{name}.json", dragon.json())
-        dragon.texture.save(ASSETS / f"textures/entity/{name}.png")
-        dragon.glow_texture.save(ASSETS / f"textures/entity/{name}_glow.png")
-        write(ASSETS / f"boss_anims/{name}.json", finish(dragon))
-        print(name, len(dragon.boxes), "boxes,", len(ANIMS[name]), "animations")
+    for boss in (solareth(), noctyrr(), gulgrath()):
+        name = boss.name
+        write(ASSETS / f"pal_models/{name}.json", boss.json())
+        boss.texture.save(ASSETS / f"textures/entity/{name}.png")
+        boss.glow_texture.save(ASSETS / f"textures/entity/{name}_glow.png")
+        write(ASSETS / f"boss_anims/{name}.json", finish(boss))
+        print(name, len(boss.boxes), "boxes,", len(ANIMS[name]), "animations")
 
 
 if __name__ == "__main__":

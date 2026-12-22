@@ -6,8 +6,9 @@ public enum DragonKind {
 	SOLARETH,
 	NOCTYRR;
 
-	/** Models are drawn this much larger than companions. */
-	public static final float SCALE = 2.5F;
+	public BossKind boss() {
+		return this == SOLARETH ? BossKind.SOLARETH : BossKind.NOCTYRR;
+	}
 
 	public String id() {
 		return name().toLowerCase(Locale.ROOT);

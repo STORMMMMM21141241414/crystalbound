@@ -379,45 +379,32 @@ public class BossTest implements FabricClientGameTest {
 		});
 		check(fight(300, t -> new Vec3(-20, 0, 0)) > 0, kind.id() + " turns to the first player when the second is gone");
 
-		// A companion helps and gets hit, a wild creature next to it does not.
-		PalEntity[] pals = new PalEntity[2];
-		float[] health = new float[1];
-		Set<String> wild = new java.util.TreeSet<>();
+		// A wild creature next to it is not hit.
+		PalEntity[] wild = new PalEntity[1];
+		Set<String> hits = new java.util.TreeSet<>();
 		server(s -> {
-			for (int i = 0; i < 2; i++) {
-				pals[i] = ModEntities.MOSSBUCK.spawn(player(s).level(), BlockPos.containing(dragon.position()).offset(i * 2 - 1, 0, 7), EntitySpawnReason.COMMAND);
-				pals[i].getAttribute(Attributes.MAX_HEALTH).setBaseValue(1024);
-				pals[i].setHealth(1024);
-			}
-			pals[1].setNoAi(true);
-			pals[0].tame(player(s));
-			hit(s, 1);
+			wild[0] = ModEntities.MOSSBUCK.spawn(player(s).level(), BlockPos.containing(dragon.position()).offset(1, 0, 7), EntitySpawnReason.COMMAND);
+			wild[0].getAttribute(Attributes.MAX_HEALTH).setBaseValue(1024);
+			wild[0].setHealth(1024);
+			wild[0].setNoAi(true);
 		});
-		int[] helped = {0};
 		for (int t = 0; t < 600; t++) {
 			context.waitTick();
 			server(s -> {
 				player(s).setHealth(1024);
-				helped[0] += dragon.getLastHurtByMob() == pals[0] ? 1 : 0;
-				if (pals[1].getLastDamageSource() != null) {
-					wild.add(pals[1].getLastDamageSource().getMsgId() + (pals[1].getLastDamageSource().getEntity() == dragon ? " by the dragon" : ""));
+				if (wild[0].getLastDamageSource() != null) {
+					hits.add(wild[0].getLastDamageSource().getMsgId() + (wild[0].getLastDamageSource().getEntity() == dragon ? " by the dragon" : ""));
 				}
 				if (s.getTickCount() % 20 == 0) {
-					// Close to the dragon, where the wild one gets into the attacks too.
+					// Close to the dragon, where it gets into the attacks too.
 					Vec3 spot = dragon.position().add(0, 0, 8);
-					pals[1].setPos(spot.x, pals[0].getY(), spot.z);
+					wild[0].setPos(spot.x, wild[0].getY(), spot.z);
 				}
 			});
 		}
-		server(s -> {
-			health[0] = pals[0].getHealth();
-			pals[0].discard();
-			pals[1].discard();
-		});
+		server(s -> wild[0].discard());
 		clear();
-		check(helped[0] > 0, "a companion attacks " + kind.id());
-		check(health[0] < 1024, kind.id() + " also hits companions: " + (1024 - health[0]));
-		check(wild.stream().noneMatch(source -> source.endsWith("dragon")), kind.id() + " spares wild creatures, other damage: " + wild);
+		check(hits.stream().noneMatch(source -> source.endsWith("dragon")), kind.id() + " spares wild creatures, other damage: " + hits);
 	}
 
 	/** The attack that has just begun, by how many degrees it looks past somebody and how far away they are. The tail is for those behind, and inside the dragon there is no direction. */

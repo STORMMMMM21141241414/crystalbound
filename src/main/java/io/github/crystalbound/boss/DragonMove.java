@@ -1,9 +1,7 @@
 package io.github.crystalbound.boss;
 
-import java.util.Locale;
-
 /** Everything a dragon can do. The lengths in ticks are the same as in tools/boss_anims.py; loops repeat until the next move. */
-public enum DragonMove {
+public enum DragonMove implements BossMove {
 	/** Stands, walks and looks around, without a keyframe animation. */
 	IDLE(0),
 	AWAKEN(100, 104),
@@ -55,8 +53,37 @@ public enum DragonMove {
 		return this == STAGGER ? sun : ordinal() < STAGGER.ordinal() || ordinal() <= NOVA.ordinal() == sun;
 	}
 
-	/** Name of the animation in assets/crystalbound/boss_anims. */
-	public String id() {
-		return name().toLowerCase(Locale.ROOT);
+	private static DragonKind dragon(BossKind kind) {
+		return kind == BossKind.SOLARETH ? DragonKind.SOLARETH : DragonKind.NOCTYRR;
+	}
+
+	@Override
+	public int length(BossKind kind) {
+		return length(dragon(kind));
+	}
+
+	@Override
+	public boolean belongsTo(BossKind kind) {
+		return belongsTo(dragon(kind));
+	}
+
+	@Override
+	public boolean loops() {
+		return this == IDLE || this == FLY || this == DIVE || this == CHARGE;
+	}
+
+	@Override
+	public boolean helpless() {
+		return this == STAGGER || this == STUNNED;
+	}
+
+	@Override
+	public boolean blow() {
+		return this == BITE || this == TAIL_WHIP || this == CLAWS || this == LEAP || this == TAIL_SWEEP;
+	}
+
+	@Override
+	public boolean airborne() {
+		return this == TAKEOFF || this == FLY || this == DIVE || this == LAND || this == NOVA || this == LEAP;
 	}
 }

@@ -12,6 +12,13 @@ public final class EffectMath {
 	public static final double BREATH_COVER = 5.2;
 	private static final double BREATH_HEIGHT = 5;
 
+	/** Height of Gulgrath's mouth while it spits, and the highest point of the way of the mud, for a flight of this many blocks. */
+	public static final double SPIT_UP = 3.2;
+
+	public static double spitHeight(double t, double length) {
+		return SPIT_UP * (1 - t) + 4 * (3 + length * 0.22) * t * (1 - t);
+	}
+
 	public static final double WAVE_HEIGHT = 1;
 	/** A jump gets 1.25 high and stays above this for eight ticks. A wave passes in three or four. */
 	public static final double WAVE_JUMP = 0.6;

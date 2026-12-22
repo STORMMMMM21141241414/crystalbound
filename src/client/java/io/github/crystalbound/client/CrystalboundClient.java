@@ -34,7 +34,7 @@ public class CrystalboundClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		PalRenderers.register();
-		DragonRenderer.register();
+		BossRenderer.register();
 		Marks.register();
 		EntityRendererRegistry.register(ModEntities.BOSS_EFFECT, BossEffectRenderer::new);
 		InventoryButton.register();

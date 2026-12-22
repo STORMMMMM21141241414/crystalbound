@@ -1,4 +1,4 @@
-"""Computes all sounds of the dragons, writes them as ogg together with sounds.json and the class ModSounds.
+"""Computes all sounds of the bosses, writes them as ogg together with sounds.json and the class ModSounds.
 
     python3 tools/make_sounds.py [name...]
 
@@ -438,6 +438,139 @@ def tempest(rng):
     return hall(mix(*parts), rng, 2, 0.3, 2500)
 
 
+# ---------------------------------------------------------------- Gulgrath
+def bubbles(rng, length, count, pitch=260):
+    """Air that breaks through mud: every bubble is a short tone that rises."""
+    parts = []
+    for _ in range(count):
+        size = rng.uniform(0.4, 1)
+        t = time(0.05 + 0.09 * size)
+        p = pitch * rng.uniform(0.7, 1.9) / size
+        parts.append((length * rng.random(), size ** 2, np.sin(sweep(t, (0, p), (t[-1], p * 1.9))) * np.maximum(0, np.sin(np.pi * t / t[-1])) ** 0.7))
+    return mix(*parts)
+
+
+def splash(rng, length, bright=2600):
+    """Heavy, wet mud: a dull clap, then drops."""
+    t = time(length)
+    clap = low(noise(rng, length), (0, bright), (0.15 * length, bright / 4), (length, 160)) * np.exp(-t * 9 / length)
+    return mix((0, 1, clap), (0.05, 0.5, bubbles(rng, length * 0.8, int(26 * length), 340)))
+
+
+def croak(rng, length, pitch, rate, open_):
+    """The throat of a toad: a row of hard pulses that ring in a big hollow sac."""
+    t = time(length)
+    beat = np.maximum(0, np.sin(sweep(t, *rate))) ** 3
+    voice = throat(rng, length, pitch, [(0, 30), (length, 24)], [(0.3, 1, [(0, 190), (length * 0.4, 190 * open_), (length, 170)]), (0.22, 0.7, [(0, 520), (length * 0.4, 520 * open_), (length, 430)]), (0.2, 0.25, [(0, 1500), (length, 1300)])], 0.35, 0.25)
+    return drive(voice / np.max(np.abs(voice)) * (0.12 + 0.88 * beat), 3)
+
+
+@sound("gulgrath_roar", "Gulgrath bellows", 1, 2)
+def gulgrath_roar(rng):
+    p = rng.uniform(0.94, 1.06)
+    t = time(2.6)
+    voice = croak(rng, 2.6, [(0, 50 * p), (0.3, 98 * p), (1.6, 84 * p), (2.6, 42 * p)], [(0, 13), (0.5, 24), (1.8, 19), (2.6, 9)], 2.3)
+    sub = np.sin(sweep(t, (0, 44), (0.4, 66), (2.6, 30))) * fade(t, 0.12, 1)
+    return hall(mix((0, 1, voice * fade(t, 0.07, 0.8)), (0, 0.55, sub), (0.2, 0.35, bubbles(rng, 2.2, 50, 190))), rng, 2.2, 0.5, 1500)
+
+
+@sound("croak", "Gulgrath croaks", 1, 2, 3)
+def small_croak(rng):
+    p = rng.uniform(0.88, 1.12)
+    t = time(0.75)
+    return hall(croak(rng, 0.75, [(0, 62 * p), (0.2, 88 * p), (0.75, 58 * p)], [(0, 17), (0.75, 23)], 1.7) * fade(t, 0.04, 0.25), rng, 0.9, 0.35, 1500)
+
+
+@sound("gulgrath_hurt", "Gulgrath hurts", 1, 2, 3)
+def gulgrath_hurt(rng):
+    p = rng.uniform(0.88, 1.15)
+    t = time(0.42)
+    voice = croak(rng, 0.42, [(0, 130 * p), (0.07, 165 * p), (0.42, 70 * p)], [(0, 34), (0.42, 20)], 2)
+    return hall(mix((0, 1, voice * fade(t, 0.015, 0.25)), (0, 0.5, splash(rng, 0.3, 1800))), rng, 0.7, 0.3, 1600)
+
+
+@sound("gulgrath_death", "Gulgrath sinks")
+def gulgrath_death(rng):
+    t = time(3.6)
+    voice = croak(rng, 3.6, [(0, 96), (0.4, 122), (1.8, 74), (3.6, 26)], [(0, 26), (1.4, 16), (3.6, 4)], 2.2)
+    return hall(mix((0, 1, voice * fade(t, 0.06, 1.6)), (1.2, 0.6, bubbles(rng, 3.2, 70, 170)), (0, 0.4, low(noise(rng, 3.6), (0, 260), (3.6, 80)) * fade(t, 0.3, 1.6))), rng, 2.4, 0.5, 1300)
+
+
+@sound("tongue", "Tongue shoots out", 1, 2)
+def tongue(rng):
+    t = time(0.4)
+    whip = band(noise(rng, 0.4), 0.55, (0, 420), (0.1, 2600), (0.4, 900)) * np.interp(t, [0, 0.02, 0.12, 0.4], [0, 1, 0.6, 0])
+    stretch = np.sin(sweep(t, (0, 120), (0.12, 520), (0.4, 300)) + 2 * np.sin(2 * np.pi * 31 * t)) * np.exp(-t * 9)
+    return hall(mix((0, 1, whip), (0, 0.6, stretch), (0, 0.7, splash(rng, 0.25, 3200))), rng, 0.7, 0.3, 2200)
+
+
+@sound("tongue_hit", "Tongue sticks", 1, 2)
+def tongue_hit(rng):
+    t = time(0.3)
+    pop = np.sin(sweep(t, (0, 900), (0.05, 170), (0.3, 90))) * np.exp(-t * 18)
+    return hall(mix((0, 1, splash(rng, 0.35, 5200)), (0, 0.9, pop)), rng, 0.6, 0.25, 2400)
+
+
+@sound("gulp", "Giant maw snaps shut", 1, 2)
+def gulp(rng):
+    t = time(0.3)
+    swallow = np.sin(sweep(t, (0, 260), (0.12, 95), (0.3, 190))) * fade(t, 0.02, 0.12)
+    return hall(mix((0, 1, boom(rng, 0.45, 160, 55, 2600)), (0.01, 0.8, splash(rng, 0.4, 3400)), (0.2, 0.7, swallow)), rng, 0.8, 0.3, 1600)
+
+
+@sound("belly", "Belly hits the ground", 1, 2)
+def belly(rng):
+    return hall(mix((0, 1, boom(rng, 1.4, 92 * rng.uniform(0.92, 1.08), 24, 2200)), (0.01, 0.9, splash(rng, 1.1, 3600)), (0.12, 0.45, rubble(rng, 1.2, 30, 420)), (0.2, 0.4, bubbles(rng, 1.2, 34, 200))), rng, 1.5, 0.4, 1400)
+
+
+@sound("inflate", "Throat swells")
+def inflate(rng):
+    t = time(1.1)
+    air = band(noise(rng, 1.1), 0.5, (0, 240), (1.1, 900)) * np.interp(t, [0, 0.9, 1.1], [0.1, 1, 0])
+    skin = np.sin(sweep(t, (0, 55), (1.1, 150)) + 1.6 * np.sin(sweep(t, (0, 9), (1.1, 27)))) * np.interp(t, [0, 0.9, 1.1], [0.2, 1, 0])
+    return hall(mix((0, 0.6, air), (0, 1, drive(skin, 2)), (0.1, 0.4, bubbles(rng, 0.9, 16, 300))), rng, 0.7, 0.25, 1600)
+
+
+@sound("spit", "Gulgrath spits mud", 1, 2, 3)
+def spit(rng):
+    t = time(0.4)
+    p = rng.uniform(0.9, 1.12)
+    push = np.sin(sweep(t, (0, 230 * p), (0.09, 88 * p), (0.4, 60 * p))) * np.exp(-t * 11)
+    return hall(mix((0, 1, drive(push, 2.5)), (0, 0.8, splash(rng, 0.4, 3000)), (0, 0.5, croak(rng, 0.4, [(0, 120 * p), (0.4, 62 * p)], [(0, 40), (0.4, 22)], 1.8) * fade(t, 0.01, 0.25))), rng, 0.8, 0.3, 1700)
+
+
+@sound("splat", "Mud bursts", 1, 2, 3)
+def splat(rng):
+    return hall(mix((0, 1, splash(rng, 0.8, 4200)), (0, 0.8, boom(rng, 0.6, 105 * rng.uniform(0.9, 1.15), 36, 1700)), (0.1, 0.5, bubbles(rng, 1, 26, 240))), rng, 0.9, 0.3, 1600)
+
+
+@sound("bog_warning", "Mud bubbles", 1, 2)
+def bog_warning(rng):
+    t = time(0.9)
+    hum = np.sin(sweep(t, (0, 70), (0.9, 120))) * np.interp(t, [0, 0.7, 0.9], [0.1, 0.8, 0])
+    return mix((0, 1, bubbles(rng, 0.8, 24, 300)), (0, 0.5, hum))
+
+
+@sound("dig", "Gulgrath digs in")
+def dig(rng):
+    parts = [(at, 0.8 + 0.2 * rng.random(), splash(rng, 0.45, 2000 + 700 * rng.random())) for at in (0, 0.16, 0.31, 0.45, 0.6)]
+    return hall(mix(*parts, (0, 0.7, rubble(rng, 1.4, 70, 360)), (0.3, 0.9, boom(rng, 1.4, 70, 26, 700))), rng, 1.2, 0.35, 1100)
+
+
+@sound("burrow", "Something digs under the ground")
+def burrow(rng):
+    t = time(1.6)
+    roll = low(noise(rng, 1.6), (0, 320), (1.6, 260)) * (0.55 + 0.45 * np.sin(sweep(t, (0, 11), (1.6, 13)))) * fade(t, 0.35, 0.5)
+    return mix((0, 1, roll), (0.1, 0.45, rubble(rng, 1.3, 50, 300)), (0.1, 0.4, bubbles(rng, 1.3, 20, 160)))
+
+
+@sound("erupt", "Gulgrath bursts out of the ground")
+def erupt(rng):
+    t = time(1.6)
+    voice = croak(rng, 1.6, [(0, 70), (0.2, 132), (1.6, 58)], [(0, 30), (1.6, 14)], 2.4) * fade(t, 0.03, 0.8)
+    return hall(mix((0, 1, boom(rng, 2.2, 115, 22, 4200)), (0, 0.75, splash(rng, 1.4, 4000)), (0.05, 0.6, rubble(rng, 2, 110, 420)), (0.03, 0.6, voice)), rng, 1.9, 0.45, 1600)
+
+
 # ---------------------------------------------------------------- output
 JAVA = '''package io.github.crystalbound;
 
@@ -446,7 +579,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 
-/** The sounds of the dragons. Written by tools/make_sounds.py. */
+/** The sounds of the bosses. Written by tools/make_sounds.py. */
 public final class ModSounds {
 %s
 

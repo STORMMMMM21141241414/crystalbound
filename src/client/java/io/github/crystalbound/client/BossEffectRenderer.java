@@ -3,7 +3,7 @@ package io.github.crystalbound.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import io.github.crystalbound.boss.BossEffect;
-import io.github.crystalbound.boss.DragonKind;
+import io.github.crystalbound.boss.BossKind;
 import io.github.crystalbound.boss.EffectMath;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
@@ -15,7 +15,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4fc;
 
-/** Draws the attacks of the dragons out of plain coloured shapes: warnings are see-through paint, strikes add light. */
+/** Draws the attacks of the bosses out of plain coloured shapes: warnings are see-through paint, strikes add light. */
 public final class BossEffectRenderer extends EntityRenderer<BossEffect, BossEffectRenderer.State> {
 	private static final float FLOOR = 0.07F;
 	/** The tail of Noctyrr while it aims the lance, from the middle of its feet. */
@@ -26,7 +26,9 @@ public final class BossEffectRenderer extends EntityRenderer<BossEffect, BossEff
 
 	static final class State extends EntityRenderState {
 		BossEffect.Kind kind;
+		Palette colors;
 		boolean sun;
+		boolean bog;
 		boolean harmless;
 		float age;
 		float delay;
@@ -36,6 +38,8 @@ public final class BossEffectRenderer extends EntityRenderer<BossEffect, BossEff
 		float yaw;
 		float pitch;
 		double reach;
+		/** How far a ball of mud flies. */
+		float reachBack;
 		float mouthX;
 		float mouthZ;
 		/** A blow of the dragon itself, or a lance from its tail. */
@@ -54,6 +58,9 @@ public final class BossEffectRenderer extends EntityRenderer<BossEffect, BossEff
 
 	private static final Palette SUN = new Palette(0xFFF4C8, 0xFFB030, 0xFF5A10);
 	private static final Palette STORM = new Palette(0xFFFFFF, 0xFFE860, 0xE0A010);
+
+	/** Pale foam, mud and dark earth. */
+	private static final Palette BOG = new Palette(0xDDE6A0, 0x6E5B34, 0x3C2F1C);
 
 	/** The storm of the overload hangs this high. */
 	private static final float CLOUDS = 30;
@@ -75,7 +82,13 @@ public final class BossEffectRenderer extends EntityRenderer<BossEffect, BossEff
 	public void extractRenderState(BossEffect effect, State state, float partialTick) {
 		super.extractRenderState(effect, state, partialTick);
 		state.kind = effect.effectKind();
-		state.sun = effect.style() == DragonKind.SOLARETH;
+		state.colors = switch (effect.style()) {
+			case SOLARETH -> SUN;
+			case NOCTYRR -> STORM;
+			case GULGRATH -> BOG;
+		};
+		state.sun = effect.style() == BossKind.SOLARETH;
+		state.bog = effect.style() == BossKind.GULGRATH;
 		state.harmless = effect.harmless();
 		state.age = effect.tickCount + partialTick;
 		state.delay = effect.delay();
@@ -85,6 +98,7 @@ public final class BossEffectRenderer extends EntityRenderer<BossEffect, BossEff
 		state.burst = effect.burst();
 		state.seed = state.kind == BossEffect.Kind.TEMPEST ? effect.stormSeed() : effect.getId() * 31;
 		state.own = effect.extra() == 1;
+		state.reachBack = effect.extra();
 		float yaw = effect.yaw();
 		if (state.kind == BossEffect.Kind.BEAM) {
 			yaw = effect.beamYaw(state.age);
@@ -109,8 +123,8 @@ public final class BossEffectRenderer extends EntityRenderer<BossEffect, BossEff
 		if (warning) {
 			collector.submitCustomGeometry(pose, RenderTypes.debugQuads(), (p, buffer) -> warn(state, new Brush(p.pose(), buffer, Pass.WARNING, 1)));
 		}
-		boolean over = state.kind != BossEffect.Kind.BEAM && state.kind != BossEffect.Kind.FEATHER && state.kind != BossEffect.Kind.PILLAR && state.kind != BossEffect.Kind.TEMPEST && state.age - state.delay > BossEffect.BLAST_TICKS;
-		if (!warning && !over || state.kind == BossEffect.Kind.NOVA && !over || state.kind == BossEffect.Kind.BEAM) {
+		boolean over = state.kind != BossEffect.Kind.BEAM && state.kind != BossEffect.Kind.FEATHER && state.kind != BossEffect.Kind.PILLAR && state.kind != BossEffect.Kind.SPIT && state.kind != BossEffect.Kind.TEMPEST && state.age - state.delay > BossEffect.BLAST_TICKS;
+		if (!warning && !over || state.kind == BossEffect.Kind.SPIT || state.kind == BossEffect.Kind.NOVA && !over || state.kind == BossEffect.Kind.BEAM) {
 			float dim = warning ? 1 : dim(state, camera.pos);
 			collector.submitCustomGeometry(pose, RenderTypes.debugQuads(), (p, buffer) -> strike(state, new Brush(p.pose(), buffer, Pass.PAINT, dim)));
 			collector.order(1).submitCustomGeometry(pose, RenderTypes.lightning(), (p, buffer) -> strike(state, new Brush(p.pose(), buffer, Pass.LIGHT, dim)));
@@ -123,7 +137,7 @@ public final class BossEffectRenderer extends EntityRenderer<BossEffect, BossEff
 		double x = eye.x - s.x;
 		double z = eye.z - s.z;
 		double outside = switch (s.kind) {
-			case CIRCLE, PILLAR -> Math.hypot(x, z) - s.size;
+			case CIRCLE, PILLAR, SPIT -> Math.hypot(x, z) - s.size;
 			// Only its blast. The wave itself has to stay visible.
 			case RING -> s.own || s.age - s.delay > 11 ? 9 : Math.hypot(x, z) - 6;
 			case LINE -> {
@@ -140,7 +154,7 @@ public final class BossEffectRenderer extends EntityRenderer<BossEffect, BossEff
 	// ---- warnings ----
 	/** Only what happens above the ground, the marks on it are particles: {@link Marks}. */
 	private static void warn(State s, Brush b) {
-		Palette c = s.sun ? SUN : STORM;
+		Palette c = s.colors;
 		float t = Mth.clamp(s.age / s.delay, 0, 1);
 		float in = Math.min(1, s.age / 4);
 		switch (s.kind) {
@@ -160,13 +174,17 @@ public final class BossEffectRenderer extends EntityRenderer<BossEffect, BossEff
 
 	// ---- strikes ----
 	private static void strike(State s, Brush b) {
-		Palette c = s.sun ? SUN : STORM;
+		Palette c = s.colors;
 		float after = s.age - s.delay;
 		float t = Mth.clamp(after / BossEffect.STRIKE_TICKS, 0, 1);
 		float fade = (1 - t) * (1 - t);
 		// Changes a few times per tick, so that lightning and fire flicker.
 		int flicker = s.seed + (int) (s.age * 0.8F);
-		if (!s.harmless && after >= 0) {
+		if (s.bog && !s.harmless && after >= 0) {
+			if (s.kind == BossEffect.Kind.CIRCLE || s.kind == BossEffect.Kind.RING && !s.own) {
+				splash(b, s.kind == BossEffect.Kind.RING ? 4.5F : s.size, after, s.seed, c);
+			}
+		} else if (!s.harmless && after >= 0) {
 			switch (s.kind) {
 				case CIRCLE -> blast(b, s.size > 8 ? 5 : s.size, s.size <= 8, after, s.seed, c);
 				case RING -> {
@@ -201,6 +219,8 @@ public final class BossEffectRenderer extends EntityRenderer<BossEffect, BossEff
 						b.flame(Mth.cos(a) * r, 0, Mth.sin(a) * r, 0.3F + s.size * 0.05F, (2 + 3 * noise(s.seed, i + 20)) * Math.min(1, after / 2),
 								i % 4 == 0 ? c.core : i % 2 == 0 ? c.main : c.edge, 0.8F * fade);
 					}
+				} else if (s.bog) {
+					b.curtain(s.size * (0.5F + 0.5F * Math.min(1, after / 3)), 4 * (1 - t), c.main, 0.8F * fade);
 				} else if (s.sun) {
 					float grow = Math.min(1, after / 2);
 					b.column(s.size * 0.95F * (1 - t * 0.3F), 34 * grow, c.edge, 0.4F * fade);
@@ -285,6 +305,63 @@ public final class BossEffectRenderer extends EntityRenderer<BossEffect, BossEff
 			case PILLAR -> pillar(s, b, c, after);
 			case TEMPEST -> tempest(s, b, c, flicker);
 			case NOVA -> nova(s, b, c, after);
+			case SPIT -> spit(s, b, c, after);
+		}
+	}
+
+	/** Mud that shoots up, spreads and falls back in heavy drops. */
+	private static void splash(Brush b, float size, float after, int seed, Palette c) {
+		float t = after / 22;
+		if (t >= 1) {
+			return;
+		}
+		float fade = Math.min(1, (1 - t) * 2);
+		b.curtain(size * (0.45F + 0.55F * slow(t)), size * 0.75F * 4 * t * (1 - t) + 0.3F, c.main, 0.75F * (1 - t));
+		b.curtain(size * (0.3F + 0.5F * slow(t)), size * 1.1F * 4 * t * (1 - t), c.edge, 0.7F * (1 - t));
+		b.band(0, size * (0.6F + 0.4F * slow(t)), FLOOR + 0.03F, c.edge, 0.7F * fade, 0.2F * fade);
+		for (int i = 0; i < 26; i++) {
+			float a = TAU * (i + noise(seed, i)) / 26;
+			float out = size * (0.25F + (0.5F + 0.6F * noise(seed, i + 30)) * t);
+			float up = size * (0.7F + 1.5F * noise(seed, i + 60)) * 4 * t * (1 - t);
+			float radius = size * (0.05F + 0.07F * noise(seed, i + 90)) * (1 - 0.4F * t);
+			b.sphere(Mth.cos(a) * out, up, Mth.sin(a) * out, radius, i % 6 == 0 ? c.core : i % 2 == 0 ? c.main : c.edge, i % 6 == 0 ? 0.5F * fade : 0.95F * fade, 6);
+		}
+	}
+
+	/** A lump of mud in a high arc with a tail of drops, afterwards a puddle that bubbles. */
+	private static void spit(State s, Brush b, Palette c, float after) {
+		if (after < 0) {
+			for (int i = 6; i >= 0; i--) {
+				float age = s.age - i * 0.8F;
+				if (age < 0) {
+					continue;
+				}
+				double t = age / s.delay;
+				float back = s.reachBack * (float) (1 - t);
+				float x = Mth.sin(s.yaw) * back;
+				float z = -Mth.cos(s.yaw) * back;
+				float y = (float) EffectMath.spitHeight(t, s.reachBack);
+				float radius = (i == 0 ? 0.75F : 0.5F - i * 0.06F) * (0.9F + 0.15F * Mth.sin(s.age * 1.6F + i));
+				b.sphere(x, y, z, radius, i % 2 == 0 ? c.edge : c.main, 1, 10);
+				if (i == 0) {
+					b.sphere(x, y + 0.14F, z, radius * 0.85F, c.main, 1, 10);
+					b.sphere(x, y, z, radius * 1.5F, c.core, 0.12F, 8);
+				}
+			}
+			return;
+		}
+		if (after < 22) {
+			splash(b, s.size * 0.8F, after, s.seed, c);
+		}
+		float left = Mth.clamp((s.length - after) / 20, 0, 1) * Math.min(1, after / 4);
+		b.band(0, s.size, FLOOR + 0.02F, c.edge, 0.62F * left, 0.5F * left);
+		b.band(s.size * 0.86F, s.size, FLOOR + 0.03F, c.main, 0.2F * left, 0.6F * left);
+		for (int i = 0; i < 7; i++) {
+			float t = (s.age * 0.035F + noise(s.seed, i)) % 1;
+			int turn = (int) (s.age * 0.035F + noise(s.seed, i));
+			float a = TAU * noise(s.seed + turn, i + 20);
+			float r = s.size * 0.8F * Mth.sqrt(noise(s.seed + turn, i + 40));
+			b.sphere(Mth.cos(a) * r, 0.02F, Mth.sin(a) * r, 0.05F + 0.3F * t, c.main, 0.9F * left * (1 - t * t), 8);
 		}
 	}
 
@@ -609,7 +686,7 @@ public final class BossEffectRenderer extends EntityRenderer<BossEffect, BossEff
 
 		void quad(float ax, float ay, float az, int ac, float aa, float bx, float by, float bz, int bc, float ba,
 				float cx, float cy, float cz, int cc, float ca, float dx, float dy, float dz, int dc, float da) {
-			boolean core = ac == SUN.core || ac == STORM.core;
+			boolean core = ac == SUN.core || ac == STORM.core || ac == BOG.core;
 			if (pass == Pass.PAINT && core || pass == Pass.LIGHT && !core) {
 				return;
 			}

@@ -2,9 +2,12 @@ package io.github.crystalbound;
 
 import com.google.gson.Gson;
 import com.google.gson.annotations.SerializedName;
+import io.github.crystalbound.boss.Boss;
 import io.github.crystalbound.boss.BossEffect;
+import io.github.crystalbound.boss.BossKind;
 import io.github.crystalbound.boss.DragonBoss;
 import io.github.crystalbound.boss.DragonKind;
+import io.github.crystalbound.boss.GulgrathBoss;
 import io.github.crystalbound.entity.Habitat;
 import io.github.crystalbound.entity.PalEntity;
 import io.github.crystalbound.entity.ThrownCatchItem;
@@ -15,8 +18,10 @@ import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
@@ -51,8 +56,10 @@ public final class ModEntities {
 			EntityType.Builder.<ThrownCatchItem>of(ThrownCatchItem::new, MobCategory.MISC)
 					.noLootTable().sized(0.25F, 0.25F).clientTrackingRange(4).updateInterval(10));
 
+	private static final Map<BossKind, EntityType<? extends Boss>> BOSSES = new EnumMap<>(BossKind.class);
 	public static final EntityType<DragonBoss> SOLARETH = dragon(DragonKind.SOLARETH, 5, 9);
 	public static final EntityType<DragonBoss> NOCTYRR = dragon(DragonKind.NOCTYRR, 5, 11);
+	public static final EntityType<GulgrathBoss> GULGRATH = boss(BossKind.GULGRATH, GulgrathBoss::new, 5.5F, 4.4F);
 	public static final EntityType<BossEffect> BOSS_EFFECT = register("boss_effect",
 			EntityType.Builder.<BossEffect>of(BossEffect::new, MobCategory.MISC).noLootTable().noSave().sized(1, 1).clientTrackingRange(16).updateInterval(20));
 
@@ -86,10 +93,19 @@ public final class ModEntities {
 	}
 
 	private static EntityType<DragonBoss> dragon(DragonKind kind, float width, float height) {
-		EntityType<DragonBoss> type = register(kind.id(), EntityType.Builder.<DragonBoss>of((t, level) -> new DragonBoss(t, level, kind), MobCategory.MONSTER)
+		return boss(kind.boss(), (t, level) -> new DragonBoss(t, level, kind), width, height);
+	}
+
+	private static <T extends Boss> EntityType<T> boss(BossKind kind, EntityType.EntityFactory<T> factory, float width, float height) {
+		EntityType<T> type = register(kind.id(), EntityType.Builder.of(factory, MobCategory.MONSTER)
 				.fireImmune().sized(width, height).clientTrackingRange(16).updateInterval(1));
-		FabricDefaultAttributeRegistry.register(type, DragonBoss.createAttributes());
+		FabricDefaultAttributeRegistry.register(type, Boss.createAttributes(kind));
+		BOSSES.put(kind, type);
 		return type;
+	}
+
+	public static EntityType<? extends Boss> boss(BossKind kind) {
+		return BOSSES.get(kind);
 	}
 
 	public static EntityType<DragonBoss> dragon(DragonKind kind) {
