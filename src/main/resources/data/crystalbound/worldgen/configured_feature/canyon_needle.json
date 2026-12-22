@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "spire",
+    "main": {
+      "Name": "minecraft:orange_terracotta"
+    },
+    "second": {
+      "Name": "minecraft:red_sandstone"
+    },
+    "light": {
+      "Name": "minecraft:red_terracotta"
+    },
+    "min": 24,
+    "max": 48
+  }
+}

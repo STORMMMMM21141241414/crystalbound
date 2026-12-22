@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "spire",
+    "main": {
+      "Name": "minecraft:blackstone"
+    },
+    "second": {
+      "Name": "minecraft:basalt"
+    },
+    "light": {
+      "Name": "minecraft:magma_block"
+    },
+    "min": 16,
+    "max": 38
+  }
+}

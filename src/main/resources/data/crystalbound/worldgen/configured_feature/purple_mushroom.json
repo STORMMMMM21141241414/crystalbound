@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "mushroom",
+    "main": {
+      "Name": "minecraft:warped_hyphae"
+    },
+    "second": {
+      "Name": "minecraft:purple_wool"
+    },
+    "light": {
+      "Name": "minecraft:pearlescent_froglight"
+    },
+    "min": 7,
+    "max": 16
+  }
+}

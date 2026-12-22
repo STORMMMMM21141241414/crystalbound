@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "spire",
+    "main": {
+      "Name": "minecraft:obsidian"
+    },
+    "second": {
+      "Name": "minecraft:crying_obsidian"
+    },
+    "light": {
+      "Name": "minecraft:pearlescent_froglight"
+    },
+    "min": 24,
+    "max": 54
+  }
+}

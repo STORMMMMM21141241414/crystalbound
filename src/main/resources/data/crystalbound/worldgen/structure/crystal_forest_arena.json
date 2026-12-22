@@ -1,0 +1,12 @@
+{
+  "type": "crystalbound:arena",
+  "arena": "crystal_forest",
+  "biomes": "crystalbound:crystal_forest",
+  "step": "surface_structures",
+  "spawn_overrides": {
+    "monster": {
+      "bounding_box": "full",
+      "spawns": []
+    }
+  }
+}

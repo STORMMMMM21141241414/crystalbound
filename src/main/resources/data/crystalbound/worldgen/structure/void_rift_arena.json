@@ -1,0 +1,12 @@
+{
+  "type": "crystalbound:arena",
+  "arena": "void_rift",
+  "biomes": "crystalbound:void_rift",
+  "step": "surface_structures",
+  "spawn_overrides": {
+    "monster": {
+      "bounding_box": "full",
+      "spawns": []
+    }
+  }
+}

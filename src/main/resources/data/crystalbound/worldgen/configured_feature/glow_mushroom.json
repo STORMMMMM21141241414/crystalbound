@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "mushroom",
+    "main": {
+      "Name": "minecraft:mushroom_stem"
+    },
+    "second": {
+      "Name": "minecraft:warped_wart_block"
+    },
+    "light": {
+      "Name": "minecraft:shroomlight"
+    },
+    "min": 12,
+    "max": 30
+  }
+}

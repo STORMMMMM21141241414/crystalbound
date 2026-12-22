@@ -1,0 +1,61 @@
+package io.github.crystalbound.worldgen;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.Arrays;
+import java.util.Locale;
+import java.util.Optional;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.QuartPos;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.StructureType;
+
+/** A boss arena in the middle of a rare biome. */
+public final class ArenaStructure extends Structure {
+	private static final int LOWEST_FLOOR = 65;
+	private static final int HIGHEST_FLOOR = 170;
+
+	public static final MapCodec<ArenaStructure> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(settingsCodec(i),
+			Codec.STRING.xmap(s -> RareBiome.valueOf(s.toUpperCase(Locale.ROOT)), RareBiome::id).fieldOf("arena").forGetter(s -> s.biome))
+			.apply(i, ArenaStructure::new));
+
+	private final RareBiome biome;
+
+	private ArenaStructure(StructureSettings settings, RareBiome biome) {
+		super(settings);
+		this.biome = biome;
+	}
+
+	@Override
+	protected Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
+		int x = context.chunkPos().getMiddleBlockX();
+		int z = context.chunkPos().getMiddleBlockZ();
+		// Measuring the ground is slow, so look at the biome first.
+		if (!context.validBiome().test(context.biomeSource().getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(LOWEST_FLOOR), QuartPos.fromBlock(z),
+				context.randomState().sampler()))) {
+			return Optional.empty();
+		}
+		int floor = biome.sea ? LOWEST_FLOOR + 2 : Math.clamp(middleHeight(context, x, z), LOWEST_FLOOR, HIGHEST_FLOOR);
+		return Optional.of(new GenerationStub(new BlockPos(x, floor, z), pieces -> pieces.addPiece(new ArenaPiece(biome, x, floor, z))));
+	}
+
+	/** The median keeps cuts and walls of earth small on hilly ground. */
+	private static int middleHeight(GenerationContext context, int x, int z) {
+		int[] heights = new int[17];
+		for (int i = 0; i < heights.length; i++) {
+			double angle = Math.PI / 4 * i;
+			int radius = i == 16 ? 0 : i < 8 ? 45 : 85;
+			heights[i] = context.chunkGenerator().getFirstOccupiedHeight(x + (int) (Math.cos(angle) * radius), z + (int) (Math.sin(angle) * radius),
+					Heightmap.Types.WORLD_SURFACE_WG, context.heightAccessor(), context.randomState());
+		}
+		Arrays.sort(heights);
+		return heights[heights.length / 2];
+	}
+
+	@Override
+	public StructureType<?> type() {
+		return WorldGen.ARENA;
+	}
+}

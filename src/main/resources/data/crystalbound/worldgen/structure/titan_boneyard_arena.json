@@ -1,0 +1,12 @@
+{
+  "type": "crystalbound:arena",
+  "arena": "titan_boneyard",
+  "biomes": "crystalbound:titan_boneyard",
+  "step": "surface_structures",
+  "spawn_overrides": {
+    "monster": {
+      "bounding_box": "full",
+      "spawns": []
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "crystalbound:arena",
+  "arena": "elder_grove",
+  "biomes": "crystalbound:elder_grove",
+  "step": "surface_structures",
+  "spawn_overrides": {
+    "monster": {
+      "bounding_box": "full",
+      "spawns": []
+    }
+  }
+}

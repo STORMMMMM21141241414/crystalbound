@@ -1,0 +1,12 @@
+{
+  "type": "crystalbound:arena",
+  "arena": "mist_marsh",
+  "biomes": "crystalbound:mist_marsh",
+  "step": "surface_structures",
+  "spawn_overrides": {
+    "monster": {
+      "bounding_box": "full",
+      "spawns": []
+    }
+  }
+}

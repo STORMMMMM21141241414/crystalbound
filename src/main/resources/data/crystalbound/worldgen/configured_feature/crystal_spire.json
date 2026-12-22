@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "spire",
+    "main": {
+      "Name": "minecraft:amethyst_block"
+    },
+    "second": {
+      "Name": "minecraft:purple_stained_glass"
+    },
+    "light": {
+      "Name": "minecraft:pearlescent_froglight"
+    },
+    "min": 10,
+    "max": 34
+  }
+}

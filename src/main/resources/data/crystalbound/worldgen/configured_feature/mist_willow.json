@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "tree",
+    "main": {
+      "Name": "minecraft:mangrove_wood"
+    },
+    "second": {
+      "Name": "minecraft:mangrove_leaves"
+    },
+    "light": {
+      "Name": "minecraft:verdant_froglight"
+    },
+    "min": 14,
+    "max": 22
+  }
+}

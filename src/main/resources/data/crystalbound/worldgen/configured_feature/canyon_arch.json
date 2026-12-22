@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "arch",
+    "main": {
+      "Name": "minecraft:red_sandstone"
+    },
+    "second": {
+      "Name": "minecraft:white_terracotta"
+    },
+    "light": {
+      "Name": "minecraft:ochre_froglight"
+    },
+    "min": 14,
+    "max": 26
+  }
+}

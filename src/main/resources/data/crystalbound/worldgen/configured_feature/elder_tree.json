@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "tree",
+    "main": {
+      "Name": "minecraft:dark_oak_wood"
+    },
+    "second": {
+      "Name": "minecraft:dark_oak_leaves"
+    },
+    "light": {
+      "Name": "minecraft:shroomlight"
+    },
+    "min": 30,
+    "max": 46
+  }
+}

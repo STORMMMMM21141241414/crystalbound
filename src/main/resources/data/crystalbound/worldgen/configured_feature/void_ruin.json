@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "columns",
+    "main": {
+      "Name": "minecraft:purpur_pillar"
+    },
+    "second": {
+      "Name": "minecraft:purpur_block"
+    },
+    "light": {
+      "Name": "minecraft:pearlescent_froglight"
+    },
+    "min": 8,
+    "max": 16
+  }
+}

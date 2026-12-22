@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "reeds",
+    "main": {
+      "Name": "minecraft:bamboo_block"
+    },
+    "second": {
+      "Name": "minecraft:bamboo_block"
+    },
+    "light": {
+      "Name": "minecraft:verdant_froglight"
+    },
+    "min": 2,
+    "max": 4
+  }
+}

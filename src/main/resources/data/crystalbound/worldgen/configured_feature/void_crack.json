@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "fissure",
+    "main": {
+      "Name": "minecraft:obsidian"
+    },
+    "second": {
+      "Name": "minecraft:crying_obsidian"
+    },
+    "light": {
+      "Name": "minecraft:crying_obsidian"
+    },
+    "min": 18,
+    "max": 28
+  }
+}

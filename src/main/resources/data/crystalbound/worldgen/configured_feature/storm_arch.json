@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "arch",
+    "main": {
+      "Name": "minecraft:tuff"
+    },
+    "second": {
+      "Name": "minecraft:deepslate"
+    },
+    "light": {
+      "Name": "minecraft:sea_lantern"
+    },
+    "min": 28,
+    "max": 42
+  }
+}

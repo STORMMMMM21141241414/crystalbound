@@ -1,0 +1,12 @@
+{
+  "type": "crystalbound:arena",
+  "arena": "storm_reef",
+  "biomes": "crystalbound:storm_reef",
+  "step": "surface_structures",
+  "spawn_overrides": {
+    "monster": {
+      "bounding_box": "full",
+      "spawns": []
+    }
+  }
+}

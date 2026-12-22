@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "columns",
+    "main": {
+      "Name": "minecraft:cut_sandstone"
+    },
+    "second": {
+      "Name": "minecraft:smooth_sandstone"
+    },
+    "light": {
+      "Name": "minecraft:ochre_froglight"
+    },
+    "min": 6,
+    "max": 12
+  }
+}

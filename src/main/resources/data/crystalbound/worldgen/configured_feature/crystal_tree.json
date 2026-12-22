@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "tree",
+    "main": {
+      "Name": "minecraft:stripped_pale_oak_wood"
+    },
+    "second": {
+      "Name": "minecraft:cherry_leaves"
+    },
+    "light": {
+      "Name": "minecraft:pearlescent_froglight"
+    },
+    "min": 14,
+    "max": 26
+  }
+}

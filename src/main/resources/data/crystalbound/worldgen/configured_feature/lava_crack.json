@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "fissure",
+    "main": {
+      "Name": "minecraft:smooth_basalt"
+    },
+    "second": {
+      "Name": "minecraft:lava"
+    },
+    "light": {
+      "Name": "minecraft:magma_block"
+    },
+    "min": 14,
+    "max": 26
+  }
+}

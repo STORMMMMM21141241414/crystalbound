@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "spire",
+    "main": {
+      "Name": "minecraft:bone_block"
+    },
+    "second": {
+      "Name": "minecraft:calcite"
+    },
+    "light": {
+      "Name": "minecraft:smooth_sandstone"
+    },
+    "min": 12,
+    "max": 30
+  }
+}

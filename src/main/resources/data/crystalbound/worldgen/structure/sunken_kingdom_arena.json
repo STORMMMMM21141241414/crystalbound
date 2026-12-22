@@ -1,0 +1,12 @@
+{
+  "type": "crystalbound:arena",
+  "arena": "sunken_kingdom",
+  "biomes": "crystalbound:sunken_kingdom",
+  "step": "surface_structures",
+  "spawn_overrides": {
+    "monster": {
+      "bounding_box": "full",
+      "spawns": []
+    }
+  }
+}

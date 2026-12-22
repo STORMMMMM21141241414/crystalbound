@@ -1,0 +1,12 @@
+{
+  "type": "crystalbound:arena",
+  "arena": "glowshroom_hollow",
+  "biomes": "crystalbound:glowshroom_hollow",
+  "step": "surface_structures",
+  "spawn_overrides": {
+    "monster": {
+      "bounding_box": "full",
+      "spawns": []
+    }
+  }
+}

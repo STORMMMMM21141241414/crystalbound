@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "ribs",
+    "main": {
+      "Name": "minecraft:bone_block"
+    },
+    "second": {
+      "Name": "minecraft:bone_block"
+    },
+    "light": {
+      "Name": "minecraft:bone_block"
+    },
+    "min": 14,
+    "max": 24
+  }
+}

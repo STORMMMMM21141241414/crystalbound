@@ -97,7 +97,7 @@ SPECIES = {
     "shulkite": ("earth", 52, 7, .19, .3, "popped_chorus_fruit", "rock_throw ground_slam", {"mining": 3}, END, ""),
 }
 
-# Every biome of the game has four or five kinds.
+# Every biome has four or five kinds. The ones of this mod, see biomes.py, are written with their namespace.
 BIOMES = {
     "plains sunflower_plains": "sparkweasel puffram burrowl petalhare voltbee",
     "meadow cherry_grove": "puffram petalhare blossomoth voltbee",
@@ -132,6 +132,17 @@ BIOMES = {
     "warped_forest": "warpfawn soulisk ashwing cinderpuff",
     "soul_sand_valley": "soulisk ashwing basalting cinderpuff",
     "the_end end_highlands end_midlands end_barrens small_end_islands": "voidray enderpup chorusprite starwisp shulkite",
+    "crystalbound:ash_basin": "embernewt cindermane ashwing basalting cinderpuff",
+    "crystalbound:mist_marsh": "mudgulp bogcroc lilyturtle gloomcap soulisk",
+    "crystalbound:echo_canyon": "rockhorn echokit dunecoil galehawk zebrolt",
+    "crystalbound:elder_grove": "mossbuck bramblebear fernadon thornhog blossomoth",
+    "crystalbound:void_rift": "voidray enderpup chorusprite starwisp shulkite",
+    "crystalbound:crystal_forest": "pebblit gembat starwisp petalhare shadefox",
+    "crystalbound:glacier_crown": "glacierhorn frostfang auroralynx snowpuff",
+    "crystalbound:glowshroom_hollow": "sporesnail glowgeck lumisnail warpfawn gloomcap",
+    "crystalbound:titan_boneyard": "rockhorn dunescuttle mirajackal soulisk wardling",
+    "crystalbound:sunken_kingdom": "mantide coralclaw jellume lilyturtle abyssangler",
+    "crystalbound:storm_reef": "zapeel narwhisp jellume gillfin abyssangler",
 }
 
 
@@ -159,7 +170,7 @@ def main():
         assert 4 <= len(set(kinds)) == len(kinds) <= 5, biomes
         for biome in biomes.split():
             for kind in kinds:
-                homes.setdefault(kind, []).append("minecraft:" + biome)
+                homes.setdefault(kind, []).append(biome if ":" in biome else "minecraft:" + biome)
     assert set(homes) == set(SPECIES) == set(ALL), set(homes) ^ set(SPECIES) | set(SPECIES) ^ set(ALL)
 
     lang_file = ASSETS / "lang/en_us.json"
@@ -208,7 +219,7 @@ def overview(path, cell=200):
         if y % 2:
             draw.rectangle((0, y * cell, img.width, (y + 1) * cell - 1), fill=(47, 54, 64))
         for n, biome in enumerate(biomes):
-            draw.text((18, y * cell + 20 + n * 28), biome.replace("_", " ").title(), fill=(240, 240, 240), font_size=21)
+            draw.text((18, y * cell + 20 + n * 28), biome.split(":")[-1].replace("_", " ").title(), fill=(240, 240, 240), font_size=21)
         for x, kind in enumerate(kinds):
             picture = ALL[kind].preview(cell - 34)
             img.paste(picture, (330 + x * cell + 17, y * cell + 4), picture)

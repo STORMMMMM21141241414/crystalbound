@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "arch",
+    "main": {
+      "Name": "minecraft:blue_ice"
+    },
+    "second": {
+      "Name": "minecraft:packed_ice"
+    },
+    "light": {
+      "Name": "minecraft:sea_lantern"
+    },
+    "min": 12,
+    "max": 22
+  }
+}

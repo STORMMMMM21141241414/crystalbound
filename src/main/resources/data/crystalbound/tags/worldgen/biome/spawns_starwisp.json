@@ -1,5 +1,7 @@
 {
   "values": [
+    "crystalbound:crystal_forest",
+    "crystalbound:void_rift",
     "minecraft:end_barrens",
     "minecraft:end_highlands",
     "minecraft:end_midlands",

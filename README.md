@@ -7,7 +7,7 @@ Im Spiel ist alles auf Englisch, die Kreaturen heißen dort „Companions“.
 
 1. Im Prism Launcher **Instanz hinzufügen**, Version **26.1.2**, Mod-Loader **Fabric**.
 2. Instanz **bearbeiten › Mods › Mods herunterladen**: **Fabric API** installieren.
-3. Unter **Mods › Datei hinzufügen** die Datei `crystalbound-0.4.1.jar` auswählen.
+3. Unter **Mods › Datei hinzufügen** die Datei `crystalbound-0.5.0.jar` auswählen.
 4. Unter **Einstellungen › Java** muss **Java 25** eingestellt sein. Prism kann es selbst herunterladen.
 5. Instanz starten und eine **neue Welt** anlegen, zum schnellen Ausprobieren mit erlaubten Cheats.
 
@@ -31,7 +31,8 @@ Die Tasten lassen sich in den Steuerungs-Einstellungen unter „Crystalbound“ 
 /crystalbound xp 500
 /give @s crystalbound:catch_crystal 16
 /summon crystalbound:embernewt
-/locate biome minecraft:savanna
+/locate biome crystalbound:ash_basin
+/locate structure crystalbound:ash_basin_arena
 ```
 
 Weitere Befehle: `/crystalbound reset` (Fortschritt löschen), `/crystalbound resetstats` (Statpunkte zurück).
@@ -45,6 +46,29 @@ Weitere Befehle: `/crystalbound reset` (Fortschritt löschen), `/crystalbound re
 - **Spieler-Level:** Erfahrung fürs Sammeln, Kämpfen und Fangen, 2 Rezeptpunkte und 2 Statpunkte pro Level. Die lila Leiste über den Inventarplätzen ersetzt die normale Erfahrungsleiste. Minecrafts eigene Level gibt es weiter, sie erscheinen beim Verzaubern und am Amboss.
 - **Rezeptbaum:** Alle Minecraft-Rezepte sind anfangs gesperrt, auch in Ofen, Steinsäge, Schmiedetisch und Crafter. Öfen und Crafter merken sich, was ihre Benutzer freigeschaltet haben. Nach dem Kauf eines Pakets also einmal öffnen.
 - **Gefahrenlevel:** Gegner sind je nach Biom stärker, nachts und in Höhlen zusätzlich.
+
+## Seltene Biome und Boss-Arenen
+
+Elf seltene Biome mit eigenem Himmel, Nebel, Boden und riesigen Landmarken. Jedes ist 400 bis 750 Blöcke breit, und in der Mitte steht immer seine Arena.
+Pro 2048 × 2048 Blöcke gibt es höchstens eines, nie direkt am Weltursprung. In bestehenden Welten erscheinen sie nur in neu erzeugten Gebieten.
+
+| Biom | Gefahr | Aussehen |
+|---|---|---|
+| Ash Basin | 25 | graue Asche, verkohlte Bäume, Lavaspalten |
+| Mist Marsh | 15 | dichter Nebel, leuchtendes Schilf, Ruinen |
+| Echo Canyon | 32 | rote Felsbögen und Felsnadeln |
+| Elder Grove | 30 | Wald mit Baumriesen und Glühwürmchen |
+| Void Rift | 50 | violetter Himmel, Endstein, Obsidianstacheln |
+| Crystal Forest | 28 | Amethystspitzen, rosa Bäume |
+| Glacier Crown | 35 | riesige Eisspitzen und Eisbögen |
+| Glowshroom Hollow | 30 | leuchtende Riesenpilze |
+| Titan Boneyard | 38 | Wüste voller Riesenskelette |
+| Sunken Kingdom | 32 | versunkene Tempel im Meer |
+| Storm Reef | 42 | dunkles Meer mit Felsnadeln |
+
+**Die Arenen** sind rund 150 Blöcke breit. Die Kampffläche ist eben, misst 93 Blöcke und ist nach oben offen. Acht Säulen bieten Deckung.
+Darum liegen ein Graben mit vier Brücken, Tribünen und eine Mauer mit vier Toren. Normale Monster spawnen dort nicht.
+In der Mitte steht ein Altar, an dem später der Boss beschworen wird. Die Bosse selbst gibt es noch nicht.
 
 ## Welche Companions wo leben
 
@@ -83,6 +107,17 @@ Weitere Befehle: `/crystalbound reset` (Fortschritt löschen), `/crystalbound re
 | Warped Forest | Warpfawn, Soulisk, Ashwing, Cinderpuff |
 | Soul Sand Valley | Soulisk, Ashwing, Basalting, Cinderpuff |
 | The End, End Highlands, End Midlands, End Barrens, Small End Islands | Voidray, Enderpup, Chorusprite, Starwisp, Shulkite |
+| Ash Basin | Embernewt, Cindermane, Ashwing, Basalting, Cinderpuff |
+| Mist Marsh | Mudgulp, Bogcroc, Lilyturtle, Gloomcap, Soulisk |
+| Echo Canyon | Rockhorn, Echokit, Dunecoil, Galehawk, Zebrolt |
+| Elder Grove | Mossbuck, Bramblebear, Fernadon, Thornhog, Blossomoth |
+| Void Rift | Voidray, Enderpup, Chorusprite, Starwisp, Shulkite |
+| Crystal Forest | Pebblit, Gembat, Starwisp, Petalhare, Shadefox |
+| Glacier Crown | Glacierhorn, Frostfang, Auroralynx, Snowpuff |
+| Glowshroom Hollow | Sporesnail, Glowgeck, Lumisnail, Warpfawn, Gloomcap |
+| Titan Boneyard | Rockhorn, Dunescuttle, Mirajackal, Soulisk, Wardling |
+| Sunken Kingdom | Mantide, Coralclaw, Jellume, Lilyturtle, Abyssangler |
+| Storm Reef | Zapeel, Narwhisp, Jellume, Gillfin, Abyssangler |
 
 ## Abweichungen vom Dokument
 
@@ -91,16 +126,19 @@ Weitere Befehle: `/crystalbound reset` (Fortschritt löschen), `/crystalbound re
 - **Elemente:** Als Kreis angelegt: Feuer > Pflanze > Erde > Blitz > Wasser > Feuer.
 - **Ein Companion gleichzeitig:** Drei im Team (im Entwicklungsfaden fünf), aber immer nur einer in der Welt.
 
+- **Neue Biome:** Eigene Weltgenerierung statt der Bibliothek Biolith, damit die Arena immer genau in der Biommitte liegt. Der Kristallwald steht schon in der Oberwelt.
+
 ## Noch offen
 
 Arbeit in der Basis (E), Kristallschleuder und Schlafpfeil (D), Lexikon, Reiten, Zucht und eigene Mobs (F), Dörfer und Strukturen (G),
-Bosse (H), Wegpunkte und Dungeons (I), neue Biome (K) und die Splitterlande (L).
+Die Bosse für die fertigen Arenen (H), Wegpunkte und Dungeons (I), und die Splitterlande (L).
 
 ## Werte ändern
 
 Alles liegt als JSON unter `src/main/resources/data/crystalbound/`: `pal_species`, `recipe_packs`, `biome_danger` und `recipe`.
 
 Die Dateien der Companions erzeugt `tools/pals.py`. Dort stehen Werte, Fähigkeiten und Biome aller Arten an einer Stelle, die Modelle in `tools/pal_models.py`.
+Farben, Pflanzen und Landmarken der seltenen Biome stehen in `tools/biomes.py`, Boden und Arenen in `RareBiome.java`.
 Nach einer Änderung das Skript laufen lassen und neu bauen. Direkt geänderte Dateien überschreibt es.
 
 ## Bauen
@@ -108,9 +146,10 @@ Nach einer Änderung das Skript laufen lassen und neu bauen. Direkt geänderte D
 Braucht Java 25.
 
 ```
-./gradlew build                # fertige Datei: build/libs/crystalbound-0.4.1.jar
+./gradlew build                # fertige Datei: build/libs/crystalbound-0.5.0.jar
 ./gradlew test                 # Formeln und Daten
 ./gradlew runClientGameTest    # spielt die Kernpunkte in einem echten Client durch
 python3 tools/make_textures.py # Texturen neu zeichnen
+python3 tools/biomes.py        # Dateien der seltenen Biome und Arenen neu erzeugen
 python3 tools/pals.py         # alle Dateien der Companions neu erzeugen
 ```

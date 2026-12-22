@@ -209,5 +209,16 @@
   "entity.crystalbound.starwisp": "Starwisp",
   "item.crystalbound.starwisp_spawn_egg": "Starwisp Spawn Egg",
   "entity.crystalbound.shulkite": "Shulkite",
-  "item.crystalbound.shulkite_spawn_egg": "Shulkite Spawn Egg"
+  "item.crystalbound.shulkite_spawn_egg": "Shulkite Spawn Egg",
+  "biome.crystalbound.ash_basin": "Ash Basin",
+  "biome.crystalbound.mist_marsh": "Mist Marsh",
+  "biome.crystalbound.echo_canyon": "Echo Canyon",
+  "biome.crystalbound.elder_grove": "Elder Grove",
+  "biome.crystalbound.void_rift": "Void Rift",
+  "biome.crystalbound.crystal_forest": "Crystal Forest",
+  "biome.crystalbound.glacier_crown": "Glacier Crown",
+  "biome.crystalbound.glowshroom_hollow": "Glowshroom Hollow",
+  "biome.crystalbound.titan_boneyard": "Titan Boneyard",
+  "biome.crystalbound.sunken_kingdom": "Sunken Kingdom",
+  "biome.crystalbound.storm_reef": "Storm Reef"
 }

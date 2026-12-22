@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "columns",
+    "main": {
+      "Name": "minecraft:quartz_pillar"
+    },
+    "second": {
+      "Name": "minecraft:smooth_quartz"
+    },
+    "light": {
+      "Name": "minecraft:pearlescent_froglight"
+    },
+    "min": 5,
+    "max": 9
+  }
+}

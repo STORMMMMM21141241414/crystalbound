@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "arch",
+    "main": {
+      "Name": "minecraft:dark_prismarine"
+    },
+    "second": {
+      "Name": "minecraft:prismarine_bricks"
+    },
+    "light": {
+      "Name": "minecraft:sea_lantern"
+    },
+    "min": 12,
+    "max": 26
+  }
+}

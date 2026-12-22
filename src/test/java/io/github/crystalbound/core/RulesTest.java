@@ -3,6 +3,7 @@ package io.github.crystalbound.core;
 import static org.junit.jupiter.api.Assertions.*;
 
 import com.google.gson.JsonParser;
+import io.github.crystalbound.worldgen.RareBiomeMap;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -123,5 +124,16 @@ class RulesTest {
 			}
 			assertTrue(Files.exists(DATA.resolve("tags/worldgen/biome/spawns_" + id + ".json")), id);
 		}
+	}
+
+	/** Biomes and arenas are placed separately, so both sides have to use the same grid. */
+	@Test
+	void arenasUseTheGridOfTheRareBiomes() throws IOException {
+		var set = JsonParser.parseString(Files.readString(DATA.resolve("worldgen/structure_set/arenas.json"))).getAsJsonObject();
+		var placement = set.getAsJsonObject("placement");
+		assertEquals(RareBiomeMap.SPACING, placement.get("spacing").getAsInt());
+		assertEquals(RareBiomeMap.SEPARATION, placement.get("separation").getAsInt());
+		assertEquals(RareBiomeMap.SALT, placement.get("salt").getAsInt());
+		assertEquals(11, set.getAsJsonArray("structures").size());
 	}
 }

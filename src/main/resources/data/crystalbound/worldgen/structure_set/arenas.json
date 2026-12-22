@@ -1,0 +1,54 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 128,
+    "separation": 48,
+    "salt": 771204331
+  },
+  "structures": [
+    {
+      "structure": "crystalbound:ash_basin_arena",
+      "weight": 1
+    },
+    {
+      "structure": "crystalbound:mist_marsh_arena",
+      "weight": 1
+    },
+    {
+      "structure": "crystalbound:echo_canyon_arena",
+      "weight": 1
+    },
+    {
+      "structure": "crystalbound:elder_grove_arena",
+      "weight": 1
+    },
+    {
+      "structure": "crystalbound:void_rift_arena",
+      "weight": 1
+    },
+    {
+      "structure": "crystalbound:crystal_forest_arena",
+      "weight": 1
+    },
+    {
+      "structure": "crystalbound:glacier_crown_arena",
+      "weight": 1
+    },
+    {
+      "structure": "crystalbound:glowshroom_hollow_arena",
+      "weight": 1
+    },
+    {
+      "structure": "crystalbound:titan_boneyard_arena",
+      "weight": 1
+    },
+    {
+      "structure": "crystalbound:sunken_kingdom_arena",
+      "weight": 1
+    },
+    {
+      "structure": "crystalbound:storm_reef_arena",
+      "weight": 1
+    }
+  ]
+}

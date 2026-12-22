@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "arch",
+    "main": {
+      "Name": "minecraft:dark_oak_wood"
+    },
+    "second": {
+      "Name": "minecraft:moss_block"
+    },
+    "light": {
+      "Name": "minecraft:shroomlight"
+    },
+    "min": 8,
+    "max": 14
+  }
+}

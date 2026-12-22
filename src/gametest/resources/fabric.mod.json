@@ -8,7 +8,8 @@
       "io.github.crystalbound.test.PlayTest",
       "io.github.crystalbound.test.SpawnTest",
       "io.github.crystalbound.test.PalsTest",
-      "io.github.crystalbound.test.WildTest"
+      "io.github.crystalbound.test.WildTest",
+      "io.github.crystalbound.test.BiomeTest"
     ]
   },
   "depends": { "crystalbound": "*" }

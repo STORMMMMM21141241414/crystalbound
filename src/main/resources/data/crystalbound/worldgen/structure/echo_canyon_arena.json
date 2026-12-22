@@ -1,0 +1,12 @@
+{
+  "type": "crystalbound:arena",
+  "arena": "echo_canyon",
+  "biomes": "crystalbound:echo_canyon",
+  "step": "surface_structures",
+  "spawn_overrides": {
+    "monster": {
+      "bounding_box": "full",
+      "spawns": []
+    }
+  }
+}

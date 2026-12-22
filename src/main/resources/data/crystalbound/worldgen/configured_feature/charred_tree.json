@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "tree",
+    "main": {
+      "Name": "minecraft:polished_blackstone"
+    },
+    "second": {
+      "Name": "minecraft:polished_blackstone"
+    },
+    "light": {
+      "Name": "minecraft:magma_block"
+    },
+    "min": 9,
+    "max": 17
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "fissure",
+    "main": {
+      "Name": "minecraft:terracotta"
+    },
+    "second": {
+      "Name": "minecraft:brown_terracotta"
+    },
+    "light": {
+      "Name": "minecraft:coal_block"
+    },
+    "min": 20,
+    "max": 28
+  }
+}

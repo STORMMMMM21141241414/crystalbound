@@ -1,5 +1,6 @@
 package io.github.crystalbound;
 
+import io.github.crystalbound.worldgen.WorldGen;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.resources.Identifier;
 
@@ -14,6 +15,7 @@ public class Crystalbound implements ModInitializer {
 	public void onInitialize() {
 		ModData.register();
 		ModAttachments.register();
+		WorldGen.register();
 		ModEntities.register();
 		ModItems.register();
 		Network.register();
