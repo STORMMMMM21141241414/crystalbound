@@ -74,7 +74,7 @@ public class BiomeTest implements FabricClientGameTest {
 			BlockPos center = altar.get();
 			check(level.getBiome(center).is(biome.key), "arena is in its biome: " + biome.id());
 			int floor = center.getY() - 4;
-			int blocked = 0;
+			java.util.List<String> blocked = new java.util.ArrayList<>();
 			int holes = 0;
 			int radius = (int) ArenaPiece.GROUND;
 			for (int x = -radius; x <= radius; x++) {
@@ -90,13 +90,13 @@ public class BiomeTest implements FabricClientGameTest {
 						for (int y = 1; y < 25; y++) {
 							var state = level.getBlockState(new BlockPos(center.getX() + x, floor + y, center.getZ() + z));
 							if (!state.isAir() && !state.is(Blocks.SNOW)) {
-								blocked++;
+								blocked.add(state + " " + x + " " + y + " " + z);
 							}
 						}
 					}
 				}
 			}
-			check(holes == 0 && blocked == 0, "fighting ground is flat and free: " + biome.id() + ", holes " + holes + ", blocked " + blocked);
+			check(holes == 0 && blocked.isEmpty(), "fighting ground is flat and free: " + biome.id() + ", holes " + holes + ", blocked " + blocked);
 			check(level.getBlockState(center).is(biome.arena.trim()), "altar is in the middle: " + biome.id());
 			check(level.getChunkSource().getGenerator().getMobsAt(level.getBiome(center), level.structureManager(), MobCategory.MONSTER, center.above()).isEmpty(),
 					"no monsters in the arena: " + biome.id());
