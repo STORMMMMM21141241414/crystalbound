@@ -246,8 +246,11 @@ public class RealmATest implements FabricClientGameTest {
 		context.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
 		context.getInput().lookAt(0, 0);
 		GearTest.heavy(context);
-		context.waitTicks(5);
-		context.takeScreenshot("weapon_tether_spear_thrown");
+		context.runOnClient(mc -> mc.player.setYRot(mc.player.getYRot() + 50));
+		for (int i = 0; i < 4; i++) {
+			context.waitTicks(3);
+			context.takeScreenshot("weapon_tether_spear_thrown_" + i);
+		}
 		context.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
 		context.waitTicks(20);
 
@@ -462,6 +465,8 @@ public class RealmATest implements FabricClientGameTest {
 					}
 				}
 			}
+			long lights = BlockPos.betweenClosedStream(hall.offset(-72, -70, -72), hall.offset(72, 50, 72)).filter(pos -> level.getBlockState(pos).is(net.minecraft.world.level.block.Blocks.RED_TERRACOTTA)).count();
+			check(lights > 40, "there are heart bulbs: " + lights);
 			System.out.println("[crystalbound-test] ground of " + realm.id() + ": " + ground);
 			System.out.println("[crystalbound-test] ceiling of " + realm.id() + ": " + ceiling);
 			int all = ground.values().stream().mapToInt(i -> i).sum();

@@ -889,7 +889,7 @@ public class RealmTest implements FabricClientGameTest {
 		var pals = level.getEntities(EntityTypeTest.forClass(PalEntity.class), PalEntity::isAlive);
 		pals.forEach(pal -> kinds.merge(pal.speciesId(), 1, Integer::sum));
 		// Deep below it is more dangerous than the biome says.
-		var levels = pals.stream().filter(pal -> pal.getY() > level.getHeight(Heightmap.Types.OCEAN_FLOOR, pal.getBlockX(), pal.getBlockZ()) - 6)
+		var levels = pals.stream().filter(pal -> realm.ground().cave() || pal.getY() > level.getHeight(Heightmap.Types.OCEAN_FLOOR, pal.getBlockX(), pal.getBlockZ()) - 6)
 				.mapToInt(PalEntity::palLevel).summaryStatistics();
 		System.out.println("[crystalbound-test] lives in " + realm.id() + ": " + kinds + ", levels " + levels.getMin() + " to " + levels.getMax());
 		check(kinds.keySet().stream().allMatch(id -> realm.id().equals(ModData.species(id).realm())), "only its own companions: " + kinds);

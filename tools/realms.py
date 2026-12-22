@@ -418,7 +418,7 @@ REALMS = [
           (.6, True, "7ca4c0 40342c 50a088 142c28 88a050 789048", ("falling_spore_blossom", .002), "lush_caves_ceiling_vegetation", {}),
           {"top": "minecraft:rooted_dirt", "under": "minecraft:packed_mud", "patch": "minecraft:moss_block", "ceiling": "minecraft:rooted_dirt", "cave": True},
           {"root_vein": ("vein", "mangrove_roots", "muddy_mangrove_roots", "ochre_froglight", 9, 15, -30), "root_pillar": ("root_pillar", "oak_wood", "muddy_mangrove_roots", "ochre_froglight", 8, 20, -16),
-           "heart_bulb": ("bulb", "mangrove_roots", "red_terracotta", "shroomlight", 3, 4, -2)},
+           "heart_bulb": ("bulb", "mangrove_roots", "red_terracotta", "shroomlight", 3, 4, -4)},
           [Kind("veincrawler", "plant", "stalker", 64, 13, .32, "pounce root_snare", "vein_segment", "Vein Segment", "shell", (108, 80, 64), None, "light"),
            Kind("glowgnome", "lightning", "swarm", 46, 11, .32, "chain_spark pounce", "crystal_cap", "Crystal Cap", "core_dust", (96, 200, 220), None, "light"),
            Kind("spelunkhag", "earth", "disruptor", 62, 12, .23, "rock_throw sonic_pulse", "stone_curl", "Stone Curl", "bone", (148, 132, 116), None),
