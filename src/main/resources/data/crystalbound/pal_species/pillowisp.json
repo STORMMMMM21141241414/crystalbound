@@ -1,0 +1,14 @@
+{
+  "element": "water",
+  "health": 62,
+  "attack": 13,
+  "speed": 0.3,
+  "role": "flyer",
+  "secondary": "feather",
+  "abilities": [
+    "gale",
+    "water_jet"
+  ],
+  "realm": "dream_meadow",
+  "part": "dream_down"
+}

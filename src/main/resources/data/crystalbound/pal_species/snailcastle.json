@@ -1,0 +1,14 @@
+{
+  "element": "earth",
+  "health": 118,
+  "attack": 16,
+  "speed": 0.17,
+  "role": "breaker",
+  "secondary": "shell",
+  "abilities": [
+    "ground_slam",
+    "rock_throw"
+  ],
+  "realm": "bubble_marsh",
+  "part": "tower_shell"
+}

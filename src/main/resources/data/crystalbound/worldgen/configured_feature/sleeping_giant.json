@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "sleeper",
+    "main": {
+      "Name": "minecraft:pink_wool"
+    },
+    "second": {
+      "Name": "minecraft:light_blue_wool"
+    },
+    "light": {
+      "Name": "minecraft:pearlescent_froglight"
+    },
+    "min": 11,
+    "max": 14
+  }
+}

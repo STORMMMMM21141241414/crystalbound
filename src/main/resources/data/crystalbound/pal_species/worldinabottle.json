@@ -1,0 +1,14 @@
+{
+  "element": "neutral",
+  "health": 146,
+  "attack": 19,
+  "speed": 0.25,
+  "role": "alpha",
+  "secondary": "core_dust",
+  "abilities": [
+    "gale",
+    "heat_wave"
+  ],
+  "realm": "bubble_marsh",
+  "part": "tiny_world"
+}

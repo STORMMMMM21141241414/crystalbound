@@ -1,0 +1,14 @@
+{
+  "element": "neutral",
+  "health": 66,
+  "attack": 14,
+  "speed": 0.29,
+  "role": "shooter",
+  "secondary": "feather",
+  "abilities": [
+    "sonic_pulse",
+    "gale"
+  ],
+  "realm": "gravewood",
+  "part": "obituary_quill"
+}

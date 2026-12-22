@@ -1,0 +1,30 @@
+{
+  "type": "crystalbound:pile",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crystalbound:gilded_mask",
+      "count": 5
+    },
+    {
+      "item": "crystalbound:idol_jade",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:sap",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:plant_essence",
+      "count": 4
+    },
+    {
+      "item": "minecraft:diamond_helmet",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "crystalbound:jade_helmet",
+    "count": 1
+  }
+}

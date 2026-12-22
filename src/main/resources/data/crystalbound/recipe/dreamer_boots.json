@@ -1,0 +1,30 @@
+{
+  "type": "crystalbound:pile",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crystalbound:dream_down",
+      "count": 5
+    },
+    {
+      "item": "crystalbound:dream_wool",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:feather",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:water_essence",
+      "count": 4
+    },
+    {
+      "item": "minecraft:diamond_boots",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "crystalbound:dreamer_boots",
+    "count": 1
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "door_tree",
+    "main": {
+      "Name": "minecraft:dark_oak_wood"
+    },
+    "second": {
+      "Name": "minecraft:spruce_planks"
+    },
+    "light": {
+      "Name": "minecraft:soul_lantern",
+      "Properties": {
+        "hanging": "true"
+      }
+    },
+    "min": 16,
+    "max": 26
+  }
+}

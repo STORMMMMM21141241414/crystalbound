@@ -1,0 +1,14 @@
+{
+  "icon": "crystalbound:dream_wool",
+  "level": 19,
+  "cost": 2,
+  "recipes": [
+    "crystalbound:slumber_staff",
+    "crystalbound:stitchblade",
+    "crystalbound:dreamer_helmet",
+    "crystalbound:dreamer_chestplate",
+    "crystalbound:dreamer_leggings",
+    "crystalbound:dreamer_boots",
+    "crystalbound:dreamcatcher"
+  ]
+}

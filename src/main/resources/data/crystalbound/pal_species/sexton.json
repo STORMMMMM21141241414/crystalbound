@@ -1,0 +1,14 @@
+{
+  "element": "neutral",
+  "health": 130,
+  "attack": 18,
+  "speed": 0.26,
+  "role": "alpha",
+  "secondary": "bone",
+  "abilities": [
+    "ground_slam",
+    "void_blink"
+  ],
+  "realm": "gravewood",
+  "part": "sextons_light"
+}

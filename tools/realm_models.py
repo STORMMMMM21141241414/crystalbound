@@ -2,6 +2,7 @@
 import math
 
 from pal_kit import Eyes, Mat
+import realm_models_b  # noqa: F401, adds its models to ALL
 from pal_models import PI, biped, ears, horns, legs, pal, quad, tail, wings
 
 M = Mat

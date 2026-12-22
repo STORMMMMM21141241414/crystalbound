@@ -1,0 +1,14 @@
+{
+  "element": "lightning",
+  "health": 72,
+  "attack": 14,
+  "speed": 0.33,
+  "role": "charger",
+  "secondary": "silk",
+  "abilities": [
+    "ram",
+    "lightning_leap"
+  ],
+  "realm": "dream_meadow",
+  "part": "puppet_string"
+}

@@ -1,0 +1,14 @@
+{
+  "element": "neutral",
+  "health": 70,
+  "attack": 15,
+  "speed": 0.27,
+  "role": "stalker",
+  "secondary": "bone",
+  "abilities": [
+    "void_blink",
+    "pounce"
+  ],
+  "realm": "gravewood",
+  "part": "cold_doorknob"
+}

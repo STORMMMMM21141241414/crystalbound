@@ -1,0 +1,15 @@
+{
+  "element": "earth",
+  "health": 74,
+  "attack": 15,
+  "speed": 0.22,
+  "role": "shooter",
+  "secondary": "core_dust",
+  "abilities": [
+    "rock_throw",
+    "ember_spit",
+    "water_jet"
+  ],
+  "realm": "idol_jungle",
+  "part": "spitting_head"
+}

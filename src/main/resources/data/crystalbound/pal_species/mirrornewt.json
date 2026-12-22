@@ -1,0 +1,14 @@
+{
+  "element": "water",
+  "health": 78,
+  "attack": 16,
+  "speed": 0.33,
+  "role": "stalker",
+  "secondary": "hide",
+  "abilities": [
+    "pounce",
+    "tidal_wave"
+  ],
+  "realm": "bubble_marsh",
+  "part": "soap_skin"
+}

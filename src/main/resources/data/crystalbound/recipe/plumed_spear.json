@@ -1,0 +1,30 @@
+{
+  "type": "crystalbound:pile",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crystalbound:jade_beak",
+      "count": 8
+    },
+    {
+      "item": "crystalbound:idol_jade",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:feather",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:lightning_essence",
+      "count": 8
+    },
+    {
+      "item": "minecraft:diamond_spear",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "crystalbound:plumed_spear",
+    "count": 1
+  }
+}
