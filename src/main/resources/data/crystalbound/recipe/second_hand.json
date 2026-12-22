@@ -1,0 +1,30 @@
+{
+  "type": "crystalbound:pile",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crystalbound:watch_spring",
+      "count": 8
+    },
+    {
+      "item": "crystalbound:old_gear",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:core_dust",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:lightning_essence",
+      "count": 8
+    },
+    {
+      "item": "minecraft:diamond_spear",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "crystalbound:second_hand",
+    "count": 1
+  }
+}

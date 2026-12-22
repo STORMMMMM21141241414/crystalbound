@@ -1,0 +1,26 @@
+{
+  "type": "crystalbound:pile",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crystalbound:endless_scale",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:serpent_root",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:plant_essence",
+      "count": 12
+    },
+    {
+      "item": "minecraft:gold_ingot",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "crystalbound:coil_bracelet",
+    "count": 1
+  }
+}

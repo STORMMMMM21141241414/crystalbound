@@ -1,19 +1,30 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "crystalbound:pile",
   "category": "misc",
-  "key": {
-    "D": "minecraft:diamond",
-    "S": "minecraft:blaze_powder",
-    "C": "crystalbound:fire_essence",
-    "G": "minecraft:gold_ingot"
-  },
-  "pattern": [
-    "GSG",
-    "DCD",
-    "GSG"
+  "ingredients": [
+    {
+      "item": "crystalbound:autumn_edge",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:third_sight",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:morning_dew",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:ancient_bark",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:worldnut",
+      "count": 4
+    }
   ],
   "result": {
-    "count": 1,
-    "id": "crystalbound:sun_sigil"
+    "id": "crystalbound:sun_sigil",
+    "count": 1
   }
 }

@@ -794,7 +794,6 @@ public class RealmTest implements FabricClientGameTest {
 						best = new BlockPos(x, 0, z);
 					}
 				}
-				System.out.println("[crystalbound-test] middle " + best.toShortString() + ", " + most + " of 49");
 			}
 			check(best != null, realm.id() + " exists");
 			System.out.println("[crystalbound-test] found after " + (System.nanoTime() - begin) / 1_000_000 + " ms");

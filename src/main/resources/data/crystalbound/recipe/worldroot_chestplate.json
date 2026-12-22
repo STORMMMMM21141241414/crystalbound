@@ -1,0 +1,30 @@
+{
+  "type": "crystalbound:pile",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crystalbound:ancient_bark",
+      "count": 7
+    },
+    {
+      "item": "crystalbound:world_sap",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:bone",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:earth_essence",
+      "count": 6
+    },
+    {
+      "item": "minecraft:netherite_chestplate",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "crystalbound:worldroot_chestplate",
+    "count": 1
+  }
+}

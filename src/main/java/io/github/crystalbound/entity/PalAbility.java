@@ -1,6 +1,7 @@
 package io.github.crystalbound.entity;
 
 import io.github.crystalbound.gear.GearEffects;
+import io.github.crystalbound.gear.RealmEffectsH;
 import java.util.List;
 import java.util.Locale;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -153,7 +154,9 @@ public enum PalAbility {
 		protected void land(Strike s, PalEntity pal, ServerLevel level) {
 			ring(level, ParticleTypes.ELECTRIC_SPARK, pal.position(), 4);
 			for (LivingEntity enemy : s.hits()) {
-				pal.strike(level, enemy, 1.2);
+				if (pal.strike(level, enemy, 1.2)) {
+					RealmEffectsH.stun(enemy, pal);
+				}
 			}
 		}
 	},

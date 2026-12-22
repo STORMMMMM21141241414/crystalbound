@@ -1,0 +1,14 @@
+{
+  "element": "lightning",
+  "health": 142,
+  "attack": 33,
+  "speed": 0.23,
+  "role": "shooter",
+  "secondary": "core_dust",
+  "abilities": [
+    "chain_spark",
+    "static_burst"
+  ],
+  "realm": "tempest_crown",
+  "part": "bottled_storm"
+}

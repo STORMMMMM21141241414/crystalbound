@@ -193,6 +193,12 @@
       "realm": "mirror_lakes"
     },
     {
+      "id": "clockwork",
+      "level": 30,
+      "material": "old_gear",
+      "realm": "clockwork_caves"
+    },
+    {
       "id": "aurora",
       "level": 31,
       "material": "frozen_aurora",
@@ -221,6 +227,12 @@
       "level": 37,
       "material": "abyss_bloom",
       "realm": "abyss_gardens"
+    },
+    {
+      "id": "serpent",
+      "level": 37,
+      "material": "serpent_root",
+      "realm": "serpent_mangroves"
     },
     {
       "id": "archivist",
@@ -265,6 +277,12 @@
       "realm": "thunder_steps"
     },
     {
+      "id": "silent",
+      "level": 47,
+      "material": "silence_dust",
+      "realm": "silent_deep"
+    },
+    {
       "id": "shattered",
       "level": 48,
       "material": "moor_shard",
@@ -275,6 +293,18 @@
       "level": 50,
       "material": "star_iron",
       "realm": "starfall_crater"
+    },
+    {
+      "id": "worldroot",
+      "level": 50,
+      "material": "world_sap",
+      "realm": "worldroot"
+    },
+    {
+      "id": "tempest",
+      "level": 50,
+      "material": "tempest_glass",
+      "realm": "tempest_crown"
     }
   ],
   "weapons": [
@@ -703,6 +733,22 @@
       "realm": "mirror_lakes"
     },
     {
+      "id": "second_hand",
+      "kind": "spear",
+      "level": 30,
+      "element": "lightning",
+      "material": "old_gear",
+      "realm": "clockwork_caves"
+    },
+    {
+      "id": "clockbow",
+      "kind": "bow",
+      "level": 30,
+      "element": "neutral",
+      "material": "old_gear",
+      "realm": "clockwork_caves"
+    },
+    {
       "id": "aurora_staff",
       "kind": "staff",
       "level": 31,
@@ -781,6 +827,22 @@
       "element": "neutral",
       "material": "abyss_bloom",
       "realm": "abyss_gardens"
+    },
+    {
+      "id": "gaze_staff",
+      "kind": "staff",
+      "level": 37,
+      "element": "neutral",
+      "material": "serpent_root",
+      "realm": "serpent_mangroves"
+    },
+    {
+      "id": "viper_spear",
+      "kind": "spear",
+      "level": 37,
+      "element": "plant",
+      "material": "serpent_root",
+      "realm": "serpent_mangroves"
     },
     {
       "id": "quillbow",
@@ -895,6 +957,22 @@
       "realm": "thunder_steps"
     },
     {
+      "id": "hushblade",
+      "kind": "sword",
+      "level": 47,
+      "element": "neutral",
+      "material": "silence_dust",
+      "realm": "silent_deep"
+    },
+    {
+      "id": "null_staff",
+      "kind": "staff",
+      "level": 47,
+      "element": "neutral",
+      "material": "silence_dust",
+      "realm": "silent_deep"
+    },
+    {
       "id": "riftsword",
       "kind": "sword",
       "level": 48,
@@ -925,6 +1003,38 @@
       "element": "neutral",
       "material": "star_iron",
       "realm": "starfall_crater"
+    },
+    {
+      "id": "worldleaf_blade",
+      "kind": "sword",
+      "level": 50,
+      "element": "plant",
+      "material": "world_sap",
+      "realm": "worldroot"
+    },
+    {
+      "id": "oracle_staff",
+      "kind": "staff",
+      "level": 50,
+      "element": "plant",
+      "material": "world_sap",
+      "realm": "worldroot"
+    },
+    {
+      "id": "tempest_katana",
+      "kind": "sword",
+      "level": 50,
+      "element": "water",
+      "material": "tempest_glass",
+      "realm": "tempest_crown"
+    },
+    {
+      "id": "cyclone_spear",
+      "kind": "spear",
+      "level": 50,
+      "element": "lightning",
+      "material": "tempest_glass",
+      "realm": "tempest_crown"
     }
   ],
   "accessories": [
@@ -1057,6 +1167,10 @@
       "realm": "mirror_lakes"
     },
     {
+      "id": "pocket_hour",
+      "realm": "clockwork_caves"
+    },
+    {
       "id": "northern_tiara",
       "realm": "aurora_shelf"
     },
@@ -1075,6 +1189,10 @@
     {
       "id": "abyss_lure",
       "realm": "abyss_gardens"
+    },
+    {
+      "id": "coil_bracelet",
+      "realm": "serpent_mangroves"
     },
     {
       "id": "royal_seal",
@@ -1105,12 +1223,24 @@
       "realm": "thunder_steps"
     },
     {
+      "id": "quiet_collar",
+      "realm": "silent_deep"
+    },
+    {
       "id": "gravity_bead",
       "realm": "shattered_moor"
     },
     {
       "id": "orbit_ring",
       "realm": "starfall_crater"
+    },
+    {
+      "id": "heartwood_sigil",
+      "realm": "worldroot"
+    },
+    {
+      "id": "maelstrom_band",
+      "realm": "tempest_crown"
     }
   ],
   "shields": [
@@ -1197,6 +1327,13 @@
       "level": 45,
       "material": "thunder_basalt",
       "realm": "thunder_steps"
+    },
+    {
+      "id": "mastwall",
+      "kind": "tower",
+      "level": 50,
+      "material": "tempest_glass",
+      "realm": "tempest_crown"
     }
   ]
 }

@@ -1,0 +1,30 @@
+{
+  "type": "crystalbound:pile",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crystalbound:bottled_storm",
+      "count": 7
+    },
+    {
+      "item": "crystalbound:tempest_glass",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:core_dust",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:lightning_essence",
+      "count": 6
+    },
+    {
+      "item": "minecraft:netherite_chestplate",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "crystalbound:tempest_chestplate",
+    "count": 1
+  }
+}

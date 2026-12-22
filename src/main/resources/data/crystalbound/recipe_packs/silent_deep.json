@@ -1,0 +1,14 @@
+{
+  "icon": "crystalbound:silence_dust",
+  "level": 42,
+  "cost": 2,
+  "recipes": [
+    "crystalbound:hushblade",
+    "crystalbound:null_staff",
+    "crystalbound:silent_helmet",
+    "crystalbound:silent_chestplate",
+    "crystalbound:silent_leggings",
+    "crystalbound:silent_boots",
+    "crystalbound:quiet_collar"
+  ]
+}

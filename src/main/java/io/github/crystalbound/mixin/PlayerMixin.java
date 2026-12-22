@@ -1,8 +1,11 @@
 package io.github.crystalbound.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import io.github.crystalbound.ModAttachments;
 import io.github.crystalbound.gear.GearEffects;
+import io.github.crystalbound.gear.RealmEffectsH;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
@@ -23,5 +26,11 @@ abstract class PlayerMixin {
 		if (((Player) (Object) this).hasAttached(ModAttachments.SLIDING)) {
 			info.setReturnValue(Pose.SWIMMING);
 		}
+	}
+
+	/** Silent Set: no sound of steps, and nothing that listens for them hears any. */
+	@ModifyReturnValue(method = "getMovementEmission", at = @At("RETURN"))
+	private Entity.MovementEmission crystalbound$quiet(Entity.MovementEmission emission) {
+		return RealmEffectsH.silent((Player) (Object) this) ? Entity.MovementEmission.NONE : emission;
 	}
 }

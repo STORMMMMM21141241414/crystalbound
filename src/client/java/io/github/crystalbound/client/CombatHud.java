@@ -5,6 +5,7 @@ import io.github.crystalbound.gear.RealmEffectsB;
 import io.github.crystalbound.core.CombatMath;
 import io.github.crystalbound.core.Skill;
 import io.github.crystalbound.core.SkillBook;
+import io.github.crystalbound.gear.RealmEffectsH;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
 import net.minecraft.client.AttackIndicatorStatus;
 import net.minecraft.client.DeltaTracker;
@@ -49,7 +50,7 @@ public final class CombatHud implements HudElement {
 			return;
 		}
 		int bottom = graphics.guiHeight() - 6;
-		bar(graphics, x, bottom - 4, width, client.player.getAttachedOrElse(ModAttachments.FOCUS, 0) / (float) CombatMath.MAX_FOCUS, FOCUS, FOCUS_LIGHT);
+		bar(graphics, x, bottom - 4, width, client.player.getAttachedOrElse(ModAttachments.FOCUS, 0) / (float) RealmEffectsH.mostFocus(client.player), FOCUS, FOCUS_LIGHT);
 		int guard = client.player.getAttachedOrElse(ModAttachments.GUARD, (int) CombatMath.MAX_POSTURE);
 		if (guard < CombatMath.MAX_POSTURE || client.player.isBlocking()) {
 			bar(graphics, x, bottom - 12, width, guard / (float) CombatMath.MAX_POSTURE, GUARD, GUARD_LIGHT);

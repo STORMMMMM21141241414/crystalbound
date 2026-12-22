@@ -7,6 +7,7 @@ import io.github.crystalbound.core.CombatMath;
 import io.github.crystalbound.core.Skill;
 import io.github.crystalbound.gear.GearEffects;
 import io.github.crystalbound.gear.RealmEffectsG;
+import io.github.crystalbound.gear.RealmEffectsH;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -39,6 +40,7 @@ public final class Movement {
 		if (player.tickCount - fighter.dodgedAt <= DODGE_TICKS) {
 			if (!fighter.dodgeRewarded) {
 				fighter.dodgeRewarded = true;
+				RealmEffectsH.evaded(player, source);
 				Combat.addFocus(player, CombatMath.FOCUS_DODGE + GearEffects.dodgeFocus(player));
 				player.level().playSound(null, player, SoundEvents.PLAYER_ATTACK_NODAMAGE, SoundSource.PLAYERS, 1, 1.6F);
 				player.level().sendParticles(ParticleTypes.END_ROD, player.getX(), player.getY(0.5), player.getZ(), 10, 0.3, 0.4, 0.3, 0.05);

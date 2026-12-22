@@ -1,0 +1,30 @@
+{
+  "type": "crystalbound:pile",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crystalbound:stone_gaze",
+      "count": 8
+    },
+    {
+      "item": "crystalbound:serpent_root",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:hide",
+      "count": 4
+    },
+    {
+      "item": "#crystalbound:essences",
+      "count": 8
+    },
+    {
+      "item": "minecraft:netherite_ingot",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "crystalbound:gaze_staff",
+    "count": 1
+  }
+}

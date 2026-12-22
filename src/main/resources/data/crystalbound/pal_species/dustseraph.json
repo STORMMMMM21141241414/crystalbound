@@ -1,0 +1,14 @@
+{
+  "element": "neutral",
+  "health": 130,
+  "attack": 29,
+  "speed": 0.31,
+  "role": "flyer",
+  "secondary": "feather",
+  "abilities": [
+    "gale",
+    "sonic_pulse"
+  ],
+  "realm": "silent_deep",
+  "part": "dust_seraph_wing"
+}

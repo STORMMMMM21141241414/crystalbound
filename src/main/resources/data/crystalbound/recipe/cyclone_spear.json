@@ -1,0 +1,30 @@
+{
+  "type": "crystalbound:pile",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crystalbound:cyclone_hem",
+      "count": 8
+    },
+    {
+      "item": "crystalbound:tempest_glass",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:silk",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:lightning_essence",
+      "count": 8
+    },
+    {
+      "item": "minecraft:netherite_spear",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "crystalbound:cyclone_spear",
+    "count": 1
+  }
+}

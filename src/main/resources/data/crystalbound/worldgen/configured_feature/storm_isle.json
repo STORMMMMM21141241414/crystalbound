@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "isle",
+    "main": {
+      "Name": "minecraft:smooth_basalt"
+    },
+    "second": {
+      "Name": "minecraft:basalt"
+    },
+    "light": {
+      "Name": "minecraft:sea_lantern"
+    },
+    "min": 9,
+    "max": 13
+  }
+}

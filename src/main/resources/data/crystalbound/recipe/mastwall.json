@@ -1,0 +1,30 @@
+{
+  "type": "crystalbound:pile",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crystalbound:haunted_mast",
+      "count": 6
+    },
+    {
+      "item": "crystalbound:tempest_glass",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:bone",
+      "count": 4
+    },
+    {
+      "item": "#crystalbound:essences",
+      "count": 6
+    },
+    {
+      "item": "minecraft:shield",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "crystalbound:mastwall",
+    "count": 1
+  }
+}

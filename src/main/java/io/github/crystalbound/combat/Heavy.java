@@ -9,6 +9,7 @@ import io.github.crystalbound.gear.RealmEffectsA;
 import io.github.crystalbound.gear.RealmEffectsD;
 import io.github.crystalbound.gear.RealmEffectsE;
 import io.github.crystalbound.gear.RealmEffectsF;
+import io.github.crystalbound.gear.RealmEffectsH;
 import io.github.crystalbound.mixin.AbstractArrowAccessor;
 import io.github.crystalbound.gear.RealmEffectsB;
 import java.util.List;
@@ -67,6 +68,7 @@ public final class Heavy {
 				case SPEAR -> {
 					lunge(player);
 					RealmEffectsF.lunged(player);
+					RealmEffectsH.lunged(player);
 				}
 				case BOW -> pierce(player);
 				case STAFF -> {

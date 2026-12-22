@@ -1,0 +1,30 @@
+{
+  "type": "crystalbound:pile",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crystalbound:morning_dew",
+      "count": 5
+    },
+    {
+      "item": "crystalbound:world_sap",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:feather",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:water_essence",
+      "count": 4
+    },
+    {
+      "item": "minecraft:netherite_boots",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "crystalbound:worldroot_boots",
+    "count": 1
+  }
+}

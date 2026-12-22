@@ -1,0 +1,14 @@
+{
+  "icon": "crystalbound:old_gear",
+  "level": 25,
+  "cost": 2,
+  "recipes": [
+    "crystalbound:second_hand",
+    "crystalbound:clockbow",
+    "crystalbound:clockwork_helmet",
+    "crystalbound:clockwork_chestplate",
+    "crystalbound:clockwork_leggings",
+    "crystalbound:clockwork_boots",
+    "crystalbound:pocket_hour"
+  ]
+}

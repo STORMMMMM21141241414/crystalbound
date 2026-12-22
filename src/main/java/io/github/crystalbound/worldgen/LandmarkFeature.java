@@ -29,7 +29,8 @@ public final class LandmarkFeature extends Feature<LandmarkFeature.Config> {
 		CARROT, GOURD, BLADES, TOOL, STEPS, PAVILION, BED, JELLY, BLOOM,
 		SHELVES, TOME, SCROLL, ORCHARD, HEAP, ROSE, BRIARS, HEDGE,
 		DIAL, SUNSET, SHADE, KEEP, FROZEN, PANES, WILLOW, FERRY, FRAME,
-		FLIGHT, FORK, CAUSEWAY, SLABS, RIFT, HALVES, CRATER, COMET, ORRERY;
+		FLIGHT, FORK, CAUSEWAY, SLABS, RIFT, HALVES, CRATER, COMET, ORRERY,
+		COG, CLOCKWORK, PENDULUM, SERPENT, STILTS, COILED, CRYPT, MUTE_BELL, MONOLITHS, WORLDROOT, GIANT_LEAF, HOLLOW_ROOT, BREAKER, WRECK, WATERSPOUT;
 
 		static final Codec<Shape> CODEC = StringRepresentable.fromEnum(Shape::values);
 
@@ -103,6 +104,9 @@ public final class LandmarkFeature extends Feature<LandmarkFeature.Config> {
 			case SHELVES, TOME, SCROLL, ORCHARD, HEAP, ROSE, BRIARS, HEDGE -> new LandmarksE(level, origin, config, random).place(size);
 			case DIAL, SUNSET, SHADE, KEEP, FROZEN, PANES, WILLOW, FERRY, FRAME -> new LandmarksF(level, origin, config, random).place(size);
 			case FLIGHT, FORK, CAUSEWAY, SLABS, RIFT, HALVES, CRATER, COMET, ORRERY -> new LandmarksG(brush).place(size);
+			case COG, CLOCKWORK, PENDULUM, SERPENT, STILTS, COILED, CRYPT, MUTE_BELL, MONOLITHS, WORLDROOT, GIANT_LEAF, HOLLOW_ROOT, BREAKER, WRECK, WATERSPOUT -> {
+				return new LandmarksH(brush).place(size);
+			}
 		}
 		return true;
 	}

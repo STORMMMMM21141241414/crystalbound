@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "crystalbound:item/ratatosk_rex_spawn_egg"
+  }
+}

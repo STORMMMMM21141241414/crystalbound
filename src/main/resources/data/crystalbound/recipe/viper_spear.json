@@ -1,0 +1,30 @@
+{
+  "type": "crystalbound:pile",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crystalbound:tree_fang",
+      "count": 8
+    },
+    {
+      "item": "crystalbound:serpent_root",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:bone",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:plant_essence",
+      "count": 8
+    },
+    {
+      "item": "minecraft:netherite_spear",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "crystalbound:viper_spear",
+    "count": 1
+  }
+}

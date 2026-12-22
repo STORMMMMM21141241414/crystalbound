@@ -88,6 +88,7 @@ public final class GearEffects {
 		RealmEffectsE.tick(player);
 		RealmEffectsF.tick(player);
 		RealmEffectsG.tick(player);
+		RealmEffectsH.tick(player);
 		if (player.getTicksFrozen() > 0 && Gear.fullSet(player).equals("moonsnow")) {
 			player.setTicksFrozen(0);
 		}
@@ -156,7 +157,7 @@ public final class GearEffects {
 		if (victim.hasEffect(MobEffects.SLOWNESS) && Accessories.wears(player, "moon_locket")) {
 			factor *= 1.08;
 		}
-		factor *= RealmEffectsC.factor(player, victim) * RealmEffectsD.factor(player, victim) * RealmEffectsE.factor(player, victim) * RealmEffectsF.factor(player) * RealmEffectsG.factor(player, victim);
+		factor *= RealmEffectsC.factor(player, victim) * RealmEffectsD.factor(player, victim) * RealmEffectsE.factor(player, victim) * RealmEffectsF.factor(player) * RealmEffectsG.factor(player, victim) * RealmEffectsH.factor(player, victim);
 		Vec3 way = player.position().subtract(victim.position()).multiply(1, 0, 1).normalize();
 		return Accessories.wears(player, "sixth_eye") && way.dot(weakSide(victim)) > 0.64 ? factor * 1.25 : factor;
 	}
@@ -218,6 +219,7 @@ public final class GearEffects {
 
 	/** After a player was hurt by the body of a creature. */
 	public static void bitten(ServerPlayer player, Mob mob) {
+		RealmEffectsH.bitten(player, mob);
 		if (Gear.fullSet(player).equals("ash_king")) {
 			mob.igniteForSeconds(4);
 		}
@@ -345,7 +347,7 @@ public final class GearEffects {
 	}
 
 	public static int cooldown(ServerPlayer player, int ticks) {
-		return player.level().isRainingAt(player.blockPosition().above()) && Gear.fullSet(player).equals("riverbound") ? ticks * 9 / 10 : ticks;
+		return player.level().isRainingAt(player.blockPosition().above()) && Gear.fullSet(player).equals("riverbound") ? ticks * 9 / 10 : RealmEffectsH.cooldown(player, ticks);
 	}
 
 	/** How hungry something makes compared to usual. */
@@ -454,6 +456,7 @@ public final class GearEffects {
 		RealmEffectsE.afterHit(player, victim, weapon, element, third, heavy, melee);
 		RealmEffectsF.afterHit(player, victim, weapon, melee);
 		RealmEffectsG.afterHit(player, victim, weapon, heavy, melee);
+		RealmEffectsH.afterHit(player, victim, weapon, third, melee);
 		if (third && Gear.is(weapon, "nightbolt")) {
 			strike(player, victim, 0.5);
 		}
@@ -561,6 +564,7 @@ public final class GearEffects {
 		}
 		RealmEffects.dodged(player);
 		RealmEffectsA.dodged(player);
+		RealmEffectsH.dodged(player);
 		if (Gear.fullSet(player).equals("shriek")) {
 			burst(player, player.position().add(0, 1, 0), ParticleTypes.END_ROD, 30, 1);
 			player.level().playSound(null, player, ModSounds.VESPERGONG_CALL, SoundSource.PLAYERS, 0.6F, 1.6F);

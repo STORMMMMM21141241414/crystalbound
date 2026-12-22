@@ -32,11 +32,13 @@
     "crystalbound:idol_jungle",
     "crystalbound:bubble_marsh",
     "crystalbound:mirror_lakes",
+    "crystalbound:clockwork_caves",
     "crystalbound:aurora_shelf",
     "crystalbound:saffron_mesas",
     "crystalbound:giants_garden",
     "crystalbound:cloudstep_peaks",
     "crystalbound:abyss_gardens",
+    "crystalbound:serpent_mangroves",
     "crystalbound:sunken_library",
     "crystalbound:ember_orchard",
     "crystalbound:bloodrose_thicket",
@@ -44,7 +46,10 @@
     "crystalbound:frostglass_spires",
     "crystalbound:soulwillow_valley",
     "crystalbound:thunder_steps",
+    "crystalbound:silent_deep",
     "crystalbound:shattered_moor",
-    "crystalbound:starfall_crater"
+    "crystalbound:starfall_crater",
+    "crystalbound:worldroot",
+    "crystalbound:tempest_crown"
   ]
 }

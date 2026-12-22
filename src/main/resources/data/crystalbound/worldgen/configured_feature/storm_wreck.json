@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "wreck",
+    "main": {
+      "Name": "minecraft:dark_oak_planks"
+    },
+    "second": {
+      "Name": "minecraft:stripped_dark_oak_wood"
+    },
+    "light": {
+      "Name": "minecraft:sea_lantern"
+    },
+    "min": 16,
+    "max": 22
+  }
+}

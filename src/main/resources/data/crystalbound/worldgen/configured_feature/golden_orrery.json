@@ -3,7 +3,7 @@
   "config": {
     "shape": "orrery",
     "main": {
-      "Name": "minecraft:gold_block"
+      "Name": "minecraft:honeycomb_block"
     },
     "second": {
       "Name": "minecraft:blue_terracotta"

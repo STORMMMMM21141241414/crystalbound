@@ -656,6 +656,37 @@
     }
   },
   {
+    "id": "clockwork_caves",
+    "material": "old_gear",
+    "parts": [
+      "watch_spring",
+      "cuckoo_door",
+      "organ_pipe",
+      "pendulum_tail",
+      "broken_hour"
+    ],
+    "gear": [
+      "second_hand",
+      "clockbow",
+      "clockwork_helmet",
+      "clockwork_chestplate",
+      "clockwork_leggings",
+      "clockwork_boots",
+      "pocket_hour"
+    ],
+    "boss": "",
+    "alpha": "chronomancer",
+    "ground": {
+      "pools": false,
+      "sea": false,
+      "cave": true,
+      "ceiling": "minecraft:tuff_bricks",
+      "top": "minecraft:packed_mud",
+      "under": "minecraft:tuff",
+      "patch": "minecraft:waxed_weathered_cut_copper"
+    }
+  },
+  {
     "id": "aurora_shelf",
     "material": "frozen_aurora",
     "parts": [
@@ -808,6 +839,37 @@
       "ceiling": "",
       "top": "minecraft:mud",
       "under": "minecraft:clay",
+      "patch": "minecraft:moss_block"
+    }
+  },
+  {
+    "id": "serpent_mangroves",
+    "material": "serpent_root",
+    "parts": [
+      "stone_gaze",
+      "tree_fang",
+      "fan_scale",
+      "empty_skin",
+      "endless_scale"
+    ],
+    "gear": [
+      "gaze_staff",
+      "viper_spear",
+      "serpent_helmet",
+      "serpent_chestplate",
+      "serpent_leggings",
+      "serpent_boots",
+      "coil_bracelet"
+    ],
+    "boss": "",
+    "alpha": "ourobora",
+    "ground": {
+      "pools": true,
+      "sea": false,
+      "cave": false,
+      "ceiling": "",
+      "top": "minecraft:mud",
+      "under": "minecraft:mud",
       "patch": "minecraft:moss_block"
     }
   },
@@ -1032,6 +1094,37 @@
     }
   },
   {
+    "id": "silent_deep",
+    "material": "silence_dust",
+    "parts": [
+      "listening_skin",
+      "mute_bronze",
+      "dust_seraph_wing",
+      "sealed_lid",
+      "closed_hand"
+    ],
+    "gear": [
+      "hushblade",
+      "null_staff",
+      "silent_helmet",
+      "silent_chestplate",
+      "silent_leggings",
+      "silent_boots",
+      "quiet_collar"
+    ],
+    "boss": "",
+    "alpha": "the_unheard",
+    "ground": {
+      "pools": false,
+      "sea": false,
+      "cave": true,
+      "ceiling": "minecraft:deepslate",
+      "top": "minecraft:light_gray_concrete_powder",
+      "under": "minecraft:deepslate",
+      "patch": "minecraft:gray_wool"
+    }
+  },
+  {
     "id": "shattered_moor",
     "material": "moor_shard",
     "parts": [
@@ -1091,6 +1184,69 @@
       "top": "minecraft:tuff",
       "under": "minecraft:andesite",
       "patch": "minecraft:calcite"
+    }
+  },
+  {
+    "id": "worldroot",
+    "material": "world_sap",
+    "parts": [
+      "autumn_edge",
+      "third_sight",
+      "morning_dew",
+      "ancient_bark",
+      "worldnut"
+    ],
+    "gear": [
+      "worldleaf_blade",
+      "oracle_staff",
+      "worldroot_helmet",
+      "worldroot_chestplate",
+      "worldroot_leggings",
+      "worldroot_boots",
+      "heartwood_sigil"
+    ],
+    "boss": "solareth",
+    "alpha": "ratatosk_rex",
+    "ground": {
+      "pools": false,
+      "sea": false,
+      "cave": false,
+      "ceiling": "",
+      "top": "minecraft:grass_block",
+      "under": "minecraft:dirt",
+      "patch": "minecraft:podzol"
+    }
+  },
+  {
+    "id": "tempest_crown",
+    "material": "tempest_glass",
+    "parts": [
+      "wave_crest",
+      "cyclone_hem",
+      "haunted_mast",
+      "bottled_storm",
+      "breaking_wave"
+    ],
+    "gear": [
+      "tempest_katana",
+      "cyclone_spear",
+      "tempest_helmet",
+      "tempest_chestplate",
+      "tempest_leggings",
+      "tempest_boots",
+      "maelstrom_band",
+      "mastwall"
+    ],
+    "boss": "noctyrr",
+    "alpha": "leviatide",
+    "ground": {
+      "pools": false,
+      "sea": true,
+      "cave": false,
+      "ceiling": "",
+      "top": "minecraft:smooth_basalt",
+      "under": "minecraft:basalt",
+      "patch": "minecraft:gravel"
     }
   }
 ]

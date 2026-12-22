@@ -1,0 +1,30 @@
+{
+  "type": "crystalbound:pile",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crystalbound:autumn_edge",
+      "count": 8
+    },
+    {
+      "item": "crystalbound:world_sap",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:silk",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:plant_essence",
+      "count": 8
+    },
+    {
+      "item": "minecraft:netherite_sword",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "crystalbound:worldleaf_blade",
+    "count": 1
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "element": "neutral",
+  "health": 136,
+  "attack": 28,
+  "speed": 0.24,
+  "role": "disruptor",
+  "secondary": "core_dust",
+  "abilities": [
+    "sonic_pulse",
+    "static_burst"
+  ],
+  "realm": "silent_deep",
+  "part": "mute_bronze"
+}

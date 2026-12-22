@@ -1,0 +1,14 @@
+{
+  "icon": "crystalbound:world_sap",
+  "level": 47,
+  "cost": 2,
+  "recipes": [
+    "crystalbound:worldleaf_blade",
+    "crystalbound:oracle_staff",
+    "crystalbound:worldroot_helmet",
+    "crystalbound:worldroot_chestplate",
+    "crystalbound:worldroot_leggings",
+    "crystalbound:worldroot_boots",
+    "crystalbound:heartwood_sigil"
+  ]
+}

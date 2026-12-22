@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "giant_leaf",
+    "main": {
+      "Name": "minecraft:orange_concrete"
+    },
+    "second": {
+      "Name": "minecraft:stripped_oak_wood"
+    },
+    "light": {
+      "Name": "minecraft:ochre_froglight"
+    },
+    "min": 12,
+    "max": 17
+  }
+}

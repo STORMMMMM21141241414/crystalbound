@@ -14,6 +14,7 @@ import io.github.crystalbound.core.Skill;
 import io.github.crystalbound.core.WeaponKind;
 import io.github.crystalbound.gear.RealmEffectsC;
 import io.github.crystalbound.gear.RealmEffectsE;
+import io.github.crystalbound.gear.RealmEffectsH;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -594,7 +595,7 @@ public final class Abilities {
 
 	private static boolean smokeBomb(ServerPlayer player) {
 		Vec3 at = player.position();
-		Combat.hide(player, 80);
+		Combat.hide(player, 80 + RealmEffectsH.smoke(player));
 		Zones.add(age -> {
 			player.level().sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, at.x, at.y + 0.8, at.z, 14, 1.8, 0.7, 1.8, 0.005);
 			return age < 30;

@@ -1,0 +1,15 @@
+{
+  "icon": "crystalbound:tempest_glass",
+  "level": 47,
+  "cost": 2,
+  "recipes": [
+    "crystalbound:tempest_katana",
+    "crystalbound:cyclone_spear",
+    "crystalbound:tempest_helmet",
+    "crystalbound:tempest_chestplate",
+    "crystalbound:tempest_leggings",
+    "crystalbound:tempest_boots",
+    "crystalbound:maelstrom_band",
+    "crystalbound:mastwall"
+  ]
+}

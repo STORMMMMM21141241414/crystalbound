@@ -1,0 +1,14 @@
+{
+  "element": "lightning",
+  "health": 62,
+  "attack": 14,
+  "speed": 0.35,
+  "role": "swarm",
+  "secondary": "core_dust",
+  "abilities": [
+    "static_burst",
+    "pounce"
+  ],
+  "realm": "clockwork_caves",
+  "part": "watch_spring"
+}

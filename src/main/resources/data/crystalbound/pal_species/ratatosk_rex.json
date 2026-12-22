@@ -1,0 +1,14 @@
+{
+  "element": "lightning",
+  "health": 302,
+  "attack": 35,
+  "speed": 0.36,
+  "role": "alpha",
+  "secondary": "claw",
+  "abilities": [
+    "lightning_leap",
+    "chain_spark"
+  ],
+  "realm": "worldroot",
+  "part": "worldnut"
+}

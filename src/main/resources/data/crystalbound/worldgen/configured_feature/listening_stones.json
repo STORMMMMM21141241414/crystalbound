@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "monoliths",
+    "main": {
+      "Name": "minecraft:polished_deepslate"
+    },
+    "second": {
+      "Name": "minecraft:deepslate_tiles"
+    },
+    "light": {
+      "Name": "minecraft:pearlescent_froglight"
+    },
+    "min": 5,
+    "max": 9
+  }
+}

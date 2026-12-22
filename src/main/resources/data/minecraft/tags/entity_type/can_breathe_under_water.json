@@ -37,6 +37,7 @@
     "crystalbound:hydrocherub",
     "crystalbound:trenchwyrm",
     "crystalbound:gardenmaw",
+    "crystalbound:nagadancer",
     "crystalbound:quillfish",
     "crystalbound:folioray",
     "crystalbound:drowned_scholar",
@@ -44,6 +45,12 @@
     "crystalbound:archivist_eel",
     "crystalbound:ferryman",
     "crystalbound:koiphantom",
-    "crystalbound:moorbanshee"
+    "crystalbound:moorbanshee",
+    "crystalbound:dewseraph",
+    "crystalbound:tideshogun",
+    "crystalbound:galewitch",
+    "crystalbound:shipwraith",
+    "crystalbound:lightningjelly",
+    "crystalbound:leviatide"
   ]
 }

@@ -1,0 +1,30 @@
+{
+  "type": "crystalbound:pile",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crystalbound:fan_scale",
+      "count": 5
+    },
+    {
+      "item": "crystalbound:serpent_root",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:silk",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:water_essence",
+      "count": 4
+    },
+    {
+      "item": "minecraft:netherite_boots",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "crystalbound:serpent_boots",
+    "count": 1
+  }
+}

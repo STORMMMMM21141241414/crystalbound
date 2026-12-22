@@ -1,0 +1,30 @@
+{
+  "type": "crystalbound:pile",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crystalbound:dust_seraph_wing",
+      "count": 5
+    },
+    {
+      "item": "crystalbound:silence_dust",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:feather",
+      "count": 3
+    },
+    {
+      "item": "#crystalbound:essences",
+      "count": 4
+    },
+    {
+      "item": "minecraft:netherite_boots",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "crystalbound:silent_boots",
+    "count": 1
+  }
+}

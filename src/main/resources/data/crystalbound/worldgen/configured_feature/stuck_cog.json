@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "cog",
+    "main": {
+      "Name": "minecraft:waxed_cut_copper"
+    },
+    "second": {
+      "Name": "minecraft:waxed_exposed_copper"
+    },
+    "light": {
+      "Name": "minecraft:ochre_froglight"
+    },
+    "min": 4,
+    "max": 9
+  }
+}

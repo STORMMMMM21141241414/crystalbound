@@ -84,8 +84,9 @@ def main():
         lang[f"item.crystalbound.{name}_sigil"] = name.capitalize() + " Sigil"
         lang[f"pack.crystalbound.{name}_sigil"] = name.capitalize() + " Sigil"
         lang[f"pack.crystalbound.{name}_sigil.info"] = f"The sigil that calls {boss.capitalize()} to the altar of the {biome}"
-    gulgrath = next(r for r in realms.REALMS if r.boss == "gulgrath")
-    realms.pile(write, data, "bog_sigil", *((k.part, 4) for k in gulgrath.kinds), category="misc")
+    for boss, name in ("gulgrath", "bog"), ("solareth", "sun"), ("noctyrr", "storm"):
+        realm = next(r for r in realms.REALMS if r.boss == boss)
+        realms.pile(write, data, name + "_sigil", *((k.part, 4) for k in realm.kinds), category="misc")
     lang["entity.crystalbound.sporeling"] = "Sporeling"
     write(file, lang)
 

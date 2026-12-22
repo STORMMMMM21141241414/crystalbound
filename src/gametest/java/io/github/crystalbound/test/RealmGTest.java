@@ -89,7 +89,7 @@ public class RealmGTest implements FabricClientGameTest {
 			GearTest.relic(p, "gravity_bead");
 			GearTest.zombie(p, 3, 5);
 			Combat.fighter(p).heavy = true;
-			GearEffects.afterHit(p, zombie, p.getMainHandItem(), Element.NEUTRAL, true, false, true);
+			GearEffects.afterHit(p, zombie, p.getMainHandItem(), Element.NEUTRAL, false, true, true);
 			Combat.fighter(p).heavy = false;
 		});
 		context.waitTicks(3);
@@ -104,13 +104,18 @@ public class RealmGTest implements FabricClientGameTest {
 		server(s -> {
 			ServerPlayer p = player(s);
 			GearTest.relic(p, "orbit_ring");
-			GearTest.zombie(p, 0, 1.9);
+			var cow = net.minecraft.world.entity.EntityType.COW.create(p.level(), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+			cow.setPos(p.getX(), p.getY(), p.getZ() + 1.9);
+			cow.setNoAi(true);
+			p.level().addFreshEntity(cow);
 		});
 		context.waitTicks(30);
 		server(s -> {
-			Zombie zombie = GearTest.zombies(s).getFirst();
-			check(zombie.getHealth() == zombie.getMaxHealth(), "stars leave everybody alone who wants nothing");
-			zombie.setTarget(player(s));
+			ServerPlayer p = player(s);
+			var cow = p.level().getEntitiesOfClass(net.minecraft.world.entity.animal.cow.Cow.class, p.getBoundingBox().inflate(5)).getFirst();
+			check(cow.getHealth() == cow.getMaxHealth(), "stars leave everybody alone who wants nothing");
+			cow.discard();
+			GearTest.zombie(p, 0, 1.9).setTarget(p);
 		});
 		context.waitTicks(20);
 		context.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK));
@@ -163,7 +168,7 @@ public class RealmGTest implements FabricClientGameTest {
 			ServerPlayer p = player(s);
 			p.invulnerableTime = 0;
 			p.hurtServer(p.level(), p.damageSources().fellOutOfWorld(), 4);
-			check(p.getHealth() < p.getMaxHealth(), "only once in 5 minutes");
+			check(p.getHealth() < p.getMaxHealth(), "only once in 5 minutes: " + p.getHealth() + " " + p.getAbsorptionAmount() + " " + p.isInvulnerableTo(p.level(), p.damageSources().fellOutOfWorld()) + " " + p.isAlive());
 			p.setHealth(p.getMaxHealth());
 			GearTest.wear(p, null);
 		});
@@ -229,7 +234,7 @@ public class RealmGTest implements FabricClientGameTest {
 			p.setHealth(p.getMaxHealth());
 			GearTest.hands(p, "riftsword");
 			Zombie zombie = GearTest.zombie(p, 0, 3);
-			GearEffects.afterHit(p, zombie, p.getMainHandItem(), Element.NEUTRAL, true, false, true);
+			GearEffects.afterHit(p, zombie, p.getMainHandItem(), Element.NEUTRAL, false, true, true);
 		});
 		context.waitTicks(14);
 		server(s -> check(GearTest.zombies(s).getFirst().getHealth() == GearTest.zombies(s).getFirst().getMaxHealth(), "not yet"));

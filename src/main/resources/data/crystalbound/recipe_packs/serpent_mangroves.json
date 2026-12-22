@@ -1,0 +1,14 @@
+{
+  "icon": "crystalbound:serpent_root",
+  "level": 32,
+  "cost": 2,
+  "recipes": [
+    "crystalbound:gaze_staff",
+    "crystalbound:viper_spear",
+    "crystalbound:serpent_helmet",
+    "crystalbound:serpent_chestplate",
+    "crystalbound:serpent_leggings",
+    "crystalbound:serpent_boots",
+    "crystalbound:coil_bracelet"
+  ]
+}

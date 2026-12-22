@@ -22,6 +22,7 @@ import io.github.crystalbound.gear.RealmEffectsB;
 import io.github.crystalbound.gear.RealmEffectsC;
 import io.github.crystalbound.gear.RealmEffectsE;
 import io.github.crystalbound.gear.RealmEffectsF;
+import io.github.crystalbound.gear.RealmEffectsH;
 import io.github.crystalbound.skill.Movement;
 import io.github.crystalbound.skill.Skills;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
@@ -462,7 +463,7 @@ public final class Combat {
 	}
 
 	public static void addFocus(ServerPlayer player, int amount) {
-		int next = Math.clamp(focus(player) + amount, 0, CombatMath.MAX_FOCUS);
+		int next = Math.clamp(focus(player) + amount, 0, RealmEffectsH.mostFocus(player));
 		if (next != focus(player)) {
 			player.setAttached(ModAttachments.FOCUS, next);
 		}

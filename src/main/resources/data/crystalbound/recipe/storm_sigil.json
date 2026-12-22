@@ -1,19 +1,30 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "crystalbound:pile",
   "category": "misc",
-  "key": {
-    "D": "minecraft:diamond",
-    "S": "minecraft:prismarine_shard",
-    "C": "crystalbound:lightning_essence",
-    "G": "minecraft:copper_ingot"
-  },
-  "pattern": [
-    "GSG",
-    "DCD",
-    "GSG"
+  "ingredients": [
+    {
+      "item": "crystalbound:wave_crest",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:cyclone_hem",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:haunted_mast",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:bottled_storm",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:breaking_wave",
+      "count": 4
+    }
   ],
   "result": {
-    "count": 1,
-    "id": "crystalbound:storm_sigil"
+    "id": "crystalbound:storm_sigil",
+    "count": 1
   }
 }

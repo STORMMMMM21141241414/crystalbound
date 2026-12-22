@@ -319,7 +319,7 @@ record LandmarksG(Brush brush, LandmarkFeature.Config config, RandomSource rando
 		}
 		double floor = -radius * 0.55;
 		brush.ball(0, floor + 0.6, 0, radius > 6 ? 1.6 : 1, config.light());
-		brush.put(0, floor + (radius > 6 ? 2 : 1), 0, of(Blocks.RAW_GOLD_BLOCK), true);
+		brush.put(0, floor + (radius > 6 ? 2 : 1), 0, of(Blocks.HONEYCOMB_BLOCK), true);
 	}
 
 	/** A star that got stuck. Its tail points to where it came from. */

@@ -47,6 +47,7 @@
     "crystalbound:worldinabottle",
     "crystalbound:reflectra",
     "crystalbound:narcissara",
+    "crystalbound:chronomancer",
     "crystalbound:curtainwraith",
     "crystalbound:icevalkyr",
     "crystalbound:caravanghost",
@@ -69,11 +70,16 @@
     "crystalbound:raijack",
     "crystalbound:volthydra",
     "crystalbound:stormroc",
+    "crystalbound:dustseraph",
     "crystalbound:crackwalker",
     "crystalbound:paradox",
     "crystalbound:cometcolt",
     "crystalbound:constellor",
     "crystalbound:nebulynx",
-    "crystalbound:astraeon"
+    "crystalbound:astraeon",
+    "crystalbound:rootoracle",
+    "crystalbound:dewseraph",
+    "crystalbound:ratatosk_rex",
+    "crystalbound:lightningjelly"
   ]
 }

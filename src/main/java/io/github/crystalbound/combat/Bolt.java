@@ -11,6 +11,7 @@ import io.github.crystalbound.gear.RealmEffectsA;
 import io.github.crystalbound.gear.RealmEffectsB;
 import io.github.crystalbound.gear.RealmEffectsC;
 import io.github.crystalbound.gear.RealmEffectsD;
+import io.github.crystalbound.gear.RealmEffectsH;
 import java.util.function.Consumer;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -90,7 +91,12 @@ public class Bolt extends ThrowableItemProjectile {
 		bolt.joins = RealmEffectsB.triple(player);
 		bolt.grows = Gear.is(player.getMainHandItem(), "lunar_rod");
 		bolt.setPos(player.getEyePosition().add(player.getLookAngle().scale(0.4)).add(0, -0.15, 0));
-		bolt.shootFromRotation(player, player.getXRot(), player.getYRot() + turn, 0, charged ? 1.3F : 1.8F, 0);
+		float speed = charged ? 1.3F : 1.8F;
+		bolt.shootFromRotation(player, player.getXRot(), player.getYRot() + turn, 0, speed, 0);
+		Vec3 way = RealmEffectsH.foresees(player, bolt.position(), speed);
+		if (way != null) {
+			bolt.shoot(way.x, way.y, way.z, speed, 0);
+		}
 		bolt.from = bolt.position();
 		if (RealmEffectsD.circles(player)) {
 			bolt.circling = CIRCLE;

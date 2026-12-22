@@ -1,0 +1,30 @@
+{
+  "type": "crystalbound:pile",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crystalbound:organ_pipe",
+      "count": 5
+    },
+    {
+      "item": "crystalbound:old_gear",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:shell",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:fire_essence",
+      "count": 4
+    },
+    {
+      "item": "minecraft:diamond_boots",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "crystalbound:clockwork_boots",
+    "count": 1
+  }
+}

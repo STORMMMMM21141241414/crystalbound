@@ -148,6 +148,13 @@
       28
     ]
   },
+  "crystalbound:clockwork_caves": {
+    "climate": "cave",
+    "levels": [
+      25,
+      30
+    ]
+  },
   "crystalbound:aurora_shelf": {
     "climate": "cold",
     "levels": [
@@ -183,6 +190,13 @@
       37
     ],
     "zone": "warm mild cold"
+  },
+  "crystalbound:serpent_mangroves": {
+    "climate": "wet",
+    "levels": [
+      32,
+      37
+    ]
   },
   "crystalbound:sunken_library": {
     "climate": "sea",
@@ -234,6 +248,13 @@
       45
     ]
   },
+  "crystalbound:silent_deep": {
+    "climate": "cave",
+    "levels": [
+      42,
+      47
+    ]
+  },
   "crystalbound:shattered_moor": {
     "climate": "cold",
     "levels": [
@@ -247,5 +268,20 @@
       45,
       50
     ]
+  },
+  "crystalbound:worldroot": {
+    "climate": "temperate",
+    "levels": [
+      47,
+      50
+    ]
+  },
+  "crystalbound:tempest_crown": {
+    "climate": "sea",
+    "levels": [
+      47,
+      50
+    ],
+    "zone": "warm mild cold"
   }
 }

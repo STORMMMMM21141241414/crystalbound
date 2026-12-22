@@ -6,6 +6,7 @@ import io.github.crystalbound.combat.Combat;
 import io.github.crystalbound.core.Element;
 import io.github.crystalbound.core.Role;
 import io.github.crystalbound.entity.PalAbility.Shape;
+import io.github.crystalbound.gear.RealmEffectsH;
 import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
@@ -300,7 +301,7 @@ final class CompanionFight extends Goal {
 		for (int i = 0; i < Math.min(cooldowns.length, abilities.size()); i++) {
 			PalAbility next = PalAbility.parse(abilities.get(i));
 			// From the air everything would come from an unexpected side.
-			if (cooldowns[i] <= 0 && !pal.isNoGravity() && reach >= next.minRange && reach <= (next.shape == Shape.AROUND ? next.size - 0.5 : next.maxRange)) {
+			if (cooldowns[i] <= 0 && !RealmEffectsH.muted(pal) && !pal.isNoGravity() && reach >= next.minRange && reach <= (next.shape == Shape.AROUND ? next.size - 0.5 : next.maxRange)) {
 				cooldowns[i] = next.cooldown;
 				return begin(level, target, Move.ABILITY, next, next.windup);
 			}
