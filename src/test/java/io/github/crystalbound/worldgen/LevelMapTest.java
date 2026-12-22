@@ -94,7 +94,9 @@ class LevelMapTest {
 				return 6000;
 			}).stream().sorted().toList();
 			System.out.println(id + ": nearest " + far.getFirst() + ", usual " + far.get(WORLDS / 2) + ", 90 % " + far.get(WORLDS * 9 / 10) + ", farthest " + far.getLast());
-			assertTrue(far.get(WORLDS / 2) < 2500, id + " " + far);
+			// The level of a place allows the later ones only from a certain distance on.
+			double earliest = (table.entry("crystalbound:" + id).min() - 3.5) / 47 * 10_000;
+			assertTrue(far.get(WORLDS / 2) < Math.max(2500, earliest + 1000), id + " " + far);
 		}
 	}
 

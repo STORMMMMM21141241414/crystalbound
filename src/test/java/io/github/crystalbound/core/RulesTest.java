@@ -125,7 +125,8 @@ class RulesTest {
 		for (var entry : registry) {
 			String id = entry.getAsJsonObject().get("id").getAsString();
 			PalSpecies species = PalSpecies.parse(id, JsonParser.parseString(Files.readString(DATA.resolve("pal_species/" + id + ".json"))).getAsJsonObject());
-			assertEquals(2, species.abilities().size(), id);
+			// Three heads, three elements.
+			assertEquals(id.equals("totemtrio") ? 3 : 2, species.abilities().size(), id);
 			species.abilities().forEach(io.github.crystalbound.entity.PalAbility::parse);
 			assertTrue(lang.has("entity.crystalbound." + id) && lang.has("item.crystalbound." + id + "_spawn_egg"), id);
 			for (String file : List.of("pal_models/" + id + ".json", "textures/entity/" + id + ".png", "textures/item/" + id + "_spawn_egg.png",
