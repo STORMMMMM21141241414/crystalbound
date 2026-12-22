@@ -104,7 +104,7 @@ class Pal:
     # ---- texture ----
     def layout(self):
         items = sorted(self.boxes, key=lambda b: -(b["size"][1] + b["size"][2]))
-        for width, height in ((64, 64), (128, 64), (128, 128), (256, 128)):
+        for width, height in ((64, 64), (128, 64), (128, 128), (256, 128), (256, 256), (512, 256), (512, 512)):
             x = y = row = 0
             for b in items:
                 w, h, d = b["size"]
@@ -217,8 +217,8 @@ class Pal:
         m[:3, :3], m[:3, 3] = r, p["pivot"]
         return self.matrix(p["parent"]) @ m if p["parent"] else m
 
-    def preview(self, size=220, yaw=0.62, pitch=0.35):
-        tex, steps = np.asarray(self.texture).astype(float), 6
+    def preview(self, size=220, yaw=0.62, pitch=0.35, zoom=6.5, steps=6):
+        tex = np.asarray(self.texture).astype(float)
         points, colors = [], []
         for b in self.boxes:
             m = self.matrix(b["part"])
@@ -238,7 +238,7 @@ class Pal:
         z = p[0] * math.sin(yaw) + p[2] * math.cos(yaw)
         y = p[1] * math.cos(pitch) - z * math.sin(pitch)
         depth = z * math.cos(pitch) + p[1] * math.sin(pitch)
-        scale = min(6.5, (size - 12) / max(np.ptp(x), np.ptp(y)))
+        scale = min(zoom, (size - 12) / max(np.ptp(x), np.ptp(y)))
         sx = (size / 2 + (x - (x.max() + x.min()) / 2) * scale).astype(int)
         sy = (size / 2 + (y - (y.max() + y.min()) / 2) * scale).astype(int)
         out = np.zeros((size, size, 4), np.uint8)
