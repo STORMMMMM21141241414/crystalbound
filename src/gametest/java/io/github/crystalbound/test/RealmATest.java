@@ -242,6 +242,14 @@ public class RealmATest implements FabricClientGameTest {
 			check(Gear.is(player(s).getMainHandItem(), "tether_spear") && player(s).level().getEntitiesOfClass(ItemEntity.class, player(s).getBoundingBox().inflate(30)).isEmpty(), "nothing stays behind");
 		});
 		GearTest.clear(game);
+		// Seen from the side
+		context.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+		context.getInput().lookAt(0, 0);
+		GearTest.heavy(context);
+		context.waitTicks(5);
+		context.takeScreenshot("weapon_tether_spear_thrown");
+		context.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+		context.waitTicks(20);
 
 		game.getServer().runOnServer(s -> {
 			GearTest.hands(player(s), "rootpiercer");
@@ -365,6 +373,35 @@ public class RealmATest implements FabricClientGameTest {
 		return best;
 	}
 
+	/** One of the places near the hall from which one sees far. */
+	private static void view(ServerPlayer p, BlockPos hall, int seed) {
+		ServerLevel level = p.level();
+		var random = net.minecraft.util.RandomSource.create(seed);
+		BlockPos best = hall;
+		BlockPos aim = hall.above();
+		double most = 0;
+		for (int i = 0; i < 4000; i++) {
+			BlockPos from = hall.offset(random.nextInt(41) - 20, random.nextInt(13) - 2, random.nextInt(41) - 20);
+			if (!BlockPos.betweenClosedStream(from.offset(-1, -1, -1), from.offset(1, 2, 1)).allMatch(level::isEmptyBlock)) {
+				continue;
+			}
+			double angle = random.nextDouble() * Math.PI * 2;
+			double free = 0;
+			for (int ray = -1; ray <= 1; ray++) {
+				var eye = from.getCenter().add(0, 1, 0);
+				var to = eye.add(Math.cos(angle + ray * 0.35) * 40, -4, Math.sin(angle + ray * 0.35) * 40);
+				free += Math.min(30, level.clip(new net.minecraft.world.level.ClipContext(eye, to, net.minecraft.world.level.ClipContext.Block.VISUAL,
+						net.minecraft.world.level.ClipContext.Fluid.ANY, p)).getLocation().distanceTo(eye));
+			}
+			if (free > most) {
+				most = free;
+				best = from;
+				aim = from.offset((int) (Math.cos(angle) * 20), -1, (int) (Math.sin(angle) * 20));
+			}
+		}
+		BiomeTest.look(p, level, best, aim);
+	}
+
 	/** Like {@link RealmTest#visit}, but below the ground. */
 	static void cave(ClientGameTestContext context, TestSingleplayerContext game, Realms.Realm realm) {
 		game.getServer().runCommand("gamemode creative @a");
@@ -432,17 +469,15 @@ public class RealmATest implements FabricClientGameTest {
 			// Whatever lies above it keeps its own ground.
 			BlockPos above = level.getHeightmapPos(Heightmap.Types.OCEAN_FLOOR, hall);
 			check(!level.getBiome(above.above(20)).is(realm.biome()), "it is only below the ground");
-			BiomeTest.look(player(s), level, hall.above(4), hall.offset(10, 3, 10));
 		});
-		BiomeTest.picture(context, "realm_" + realm.id());
-		for (int i = 0; i < 3; i++) {
+		for (int i = 0; i < 5; i++) {
 			int n = i;
-			game.getServer().runOnServer(s -> BiomeTest.look(player(s), s.overworld(), spot.get().above(3), spot.get().offset(n == 1 ? 10 : -10, 3, n == 2 ? 10 : -10)));
+			game.getServer().runOnServer(s -> view(player(s), spot.get(), n));
+			if (i == 3) {
+				game.getServer().runCommand("effect give @a minecraft:night_vision 600 0 true");
+			}
 			BiomeTest.picture(context, "realm_" + realm.id() + "_" + i);
 		}
-		game.getServer().runCommand("effect give @a minecraft:night_vision 600 0 true");
-		game.getServer().runOnServer(s -> BiomeTest.look(player(s), s.overworld(), spot.get().offset(-6, 6, -6), spot.get().offset(4, 2, 4)));
-		BiomeTest.picture(context, "realm_" + realm.id() + "_bright");
 		game.getServer().runOnServer(s -> {
 			RealmTest.spawns(s.overworld(), spot.get(), realm);
 			RealmTest.trail(player(s), spot.get(), realm);

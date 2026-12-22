@@ -768,33 +768,39 @@ public class RealmTest implements FabricClientGameTest {
 		game.getServer().runOnServer(s -> {
 			ServerLevel level = s.overworld();
 			long begin = System.nanoTime();
-			var found = level.findClosestBiome3d(b -> b.is(realm.biome()), BlockPos.ZERO, 6400, 32, 64);
-			check(found != null, realm.id() + " exists");
-			System.out.println("[crystalbound-test] " + realm.id() + " at " + found.getFirst().toShortString() + " after " + (System.nanoTime() - begin) / 1_000_000 + " ms");
-			// From its edge into its middle.
-			BlockPos best = found.getFirst();
+			BlockPos best = BlockPos.ZERO;
 			int most = 0;
-			var climate = level.getChunkSource().randomState().sampler();
-			var source = level.getChunkSource().getGenerator().getBiomeSource();
-			for (int x = -6; x <= 6; x++) {
-				for (int z = -6; z <= 6; z++) {
-					BlockPos at = found.getFirst().offset(x * 32, 0, z * 32);
-					if (!source.getNoiseBiome(at.getX() >> 2, 18, at.getZ() >> 2, climate).is(realm.biome())) {
-						continue;
-					}
-					int inside = 0;
-					for (int dx = -3; dx <= 3; dx++) {
-						for (int dz = -3; dz <= 3; dz++) {
-							inside += source.getNoiseBiome((at.getX() + dx * 24) >> 2, 18, (at.getZ() + dz * 24) >> 2, climate).is(realm.biome()) ? 1 : 0;
+			// A tiny corner of it says little.
+			for (int attempt = 0; attempt < 4 && most < 15; attempt++) {
+				BlockPos start = attempt == 0 ? BlockPos.ZERO : best.offset(attempt == 1 ? 1200 : attempt == 2 ? -2400 : 0, 0, attempt == 3 ? -2400 : 0);
+				var found = level.findClosestBiome3d(b -> b.is(realm.biome()), start, 6400, 32, 64);
+				check(found != null, realm.id() + " exists");
+				System.out.println("[crystalbound-test] " + realm.id() + " at " + found.getFirst().toShortString() + " after " + (System.nanoTime() - begin) / 1_000_000 + " ms");
+				// From its edge into its middle.
+				best = found.getFirst();
+				most = 0;
+				var climate = level.getChunkSource().randomState().sampler();
+				var source = level.getChunkSource().getGenerator().getBiomeSource();
+				for (int x = -6; x <= 6; x++) {
+					for (int z = -6; z <= 6; z++) {
+						BlockPos at = found.getFirst().offset(x * 32, 0, z * 32);
+						if (!source.getNoiseBiome(at.getX() >> 2, 18, at.getZ() >> 2, climate).is(realm.biome())) {
+							continue;
+						}
+						int inside = 0;
+						for (int dx = -3; dx <= 3; dx++) {
+							for (int dz = -3; dz <= 3; dz++) {
+								inside += source.getNoiseBiome((at.getX() + dx * 24) >> 2, 18, (at.getZ() + dz * 24) >> 2, climate).is(realm.biome()) ? 1 : 0;
+							}
+						}
+						if (inside > most) {
+							most = inside;
+							best = at;
 						}
 					}
-					if (inside > most) {
-						most = inside;
-						best = at;
-					}
 				}
+				System.out.println("[crystalbound-test] middle " + best.toShortString() + ", " + most + " of 49");
 			}
-			System.out.println("[crystalbound-test] middle " + best.toShortString() + ", " + most + " of 49");
 			var loading = level.getChunkSource().addTicketAndLoadWithRadius(TicketType.FORCED, new ChunkPos(best.getX() >> 4, best.getZ() >> 4), 10);
 			while (!loading.isDone()) {
 				if (!level.getChunkSource().pollTask()) {
