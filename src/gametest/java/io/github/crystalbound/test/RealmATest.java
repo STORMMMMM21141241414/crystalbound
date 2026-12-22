@@ -246,11 +246,12 @@ public class RealmATest implements FabricClientGameTest {
 		context.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
 		context.getInput().lookAt(0, 0);
 		GearTest.heavy(context);
-		context.runOnClient(mc -> mc.player.setYRot(mc.player.getYRot() + 50));
+		context.runOnClient(mc -> mc.player.setYRot(mc.player.getYRot() + 20));
 		for (int i = 0; i < 4; i++) {
 			context.waitTicks(3);
 			context.takeScreenshot("weapon_tether_spear_thrown_" + i);
 		}
+		context.runOnClient(mc -> mc.player.setYRot(mc.player.getYRot() - 20));
 		context.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
 		context.waitTicks(20);
 
@@ -418,32 +419,38 @@ public class RealmATest implements FabricClientGameTest {
 		game.getServer().runOnServer(s -> {
 			ServerLevel level = s.overworld();
 			long begin = System.nanoTime();
-			var found = level.findClosestBiome3d(b -> b.is(realm.biome()), BlockPos.ZERO, 6400, 32, 32);
-			check(found != null, realm.id() + " exists");
-			System.out.println("[crystalbound-test] " + realm.id() + " at " + found.getFirst().toShortString() + " after " + (System.nanoTime() - begin) / 1_000_000 + " ms");
-			// From its edge into its middle.
 			var climate = level.getChunkSource().randomState().sampler();
 			var source = level.getChunkSource().getGenerator().getBiomeSource();
-			BlockPos best = found.getFirst();
+			BlockPos best = BlockPos.ZERO;
 			int most = 0;
-			for (int x = -6; x <= 6; x++) {
-				for (int z = -6; z <= 6; z++) {
-					BlockPos at = found.getFirst().offset(x * 24, 0, z * 24);
-					int inside = 0;
-					for (int dx = -2; dx <= 2; dx++) {
-						for (int dz = -2; dz <= 2; dz++) {
-							for (int y = -48; y <= 48; y += 16) {
-								inside += source.getNoiseBiome((at.getX() + dx * 24) >> 2, y >> 2, (at.getZ() + dz * 24) >> 2, climate).is(realm.biome()) ? 1 : 0;
+			// A tiny corner of it says little.
+			for (int attempt = 0; attempt < 4 && most < 60; attempt++) {
+				BlockPos start = attempt == 0 ? BlockPos.ZERO : best.offset(attempt == 1 ? 1200 : attempt == 2 ? -2400 : 0, 0, attempt == 3 ? -2400 : 0);
+				var found = level.findClosestBiome3d(b -> b.is(realm.biome()), start, 6400, 32, 32);
+				check(found != null, realm.id() + " exists");
+				System.out.println("[crystalbound-test] " + realm.id() + " at " + found.getFirst().toShortString() + " after " + (System.nanoTime() - begin) / 1_000_000 + " ms");
+				// From its edge into its middle.
+				best = found.getFirst();
+				most = 0;
+				for (int x = -6; x <= 6; x++) {
+					for (int z = -6; z <= 6; z++) {
+						BlockPos at = found.getFirst().offset(x * 24, 0, z * 24);
+						int inside = 0;
+						for (int dx = -2; dx <= 2; dx++) {
+							for (int dz = -2; dz <= 2; dz++) {
+								for (int y = -48; y <= 48; y += 16) {
+									inside += source.getNoiseBiome((at.getX() + dx * 24) >> 2, y >> 2, (at.getZ() + dz * 24) >> 2, climate).is(realm.biome()) ? 1 : 0;
+								}
 							}
 						}
-					}
-					if (inside > most) {
-						most = inside;
-						best = at;
+						if (inside > most) {
+							most = inside;
+							best = at;
+						}
 					}
 				}
+				System.out.println("[crystalbound-test] middle " + best.toShortString() + ", " + most + " of 175");
 			}
-			System.out.println("[crystalbound-test] middle " + best.toShortString() + ", " + most + " of 175");
 			var loading = level.getChunkSource().addTicketAndLoadWithRadius(TicketType.FORCED, new ChunkPos(best.getX() >> 4, best.getZ() >> 4), 8);
 			while (!loading.isDone()) {
 				if (!level.getChunkSource().pollTask()) {
@@ -470,7 +477,8 @@ public class RealmATest implements FabricClientGameTest {
 			System.out.println("[crystalbound-test] ground of " + realm.id() + ": " + ground);
 			System.out.println("[crystalbound-test] ceiling of " + realm.id() + ": " + ceiling);
 			int all = ground.values().stream().mapToInt(i -> i).sum();
-			check(ground.getOrDefault(realm.ground().top().substring(10), 0) > all / 5, "the ground is " + realm.ground().top());
+			int own = ground.getOrDefault(realm.ground().top().substring(10), 0) + ground.getOrDefault(realm.ground().patch().substring(10), 0);
+			check(own > all / 3, "the ground is " + realm.ground().top() + " and " + realm.ground().patch() + ": " + own + " of " + all);
 			// Whatever lies above it keeps its own ground.
 			BlockPos above = level.getHeightmapPos(Heightmap.Types.OCEAN_FLOOR, hall);
 			check(!level.getBiome(above.above(20)).is(realm.biome()), "it is only below the ground");
