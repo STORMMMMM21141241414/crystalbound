@@ -7,95 +7,138 @@ Im Spiel ist alles auf Englisch, die Kreaturen heißen dort „Companions“.
 
 1. Im Prism Launcher **Instanz hinzufügen**, Version **26.1.2**, Mod-Loader **Fabric**.
 2. Instanz **bearbeiten › Mods › Mods herunterladen**: **Fabric API** installieren.
-3. Unter **Mods › Datei hinzufügen** die Datei `crystalbound-0.8.1.jar` auswählen.
+3. Unter **Mods › Datei hinzufügen** die Datei `crystalbound-0.9.0.jar` auswählen.
 4. Unter **Einstellungen › Java** muss **Java 25** eingestellt sein. Prism kann es selbst herunterladen.
-5. Instanz starten und eine **neue Welt** anlegen, zum schnellen Ausprobieren mit erlaubten Cheats.
+5. Instanz starten und eine **neue Welt** anlegen, zum schnellen Ausprobieren mit erlaubten Cheats. In alten Welten gilt die neue Verteilung der Biome nur für neu erzeugte Gebiete.
 
 ## Tasten
 
-| Taste | Wirkung |
+| Eingabe | Wirkung |
 |---|---|
-| R | Companion rufen oder zurückholen |
-| V | Nächsten Companion auswählen |
-| K | Menü: Rezepte, Statpunkte, Team |
+| Linksklick | Schlagfolge, der dritte Treffer ist stärker |
+| Linksklick halten | schwerer Schlag, bricht die Haltung des Gegners |
+| Rechtsklick halten | mit Schild blocken, nur mit Schwert oder Speer |
+| Linke Alt-Taste | ausweichen, ab dem Skill **Dash** |
+| R, V, G, X | vier Fähigkeiten, X erst mit dem **Bog Core** von Gulgrath |
+| K | Buch mit Rezepten, Statpunkten und Skills |
 
-Das Menü öffnet sich auch über den Kristall-Knopf im Inventar, neben dem Rezeptbuch (im Kreativmodus links neben dem Fenster).
-Es sieht aus wie ein aufgeschlagenes Buch mit drei Kapiteln. Geblättert wird mit den Lesezeichen oder den Pfeilen unten.
-Ein goldener Punkt am Knopf zeigt freie Punkte an. **E** oder **Esc** führt zurück ins Inventar.
-
+Das Buch öffnet sich auch über den Kristall-Knopf im Inventar. Ein goldener Punkt am Knopf zeigt freie Punkte an.
 Die Tasten lassen sich in den Steuerungs-Einstellungen unter „Crystalbound“ ändern.
 
 ## Schnelltest mit Cheats
 
 ```
-/crystalbound xp 500
-/give @s crystalbound:catch_crystal 16
-/summon crystalbound:embernewt
-/locate biome crystalbound:ash_basin
-/locate structure crystalbound:ash_basin_arena
-/locate structure crystalbound:elder_grove_arena
-/locate structure crystalbound:storm_reef_arena
+/crystalbound xp 100000
+/give @s crystalbound:nightbolt
+/give @s crystalbound:stormlord_chestplate
+/give @s crystalbound:reinforcing_forge
+/give @s crystalbound:bog_sigil
 /give @s crystalbound:sun_sigil
 /give @s crystalbound:storm_sigil
-/summon crystalbound:solareth
-/crystalbound dragon nova
+/locate biome crystalbound:mist_marsh
+/locate structure crystalbound:mist_marsh_arena
+/summon crystalbound:gulgrath
 ```
 
+`/crystalbound boss <Angriff>` lässt den nächsten Boss genau diesen Angriff ausführen und danach warten, `/crystalbound boss fight` lässt ihn wieder von selbst kämpfen.
 Weitere Befehle: `/crystalbound reset` (Fortschritt löschen), `/crystalbound resetstats` (Statpunkte zurück).
-`/crystalbound dragon <Angriff>` lässt den nächsten Drachen genau diesen Angriff ausführen und danach warten, `/crystalbound dragon fight` lässt ihn wieder von selbst kämpfen.
 
-## Was schon geht
+## Was neu ist seit 0.8.1
 
-- **63 Companions:** In jedem Biom leben vier oder fünf Arten, auch in Meeren, Höhlen, im Nether und im End (Liste unten). Verwandte Biome teilen sich Arten. Sie spawnen von selbst, wehren sich und fliehen bei wenig Leben.
-- **Fangen:** Kristall werfen (Rechtsklick). Die Chance steigt, je weniger Leben das Ziel hat. Der Eisenkristall gibt +15 Prozentpunkte, Köder +10 für 30 Sekunden. Die Netzfalle hält kleine Companions 5 Sekunden fest.
-- **Team:** Drei Plätze, links im Bild. Ist das Team voll, bleibt der Fang im Kristall. Besiegte Companions erholen sich im Team.
-- **Kampf:** Der Companion folgt dir, greift dein Ziel an und nutzt zwei Fähigkeiten. Ein starkes Element macht 1,5-fachen Schaden. Rechtsklick mit leerer Hand lässt ihn sitzen.
-- **Spieler-Level:** Erfahrung fürs Sammeln, Kämpfen und Fangen, 2 Rezeptpunkte und 2 Statpunkte pro Level. Die lila Leiste über den Inventarplätzen ersetzt die normale Erfahrungsleiste. Minecrafts eigene Level gibt es weiter, sie erscheinen beim Verzaubern und am Amboss.
-- **Rezeptbaum:** Alle Minecraft-Rezepte sind anfangs gesperrt, auch in Ofen, Steinsäge, Schmiedetisch und Crafter. Öfen und Crafter merken sich, was ihre Benutzer freigeschaltet haben. Nach dem Kauf eines Pakets also einmal öffnen.
-- **Zwei Drachen:** Solareth und Noctyrr, Bosse auf Level 50 mit eigenen Arenen (siehe unten).
-- **Gefahrenlevel:** Gegner sind je nach Biom stärker, nachts und in Höhlen zusätzlich.
+- **Companions sind Gegner.** Man fängt sie nicht mehr. Jede der 63 Arten hat eine von acht Rollen und kämpft entsprechend. Bis Level 4 greifen sie nur an, wenn man sie angreift.
+- **Neuer Kampf** mit Schlagfolgen, schweren Schlägen, Haltung und Fokus.
+- **Fünf Skill-Bäume** mit 50 Skills.
+- **Reinforcing Forge** statt Verzaubern.
+- **Welt nach Level:** Am Start ist es leicht, weiter draußen steigt und fällt die Gefahr in Wellen.
+- **Elf neue Außenansichten** für die Arenen und der erste neue Boss **Gulgrath**.
+- **Drei Boss-Sets**, drei Boss-Waffen, drei Relikte und zwei Plätze für Accessoires.
 
-## Seltene Biome und Boss-Arenen
+### Alte Spielstände
 
-Elf seltene Biome mit eigenem Himmel, Nebel, Boden und riesigen Landmarken. Jedes ist 400 bis 750 Blöcke breit, und in der Mitte steht immer seine Arena.
-Pro 2048 × 2048 Blöcke gibt es höchstens eines, nie direkt am Weltursprung. In bestehenden Welten erscheinen sie nur in neu erzeugten Gebieten.
+Ausgegebene Punkte fürs Fangen kommen zurück. Companions im Team werden zu Material. Companions, die in Kristallen lagen, sind verloren.
+Bereits verzauberte Gegenstände behalten ihre Verzauberungen.
 
-| Biom | Gefahr | Aussehen |
+## Kampf
+
+- **Fokus** (blaue Leiste rechts neben den Inventarplätzen) bezahlt Fähigkeiten. Jeder Treffer gibt 6, ein Ausweichen im letzten Moment 20, ein perfekter Block 10.
+- **Haltung** ist die zweite Leiste der Gegner. Ist sie leer, taumeln sie 3 Sekunden und nehmen 1,5-fachen Schaden.
+- **Elemente:** Feuer > Pflanze > Erde > Blitz > Wasser > Feuer. Das stärkere Element macht 1,5-fachen Schaden. Es zählt das Element der Waffe oder der Fähigkeit.
+
+| Waffe | Stärke | Schwerer Schlag |
 |---|---|---|
-| Ash Basin | 25 | graue Asche, verkohlte Bäume, Lavaspalten |
-| Mist Marsh | 15 | dichter Nebel, leuchtendes Schilf, Ruinen |
-| Echo Canyon | 32 | rote Felsbögen und Felsnadeln |
-| Elder Grove | 50 | Wald mit Baumriesen und Glühwürmchen |
-| Void Rift | 50 | violetter Himmel, Endstein, Obsidianstacheln |
-| Crystal Forest | 28 | Amethystspitzen, rosa Bäume |
-| Glacier Crown | 35 | riesige Eisspitzen und Eisbögen |
-| Glowshroom Hollow | 30 | leuchtende Riesenpilze |
-| Titan Boneyard | 38 | Wüste voller Riesenskelette |
-| Sunken Kingdom | 32 | versunkene Tempel im Meer |
-| Storm Reef | 50 | dunkles Meer mit Felsnadeln |
+| Schwert | ausgewogen | Hieb im Halbkreis |
+| Speer | Reichweite, bricht Haltung am besten | Sturmstoß |
+| Bogen | Entfernung | durchschlagender Pfeil (Linksklick halten) |
+| Stab | Elementschaden aus der Ferne | aufgeladene Kugel |
 
-**Die Arenen** sind rund 150 Blöcke breit. Die Kampffläche ist eben, misst 93 Blöcke und ist nach oben offen. Acht Säulen bieten Deckung.
-Darum liegen ein Graben mit vier Brücken, Tribünen und eine Mauer mit vier Toren. Normale Monster spawnen dort nicht.
-In der Mitte steht ein Altar. In Elder Grove und Storm Reef lässt sich dort ein Drache beschwören, die übrigen Bosse fehlen noch.
+Es gibt einen Stab für jedes Element. Schilde schützen nur nach vorne und kosten eigene Haltung. Wer genau im richtigen Moment blockt, verliert keine.
 
-## Die beiden Drachen
+## Beute und Skills
 
-Wo ein Angriff einschlägt, zeigen Ringe und Bahnen aus Ender-Partikeln am Boden: gold-orange bei Solareth, blitzgelb bei Noctyrr. Eine zweite Linie läuft auf den Rand zu. Kommt sie an, schlägt es ein.
+- Companions geben immer **Essenz** ihres Elements, oft ein Nebenmaterial (Hide, Claw, Shell, Feather, Silk, Bone, Sap, Core Dust) und ab Level 15 selten einen **Memory Shard**.
+- Der erste Sieg über eine Art bringt zusätzliche Erfahrung und das Rezept für ihr eigenes Gericht oder ihren eigenen Trank.
+- Pro Level gibt es 1 Skillpunkt, 2 Rezeptpunkte und 2 Statpunkte.
+- Skills der Stufe III brauchen den Kern eines Bosses. Bisher gibt es nur **Sunblade** (Solareth) und **Tempest** (Noctyrr), die übrigen folgen mit ihren Bossen.
 
-1. Auf Level 45 das Rezeptpaket **Dragon Sigils** kaufen (4 Punkte).
-2. **Sun Sigil** herstellen (4 Goldbarren, 2 Lohenstaub, 2 Diamanten, 1 Eisenkristall) oder **Storm Sigil** (4 Kupferbarren, 2 Prismarinscherben, 2 Diamanten, 1 Eisenkristall).
-3. Damit den Altarblock in der Mitte der Arena rechtsklicken: das Sun Sigil in **Elder Grove** ruft **Solareth**, das Storm Sigil in **Storm Reef** ruft **Noctyrr**.
+## Reinforcing Forge
 
-- Beide haben 1000 Leben. Jeder weitere Spieler verringert den Schaden, den sie nehmen, so als hätten sie 50 % mehr Leben.
-- Leuchtende Flächen am Boden zeigen, wo gleich etwas einschlägt. Nach jedem Angriff folgt eine kurze Pause zum Zuschlagen.
-- Bei halbem Leben brüllen sie und werden schneller. Danach und noch einmal bei einem Viertel kommt der große Angriff.
-- Jeder leuchtende Ring, der über den Boden nach außen läuft, macht Schaden. Mit einem Sprung im richtigen Moment kommt man darüber, auch in einem Krater.
-- Betäubt nehmen sie 1,5-fachen Schaden.
-- Der Sieg gibt allen Beteiligten 1000 Erfahrung, dazu Diamanten, Eisenkristalle, Netherit und mehr.
-- Sind 10 Sekunden lang alle Spieler tot oder fort, verschwindet der Drache und das Sigil liegt wieder auf dem Altar.
-- **Die Arena geht zu Bruch:** Einschläge reißen Krater, Feuer und Blitze verbrennen den Boden, die Nova kappt die Säulen, und Noctyrrs Sturmlauf bricht eine Säule zu einem Stumpf. Kurze Säulen schützen weiter, brauchen aber mehr Vorsicht. Der Schaden bleibt nach dem Kampf und nach einem Neustart. Erst bei der nächsten Beschwörung setzt sich die Arena wieder zusammen.
-- Der Altar und alles außerhalb der Arena bleiben heil. Mit `/gamerule minecraft:mob_griefing false` bleibt auch der Boden ganz.
-- Brüllen, Schritte, Warnungen und Einschläge haben eigene Klänge mit Untertiteln.
+Verzaubern, verzauberte Bücher und verzauberte Beute gibt es nicht mehr. Die Forge kann drei Dinge:
+
+- **Verstärken** bis +10, gelingt immer. Waffen +4 % Schaden pro Stufe, Rüstung +3 %, Schilde kosten 3 % weniger Haltung. Stufe n braucht Level 5 × n und n + 1 Essenzen, ab +6 dazu ein Boss-Material.
+- **Reparieren** mit Essenz, 20 % pro Stück.
+- **Aufsätze** für Werkzeuge: **Gentle Fitting** baut Blöcke ganz ab wie Behutsamkeit, **Prospector Fitting** bringt mehr Erz wie Glück III.
+
+## Boss-Ausrüstung
+
+| Boss | Set und Bonus mit allen vier Teilen | Waffe | Relikt |
+|---|---|---|---|
+| Gulgrath | **Bogmaw**: im Wasser laufen wie an Land, kaum Rückstoß | **Tonguelash** (Speer): jeder dritte Treffer zieht den Gegner heran | **Lantern Rod**: zieht Beute heran |
+| Solareth | **Sunfire**: kein Feuerschaden, 10 % mehr Schaden an brennenden Gegnern | **Daybreak** (Bogen): schwere Pfeile explodieren in Licht | **Halo Shard**: Feuer heilt dich |
+| Noctyrr | **Stormlord**: 10 % schneller, Ausweichen trifft Gegner mit Blitzen | **Nightbolt** (Schwert): jeder dritte Treffer ruft Blitze | **Bolt Prong**: Blitze laden Fokus auf |
+
+Rüstungsteile kosten je 6 Boss-Material im üblichen Muster (Hose: zwei Spalten mit drei Reihen, Stiefel: ebenso mit Lücke in der Mitte), Brustteil und Waffe brauchen dazu ein **Crown Fragment** in der Mitte.
+Das Fragment fällt mit 40 %, spätestens beim vierten Sieg, das Relikt mit 15 %, spätestens beim achten.
+Relikte kommen in die zwei neuen Plätze neben der Spielfigur im Inventar, oder man zieht sie mit Rechtsklick an.
+
+## Welt nach Level
+
+Am Start ist die Gegend höchstens Level 3, bis 10.000 Blöcke Entfernung kann sie auf 50 steigen. Leichte Gebiete gibt es auch weit draußen.
+Höhlen liegen 5 Level über der Oberfläche, der Nether hat Level 35 bis 44, das End 45 bis 50.
+
+| Biom | Level | Arena | Boss |
+|---|---|---|---|
+| Mist Marsh | 5 | versunkene Tempelruine | **Gulgrath** |
+| Echo Canyon | 10 | Amphitheater mit riesigen Hörnern und Glocken | folgt |
+| Ash Basin | 15 | Vulkankrater mit Lavafällen | folgt |
+| Glowshroom Hollow | 20 | Ring aus Riesenpilzen | folgt |
+| Crystal Forest | 25 | aufgebrochene Druse | folgt |
+| Titan Boneyard | 30 | Brustkorb und Schädel eines Titanen | folgt |
+| Sunken Kingdom | 35 | Schlossruine im Meer | folgt |
+| Glacier Crown | 40 | Eiskrone aus zwölf Zacken | folgt |
+| Void Rift | 45 | zerbrochene schwebende Insel | folgt |
+| Elder Grove | 50 | zwölf Urbäume mit Baumhäusern | **Solareth** |
+| Storm Reef | 50 | Felsnadeln und Leuchtturm | **Noctyrr** |
+
+Ein Mist Marsh liegt immer in der Nähe des Starts. Die Kampffläche ist überall gleich: 93 Blöcke breit, acht Säulen, Altar in der Mitte.
+
+## Bosse
+
+Jeder Boss wird mit seinem Sigil am Altarblock in der Mitte der Arena gerufen, beliebig oft.
+
+| Sigil | Rezeptpaket | Zutaten |
+|---|---|---|
+| Bog Sigil | Bog Sigil | 4 Kupferbarren, 2 Schleimbälle, 2 Schlamm, 1 Laterne |
+| Sun Sigil | Dragon Sigils | 4 Goldbarren, 2 Lohenstaub, 2 Diamanten, 1 Feuer-Essenz |
+| Storm Sigil | Dragon Sigils | 4 Kupferbarren, 2 Prismarinscherben, 2 Diamanten, 1 Blitz-Essenz |
+
+- Leuchtende Flächen aus Ender-Partikeln zeigen, wo gleich etwas einschlägt. Eine zweite Linie läuft auf den Rand zu. Kommt sie an, schlägt es ein.
+- Angriffe mit roter Markierung lassen sich nicht blocken.
+- Jeder leuchtende Ring, der über den Boden nach außen läuft, macht Schaden. Mit einem Sprung im richtigen Moment kommt man darüber.
+- Betäubt nehmen Bosse 1,5-fachen Schaden. Jeder weitere Spieler zählt wie 50 % mehr Leben.
+- Sind 10 Sekunden lang alle Spieler tot oder fort, verschwindet der Boss und das Sigil liegt wieder auf dem Altar.
+- Die Arena geht zu Bruch und setzt sich bei der nächsten Beschwörung wieder zusammen. Mit `/gamerule minecraft:mob_griefing false` bleibt der Boden ganz.
+
+**Gulgrath** (Level 5, 235 Leben) ist eine Riesenkröte mit einem Schrein auf dem Rücken. Er zieht mit der Zunge, springt mit einer Welle auf den Bauch und spuckt Schlamm. Ab halbem Leben taucht er in den Boden und springt unter dir hoch.
 
 | Solareth | So weicht man aus |
 |---|---|
@@ -169,16 +212,15 @@ Wo ein Angriff einschlägt, zeigen Ringe und Bahnen aus Ender-Partikeln am Boden
 ## Abweichungen vom Dokument
 
 - **Modelle:** Die Companions sind Quader-Modelle aus `tools/pal_models.py`, nicht aus Blender. BlendLib ist noch nicht eingebaut. Die Verbindung steckt nur in `PalRenderers`, dort lassen sich Blender-Modelle später einsetzen.
-- **Zusätzliche Pakete:** „Everyday Crafting“ (Level 5) enthält alle übrigen Minecraft-Rezepte. Truhe und Bett sind vom Fangkristall getrennt.
-- **Elemente:** Als Kreis angelegt: Feuer > Pflanze > Erde > Blitz > Wasser > Feuer.
-- **Ein Companion gleichzeitig:** Drei im Team (im Entwicklungsfaden fünf), aber immer nur einer in der Welt.
-
-- **Neue Biome:** Eigene Weltgenerierung statt der Bibliothek Biolith, damit die Arena immer genau in der Biommitte liegt. Der Kristallwald steht schon in der Oberwelt.
+- **Zusätzliche Pakete:** „Everyday Crafting“ (Level 5) enthält alle übrigen Minecraft-Rezepte.
+- **Reihenfolge:** Umgesetzt wird jetzt der Umbauplan. Es fehlen noch acht Bosse, die Dörfer und die 40 neuen Biome mit 200 Companions.
+- **Neue Biome:** Eigene Weltgenerierung statt der Bibliothek Biolith, damit die Arena immer genau in der Biommitte liegt.
 
 ## Noch offen
 
-Arbeit in der Basis (E), Kristallschleuder und Schlafpfeil (D), Lexikon, Reiten, Zucht und eigene Mobs (F), Dörfer und Strukturen (G),
-Die Bosse für die übrigen neun Arenen (H), Wegpunkte und Dungeons (I), und die Splitterlande (L).
+1. Acht Bosse: Vespergong, Cindrak, Mycelia, Prismara, Ossuron, Karkathel, Hrimgard und Nihilex, mit Sets, Waffen, Relikten und drei Boss-Schilden
+2. Dörfer mit acht eigenen Gebäuden in fünf Fassungen
+3. 40 Biome mit 200 Companions und ihrer Ausrüstung
 
 ## Werte ändern
 
@@ -187,6 +229,7 @@ Alles liegt als JSON unter `src/main/resources/data/crystalbound/`: `pal_species
 Die Dateien der Companions erzeugt `tools/pals.py`. Dort stehen Werte, Fähigkeiten und Biome aller Arten an einer Stelle, die Modelle in `tools/pal_models.py`.
 Farben, Pflanzen und Landmarken der seltenen Biome stehen in `tools/biomes.py`, Boden und Arenen in `RareBiome.java`.
 Die Klänge der Drachen berechnet `tools/make_sounds.py` (braucht numpy und ffmpeg), samt `sounds.json`, Untertiteln und `ModSounds.java`.
+Rüstung, Waffen und Relikte der Bosse stehen in `tools/gear.py`, die Forge in `tools/forge.py`, die Skills in `tools/skills.py`.
 Nach einer Änderung das Skript laufen lassen und neu bauen. Direkt geänderte Dateien überschreibt es.
 
 ## Bauen
@@ -194,7 +237,7 @@ Nach einer Änderung das Skript laufen lassen und neu bauen. Direkt geänderte D
 Braucht Java 25.
 
 ```
-./gradlew build                # fertige Datei: build/libs/crystalbound-0.8.1.jar
+./gradlew build                # fertige Datei: build/libs/crystalbound-0.9.0.jar
 ./gradlew test                 # Formeln und Daten
 ./gradlew runClientGameTest    # spielt die Kernpunkte in einem echten Client durch
 python3 tools/make_textures.py # Texturen neu zeichnen

@@ -292,6 +292,7 @@ public class GearTest implements FabricClientGameTest {
 			}
 			context.getInput().pressMouse(0);
 			context.waitTicks(i == 1 ? 5 : 13);
+			game.getServer().runOnServer(s -> System.out.println("[gear] " + zombies(s).stream().map(z -> z.getHealth() + "/" + z.getMaxHealth() + " " + z.position().subtract(player(s).position())).toList() + " combo " + Combat.fighter(player(s)).combo));
 		}
 		context.takeScreenshot("nightbolt");
 		game.getServer().runOnServer(s -> check(zombies(s).stream().allMatch(z -> z.getHealth() < z.getMaxHealth() - 1), "Nightbolt strikes both with the third"));

@@ -78,12 +78,17 @@ public class ArenaTest implements FabricClientGameTest {
 			foreign(level, start);
 			airspace(level, floor, biome);
 			Exterior exterior = biome.arena.exterior().apply(new ArenaSite(biome, floor.getX(), floor.getY(), floor.getZ(), new int[0]));
+			int ways = 0;
 			for (int gate = 0; gate < 4; gate++) {
 				if (exterior.open(gate)) {
 					int nearest = walk(level, floor, gate);
-					check(nearest < 44, "one can walk in, " + biome.id() + ", gate " + gate + ": " + nearest);
+					// Roads climb 32 blocks at most. If a mountain is higher than that, one has to take another gate.
+					boolean mountain = begins(level, floor, gate) > 34;
+					check(nearest < 44 || mountain, "one can walk in, " + biome.id() + ", gate " + gate + ": " + nearest + (mountain ? ", behind a mountain" : ""));
+					ways += nearest < 44 ? 1 : 0;
 				}
 			}
+			check(ways > 0, ways + " ways lead into " + biome.id());
 		});
 		// The swamp is so foggy that one has to come closer.
 		boolean fog = biome == RareBiome.MIST_MARSH;
@@ -134,6 +139,12 @@ public class ArenaTest implements FabricClientGameTest {
 	private static boolean free(ServerLevel level, BlockPos pos) {
 		var state = level.getBlockState(pos);
 		return !state.is(Blocks.LAVA) && (state.is(Blocks.SNOW) || state.getCollisionShape(level, pos).isEmpty());
+	}
+
+	/** Height of the landscape before a gate above the floor of the arena. */
+	private static int begins(ServerLevel level, BlockPos floor, int gate) {
+		BlockPos at = floor.relative(new Direction[] {Direction.EAST, Direction.SOUTH, Direction.WEST, Direction.NORTH}[gate], REACH + 4);
+		return level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at.getX(), at.getZ()) - floor.getY();
 	}
 
 	/** How close to the altar one gets if one walks, jumps and swims from the landscape through this gate, without leaving its way. */
