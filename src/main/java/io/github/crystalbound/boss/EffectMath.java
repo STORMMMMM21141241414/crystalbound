@@ -20,7 +20,40 @@ public final class EffectMath {
 	private static final double STRIKE_HEIGHT = 14;
 	private static final double BELOW = -3;
 
+	/** The thunderstorm of the overload: every bolt shows its mark this long before it strikes. */
+	public static final int TEMPEST_WARNING = 14;
+	public static final int TEMPEST_BOLTS = 300;
+	public static final double TEMPEST_HIT = 1.7;
+	/** Whoever stands on the altar is only threatened by the dragon itself. */
+	private static final double TEMPEST_INNER = 10;
+
 	private EffectMath() {
+	}
+
+	/** Tick at which bolt {@code n} strikes. They follow each other faster and faster. */
+	public static int tempestTick(int n, double duration) {
+		return TEMPEST_WARNING + (int) ((duration - TEMPEST_WARNING) * Math.pow((n + 0.5) / TEMPEST_BOLTS, 0.65));
+	}
+
+	public static double tempestX(int seed, int n, double radius) {
+		return Math.cos(chance(seed, n * 2) * Math.PI * 2) * tempestDistance(seed, n, radius);
+	}
+
+	public static double tempestZ(int seed, int n, double radius) {
+		return Math.sin(chance(seed, n * 2) * Math.PI * 2) * tempestDistance(seed, n, radius);
+	}
+
+	private static double tempestDistance(int seed, int n, double radius) {
+		double inner = TEMPEST_INNER * TEMPEST_INNER;
+		return Math.sqrt(inner + (radius * radius - inner) * chance(seed, n * 2 + 1));
+	}
+
+	/** The same on server and client: 0 to 1. */
+	private static double chance(int seed, int n) {
+		int h = seed * 374761393 + n * 668265263;
+		h = (h ^ h >>> 13) * 1274126177;
+		h = (h ^ h >>> 15) * 1103515245;
+		return ((h ^ h >>> 16) & 0xFFFFFF) / (double) 0x1000000;
 	}
 
 	public static double directionX(double yaw) {

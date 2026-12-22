@@ -36,6 +36,25 @@ class EffectMathTest {
 	}
 
 	@Test
+	void stormFillsTheArenaAndGrows() {
+		int early = 0;
+		int[] quarters = new int[4];
+		for (int n = 0; n < EffectMath.TEMPEST_BOLTS; n++) {
+			int tick = EffectMath.tempestTick(n, 172);
+			double x = EffectMath.tempestX(7, n, 44);
+			double z = EffectMath.tempestZ(7, n, 44);
+			assertTrue(tick >= EffectMath.TEMPEST_WARNING && tick <= 172);
+			assertTrue(Math.hypot(x, z) >= 10 && Math.hypot(x, z) <= 44.001);
+			early += tick < 93 ? 1 : 0;
+			quarters[(x > 0 ? 1 : 0) + (z > 0 ? 2 : 0)]++;
+		}
+		assertTrue(early > 60 && early < 130, "bolts in the first half: " + early);
+		for (int count : quarters) {
+			assertTrue(count > 45, "bolts in a quarter: " + count);
+		}
+	}
+
+	@Test
 	void waveCanBeJumpedOver() {
 		assertTrue(EffectMath.wave(10, 0, 0, HALF, 10, 0));
 		assertFalse(EffectMath.wave(10, 0.8, 0, HALF, 10, 0.8));

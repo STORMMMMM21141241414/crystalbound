@@ -4,6 +4,7 @@ import io.github.crystalbound.ModSounds;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
@@ -36,6 +37,8 @@ public final class DragonFight {
 	private static final double CIRCLE_RADIUS = 25;
 	private static final double DIVE_SPEED = 1.7;
 	private static final double CHARGE_SPEED = 1.15;
+	/** Tick of the pillars move at which the great one strikes. */
+	private static final int GREAT_PILLAR = 104;
 	private static final int[] BEATS = {50, 80, 110, 140, 170};
 
 	private final DragonBoss boss;
@@ -52,6 +55,8 @@ public final class DragonFight {
 	private int alone;
 	private int pause = 20;
 	private int signatures;
+	/** Where the pillars of light stand, for every player on whose way they are. */
+	private final Map<Integer, List<Vec3>> stars = new java.util.LinkedHashMap<>();
 	private double altitude;
 	private LivingEntity target;
 	private DragonMove last = DragonMove.IDLE;
@@ -424,16 +429,62 @@ public final class DragonFight {
 		if (age == 28) {
 			boss.roar(1.3F);
 		}
-		if (age < 24 || age > 60 || age % (boss.enraged() ? 7 : 9) != 0) {
+		if (age == 0) {
+			stars.clear();
+		}
+		if (age == 60) {
+			connect();
+		}
+		if (age == GREAT_PILLAR - 34) {
+			boss.sound(ModSounds.CONSTELLATION, 0.7F);
+			for (List<Vec3> star : stars.values()) {
+				Vec3 sum = star.stream().reduce(Vec3.ZERO, Vec3::add);
+				BossEffect.pillar(boss, ground(inside(sum.scale(1.0 / star.size()), WALK_RADIUS)), 8, 34, 26, 40);
+			}
+		}
+		if (age == GREAT_PILLAR - 6) {
+			boss.roar(0.9F);
+		}
+		if (age < 24 || age > 58 || age % (boss.enraged() ? 7 : 9) != 0) {
 			return;
 		}
 		for (LivingEntity victim : victims(level)) {
-			BossEffect.circle(boss, ground(victim.position()), 3, 24, 26);
-			for (int i = 0; i < (boss.enraged() ? 3 : 1); i++) {
-				double angle = random().nextDouble() * Math.PI * 2;
-				double distance = 6 + random().nextDouble() * 8;
-				BossEffect.circle(boss, ground(victim.position().add(Math.cos(angle) * distance, 0, Math.sin(angle) * distance)), 3, 24, 26);
+			// One below the player and the others around, in turns to all sides. The first ones stay until the great pillar falls.
+			List<Vec3> star = stars.computeIfAbsent(victim.getId(), id -> new java.util.ArrayList<>());
+			pillar(age, star, victim.position());
+			int around = boss.enraged() ? 2 : 1;
+			for (int i = 0; i < around; i++) {
+				double angle = Math.toRadians((age * around + i) * 137.5) + random().nextDouble() * 0.5;
+				double distance = 9 + random().nextDouble() * 5;
+				pillar(age, star, inside(victim.position().add(Math.cos(angle) * distance, 0, Math.sin(angle) * distance), 40));
 			}
+		}
+	}
+
+	private void pillar(int age, List<Vec3> star, Vec3 at) {
+		Vec3 spot = ground(at);
+		boolean corner = star.size() < 8 && star.stream().allMatch(other -> flat(other.subtract(spot)) > 5);
+		BossEffect.pillar(boss, spot, 3, 24, corner ? GREAT_PILLAR - age - 24 : 6, 26);
+		if (corner) {
+			star.add(spot);
+		}
+	}
+
+	/** Rays of light from pillar to pillar, all around the player in the middle. */
+	private void connect() {
+		boolean any = false;
+		for (List<Vec3> star : stars.values()) {
+			Vec3 middle = star.stream().reduce(Vec3.ZERO, Vec3::add).scale(1.0 / star.size());
+			star.sort(java.util.Comparator.comparingDouble(corner -> Math.atan2(corner.z - middle.z, corner.x - middle.x)));
+			for (int i = 0; i < (star.size() == 2 ? 1 : star.size()) && star.size() > 1; i++) {
+				Vec3 a = star.get(i);
+				Vec3 way = star.get((i + 1) % star.size()).subtract(a);
+				BossEffect.line(boss, a, yaw(way), (float) flat(way), 2.2F, 26, 24);
+				any = true;
+			}
+		}
+		if (any) {
+			boss.sound(ModSounds.CONSTELLATION, 1);
 		}
 	}
 
@@ -692,14 +743,17 @@ public final class DragonFight {
 		if (age == 0) {
 			boss.sound(ModSounds.OVERLOAD_CHARGE, 1);
 		}
+		if (age == 14) {
+			BossEffect.tempest(boss, ground(home), 44, 172, 16);
+		}
 		for (int i = 0; i < BEATS.length; i++) {
 			if (age == BEATS[i] - 27) {
 				// In turns: only close to the dragon is safe, only far away is safe.
 				BossEffect.donut(boss, ground(home), i % 2 == 0 ? 10 : 0, i % 2 == 0 ? 60 : 13, 27, 40);
 			}
-			// The second time there is also something to dodge while running.
-			if (signatures > 1 && age == BEATS[i] - 18) {
-				victims(level).forEach(v -> BossEffect.circle(boss, ground(v.position()), 2, 12, 20));
+			// The storm also follows the players, the second time without a break.
+			if (age == BEATS[i] - 18 || signatures > 1 && (age == BEATS[i] - 9 || age == BEATS[i])) {
+				victims(level).forEach(v -> BossEffect.circle(boss, ground(v.position()), 2, 13, 20));
 			}
 		}
 	}

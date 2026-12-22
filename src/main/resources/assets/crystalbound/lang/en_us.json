@@ -260,5 +260,9 @@
   "subtitles.crystalbound.boss.lance_charge": "Lightning gathers",
   "subtitles.crystalbound.boss.lance": "Lightning lance tears the air",
   "subtitles.crystalbound.boss.overload_charge": "Noctyrr overloads",
-  "subtitles.crystalbound.boss.overload": "Lightning floods the arena"
+  "subtitles.crystalbound.boss.overload": "Lightning floods the arena",
+  "subtitles.crystalbound.boss.sun_pillar": "Pillar of light falls",
+  "subtitles.crystalbound.boss.great_pillar": "The heavens come down",
+  "subtitles.crystalbound.boss.constellation": "Stars align",
+  "subtitles.crystalbound.boss.tempest": "A thunderstorm rages"
 }

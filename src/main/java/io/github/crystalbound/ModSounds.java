@@ -33,6 +33,10 @@ public final class ModSounds {
 	public static final SoundEvent LANCE = sound("lance");
 	public static final SoundEvent OVERLOAD_CHARGE = sound("overload_charge");
 	public static final SoundEvent OVERLOAD = sound("overload");
+	public static final SoundEvent SUN_PILLAR = sound("sun_pillar");
+	public static final SoundEvent GREAT_PILLAR = sound("great_pillar");
+	public static final SoundEvent CONSTELLATION = sound("constellation");
+	public static final SoundEvent TEMPEST = sound("tempest");
 
 	private ModSounds() {
 	}

@@ -371,6 +371,73 @@ def overload(rng):
     return hall(mix((0, 1, boom(rng, 2.4, 125, 20, 9000)), (0, 0.8, first), (0.09, 0.6, second), (0.2, 0.3, rubble(rng, 1.8, 50))), rng, 2, 0.35, 1800)
 
 
+# ---------------------------------------------------------------- sky
+def bell(t, pitch, decay):
+    return sum(v * np.sin(2 * np.pi * pitch * n * t) * np.exp(-t * decay * (0.6 + n * 0.4)) for n, v in ((1, 1), (2, 0.6), (2.76, 0.5), (5.4, 0.25)))
+
+
+def choir(rng, length, pitches):
+    """Many voices that sing "ah", never quite together."""
+    t = time(length)
+    voices = 0
+    for pitch in pitches:
+        for _ in range(3):
+            drift = 1 + 0.004 * np.sin(2 * np.pi * rng.uniform(4, 6) * t + rng.uniform(0, 6)) + rng.uniform(-0.004, 0.004)
+            voices = voices + saw(2 * np.pi * np.cumsum(pitch * drift) / SR, 20)
+    return shape(voices, lambda f, s: sum(v * np.exp(-((f - m) / w) ** 2) for m, w, v in ((750, 160, 1), (1200, 200, 0.7), (2700, 350, 0.3))) + 0.08 / (1 + (f / 300) ** 2))
+
+
+@sound("sun_pillar", "Pillar of light falls", 1, 2, 3)
+def sun_pillar(rng):
+    # Falls for a moment, strikes, and rings on.
+    t = time(2.2)
+    root = 220 * rng.choice([1, 1.125, 1.335])
+    voices = choir(rng, 2.2, (root, root * 1.5, root * 2)) * curve(t, (0, 0), (0.05, 1), (0.8, 0.6), (2.2, 0))
+    chime = bell(t, root * 4, 2.2) + 0.6 * bell(t, root * 6, 3)
+    roar = band(noise(rng, 2.2), 1.2, (0, 2400), (0.3, 800), (2.2, 250)) * np.exp(-t * 2.2)
+    return hall(mix((0, 1, boom(rng, 1.7, 145, 26, 9000)), (0, 0.55, voices), (0.02, 0.35, chime), (0, 0.6, roar), (0.15, 0.25, rubble(rng, 1.4, 25))), rng, 2, 0.4, 3500)
+
+
+@sound("great_pillar", "The heavens come down")
+def great_pillar(rng):
+    t = time(5)
+    voices = choir(rng, 5, (73.4, 110, 146.8, 220, 293.7, 440)) * curve(t, (0, 0), (0.04, 1), (2, 0.7), (5, 0))
+    storm = low(noise(rng, 5), (0, 6000), (0.5, 1300), (5, 130)) * np.exp(-t * 1.2)
+    bells = bell(t, 146.8, 0.8) + 0.7 * bell(t, 220, 1) + 0.4 * bell(t, 587, 1.6)
+    return hall(mix((0, 1, boom(rng, 4, 150, 18, 12000)), (0.09, 0.7, boom(rng, 3, 80, 20, 3500)), (0, 0.8, drive(storm, 2.2)), (0, 0.7, voices), (0, 0.45, bells), (0.6, 0.3, rubble(rng, 3, 110))), rng, 3.5, 0.5, 2600)
+
+
+@sound("constellation", "Stars align")
+def constellation(rng):
+    # Rises for 26 ticks, until the rays strike.
+    parts = []
+    for i, step in enumerate((0, 3, 7, 10, 12, 15, 19, 22, 24)):
+        parts.append((0.07 + i * 0.125, 0.4 + i * 0.07, bell(time(1), 440 * 2 ** (step / 12), 5)))
+    t = time(1.4)
+    air = band(noise(rng, 1.4), 0.5, (0, 600), (1.3, 5200)) * curve(t, (0, 0), (1.28, 1), (1.4, 0)) ** 2
+    tone = saw(sweep(t, (0, 110), (1.3, 440)), 12) * curve(t, (0, 0), (1.28, 1), (1.4, 0)) ** 2
+    return hall(mix(*parts, (0, 0.6, air), (0, 0.5, tone)), rng, 1.2, 0.35, 5000)
+
+
+@sound("tempest", "A thunderstorm rages")
+def tempest(rng):
+    # As long as the storm: 172 ticks.
+    length = 8.6
+    t = time(length)
+    shell = curve(t, (0, 0), (1.2, 0.5), (7.6, 1), (8.6, 0))
+    gusts = np.interp(t, np.linspace(0, length, 24), rng.uniform(0.35, 1, 24))
+    wind = band(noise(rng, length), 0.6, *[(x, rng.uniform(350, 1300)) for x in np.linspace(0, length, 14)]) * gusts
+    rain = high(noise(rng, length), 3000) * 0.4
+    parts = [(0, 0.8, wind * shell), (0, 0.18, rain * shell), (0, 0.3, crackle(rng, length, 120) * shell)]
+    at = 0.8
+    while at < 7.4:
+        roll = time(2.4)
+        thunder = low(noise(rng, 2.4), (0, 1100), (2.4, 120)) * np.interp(roll, np.linspace(0, 2.4, 18), rng.uniform(0.2, 1, 18)) * np.exp(-roll * 1.5)
+        parts.append((at, 0.5 + 0.05 * at, drive(thunder, 2)))
+        at += rng.uniform(0.35, 0.95) * (1.3 - at / 10)
+    return hall(mix(*parts), rng, 2, 0.3, 2500)
+
+
 # ---------------------------------------------------------------- output
 JAVA = '''package io.github.crystalbound;
 

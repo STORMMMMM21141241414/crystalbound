@@ -14,7 +14,7 @@ public enum DragonMove {
 	BREATH(84),
 	FEATHERS(80),
 	TAIL_WHIP(40),
-	PILLARS(74),
+	PILLARS(122),
 	BITE(30),
 	TAKEOFF(26),
 	FLY(24),

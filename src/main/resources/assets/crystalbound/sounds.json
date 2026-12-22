@@ -178,5 +178,31 @@
       "crystalbound:boss/overload1",
       "crystalbound:boss/overload2"
     ]
+  },
+  "boss.sun_pillar": {
+    "subtitle": "subtitles.crystalbound.boss.sun_pillar",
+    "sounds": [
+      "crystalbound:boss/sun_pillar1",
+      "crystalbound:boss/sun_pillar2",
+      "crystalbound:boss/sun_pillar3"
+    ]
+  },
+  "boss.great_pillar": {
+    "subtitle": "subtitles.crystalbound.boss.great_pillar",
+    "sounds": [
+      "crystalbound:boss/great_pillar"
+    ]
+  },
+  "boss.constellation": {
+    "subtitle": "subtitles.crystalbound.boss.constellation",
+    "sounds": [
+      "crystalbound:boss/constellation"
+    ]
+  },
+  "boss.tempest": {
+    "subtitle": "subtitles.crystalbound.boss.tempest",
+    "sounds": [
+      "crystalbound:boss/tempest"
+    ]
   }
 }

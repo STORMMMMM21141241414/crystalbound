@@ -64,7 +64,7 @@ public class BossTest implements FabricClientGameTest {
 				() -> move(DragonKind.SOLARETH, DragonMove.BREATH, 46, 90, at(0, 0, 18), at(0, 0, 4)),
 				() -> move(DragonKind.SOLARETH, DragonMove.FEATHERS, 34, 110, at(0, 0, 18), at(0, 0, 30)),
 				() -> move(DragonKind.SOLARETH, DragonMove.TAIL_WHIP, 20, 40, at(0, 0, -8), at(0, 0, 13)),
-				() -> move(DragonKind.SOLARETH, DragonMove.PILLARS, 52, 100, at(0, 0, 18), null),
+				() -> move(DragonKind.SOLARETH, DragonMove.PILLARS, 108, 135, at(0, 0, 18), null),
 				() -> move(DragonKind.SOLARETH, DragonMove.TAKEOFF, 106, 210, at(0, 0, 18), null),
 				() -> move(DragonKind.SOLARETH, DragonMove.LAND, 12, 60, at(0, 0, 18), at(0, 2, 18)),
 				() -> move(DragonKind.SOLARETH, DragonMove.NOVA, 121, 150, at(0, 0, 18), at(0, 0, 30)),
@@ -73,9 +73,11 @@ public class BossTest implements FabricClientGameTest {
 				() -> move(DragonKind.NOCTYRR, DragonMove.STORM, 57, 100, at(0, 0, 18), null),
 				() -> move(DragonKind.NOCTYRR, DragonMove.LANCE, 35, 90, at(0, 0, 18), null),
 				() -> move(DragonKind.NOCTYRR, DragonMove.TAIL_SWEEP, 20, 40, at(0, 0, -8), at(0, 0, 14)),
-				() -> move(DragonKind.NOCTYRR, DragonMove.OVERLOAD, 81, 200, at(0, 0, 24), t -> new Vec3(0, 0, (t + 10) / 30 % 2 == 0 ? 6 : 18)),
+				() -> move(DragonKind.NOCTYRR, DragonMove.OVERLOAD, 81, 200, at(0, 0, 24), null),
 				this::charge,
 				this::waves,
+				() -> dodge(DragonKind.SOLARETH, DragonMove.PILLARS, 140),
+				() -> dodge(DragonKind.NOCTYRR, DragonMove.OVERLOAD, 200),
 				() -> turningPoints(DragonKind.SOLARETH),
 				() -> turningPoints(DragonKind.NOCTYRR),
 				() -> death(DragonKind.SOLARETH),
@@ -224,6 +226,53 @@ public class BossTest implements FabricClientGameTest {
 		until("without a pillar noctyrr skids", 90, () -> dragon.move() == DragonMove.SKID);
 		check(game.getServer().computeOnServer(s -> player(s).getHealth()) == 1024, "the charge can be avoided");
 		clear();
+	}
+
+	// ---- Dodging ----
+	/** A player who sees the marks and never runs faster than a sprint has to get through without a scratch. */
+	private void dodge(DragonKind kind, DragonMove move, int length) {
+		Vec3 start = new Vec3(0, 0, 17);
+		summon(kind, start);
+		server(s -> dragon.fight().order(move));
+		Vec3[] at = {start};
+		int[] close = {0};
+		for (int t = 0; t < length; t++) {
+			server(s -> {
+				List<BossEffect> effects = player(s).level().getEntitiesOfClass(BossEffect.class, new AABB(middle).inflate(80));
+				Vec3 base = Vec3.atBottomCenterOf(middle);
+				Vec3 best = at[0];
+				double most = -1;
+				for (int way = -1; way < 24; way++) {
+					double angle = Math.PI * 2 * way / 24;
+					Vec3 step = way < 0 ? Vec3.ZERO : new Vec3(Math.cos(angle), 0, Math.sin(angle)).scale(0.27);
+					int safe = 0;
+					while (safe < 26 && threatened(effects, base.add(at[0]).add(step.scale(Math.min(safe + 1, 20))), safe + 1) == 0) {
+						safe++;
+					}
+					// If two ways are equally good, the one that stays on the ring around the dragon.
+					double score = safe - Math.abs(at[0].add(step.scale(10)).horizontalDistance() - 15) * 0.05;
+					if (score > most) {
+						most = score;
+						best = at[0].add(step);
+					}
+				}
+				close[0] += most < 20 ? 1 : 0;
+				at[0] = best;
+				Vec3 spot = base.add(best);
+				player(s).teleportTo(player(s).level(), spot.x, spot.y, spot.z, Set.of(), (float) Math.toDegrees(Math.atan2(best.x, -best.z)), -12, true);
+			});
+			context.waitTick();
+			if (move == DragonMove.OVERLOAD ? t == 148 : t == 72 || t == 87 || t == 107) {
+				context.takeScreenshot("boss_" + kind.id() + "_" + move.id() + "_dodged_" + t);
+			}
+		}
+		float lost = 1024 - game.getServer().computeOnServer(s -> player(s).getHealth());
+		clear();
+		check(lost == 0, kind.id() + " " + move.id() + " can be dodged on foot: " + lost + ", close calls: " + close[0]);
+	}
+
+	private static int threatened(List<BossEffect> effects, Vec3 feet, int ahead) {
+		return (int) effects.stream().filter(e -> e.threatens(feet, 0.35, ahead)).count();
 	}
 
 	// ---- Waves ----

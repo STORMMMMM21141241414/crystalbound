@@ -7,7 +7,7 @@ Im Spiel ist alles auf Englisch, die Kreaturen heißen dort „Companions“.
 
 1. Im Prism Launcher **Instanz hinzufügen**, Version **26.1.2**, Mod-Loader **Fabric**.
 2. Instanz **bearbeiten › Mods › Mods herunterladen**: **Fabric API** installieren.
-3. Unter **Mods › Datei hinzufügen** die Datei `crystalbound-0.7.1.jar` auswählen.
+3. Unter **Mods › Datei hinzufügen** die Datei `crystalbound-0.8.0.jar` auswählen.
 4. Unter **Einstellungen › Java** muss **Java 25** eingestellt sein. Prism kann es selbst herunterladen.
 5. Instanz starten und eine **neue Welt** anlegen, zum schnellen Ausprobieren mit erlaubten Cheats.
 
@@ -101,7 +101,7 @@ In der Mitte steht ein Altar. In Elder Grove und Storm Reef lässt sich dort ein
 | Feueratem, schwenkt von einer Seite zur anderen | dicht unter das Kinn laufen oder hinter eine Säule |
 | Drei Salven aus Federn | hinter eine Säule oder durch die Lücken |
 | Schwanzschlag im Kreis | mindestens 11 Blöcke Abstand |
-| Feuersäulen unter den Spielern | in Bewegung bleiben |
+| Lichtsäulen fallen aus kleinen Sonnen am Himmel und bleiben stehen. Danach verbinden Strahlen sie zu einem Sternbild, und in seine Mitte fällt eine riesige Säule | in Bewegung bleiben, die Säulen nicht berühren, von den Linien weg und am Ende aus der Mitte heraus |
 | Sturzflug mit Explosionen, wütend dreimal | quer zur markierten Bahn laufen, bei der Landung über die Welle springen |
 | **Nova** über dem Altar | hinter eine Säule, danach ist er betäubt |
 
@@ -113,7 +113,7 @@ In der Mitte steht ein Altar. In Elder Grove und Storm Reef lässt sich dort ein
 | Blitze in Strahlen, versetzten Strahlen und Kreisen | in die Lücken gehen, nach jedem Schlag wechseln |
 | Drei Blitzlanzen | im letzten Moment zur Seite |
 | Schwanzschlag im Kreis | mindestens 12 Blöcke Abstand |
-| **Overload** auf dem Altar, fünf Schläge | abwechselnd dicht bei ihm und weit weg stehen, zuerst dicht bei ihm, danach ist er betäubt |
+| **Overload** auf dem Altar, fünf Schläge in einem Gewittersturm mit 300 Blitzen | den kleinen Kreisen am Boden ausweichen und abwechselnd dicht bei ihm und weit weg stehen, zuerst dicht bei ihm, danach ist er betäubt |
 
 ## Welche Companions wo leben
 
@@ -192,7 +192,7 @@ Nach einer Änderung das Skript laufen lassen und neu bauen. Direkt geänderte D
 Braucht Java 25.
 
 ```
-./gradlew build                # fertige Datei: build/libs/crystalbound-0.7.1.jar
+./gradlew build                # fertige Datei: build/libs/crystalbound-0.8.0.jar
 ./gradlew test                 # Formeln und Daten
 ./gradlew runClientGameTest    # spielt die Kernpunkte in einem echten Client durch
 python3 tools/make_textures.py # Texturen neu zeichnen
