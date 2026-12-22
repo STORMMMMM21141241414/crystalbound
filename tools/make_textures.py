@@ -1,4 +1,4 @@
-"""Paints every texture of the mod. Run from the minecraft-mod folder: python3 tools/make_textures.py"""
+"""Paints every texture of the mod. Run from the root of the repository: python3 tools/make_textures.py"""
 import random
 from pathlib import Path
 from PIL import Image, ImageDraw
