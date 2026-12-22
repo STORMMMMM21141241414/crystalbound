@@ -1,0 +1,14 @@
+{
+  "icon": "crystalbound:dusk_silk",
+  "level": 37,
+  "cost": 2,
+  "recipes": [
+    "crystalbound:duskbow",
+    "crystalbound:sunset_staff",
+    "crystalbound:twilight_helmet",
+    "crystalbound:twilight_chestplate",
+    "crystalbound:twilight_leggings",
+    "crystalbound:twilight_boots",
+    "crystalbound:twilight_thread"
+  ]
+}

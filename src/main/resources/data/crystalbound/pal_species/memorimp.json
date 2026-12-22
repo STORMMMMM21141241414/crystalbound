@@ -1,0 +1,14 @@
+{
+  "element": "neutral",
+  "health": 96,
+  "attack": 23,
+  "speed": 0.35,
+  "role": "swarm",
+  "secondary": "core_dust",
+  "abilities": [
+    "pounce",
+    "static_burst"
+  ],
+  "realm": "soulwillow_valley",
+  "part": "faded_picture"
+}

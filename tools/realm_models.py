@@ -1828,3 +1828,4 @@ def hornfather(p):
 import realm_models_c  # noqa: E402,F401  the later biomes, needs the helpers above
 import realm_models_d  # noqa: E402,F401
 import realm_models_e  # noqa: E402,F401
+import realm_models_f  # noqa: E402,F401

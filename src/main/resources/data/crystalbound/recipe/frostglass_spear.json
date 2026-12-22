@@ -1,0 +1,30 @@
+{
+  "type": "crystalbound:pile",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crystalbound:blizzard_belly",
+      "count": 8
+    },
+    {
+      "item": "crystalbound:frostglass",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:bone",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:water_essence",
+      "count": 8
+    },
+    {
+      "item": "minecraft:netherite_spear",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "crystalbound:frostglass_spear",
+    "count": 1
+  }
+}

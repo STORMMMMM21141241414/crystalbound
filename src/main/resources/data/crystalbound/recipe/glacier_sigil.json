@@ -1,19 +1,30 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "crystalbound:pile",
   "category": "misc",
-  "key": {
-    "C": "minecraft:gold_ingot",
-    "S": "minecraft:diamond",
-    "M": "minecraft:blue_ice",
-    "L": "minecraft:powder_snow_bucket"
-  },
-  "pattern": [
-    "CSC",
-    "MLM",
-    "CSC"
+  "ingredients": [
+    {
+      "item": "crystalbound:blizzard_belly",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:iced_spur",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:cold_candle",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:rime_lace",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:glass_scepter",
+      "count": 4
+    }
   ],
   "result": {
-    "count": 1,
-    "id": "crystalbound:glacier_sigil"
+    "id": "crystalbound:glacier_sigil",
+    "count": 1
   }
 }

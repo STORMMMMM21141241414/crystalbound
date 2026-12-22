@@ -1,0 +1,14 @@
+{
+  "icon": "crystalbound:soul_leaf",
+  "level": 40,
+  "cost": 2,
+  "recipes": [
+    "crystalbound:ferry_staff",
+    "crystalbound:willowbow",
+    "crystalbound:soulwillow_helmet",
+    "crystalbound:soulwillow_chestplate",
+    "crystalbound:soulwillow_leggings",
+    "crystalbound:soulwillow_boots",
+    "crystalbound:spirit_bell"
+  ]
+}

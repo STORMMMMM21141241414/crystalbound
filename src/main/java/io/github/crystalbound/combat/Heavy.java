@@ -7,6 +7,7 @@ import io.github.crystalbound.core.CombatMath;
 import io.github.crystalbound.core.WeaponKind;
 import io.github.crystalbound.gear.RealmEffectsD;
 import io.github.crystalbound.gear.RealmEffectsE;
+import io.github.crystalbound.gear.RealmEffectsF;
 import io.github.crystalbound.mixin.AbstractArrowAccessor;
 import java.util.List;
 import java.util.function.Predicate;
@@ -61,7 +62,10 @@ public final class Heavy {
 		try {
 			switch (weapon.kind()) {
 				case SWORD -> sweep(player);
-				case SPEAR -> lunge(player);
+				case SPEAR -> {
+					lunge(player);
+					RealmEffectsF.lunged(player);
+				}
 				case BOW -> pierce(player);
 				case STAFF -> {
 					Bolt.shoot(player, weapon, damage(player) * WeaponKind.STAFF.heavy, true);

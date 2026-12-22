@@ -1,0 +1,14 @@
+{
+  "element": "water",
+  "health": 124,
+  "attack": 26,
+  "speed": 0.32,
+  "role": "flyer",
+  "secondary": "bone",
+  "abilities": [
+    "frost_breath",
+    "gale"
+  ],
+  "realm": "frostglass_spires",
+  "part": "blizzard_belly"
+}

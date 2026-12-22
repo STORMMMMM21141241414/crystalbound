@@ -149,5 +149,26 @@
       36,
       41
     ]
+  },
+  "crystalbound:twilight_reach": {
+    "climate": "temperate",
+    "levels": [
+      37,
+      42
+    ]
+  },
+  "crystalbound:frostglass_spires": {
+    "climate": "cold",
+    "levels": [
+      39,
+      43
+    ]
+  },
+  "crystalbound:soulwillow_valley": {
+    "climate": "wet",
+    "levels": [
+      40,
+      44
+    ]
   }
 }

@@ -84,7 +84,7 @@ class LevelMapTest {
 	/** Nobody should have to search for the new biomes for hours. */
 	@Test
 	void newBiomesAreNotFarAway() throws IOException {
-		List<String> ids = List.of("whisperfield", "lanternwood", "candlefen", "ribbon_rivers", "petalfall_vale", "amber_steppe", "shellsong_coast", "chime_hollows", "moonsnow_fields", "paper_isles", "witchroot_mire", "antler_forest", "mirror_lakes", "aurora_shelf", "saffron_mesas", "giants_garden", "cloudstep_peaks", "abyss_gardens", "sunken_library", "ember_orchard", "bloodrose_thicket");
+		List<String> ids = List.of("whisperfield", "lanternwood", "candlefen", "ribbon_rivers", "petalfall_vale", "amber_steppe", "shellsong_coast", "chime_hollows", "moonsnow_fields", "paper_isles", "witchroot_mire", "antler_forest", "mirror_lakes", "aurora_shelf", "saffron_mesas", "giants_garden", "cloudstep_peaks", "abyss_gardens", "sunken_library", "ember_orchard", "bloodrose_thicket", "twilight_reach", "frostglass_spires", "soulwillow_valley");
 		var planned = levels("crystalbound").getAsJsonObject();
 		Map<String, int[]> ranges = new HashMap<>();
 		for (String id : ids) {

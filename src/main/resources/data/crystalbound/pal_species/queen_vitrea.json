@@ -1,0 +1,14 @@
+{
+  "element": "water",
+  "health": 250,
+  "attack": 30,
+  "speed": 0.19,
+  "role": "alpha",
+  "secondary": "shell",
+  "abilities": [
+    "frost_breath",
+    "tidal_wave"
+  ],
+  "realm": "frostglass_spires",
+  "part": "glass_scepter"
+}

@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "dial",
+    "main": {
+      "Name": "minecraft:smooth_sandstone"
+    },
+    "second": {
+      "Name": "minecraft:gold_block"
+    },
+    "light": {
+      "Name": "minecraft:ochre_froglight"
+    },
+    "min": 9,
+    "max": 13
+  }
+}

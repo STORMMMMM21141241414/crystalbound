@@ -1,0 +1,30 @@
+{
+  "type": "crystalbound:pile",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crystalbound:phantom_koi_scale",
+      "count": 7
+    },
+    {
+      "item": "crystalbound:soul_leaf",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:hide",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:water_essence",
+      "count": 6
+    },
+    {
+      "item": "minecraft:netherite_leggings",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "crystalbound:soulwillow_leggings",
+    "count": 1
+  }
+}

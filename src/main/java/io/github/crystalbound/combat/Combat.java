@@ -19,6 +19,7 @@ import io.github.crystalbound.forge.Reinforced;
 import io.github.crystalbound.gear.GearEffects;
 import io.github.crystalbound.gear.RealmEffectsC;
 import io.github.crystalbound.gear.RealmEffectsE;
+import io.github.crystalbound.gear.RealmEffectsF;
 import io.github.crystalbound.skill.Movement;
 import io.github.crystalbound.skill.Skills;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
@@ -93,7 +94,7 @@ public final class Combat {
 	/** Changes damage before armour and shields. May be asked for hits that are then refused, so it only prepares. */
 	public static float incoming(LivingEntity victim, DamageSource source, float damage) {
 		if (victim instanceof ServerPlayer player) {
-			return (float) (armor(player, source, behindTower(player, source, damage)) * RealmEffectsC.taken(player));
+			return (float) (armor(player, source, behindTower(player, source, damage)) * RealmEffectsC.taken(player) * RealmEffectsF.taken(player, damage));
 		}
 		if (!(source.getEntity() instanceof ServerPlayer player)) {
 			return damage;
@@ -139,7 +140,7 @@ public final class Combat {
 		}
 		if (state != null && state.staggered > 0) {
 			factor *= CombatMath.STAGGERED;
-			if (victim.getHealth() < victim.getMaxHealth() * 0.25 && Skills.has(player, Skill.EXECUTION)) {
+			if (victim.getHealth() < victim.getMaxHealth() * RealmEffectsF.weak(player) && Skills.has(player, Skill.EXECUTION)) {
 				factor *= 2;
 			}
 		} else if (victim instanceof PalEntity pal && pal.guards(player.position()) && !heavy) {
@@ -251,6 +252,7 @@ public final class Combat {
 		}
 		if (!victim.isAlive() && victim instanceof Enemy) {
 			GearEffects.defeated(player);
+			RealmEffectsF.defeated(player, victim);
 			if (Skills.has(player, Skill.BLOOD_FOCUS)) {
 				addFocus(player, 15);
 			}

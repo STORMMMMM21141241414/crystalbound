@@ -613,5 +613,92 @@
       "under": "minecraft:dirt",
       "patch": "minecraft:moss_block"
     }
+  },
+  {
+    "id": "twilight_reach",
+    "material": "dusk_silk",
+    "parts": [
+      "shadow_cloth",
+      "sunset_rim",
+      "peeled_shade",
+      "evening_mane",
+      "eclipse_chain"
+    ],
+    "gear": [
+      "duskbow",
+      "sunset_staff",
+      "twilight_helmet",
+      "twilight_chestplate",
+      "twilight_leggings",
+      "twilight_boots",
+      "twilight_thread"
+    ],
+    "boss": "",
+    "alpha": "eclipsar",
+    "ground": {
+      "pools": false,
+      "sea": false,
+      "top": "minecraft:grass_block",
+      "under": "minecraft:dirt",
+      "patch": "minecraft:coarse_dirt"
+    }
+  },
+  {
+    "id": "frostglass_spires",
+    "material": "frostglass",
+    "parts": [
+      "blizzard_belly",
+      "iced_spur",
+      "cold_candle",
+      "rime_lace",
+      "glass_scepter"
+    ],
+    "gear": [
+      "frostglass_spear",
+      "hussar_sabre",
+      "frostglass_helmet",
+      "frostglass_chestplate",
+      "frostglass_leggings",
+      "frostglass_boots",
+      "royal_snowflake"
+    ],
+    "boss": "hrimgard",
+    "alpha": "queen_vitrea",
+    "ground": {
+      "pools": false,
+      "sea": false,
+      "top": "minecraft:snow_block",
+      "under": "minecraft:packed_ice",
+      "patch": "minecraft:blue_ice"
+    }
+  },
+  {
+    "id": "soulwillow_valley",
+    "material": "soul_leaf",
+    "parts": [
+      "soul_oar",
+      "weeping_twig",
+      "faded_picture",
+      "phantom_koi_scale",
+      "oldest_memory"
+    ],
+    "gear": [
+      "ferry_staff",
+      "willowbow",
+      "soulwillow_helmet",
+      "soulwillow_chestplate",
+      "soulwillow_leggings",
+      "soulwillow_boots",
+      "spirit_bell"
+    ],
+    "boss": "",
+    "alpha": "grandmother_willow_wisp",
+    "ground": {
+      "pools": true,
+      "sea": false,
+      "top": "minecraft:grass_block",
+      "under": "minecraft:dirt",
+      "patch": "minecraft:mud"
+    }
   }
 ]

@@ -82,6 +82,7 @@ public final class GearEffects {
 		}
 		RealmEffectsC.tick(player);
 		RealmEffectsE.tick(player);
+		RealmEffectsF.tick(player);
 		if (player.getTicksFrozen() > 0 && Gear.fullSet(player).equals("moonsnow")) {
 			player.setTicksFrozen(0);
 		}
@@ -149,7 +150,7 @@ public final class GearEffects {
 		if (victim.hasEffect(MobEffects.SLOWNESS) && Accessories.wears(player, "moon_locket")) {
 			factor *= 1.08;
 		}
-		factor *= RealmEffectsC.factor(player, victim) * RealmEffectsD.factor(player, victim) * RealmEffectsE.factor(player, victim);
+		factor *= RealmEffectsC.factor(player, victim) * RealmEffectsD.factor(player, victim) * RealmEffectsE.factor(player, victim) * RealmEffectsF.factor(player);
 		Vec3 way = player.position().subtract(victim.position()).multiply(1, 0, 1).normalize();
 		return Accessories.wears(player, "sixth_eye") && way.dot(weakSide(victim)) > 0.64 ? factor * 1.25 : factor;
 	}
@@ -295,7 +296,7 @@ public final class GearEffects {
 
 	/** Element of the next bolt from a staff. */
 	public static Element bolt(ServerPlayer player, Element usual) {
-		return Gear.is(player.getMainHandItem(), "brewstaff") ? Element.values()[player.getRandom().nextInt(Element.NEUTRAL.ordinal())] : usual;
+		return Gear.is(player.getMainHandItem(), "brewstaff") ? Element.values()[player.getRandom().nextInt(Element.NEUTRAL.ordinal())] : RealmEffectsF.bolt(player, usual);
 	}
 
 	/** Whether the push of a sound does nothing. */
@@ -320,6 +321,7 @@ public final class GearEffects {
 
 	/** After somebody has lost their balance through a blow of the player. */
 	public static void broken(ServerPlayer player, Mob mob) {
+		RealmEffectsF.broken(player, mob);
 		if (Gear.is(player.getMainHandItem(), "resonant_edge")) {
 			Vec3 at = mob.getBoundingBox().getCenter();
 			player.level().sendParticles(ParticleTypes.SONIC_BOOM, at.x, at.y, at.z, 1, 0, 0, 0, 0);
@@ -438,6 +440,7 @@ public final class GearEffects {
 		RealmEffectsC.afterHit(player, victim, weapon, element, third, heavy, melee);
 		RealmEffectsD.afterHit(player, victim, weapon, element, third, heavy, melee);
 		RealmEffectsE.afterHit(player, victim, weapon, element, third, heavy, melee);
+		RealmEffectsF.afterHit(player, victim, weapon, melee);
 		if (third && Gear.is(weapon, "nightbolt")) {
 			strike(player, victim, 0.5);
 		}

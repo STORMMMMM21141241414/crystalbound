@@ -94,7 +94,8 @@ public class RealmETest implements FabricClientGameTest {
 	private void shield(String name) {
 		server(s -> {
 			ServerPlayer p = player(s);
-			GearTest.hands(p, null);
+			// A shield needs a weapon beside it.
+			GearTest.hands(p, "harvest_sword");
 			p.setItemInHand(InteractionHand.OFF_HAND, GearTest.stack(name));
 			p.setAttached(ModAttachments.FOCUS, 0);
 			p.setHealth(10);
@@ -107,6 +108,7 @@ public class RealmETest implements FabricClientGameTest {
 		int[] before = new int[1];
 		server(s -> {
 			ServerPlayer p = player(s);
+			check(p.isBlocking(), name + " is raised");
 			Zombie zombie = GearTest.zombies(s).getFirst();
 			if (name.equals("rosewindow_shield")) {
 				float health = p.getHealth();
@@ -177,6 +179,8 @@ public class RealmETest implements FabricClientGameTest {
 			int n = i;
 			server(s -> {
 				ServerPlayer p = player(s);
+				// Away from the crater of the first one
+				p.teleportTo(p.level(), 0.5 + n * 24, p.getY(), 0.5, Set.of(), 0, 0, true);
 				GearTest.zombie(p, 0, 9);
 				p.setAttached(ModAttachments.FOCUS, 100);
 				if (n == 0) {

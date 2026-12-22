@@ -5,6 +5,7 @@ import io.github.crystalbound.core.Skill;
 import io.github.crystalbound.core.SkillBook;
 import io.github.crystalbound.skill.Movement;
 import io.github.crystalbound.gear.RealmEffectsD;
+import io.github.crystalbound.combat.Combat;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
@@ -113,6 +114,8 @@ public final class Moving {
 		way = way.lengthSqr() < 0.01 ? ahead.scale(-1) : way.normalize();
 		player.setDeltaMovement(way.x * 0.95, player.onGround() ? 0.2 : 0.12, way.z * 0.95);
 		dodgePause = Movement.DODGE_COOLDOWN;
+		// So that this side knows it, too.
+		Combat.fighter(player).dodgedAt = player.tickCount;
 		sliding = 0;
 		send("dodge");
 	}

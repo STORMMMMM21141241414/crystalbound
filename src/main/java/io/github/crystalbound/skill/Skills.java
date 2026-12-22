@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
+import io.github.crystalbound.gear.RealmEffectsF;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerPlayer;
@@ -160,7 +161,7 @@ public final class Skills {
 		if (player.tickCount < fighter.ready.getOrDefault(skill, 0)) {
 			return;
 		}
-		if (!player.hasInfiniteMaterials() && Combat.focus(player) < skill.focus) {
+		if (!player.hasInfiniteMaterials() && Combat.focus(player) < RealmEffectsF.cost(player, skill)) {
 			player.level().playSound(null, player, SoundEvents.DISPENSER_FAIL, SoundSource.PLAYERS, 0.5F, 1.4F);
 			return;
 		}
@@ -171,8 +172,9 @@ public final class Skills {
 			fighter.lastSkill = skill;
 		}
 		if (!player.hasInfiniteMaterials()) {
-			Combat.addFocus(player, -skill.focus);
+			Combat.addFocus(player, -RealmEffectsF.cost(player, skill));
 		}
+		RealmEffectsF.used(player, skill);
 		int rest = GearEffects.cooldown(player, skill.cooldown);
 		fighter.ready.put(skill, player.tickCount + rest);
 		Network.send(player, new Network.CooldownPayload(skill.ordinal(), rest));

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "crystalbound:item/queen_vitrea_spawn_egg"
+  }
+}

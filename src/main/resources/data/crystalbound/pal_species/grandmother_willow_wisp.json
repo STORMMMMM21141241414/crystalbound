@@ -1,0 +1,14 @@
+{
+  "element": "neutral",
+  "health": 258,
+  "attack": 30,
+  "speed": 0.23,
+  "role": "alpha",
+  "secondary": "sap",
+  "abilities": [
+    "sonic_pulse",
+    "spore_cloud"
+  ],
+  "realm": "soulwillow_valley",
+  "part": "oldest_memory"
+}

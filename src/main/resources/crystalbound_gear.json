@@ -191,6 +191,24 @@
       "level": 41,
       "material": "bloodrose",
       "realm": "bloodrose_thicket"
+    },
+    {
+      "id": "twilight",
+      "level": 42,
+      "material": "dusk_silk",
+      "realm": "twilight_reach"
+    },
+    {
+      "id": "frostglass",
+      "level": 43,
+      "material": "frostglass",
+      "realm": "frostglass_spires"
+    },
+    {
+      "id": "soulwillow",
+      "level": 44,
+      "material": "soul_leaf",
+      "realm": "soulwillow_valley"
     }
   ],
   "weapons": [
@@ -617,6 +635,54 @@
       "element": "plant",
       "material": "bloodrose",
       "realm": "bloodrose_thicket"
+    },
+    {
+      "id": "duskbow",
+      "kind": "bow",
+      "level": 42,
+      "element": "neutral",
+      "material": "dusk_silk",
+      "realm": "twilight_reach"
+    },
+    {
+      "id": "sunset_staff",
+      "kind": "staff",
+      "level": 42,
+      "element": "fire",
+      "material": "dusk_silk",
+      "realm": "twilight_reach"
+    },
+    {
+      "id": "frostglass_spear",
+      "kind": "spear",
+      "level": 43,
+      "element": "water",
+      "material": "frostglass",
+      "realm": "frostglass_spires"
+    },
+    {
+      "id": "hussar_sabre",
+      "kind": "sword",
+      "level": 43,
+      "element": "water",
+      "material": "frostglass",
+      "realm": "frostglass_spires"
+    },
+    {
+      "id": "ferry_staff",
+      "kind": "staff",
+      "level": 44,
+      "element": "neutral",
+      "material": "soul_leaf",
+      "realm": "soulwillow_valley"
+    },
+    {
+      "id": "willowbow",
+      "kind": "bow",
+      "level": 44,
+      "element": "plant",
+      "material": "soul_leaf",
+      "realm": "soulwillow_valley"
     }
   ],
   "accessories": [
@@ -747,6 +813,18 @@
     {
       "id": "rose_signet",
       "realm": "bloodrose_thicket"
+    },
+    {
+      "id": "twilight_thread",
+      "realm": "twilight_reach"
+    },
+    {
+      "id": "royal_snowflake",
+      "realm": "frostglass_spires"
+    },
+    {
+      "id": "spirit_bell",
+      "realm": "soulwillow_valley"
     }
   ],
   "shields": [

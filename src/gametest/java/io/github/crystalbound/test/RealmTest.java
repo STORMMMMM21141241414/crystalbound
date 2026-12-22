@@ -764,32 +764,35 @@ public class RealmTest implements FabricClientGameTest {
 		game.getServer().runOnServer(s -> {
 			ServerLevel level = s.overworld();
 			long begin = System.nanoTime();
-			var found = level.findClosestBiome3d(b -> b.is(realm.biome()), BlockPos.ZERO, 6400, 32, 64);
-			check(found != null, realm.id() + " exists");
-			System.out.println("[crystalbound-test] " + realm.id() + " at " + found.getFirst().toShortString() + " after " + (System.nanoTime() - begin) / 1_000_000 + " ms");
-			// From its edge into its middle.
-			BlockPos best = found.getFirst();
-			int most = 0;
+			// Outwards from where its level begins, until there is a place in the middle of it. Its first corner says little.
 			var climate = level.getChunkSource().randomState().sampler();
 			var source = level.getChunkSource().getGenerator().getBiomeSource();
-			for (int x = -20; x <= 20; x++) {
-				for (int z = -20; z <= 20; z++) {
-					BlockPos at = found.getFirst().offset(x * 32, 0, z * 32);
-					if (!source.getNoiseBiome(at.getX() >> 2, 18, at.getZ() >> 2, climate).is(realm.biome())) {
+			java.util.function.BiPredicate<Integer, Integer> here = (x, z) -> source.getNoiseBiome(x >> 2, 18, z >> 2, climate).is(realm.biome());
+			BlockPos best = null;
+			int most = 0;
+			int lowest = io.github.crystalbound.worldgen.BiomeLevels.current().entry("crystalbound:" + realm.id()).min();
+			for (int r = Math.max(200, (lowest - 3) * 10_000 / 47); r < 14_000 && most < 45; r += 160) {
+				int count = (int) (Math.PI * 2 * r / 160);
+				for (int i = 0; i < count && most < 45; i++) {
+					int x = (int) (Math.cos(Math.PI * 2 * i / count) * r);
+					int z = (int) (Math.sin(Math.PI * 2 * i / count) * r);
+					if (!here.test(x, z)) {
 						continue;
 					}
 					int inside = 0;
 					for (int dx = -3; dx <= 3; dx++) {
 						for (int dz = -3; dz <= 3; dz++) {
-							inside += source.getNoiseBiome((at.getX() + dx * 24) >> 2, 18, (at.getZ() + dz * 24) >> 2, climate).is(realm.biome()) ? 1 : 0;
+							inside += here.test(x + dx * 24, z + dz * 24) ? 1 : 0;
 						}
 					}
 					if (inside > most) {
 						most = inside;
-						best = at;
+						best = new BlockPos(x, 0, z);
 					}
 				}
 			}
+			check(best != null, realm.id() + " exists");
+			System.out.println("[crystalbound-test] found after " + (System.nanoTime() - begin) / 1_000_000 + " ms");
 			System.out.println("[crystalbound-test] middle " + best.toShortString() + ", " + most + " of 49");
 			var loading = level.getChunkSource().addTicketAndLoadWithRadius(TicketType.FORCED, new ChunkPos(best.getX() >> 4, best.getZ() >> 4), 10);
 			while (!loading.isDone()) {
@@ -878,8 +881,8 @@ public class RealmTest implements FabricClientGameTest {
 		TreeMap<String, Integer> kinds = new TreeMap<>();
 		var pals = level.getEntities(EntityTypeTest.forClass(PalEntity.class), PalEntity::isAlive);
 		pals.forEach(pal -> kinds.merge(pal.speciesId(), 1, Integer::sum));
-		// Deep below it is more dangerous than the biome says.
-		var levels = pals.stream().filter(pal -> pal.getY() > level.getHeight(Heightmap.Types.OCEAN_FLOOR, pal.getBlockX(), pal.getBlockZ()) - 6)
+		// Below something it is more dangerous than the biome says.
+		var levels = pals.stream().filter(pal -> pal.getY() > level.getHeight(Heightmap.Types.OCEAN_FLOOR, pal.getBlockX(), pal.getBlockZ()) - 1)
 				.mapToInt(PalEntity::palLevel).summaryStatistics();
 		System.out.println("[crystalbound-test] lives in " + realm.id() + ": " + kinds + ", levels " + levels.getMin() + " to " + levels.getMax());
 		check(kinds.keySet().stream().allMatch(id -> realm.id().equals(ModData.species(id).realm())), "only its own companions: " + kinds);

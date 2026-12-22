@@ -1,0 +1,30 @@
+{
+  "type": "crystalbound:pile",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crystalbound:iced_spur",
+      "count": 8
+    },
+    {
+      "item": "crystalbound:frostglass",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:claw",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:water_essence",
+      "count": 8
+    },
+    {
+      "item": "minecraft:netherite_sword",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "crystalbound:hussar_sabre",
+    "count": 1
+  }
+}

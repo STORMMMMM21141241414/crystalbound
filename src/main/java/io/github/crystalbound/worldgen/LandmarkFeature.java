@@ -25,7 +25,8 @@ public final class LandmarkFeature extends Feature<LandmarkFeature.Config> {
 		SPIRE, ARCH, TREE, MUSHROOM, RIBS, FISSURE, COLUMNS, REEDS, DANDELION, PARASOL, LANTERN_TREE, CANDLES, RIBBON, TORII, AMBER, STANDARD, ISLE, CONCH, PIPES, HOLLOW, MOON, CRESCENT, FOLDS, CRANE, HAND, KETTLE, ANTLER,
 		LAKE, MIRROR, CURTAIN, BLOCK, MESA, DYE, SKULLS,
 		CARROT, GOURD, BLADES, TOOL, STEPS, PAVILION, BED, JELLY, BLOOM,
-		SHELVES, TOME, SCROLL, ORCHARD, HEAP, ROSE, BRIARS, HEDGE;
+		SHELVES, TOME, SCROLL, ORCHARD, HEAP, ROSE, BRIARS, HEDGE,
+		DIAL, SUNSET, SHADE, KEEP, FROZEN, PANES, WILLOW, FERRY, FRAME;
 
 		static final Codec<Shape> CODEC = StringRepresentable.fromEnum(Shape::values);
 
@@ -93,6 +94,7 @@ public final class LandmarkFeature extends Feature<LandmarkFeature.Config> {
 			case LAKE, MIRROR, CURTAIN, BLOCK, MESA, DYE, SKULLS -> new LandmarksC(level, origin, config, random).place(size);
 			case CARROT, GOURD, BLADES, TOOL, STEPS, PAVILION, BED, JELLY, BLOOM -> new LandmarksD(level, origin, config, random).place(size);
 			case SHELVES, TOME, SCROLL, ORCHARD, HEAP, ROSE, BRIARS, HEDGE -> new LandmarksE(level, origin, config, random).place(size);
+			case DIAL, SUNSET, SHADE, KEEP, FROZEN, PANES, WILLOW, FERRY, FRAME -> new LandmarksF(level, origin, config, random).place(size);
 		}
 		return true;
 	}

@@ -1,0 +1,30 @@
+{
+  "type": "crystalbound:pile",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crystalbound:rime_lace",
+      "count": 7
+    },
+    {
+      "item": "crystalbound:frostglass",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:silk",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:water_essence",
+      "count": 6
+    },
+    {
+      "item": "minecraft:netherite_leggings",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "crystalbound:frostglass_leggings",
+    "count": 1
+  }
+}

@@ -6,6 +6,7 @@ import com.llamalad7.mixinextras.sugar.Local;
 import io.github.crystalbound.combat.Combat;
 import io.github.crystalbound.entity.PalEntity;
 import io.github.crystalbound.gear.GearEffects;
+import io.github.crystalbound.gear.RealmEffectsF;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
@@ -45,6 +46,18 @@ abstract class LivingEntityMixin {
 		if ((Object) this instanceof ServerPlayer player && (Combat.steadfast(player) || GearEffects.rooted(player))) {
 			info.cancel();
 		}
+	}
+
+	/** Twilight Set. */
+	@ModifyReturnValue(method = "isPushable", at = @At("RETURN"))
+	private boolean crystalbound$slips(boolean pushable) {
+		return pushable && !((Object) this instanceof Player player && RealmEffectsF.slips(player));
+	}
+
+	/** Soulwillow Set. */
+	@ModifyVariable(method = "heal", at = @At("HEAD"), argsOnly = true)
+	private float crystalbound$healing(float amount) {
+		return (Object) this instanceof ServerPlayer player ? amount * RealmEffectsF.healing(player) : amount;
 	}
 
 	/** Hexbound Set. */

@@ -38,9 +38,17 @@ record LandmarksE(WorldGenLevel level, BlockPos origin, LandmarkFeature.Config c
 			return;
 		}
 		BlockPos pos = origin.offset(dx, dy, dz);
+		// The library is sunken, nothing of it may look out of the sea.
+		if (sunken() && pos.getY() >= level.getSeaLevel() - 2) {
+			return;
+		}
 		if (!level.isOutsideBuildHeight(pos) && (replaceSolid || !level.getBlockState(pos).isSolidRender())) {
 			level.setBlock(pos, state, Block.UPDATE_CLIENTS);
 		}
+	}
+
+	private boolean sunken() {
+		return config.shape() == LandmarkFeature.Shape.SHELVES || config.shape() == LandmarkFeature.Shape.TOME || config.shape() == LandmarkFeature.Shape.SCROLL;
 	}
 
 	private void ball(double x, double y, double z, double radius, BlockState state) {
@@ -135,8 +143,9 @@ record LandmarksE(WorldGenLevel level, BlockPos origin, LandmarkFeature.Config c
 	}
 
 	/** A scroll that stands on its end, half unrolled. */
-	private void scroll(int height) {
+	private void scroll(int wanted) {
 		int bottom = ground(0, 0);
+		int height = Math.min(wanted, level.getSeaLevel() - origin.getY() - bottom - 6);
 		double turn = random.nextDouble() * Math.PI * 2;
 		for (int y = -2; y <= height; y++) {
 			for (double a = 0; a < Math.PI * 7; a += 0.14) {

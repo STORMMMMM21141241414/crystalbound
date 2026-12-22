@@ -1,0 +1,14 @@
+{
+  "element": "water",
+  "health": 128,
+  "attack": 26,
+  "speed": 0.27,
+  "role": "disruptor",
+  "secondary": "silk",
+  "abilities": [
+    "frost_breath",
+    "root_snare"
+  ],
+  "realm": "frostglass_spires",
+  "part": "rime_lace"
+}

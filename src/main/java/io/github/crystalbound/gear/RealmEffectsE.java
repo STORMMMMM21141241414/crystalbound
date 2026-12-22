@@ -83,7 +83,7 @@ public final class RealmEffectsE {
 		}
 	}
 
-	private static void later(ServerPlayer player, int ticks, Runnable action) {
+	static void later(ServerPlayer player, int ticks, Runnable action) {
 		state(player).later.add(new Later(player.tickCount + ticks, action));
 	}
 

@@ -1,0 +1,14 @@
+{
+  "element": "neutral",
+  "health": 238,
+  "attack": 28,
+  "speed": 0.26,
+  "role": "alpha",
+  "secondary": "core_dust",
+  "abilities": [
+    "sonic_pulse",
+    "void_blink"
+  ],
+  "realm": "twilight_reach",
+  "part": "eclipse_chain"
+}

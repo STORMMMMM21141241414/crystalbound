@@ -1,0 +1,14 @@
+{
+  "element": "neutral",
+  "health": 122,
+  "attack": 24,
+  "speed": 0.25,
+  "role": "disruptor",
+  "secondary": "silk",
+  "abilities": [
+    "void_blink",
+    "static_burst"
+  ],
+  "realm": "twilight_reach",
+  "part": "shadow_cloth"
+}

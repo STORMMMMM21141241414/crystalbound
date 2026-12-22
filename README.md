@@ -50,7 +50,7 @@ Weitere Befehle: `/crystalbound reset` (Fortschritt löschen), `/crystalbound re
 
 ## Was neu ist seit 0.8.1
 
-- **Companions sind Gegner.** Man fängt sie nicht mehr. Jede der 168 Arten hat eine von acht Rollen und kämpft entsprechend. Bis Level 4 greifen sie nur an, wenn man sie angreift.
+- **Companions sind Gegner.** Man fängt sie nicht mehr. Jede der 183 Arten hat eine von acht Rollen und kämpft entsprechend. Bis Level 4 greifen sie nur an, wenn man sie angreift.
 - **Neuer Kampf** mit Schlagfolgen, schweren Schlägen, Haltung und Fokus.
 - **Fünf Skill-Bäume** mit 50 Skills.
 - **Reinforcing Forge** statt Verzaubern.
@@ -169,6 +169,9 @@ Ein Mist Marsh liegt immer in der Nähe des Starts. Die Kampffläche ist überal
 | Sunken Library | 34–38 | im Meer, Riffe aus Bücherregalen | Quillfish, Folioray, Drowned Scholar, Shelfcrab | **Archivist Eel** |
 | Ember Orchard | 35–40 | wo sonst Savannen und Wüsten sind | Coalreaper, Phoenling, Smokedryad, Cinderbull | **Orchardking** |
 | Bloodrose Thicket | 36–41 | wo sonst Wiesen und Wälder sind | Rosevampire, Thornbeast, Bleeding Heart, Rosewindow | **Countess Briar** |
+| Twilight Reach | 37–42 | wo sonst Wiesen und Wälder sind | Shadetailor, Halfsun, Longshade, Duskmare | **Eclipsar** |
+| Frostglass Spires | 39–43 | wo sonst Taiga und Schnee sind | Glasswyrmling, Frozen Hussar, Chandelierm, Winterwidow | **Queen Vitrea** |
+| Soulwillow Valley | 40–44 | wo sonst Sümpfe sind | Ferryman, Willowmaid, Memorimp, Koiphantom | **Grandmother Willow Wisp** |
 
 | Biom | Set | Waffen | Accessoire |
 |---|---|---|---|
@@ -193,6 +196,9 @@ Ein Mist Marsh liegt immer in der Nähe des Starts. Die Kampffläche ist überal
 | Sunken Library | **Archivist**: Skills machen 10 % mehr Schaden | **Quillbow**: die Pfeile bleiben stecken und explodieren nach einer Sekunde. **Tome Staff**: ein schweres Geschoss wiederholt den letzten Angriffs-Skill mit halber Kraft, höchstens alle 6 Sekunden. Dazu der Schild **Volume Shield**: jedes abgefangene Geschoss gibt 5 Fokus | **Royal Seal**: 5 % mehr Schaden an Bossen |
 | Ember Orchard | **Orchard**: Feuer und Lava schaden dir nicht | **Harvest Sword**: ein Sieg macht den Skill bereit, der am längsten warten müsste. **Phoenix Bow**: die Pfeile fliegen brennend zu dir zurück und treffen alle auf dem Weg | **Ember Seal**: 12 % mehr Schaden mit Feuer-Skills |
 | Bloodrose Thicket | **Bloodrose**: ein Sieg heilt 3 % deines Lebens | **Bloodrose Blade**: der letzte Schlag der Combo lässt bluten, und Wunden bluten doppelt so lange. **Briar Spear**: unter Getroffenen wachsen Dornen, die verletzen und verlangsamen. Dazu der Schild **Rosewindow Shield**: ein perfekter Block heilt 3 % deines Lebens | **Rose Signet**: Treffer gegen blutende Gegner geben doppelt Fokus |
+| Twilight Reach | **Twilight**: beim Ausweichen kommst du durch Gegner hindurch und verlangsamst sie | **Duskbow**: ein Pfeil, der neben einem Gegner im Boden landet, trifft seinen Schatten und damit auch ihn. **Sunset Staff**: tagsüber Feuer, nachts neutral mit 20 % mehr Schaden | **Twilight Thread**: der erste Skill nach Blink kostet keinen Fokus |
+| Frostglass Spires | **Frostglass**: wer 2 Sekunden stillsteht, bekommt einen Eisschild, der den nächsten Treffer halbiert, höchstens alle 8 Sekunden | **Frostglass Spear**: ein schwerer Stich lässt eine Reihe Eiszacken wachsen. **Hussar Sabre**: 25 % mehr Schaden aus dem Sprint | **Royal Snowflake**: Gegner ohne Haltung frieren ein und brauchen 1,5 Sekunden länger |
+| Soulwillow Valley | **Soulwillow**: 6 Sekunden nach einem Sieg zählt jede Heilung doppelt | **Ferry Staff**: besiegte Gegner kämpfen 8 Sekunden lang als Geister für dich, höchstens drei zugleich. **Willowbow**: Treffer heilen dich um 1 % und Mitspieler und Haustiere in der Nähe um 5 % | **Spirit Bell**: Execution wirkt schon unter 30 % Leben |
 
 In den Ribbon Rivers fliegen Flüsse in Bögen durch die Luft. Man kann in ihnen hinaufschwimmen.
 
@@ -200,7 +206,7 @@ In den Ribbon Rivers fliegen Flüsse in Bögen durch die Luft. Man kann in ihnen
 - Die **Recipe Scroll** eines Bioms lehrt alle seine Rezepte. Companions dort lassen sie selten fallen, ihr Alpha viel öfter. Man kann die Rezepte auch im Buch für 2 Punkte lernen.
 - Neue Rezepte brauchen **ganze Stapel**: Alle Teile einer Zutat liegen in einem Feld. Das Rezeptbuch legt sie von selbst richtig hin.
 - Die **Alpha Trail** verkauft der Hunter im Dorf für 6 Smaragde. In einem neuen Biom führt sie zum Alpha, sonst zeigt sie den Weg zum nächsten neuen Biom.
-- Das **Bog Sigil** für Gulgrath besteht jetzt aus Teilen der fünf Arten im Candlefen, das **Canyon Sigil** für Vespergong aus denen der Chime Hollows das **Crystal Sigil** für Prismara aus denen der Mirror Lakes, das **Titan Sigil** für Ossuron aus denen von Giant's Garden und das **Abyss Sigil** für Karkathel aus denen der Sunken Library.
+- Das **Bog Sigil** für Gulgrath besteht jetzt aus Teilen der fünf Arten im Candlefen, das **Canyon Sigil** für Vespergong aus denen der Chime Hollows, das **Crystal Sigil** für Prismara aus denen der Mirror Lakes, das **Titan Sigil** für Ossuron aus denen von Giant's Garden, das **Abyss Sigil** für Karkathel aus denen der Sunken Library und das **Glacier Sigil** für Hrimgard aus denen der Frostglass Spires.
 
 ## Dörfer
 
@@ -232,7 +238,7 @@ Jeder Boss wird mit seinem Sigil am Altarblock in der Mitte der Arena gerufen, b
 | Crystal Sigil | Crystal Sigil | je 4 Teile der fünf Arten in den Mirror Lakes |
 | Titan Sigil | Titan Sigil | je 4 Teile der fünf Arten in Giant's Garden |
 | Abyss Sigil | Abyss Sigil | je 4 Teile der fünf Arten in der Sunken Library |
-| Glacier Sigil | Glacier Sigil | 4 Goldbarren, 2 Diamanten, 2 Blaueis, 1 Eimer Pulverschnee |
+| Glacier Sigil | Glacier Sigil | je 4 Teile der fünf Arten in den Frostglass Spires |
 | Void Sigil | Void Sigil | 4 Goldbarren, 2 weinender Obsidian, 2 Enderperlen, 1 Enderauge |
 | Sun Sigil | Dragon Sigils | 4 Goldbarren, 2 Lohenstaub, 2 Diamanten, 1 Feuer-Essenz |
 | Storm Sigil | Dragon Sigils | 4 Kupferbarren, 2 Prismarinscherben, 2 Diamanten, 1 Blitz-Essenz |
@@ -340,7 +346,7 @@ Nach dem großen Angriff ist jeder von ihnen erschöpft und nimmt mehr Schaden. 
 
 ## Noch offen
 
-1. 19 weitere Biome mit je fünf Companions und ihrer Ausrüstung
+1. 16 weitere Biome mit je fünf Companions und ihrer Ausrüstung
 
 ## Werte ändern
 

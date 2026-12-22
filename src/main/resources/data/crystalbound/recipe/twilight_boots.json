@@ -1,0 +1,30 @@
+{
+  "type": "crystalbound:pile",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crystalbound:peeled_shade",
+      "count": 5
+    },
+    {
+      "item": "crystalbound:dusk_silk",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:hide",
+      "count": 3
+    },
+    {
+      "item": "#crystalbound:essences",
+      "count": 4
+    },
+    {
+      "item": "minecraft:netherite_boots",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "crystalbound:twilight_boots",
+    "count": 1
+  }
+}
