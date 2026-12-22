@@ -385,7 +385,7 @@ REALMS = [
            ("bellows_staff", "Bellows Staff", "staff", "Blows a jet of flame while you charge it", ((140, 96, 56), (196, 144, 96), (255, 140, 40)), "")],
           ("terracotta", "Terracotta Set", "Hot ground and fires you stand in do not burn you", ((168, 88, 60), (192, 112, 80), (120, 212, 196))),
           ("potters_ring", "Potter's Ring", "Reinforcing costs one essence less", ((208, 124, 80), (140, 72, 46), (255, 176, 64))),
-          {"glazed_shield": ("Glazed Shield", "kite", 2, "Fire you block does only half the damage", ((88, 184, 168), (40, 112, 108), (232, 184, 80)),
+          {"glazed_shield": ("Glazed Shield", "kite", 2, "Fire does only half the damage while you block", ((88, 184, 168), (40, 112, 108), (232, 184, 80)),
                              lambda x, y: "G" if abs(abs(x) + abs(y) - 3) < .8 or abs(x) + abs(y) < 1 else None)},
           boss="cindrak"),
     Realm("mirage_sea", (15, 21), "warm", ("mirage_glass", "Mirage Glass", (150, 222, 214)),

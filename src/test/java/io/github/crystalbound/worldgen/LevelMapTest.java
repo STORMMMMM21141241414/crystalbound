@@ -57,11 +57,15 @@ class LevelMapTest {
 		/** The name of the biome on the surface. */
 		String biome(int x, int z) {
 			// High above the ground there are no caves.
-			Holder<Biome> normal = normal(x, 300, z);
+			return biome(x, 300, z);
+		}
+
+		String biome(int x, int y, int z) {
+			Holder<Biome> normal = normal(x, y, z);
 			String id = normal.unwrapKey().orElseThrow().identifier().toString();
 			WorldBiomes.Column column = biomes.column(x, z, this::ocean);
-			RareBiome rare = column.rare(BiomeHolders.isOcean(normal), false);
 			BiomeLevels.Entry entry = table.entry(id);
+			RareBiome rare = column.rare(BiomeHolders.isOcean(normal), entry != null && entry.climate().equals("cave"));
 			return rare != null ? rare.key.identifier().toString() : entry == null ? id : column.choose(entry).id();
 		}
 	}
@@ -79,14 +83,15 @@ class LevelMapTest {
 	/** Nobody should have to search for the new biomes for hours. */
 	@Test
 	void newBiomesAreNotFarAway() {
-		for (String id : List.of("whisperfield", "lanternwood", "candlefen", "ribbon_rivers", "petalfall_vale", "amber_steppe", "shellsong_coast", "chime_hollows", "moonsnow_fields", "paper_isles", "witchroot_mire", "antler_forest")) {
+		for (String id : List.of("whisperfield", "lanternwood", "candlefen", "ribbon_rivers", "petalfall_vale", "amber_steppe", "shellsong_coast", "chime_hollows", "moonsnow_fields", "paper_isles", "witchroot_mire", "antler_forest", "kiln_barrens", "mirage_sea", "kite_highlands", "rootlight_caverns")) {
+			int y = table.entry("crystalbound:" + id).climate().equals("cave") ? 0 : 300;
 			List<Integer> far = worlds(seed -> {
 				World world = World.of(seed);
 				for (int r = 0; r < 6000; r += 64) {
 					int points = Math.max(1, (int) (r * Math.PI * 2 / 64));
 					for (int i = 0; i < points; i++) {
 						double angle = Math.PI * 2 * i / points;
-						if (world.biome((int) (Math.cos(angle) * r), (int) (Math.sin(angle) * r)).equals("crystalbound:" + id)) {
+						if (world.biome((int) (Math.cos(angle) * r), y, (int) (Math.sin(angle) * r)).equals("crystalbound:" + id)) {
 							return r;
 						}
 					}
@@ -94,7 +99,8 @@ class LevelMapTest {
 				return 6000;
 			}).stream().sorted().toList();
 			System.out.println(id + ": nearest " + far.getFirst() + ", usual " + far.get(WORLDS / 2) + ", 90 % " + far.get(WORLDS * 9 / 10) + ", farthest " + far.getLast());
-			assertTrue(far.get(WORLDS / 2) < 2500, id + " " + far);
+			// The place itself reaches level 15 only after about 2500 blocks.
+			assertTrue(far.get(WORLDS / 2) < Math.max(2500, far.getFirst() + 1000), id + " " + far);
 		}
 	}
 

@@ -88,7 +88,11 @@ public class RealmTest implements FabricClientGameTest {
 		for (Realms.Realm realm : Realms.ALL) {
 			if (part.equals("all") || part.equals(realm.id())) {
 				try (TestSingleplayerContext game = context.worldBuilder().setUseConsistentSettings(false).create()) {
-					visit(context, game, realm);
+					if (realm.ground().cave()) {
+						RealmATest.cave(context, game, realm);
+					} else {
+						visit(context, game, realm);
+					}
 				}
 			}
 		}
@@ -751,7 +755,7 @@ public class RealmTest implements FabricClientGameTest {
 		context.waitTicks(5);
 	}
 
-	private static void visit(ClientGameTestContext context, TestSingleplayerContext game, Realms.Realm realm) {
+	static void visit(ClientGameTestContext context, TestSingleplayerContext game, Realms.Realm realm) {
 		game.getServer().runCommand("gamemode creative @a");
 		game.getServer().runCommand("time set 5000");
 		game.getServer().runCommand("gamerule minecraft:spawn_mobs false");
@@ -862,7 +866,7 @@ public class RealmTest implements FabricClientGameTest {
 		context.waitTicks(5);
 	}
 
-	private static void spawns(ServerLevel level, BlockPos spot, Realms.Realm realm) {
+	static void spawns(ServerLevel level, BlockPos spot, Realms.Realm realm) {
 		for (int round = 0; round < 4; round++) {
 			for (int dx = -6; dx <= 6; dx++) {
 				for (int dz = -6; dz <= 6; dz++) {
@@ -892,7 +896,7 @@ public class RealmTest implements FabricClientGameTest {
 		return io.github.crystalbound.worldgen.BiomeLevels.current().entry("crystalbound:" + realm.id()).max();
 	}
 
-	private static void trail(ServerPlayer p, BlockPos spot, Realms.Realm realm) {
+	static void trail(ServerPlayer p, BlockPos spot, Realms.Realm realm) {
 		p.teleportTo(p.level(), spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, Set.of(), 0, 0, true);
 		p.getAbilities().instabuild = false;
 		p.setItemInHand(InteractionHand.MAIN_HAND, stack("alpha_trail", 2));
