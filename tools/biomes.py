@@ -102,7 +102,7 @@ def mc(names):
 def block(name):
     """Such as lantern[hanging=true]."""
     name, _, properties = name.rstrip("]").partition("[")
-    return {"Name": "minecraft:" + name} | ({"Properties": dict(p.split("=") for p in properties.split(","))} if properties else {})
+    return {"Name": name if ":" in name else "minecraft:" + name} | ({"Properties": dict(p.split("=") for p in properties.split(","))} if properties else {})
 
 
 def spawners(biome):

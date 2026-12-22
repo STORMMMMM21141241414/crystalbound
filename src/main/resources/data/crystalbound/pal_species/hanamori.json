@@ -1,0 +1,14 @@
+{
+  "element": "plant",
+  "health": 66,
+  "attack": 9,
+  "speed": 0.23,
+  "role": "alpha",
+  "secondary": "bone",
+  "abilities": [
+    "root_snare",
+    "ground_slam"
+  ],
+  "realm": "petalfall_vale",
+  "part": "shrine_branch"
+}

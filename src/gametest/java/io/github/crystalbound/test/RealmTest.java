@@ -215,7 +215,7 @@ public class RealmTest implements FabricClientGameTest {
 			GearTest.hands(player(s), null);
 			usual[0] = player(s).getSpeed();
 		});
-		for (String set : new String[] {"whisper", "lantern", "fenwalker"}) {
+		for (String set : new String[] {"whisper", "lantern", "fenwalker", "riverbound", "petalguard", "steppe"}) {
 			game.getServer().runOnServer(s -> GearTest.wear(player(s), set));
 			context.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
 			context.waitTicks(25);
@@ -232,6 +232,28 @@ public class RealmTest implements FabricClientGameTest {
 			});
 			GearTest.clear(game);
 		}
+		game.getServer().runCommand("weather rain");
+		context.waitTicks(130);
+		game.getServer().runOnServer(s -> {
+			ServerPlayer p = player(s);
+			GearTest.wear(p, "riverbound");
+			check(GearEffects.cooldown(p, 200) == 180, "skills are ready earlier in the rain");
+			GearTest.wear(p, "steppe");
+			check(GearEffects.cooldown(p, 200) == 200, "but only with that set");
+			p.setSprinting(true);
+			check(GearEffects.hunger(p) == 0.5F, "sprinting makes less hungry");
+			p.setSprinting(false);
+			check(GearEffects.hunger(p) == 1, "walking does not");
+			GearTest.wear(p, "petalguard");
+			Zombie z = GearTest.zombie(p, 0, 2);
+			Zombie far = GearTest.zombie(p, 0, 6);
+			GearEffects.dodged(p, Combat.fighter(p));
+			check(Combat.blinded(z) && !Combat.blinded(far), "petals blind those nearby");
+		});
+		context.waitTicks(3);
+		context.takeScreenshot("petal_dodge");
+		game.getServer().runCommand("weather clear");
+		GearTest.clear(game);
 		BlockPos[] light = new BlockPos[1];
 		game.getServer().runOnServer(s -> {
 			GearTest.wear(player(s), "lantern");
@@ -264,9 +286,33 @@ public class RealmTest implements FabricClientGameTest {
 		});
 		context.waitTicks(25);
 		context.takeScreenshot("vigil_candle");
+		GearTest.clear(game);
 		game.getServer().runOnServer(s -> {
 			ServerPlayer p = player(s);
 			p.level().setBlockAndUpdate(p.blockPosition().offset(-2, 0, 5), Blocks.AIR.defaultBlockState());
+			GearTest.relic(p, "spring_band");
+			p.igniteForSeconds(10);
+			GearEffects.dodged(p, Combat.fighter(p));
+			check(!p.isOnFire(), "a dodge puts out the fire");
+			GearTest.relic(p, "khans_tooth");
+			Zombie z = GearTest.zombie(p, 0, 3);
+			p.setHealth(p.getMaxHealth());
+			check(Math.abs(GearEffects.factor(p, z) - 1.05) < 1e-6, "more damage with full health");
+			p.setHealth(10);
+			check(GearEffects.factor(p, z) == 1, "but not when hurt");
+			float[] healed = new float[2];
+			for (int i = 0; i < 2; i++) {
+				GearTest.relic(p, i == 0 ? "khans_tooth" : "spring_prayer");
+				p.setHealth(10);
+				var food = new net.minecraft.world.food.FoodData();
+				food.setSaturation(5);
+				for (int tick = 0; tick < 10; tick++) {
+					food.tick(p);
+				}
+				healed[i] = p.getHealth() - 10;
+			}
+			check(healed[0] > 0 && Math.abs(healed[1] / healed[0] - 1.2) < 0.01, "food heals more: " + healed[0] + " " + healed[1]);
+			p.setHealth(p.getMaxHealth());
 			p.setAttached(io.github.crystalbound.ModAttachments.ACCESSORIES, List.of());
 		});
 	}
@@ -318,6 +364,7 @@ public class RealmTest implements FabricClientGameTest {
 		game.getServer().runOnServer(s -> check(GearTest.zombies(s).getFirst().isOnFire(), "the next hit burns: " + GearTest.state(s)));
 		GearTest.clear(game);
 
+		moreWeapons(context, game);
 		for (String weapon : new String[] {"wick_wand", "rumor_bow", "lurebow"}) {
 			game.getServer().runOnServer(s -> {
 				GearTest.hands(player(s), weapon);
@@ -331,7 +378,7 @@ public class RealmTest implements FabricClientGameTest {
 			game.getServer().runOnServer(s -> {
 				List<Zombie> all = GearTest.zombies(s).stream().sorted(java.util.Comparator.comparingInt(Zombie::getId)).toList();
 				String state = GearTest.state(s);
-				check(all.getFirst().getHealth() < 1000, weapon + " hits: " + state);
+				check(all.getFirst().getHealth() < all.getFirst().getMaxHealth(), weapon + " hits: " + state);
 				switch (weapon) {
 					case "wick_wand" -> check(all.getFirst().isOnFire(), "the wand sets on fire: " + state);
 					case "rumor_bow" -> check(all.getLast().getHealth() < all.getLast().getMaxHealth(), "the arrow jumps on: " + state);
@@ -361,6 +408,98 @@ public class RealmTest implements FabricClientGameTest {
 		context.waitTicks(62);
 		game.getServer().runOnServer(s -> check(!Combat.blinded(GearTest.zombies(s).getFirst()), "not for ever"));
 		GearTest.clear(game);
+	}
+
+	private static void moreWeapons(ClientGameTestContext context, TestSingleplayerContext game) {
+		var reach = net.minecraft.world.entity.ai.attributes.Attributes.ENTITY_INTERACTION_RANGE;
+		var speed = net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_SPEED;
+		double[] usual = new double[2];
+		game.getServer().runOnServer(s -> {
+			GearTest.hands(player(s), "ribbon_rapier");
+			GearTest.zombie(player(s), 0, 2);
+		});
+		context.waitTicks(12);
+		context.takeScreenshot("weapon_ribbon_rapier");
+		game.getServer().runOnServer(s -> {
+			usual[0] = player(s).getAttributeValue(reach);
+			usual[1] = player(s).getAttributeValue(speed);
+		});
+		GearTest.combo(context, game, 2);
+		game.getServer().runOnServer(s -> check(player(s).getAttributeValue(reach) > usual[0] + 1.4, "the third hit reaches farther: " + player(s).getAttributeValue(reach)));
+		GearTest.hit(context, game);
+		game.getServer().runOnServer(s -> check(player(s).getAttributeValue(reach) == usual[0], "only the third"));
+		GearTest.clear(game);
+
+		game.getServer().runOnServer(s -> GearTest.hands(player(s), "bloom_foil"));
+		context.waitTicks(15);
+		context.takeScreenshot("weapon_bloom_foil");
+		game.getServer().runOnServer(s -> check(player(s).getAttributeValue(speed) > usual[1] * 1.15, "faster: " + usual[1] + " " + player(s).getAttributeValue(speed)));
+
+		game.getServer().runOnServer(s -> {
+			GearTest.hands(player(s), "sunwheel_spear");
+			GearTest.zombie(player(s), 0, 2);
+		});
+		context.waitTicks(5);
+		context.takeScreenshot("weapon_sunwheel_spear");
+		GearTest.combo(context, game, 2);
+		game.getServer().runOnServer(s -> check(!GearTest.zombies(s).getFirst().isOnFire(), "not yet"));
+		GearTest.hit(context, game);
+		game.getServer().runOnServer(s -> check(GearTest.zombies(s).getFirst().isOnFire(), "the third stab burns: " + GearTest.state(s)));
+		GearTest.clear(game);
+
+		game.getServer().runOnServer(s -> {
+			GearTest.hands(player(s), "resin_blade");
+			GearTest.zombie(player(s), 0, 2);
+		});
+		context.waitTicks(5);
+		context.takeScreenshot("weapon_resin_blade");
+		GearTest.combo(context, game, 1);
+		game.getServer().runOnServer(s -> check(GearTest.zombies(s).getFirst().hasEffect(net.minecraft.world.effect.MobEffects.SLOWNESS), "resin slows: " + GearTest.state(s)));
+		GearTest.clear(game);
+
+		for (String weapon : new String[] {"river_crook", "honeyed_bow"}) {
+			var friend = new net.minecraft.world.entity.animal.wolf.Wolf[1];
+			game.getServer().runOnServer(s -> {
+				ServerPlayer p = player(s);
+				GearTest.hands(p, weapon);
+				GearTest.zombie(p, 0, 6);
+				friend[0] = net.minecraft.world.entity.EntityType.WOLF.create(p.level(), EntitySpawnReason.COMMAND);
+				friend[0].snapTo(p.position().add(4, 0, 0));
+				friend[0].setNoAi(true);
+				friend[0].tame(p);
+				p.level().addFreshEntity(friend[0]);
+				friend[0].setHealth(5);
+			});
+			GearTest.heavy(context);
+			context.waitTicks(8);
+			context.takeScreenshot("weapon_" + weapon);
+			context.waitTicks(8);
+			game.getServer().runOnServer(s -> {
+				Zombie z = GearTest.zombies(s).getFirst();
+				check(z.getHealth() < z.getMaxHealth(), weapon + " hits: " + GearTest.state(s));
+				check(friend[0].getHealth() > 5.5 == weapon.equals("river_crook"), weapon + " and a friend: " + friend[0].getHealth());
+				check(z.hasEffect(net.minecraft.world.effect.MobEffects.SLOWNESS) == weapon.equals("honeyed_bow"), weapon + " and honey: " + GearTest.state(s));
+				friend[0].discard();
+			});
+			GearTest.clear(game);
+		}
+
+		game.getServer().runOnServer(s -> {
+			GearTest.hands(player(s), "resin_blade");
+			player(s).setItemInHand(InteractionHand.OFF_HAND, stack("keystone_shield", 1));
+			check(!GearEffects.rooted(player(s)), "only while blocking");
+		});
+		context.getInput().holdMouse(1);
+		context.waitTicks(12);
+		context.takeScreenshot("shield_keystone");
+		game.getServer().runOnServer(s -> {
+			ServerPlayer p = player(s);
+			p.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+			p.knockback(2, 0, 1);
+			check(GearEffects.rooted(p) && p.getDeltaMovement().horizontalDistance() < 0.01, "nothing pushes back: " + p.getDeltaMovement());
+		});
+		context.getInput().releaseMouse(1);
+		context.waitTicks(5);
 	}
 
 	private static void visit(ClientGameTestContext context, TestSingleplayerContext game, Realms.Realm realm) {

@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "ribbon",
+    "main": {
+      "Name": "crystalbound:hanging_water"
+    },
+    "second": {
+      "Name": "minecraft:smooth_stone"
+    },
+    "light": {
+      "Name": "minecraft:sea_lantern"
+    },
+    "min": 14,
+    "max": 26
+  }
+}

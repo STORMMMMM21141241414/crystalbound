@@ -79,7 +79,7 @@ class LevelMapTest {
 	/** Nobody should have to search for the new biomes for hours. */
 	@Test
 	void newBiomesAreNotFarAway() {
-		for (String id : List.of("whisperfield", "lanternwood", "candlefen")) {
+		for (String id : List.of("whisperfield", "lanternwood", "candlefen", "ribbon_rivers", "petalfall_vale", "amber_steppe")) {
 			List<Integer> far = worlds(seed -> {
 				World world = World.of(seed);
 				for (int r = 0; r < 6000; r += 64) {
@@ -205,7 +205,7 @@ class LevelMapTest {
 		assertNull(table.entry("minecraft:river"));
 	}
 
-	/** A biome that is added as data later takes about half of the places that fit, and nothing else. */
+	/** A biome that is added as data later takes about half of the places that fit, most of them for the one that ends first, and nothing else. */
 	@Test
 	void newBiomesNeedOnlyAnEntry() throws IOException {
 		String file = """
@@ -222,8 +222,8 @@ class LevelMapTest {
 			String id = more.choose(taiga, 13, 13, patch).id();
 			counts[id.endsWith("one") ? 0 : id.endsWith("two") ? 1 : id.equals("minecraft:taiga") ? 2 : 3]++;
 		}
-		assertEquals(2500, counts[0], 200);
-		assertEquals(2500, counts[1], 200);
+		assertEquals(4375, counts[0], 200);
+		assertEquals(625, counts[1], 120);
 		assertEquals(5000, counts[2], 200);
 	}
 

@@ -622,5 +622,125 @@
     "habitat": "land",
     "fire_immune": true,
     "alpha": true
+  },
+  {
+    "id": "ribboneel",
+    "width": 1.25,
+    "height": 1.6,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "pebblepriest",
+    "width": 0.85,
+    "height": 1.15,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "bridgeback",
+    "width": 0.95,
+    "height": 1.15,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "droplancer",
+    "width": 1.05,
+    "height": 1.1,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "springsovereign",
+    "width": 1.5,
+    "height": 1.45,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": true
+  },
+  {
+    "id": "petaldancer",
+    "width": 0.7,
+    "height": 1.45,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "pollenmonk",
+    "width": 0.75,
+    "height": 1.2,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "thornsworn",
+    "width": 1.05,
+    "height": 1.3,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "cherubrook",
+    "width": 0.8,
+    "height": 1.3,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "hanamori",
+    "width": 1.4,
+    "height": 1.9,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": true
+  },
+  {
+    "id": "sunstrider",
+    "width": 1.3,
+    "height": 1.4,
+    "habitat": "land",
+    "fire_immune": true,
+    "alpha": false
+  },
+  {
+    "id": "amberborn",
+    "width": 0.9,
+    "height": 1.55,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "dustdjinn",
+    "width": 1.0,
+    "height": 1.65,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "grassserpent",
+    "width": 1.15,
+    "height": 0.65,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "khanhoof",
+    "width": 1.05,
+    "height": 1.9,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": true
   }
 ]

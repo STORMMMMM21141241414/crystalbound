@@ -1,0 +1,15 @@
+{
+  "icon": "crystalbound:bound_water",
+  "level": 4,
+  "cost": 2,
+  "recipes": [
+    "crystalbound:ribbon_rapier",
+    "crystalbound:river_crook",
+    "crystalbound:riverbound_helmet",
+    "crystalbound:riverbound_chestplate",
+    "crystalbound:riverbound_leggings",
+    "crystalbound:riverbound_boots",
+    "crystalbound:spring_band",
+    "crystalbound:keystone_shield"
+  ]
+}

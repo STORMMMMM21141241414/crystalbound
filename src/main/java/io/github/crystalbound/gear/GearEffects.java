@@ -58,6 +58,8 @@ public final class GearEffects {
 			String set = Gear.fullSet(player);
 			RealmEffects.tick(player, set);
 			modify(player, "whisper", RealmEffects.onGrass(player) ? set : "", Attributes.MOVEMENT_SPEED, 0.05, Operation.ADD_MULTIPLIED_BASE);
+			modify(player, "bloom_foil", Gear.is(player.getMainHandItem(), "bloom_foil") ? "bloom_foil" : "", Attributes.ATTACK_SPEED, 0.2, Operation.ADD_MULTIPLIED_BASE);
+			reach(player);
 			modify(player, "bogmaw", set, Attributes.WATER_MOVEMENT_EFFICIENCY, 0.6, Operation.ADD_VALUE);
 			modify(player, "bogmaw", set, Attributes.KNOCKBACK_RESISTANCE, 0.4, Operation.ADD_VALUE);
 			modify(player, "stormlord", set, Attributes.MOVEMENT_SPEED, 0.1, Operation.ADD_MULTIPLIED_BASE);
@@ -112,6 +114,11 @@ public final class GearEffects {
 		}
 	}
 
+	/** Ribbon Rapier: more reach for the hit that ends a combo. */
+	static void reach(ServerPlayer player) {
+		modify(player, "ribbon_rapier", Gear.is(player.getMainHandItem(), "ribbon_rapier") && Combat.finishesNext(player) ? "ribbon_rapier" : "", Attributes.ENTITY_INTERACTION_RANGE, 1.5, Operation.ADD_VALUE);
+	}
+
 	/** Damage of any hit of the player compared to one without gear. */
 	public static double factor(ServerPlayer player, LivingEntity victim) {
 		double factor = switch (Gear.fullSet(player)) {
@@ -120,6 +127,9 @@ public final class GearEffects {
 			case "hollow" -> player.tickCount - Combat.fighter(player).dodgedAt <= 40 ? 1.35 : 1;
 			default -> 1;
 		};
+		if (player.getHealth() >= player.getMaxHealth() && Accessories.wears(player, "khans_tooth")) {
+			factor *= 1.05;
+		}
 		Vec3 way = player.position().subtract(victim.position()).multiply(1, 0, 1).normalize();
 		return Accessories.wears(player, "sixth_eye") && way.dot(weakSide(victim)) > 0.64 ? factor * 1.25 : factor;
 	}
@@ -236,6 +246,25 @@ public final class GearEffects {
 	/** How near an enemy has to be to notice somebody, compared to usual. */
 	public static double visibility(ServerPlayer player) {
 		return Gear.fullSet(player).equals("fenwalker") ? 0.6 : 1;
+	}
+
+	/** Whether nothing pushes somebody back right now. */
+	public static boolean rooted(ServerPlayer player) {
+		return player.isBlocking() && Gear.is(player.getUseItem(), "keystone_shield");
+	}
+
+	public static int cooldown(ServerPlayer player, int ticks) {
+		return player.level().isRainingAt(player.blockPosition().above()) && Gear.fullSet(player).equals("riverbound") ? ticks * 9 / 10 : ticks;
+	}
+
+	/** How hungry something makes compared to usual. */
+	public static float hunger(ServerPlayer player) {
+		return player.isSprinting() && Gear.fullSet(player).equals("steppe") ? 0.5F : 1;
+	}
+
+	/** How much of the usual health food gives back. */
+	public static float meal(ServerPlayer player) {
+		return Accessories.wears(player, "spring_prayer") ? 1.2F : 1;
 	}
 
 	public static int experience(ServerPlayer player, int amount) {
@@ -428,6 +457,7 @@ public final class GearEffects {
 		if (Accessories.wears(player, "silent_chime")) {
 			Combat.hide(player, 60);
 		}
+		RealmEffects.dodged(player);
 		if (Gear.fullSet(player).equals("shriek")) {
 			burst(player, player.position().add(0, 1, 0), ParticleTypes.END_ROD, 30, 1);
 			player.level().playSound(null, player, ModSounds.VESPERGONG_CALL, SoundSource.PLAYERS, 0.6F, 1.6F);

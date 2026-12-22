@@ -151,6 +151,11 @@ public final class Combat {
 		return charged >= 0 && charged < 200 && Skills.has(player, Skill.STEADFAST);
 	}
 
+	/** Whether the next hit ends the combo, if it comes in time. */
+	public static boolean finishesNext(ServerPlayer player) {
+		return finishes(player, fighter(player));
+	}
+
 	public static int comboLength(ServerPlayer player) {
 		return Skills.has(player, Skill.LONG_COMBO) ? CombatMath.COMBO + 1 : CombatMath.COMBO;
 	}

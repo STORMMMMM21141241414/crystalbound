@@ -6,6 +6,7 @@ import io.github.crystalbound.Network;
 import io.github.crystalbound.Progression;
 import io.github.crystalbound.combat.Combat;
 import io.github.crystalbound.combat.Fighter;
+import io.github.crystalbound.gear.GearEffects;
 import io.github.crystalbound.core.PlayerProgress;
 import io.github.crystalbound.core.Skill;
 import io.github.crystalbound.core.SkillBook;
@@ -139,7 +140,8 @@ public final class Skills {
 		if (!player.hasInfiniteMaterials()) {
 			Combat.addFocus(player, -skill.focus);
 		}
-		fighter.ready.put(skill, player.tickCount + skill.cooldown);
-		Network.send(player, new Network.CooldownPayload(skill.ordinal(), skill.cooldown));
+		int rest = GearEffects.cooldown(player, skill.cooldown);
+		fighter.ready.put(skill, player.tickCount + rest);
+		Network.send(player, new Network.CooldownPayload(skill.ordinal(), rest));
 	}
 }

@@ -1,0 +1,14 @@
+{
+  "icon": "crystalbound:ever_petal",
+  "level": 5,
+  "cost": 2,
+  "recipes": [
+    "crystalbound:bloom_foil",
+    "crystalbound:honeyed_bow",
+    "crystalbound:petalguard_helmet",
+    "crystalbound:petalguard_chestplate",
+    "crystalbound:petalguard_leggings",
+    "crystalbound:petalguard_boots",
+    "crystalbound:spring_prayer"
+  ]
+}

@@ -2,7 +2,7 @@
 import math
 
 from pal_kit import Eyes, Mat
-from pal_models import PI, biped, ears, horns, legs, pal, tail, wings
+from pal_models import PI, biped, ears, horns, legs, pal, quad, tail, wings
 
 M = Mat
 
@@ -449,3 +449,485 @@ def wickfather(p):
         s = 3 if w == 4 else 2
         p.box(f, (-s / 2, -s - .6, -s / 2), (s, s, s), flame)
         p.box(f, (-.5, -s - 1.8, -.5), (1, 2, 1), core)
+
+
+# ---- Ribbon Rivers ----
+def sides():
+    return ((-1, "r"), (1, "l"))
+
+
+@pal
+def ribboneel(p):
+    p.hover = 9
+    water, edge = M("4aa4d8", "7cc8ec", "2c78b0").outer("c8f0fc", 1), M("d8f6ff", "ffffff", "a0d8f0")
+    p.part("head", (0, 14, -9), (-.1, 0, 0), None, ("look", 0, .8))
+    p.box("head", (-2.5, -2, -5), (5, 4, 6), M("5cb4e0", "94d8f4", "d8f2fa"), Eyes(1, 3, "ffffff", (1, 2), "143c5c"))
+    p.box("head", (-1.5, 0, -7), (3, 2, 2), M("94d8f4", "c4ecfa"))
+    for s, side in sides():
+        p.part("whisker_" + side, (s * 2, .5, -4), (.2, s * -.7, 0), "head", ("sway", s, 1.4))
+        p.box("whisker_" + side, (-.5, -.5, 0), (1, 1, 11), edge)
+        p.part("ear_" + side, (s * 2, -1.5, 0), (.5, s * .5, 0), "head", ("twitch", s, 1.4))
+        p.box("ear_" + side, (-.5, -3, 0), (1, 4, 6), edge)
+    # One long bow of water that rises and falls.
+    last, pivot = "head", (0, -.5, .5)
+    for n, bend in enumerate((.55, .5, -.35, -.75, -.7, -.1, .6, .75, .4)):
+        name = f"bow{n}"
+        w = 6 if n < 6 else 5 if n < 8 else 3
+        p.part(name, pivot, (bend, .16 if n % 2 else -.16, .1 if n % 2 else -.1), last, ("wave", n * .8, .7))
+        p.box(name, (-w / 2, -.5, 0), (w, 1, 6), water)
+        if n % 3 == 1:
+            p.box(name, (-1, -2, 1), (2, 2, 2), edge)
+        last, pivot = name, (0, 0, 5.6)
+    for s, side in sides():
+        p.part("end_" + side, (0, 0, 5.4), (0, s * .5, 0), "bow8", ("sway", s, 1))
+        p.box("end_" + side, (-1, -.5, 0), (2, 1, 7), edge)
+
+
+@pal
+def pebblepriest(p):
+    stone, pale, moss = M("8c9298", "a6acb0", "6a7076").spots("767c84", .15), M("b8bcb8", "d0d4ce", "969a96").spots("a0a49e", .12), M("7aa050", "98c066")
+    p.part("body", (0, 19, 0))
+    p.box("body", (-4.5, -3, -4), (9, 5, 8), stone)
+    p.box("body", (-3.5, -5, -3), (7, 2, 6), stone)
+    p.box("body", (-1, -3.2, -4.6), (2, 4, 1), M("5cb4d8", "8cd8f0").glow())
+    for s, side in sides():
+        p.part("leg_" + side, (s * 2.4, 21, 0), anim=("leg", 0 if s < 0 else PI, .8))
+        p.box("leg_" + side, (-1.5, 0, -2), (3, 3, 4), pale)
+        # Hands folded in front.
+        p.part("arm_" + side, (s * 4, 15.4, -1), (-1.0, s * .75, 0), None, ("nod", s, .6))
+        p.box("arm_" + side, (-1, -1, -1), (2, 5, 2), stone)
+        p.box("arm_" + side, (-1, 4, -1.5), (2, 2, 3), pale)
+    p.part("head", (0, 13.6, 0), anim=("look", 0, .8))
+    p.box("head", (-3, -5, -3), (6, 5, 6), pale, Eyes(2, 2, "3a4450", (1, 1), "3a4450", mouth="7a807c"))
+    p.box("head", (-2, -6.6, -2), (4, 2, 4), stone)
+    p.box("head", (-3.4, -5.6, -.5), (4, 1, 4), moss)
+    # A wreath of stones that circles above it.
+    p.part("wreath", (0, 5, 0), (.12, 0, .08), None, ("spin_y", 0, .7))
+    for n in range(8):
+        a = PI * 2 * n / 8
+        w = 3 if n % 2 else 2
+        name = f"pebble{n}"
+        p.part(name, (8 * round(math.cos(a), 3), 0, 8 * round(math.sin(a), 3)), (.3 * n, a, 0), "wreath")
+        p.box(name, (-w / 2, -1, -1), (w, 2, 2), pale if n % 2 else stone)
+
+
+@pal
+def bridgeback(p):
+    skin = M("5e7a5a", "7a9874", "8ea080").spots("4a6448", .15)
+    brick, cap = M("9a9488", "b4aea0", "7a746a").stripes("7e786c", 1, 3).stripes("868074", 2, 5), M("b8b2a4", "d2ccbe")
+    p.part("body", (0, 16.5, 0), anim=("nod", 0, .2))
+    p.box("body", (-6, -2.5, -8), (12, 5, 16), skin.low("a8b490", 2))
+    for n, (sx, z) in enumerate(((-1, -5.5), (1, -5.5), (-1, 5.5), (1, 5.5))):
+        name = ("leg_fr", "leg_fl", "leg_br", "leg_bl")[n]
+        p.part(name, (sx * 5.4, 17.5, z), anim=("leg", 0 if n in (1, 2) else PI, .6))
+        p.box(name, (-2, 0, -2), (4, 6, 4), skin)
+        p.box(name, (-2.5, 5, -2.5), (5, 2, 5), M("48603f"))
+    p.part("head", (0, 15.5, -8), anim=("look", 0, .8))
+    p.box("head", (-2.5, -3, -6), (5, 5, 7), skin, Eyes(1, 3, "f4e8b0", (1, 1), "2a2a1c"))
+    p.box("head", (-1.5, 0, -7), (3, 2, 1), M("c8b888"))
+    # An old bridge with an arch, steps on both ends and a railing.
+    p.box("body", (-5, -5.5, -8), (10, 3, 4), brick)
+    p.box("body", (-5, -5.5, 4), (10, 3, 4), brick)
+    p.box("body", (-5, -8.5, -6), (10, 3, 4), brick)
+    p.box("body", (-5, -8.5, 2), (10, 3, 4), brick)
+    p.box("body", (-5, -10.5, -5), (10, 2, 10), brick)
+    p.box("body", (-4.6, -4, -4), (9, 1, 8), M("3a8cc0", "6cc4e8").glow("6cc4e8"))
+    for s, _ in sides():
+        x = -6 if s < 0 else 5
+        for z, y in ((-9, -9.5), (-5, -13.5), (-.5, -14), (4, -13.5), (8, -9.5)):
+            p.box("body", (x, y, z), (1, 4, 1), cap)
+        p.box("body", (x, -14.5, -5), (1, 1, 10), cap)
+    p.box("body", (-6.2, -10.8, -1), (1, 3, 2), M("d8b060", "f0d088"))
+    p.box("body", (5.2, -10.8, -1), (1, 3, 2), M("d8b060", "f0d088"))
+    p.part("tail", (0, 17, 8), (-.4, 0, 0), None, ("sway", 0, .8))
+    p.box("tail", (-1, -1, 0), (2, 2, 4), skin)
+
+
+@pal
+def droplancer(p):
+    drop = M("3c98d4", "7cd0f4", "2468a4").spots("5cb8e8", .1).high("9ce0f8", 1)
+    ice, steel = M("cdeefa", "f4fdff", "9ad0ea").glow(), M("e4f6fc", "ffffff", "a8cfe0")
+    # One single drop: broad at its foot and with a point that nods.
+    p.part("body", (0, 24, 0), anim=("pulse", 0, 1))
+    p.box("body", (-4, -1, -4), (8, 1, 8), drop)
+    p.box("body", (-5.5, -7, -5.5), (11, 6, 11), drop)
+    p.box("body", (-4.5, -10, -4.5), (9, 3, 9), drop)
+    p.box("body", (-4.6, -6, -6), (3, 4, 1), M("bfeafa", "e0f8ff"))
+    p.part("head", (0, -10, 0), (0, 0, 0), "body", ("look", 0, .5))
+    p.box("head", (-3.5, -5, -3.5), (7, 5, 7), drop, None)
+    # The visor
+    p.box("head", (-3, -4, -4.4), (6, 3, 1), steel.stripes("1c4468", 1, 9, 1, 8), Eyes(1, 2, "103050", (1, 1), "103050"))
+    p.part("tip", (0, -5, 0), (.25, 0, 0), "head", ("dangle", 0, 1.2))
+    p.box("tip", (-2, -3, -2), (4, 3, 4), drop)
+    p.part("tip2", (0, -3, 0), (.4, 0, 0), "tip", ("dangle", 1, 1.2))
+    p.box("tip2", (-1, -3, -1), (2, 3, 2), drop)
+    for s, side in sides():
+        p.part("arm_" + side, (s * 5.6, 15.5, -1), (-1.1, 0, -s * .2), None, ("arm", PI if s < 0 else 0, .4))
+        p.box("arm_" + side, (-1.5, -1.5, -1.5), (3, 6, 3), drop)
+        p.box("arm_" + side, (-2, 4, -2), (4, 2, 4), steel)
+    p.part("lance", (-5.8, 16.5, -6), (.08, -.1, 0), None, ("nod", 0, .8))
+    p.box("lance", (-.5, -.5, -2), (1, 1, 9), steel)
+    p.box("lance", (-2, -2, -4), (4, 4, 2), ice)
+    p.box("lance", (-1.5, -1.5, -9), (3, 3, 5), ice)
+    p.box("lance", (-1, -1, -14), (2, 2, 5), ice)
+    p.box("lance", (-.5, -.5, -18), (1, 1, 4), ice)
+
+
+@pal
+def springsovereign(p):
+    scale = M("2c7a94", "44a0b4", "8ccac4").ridge("d8f4ec", 1).spots("5cb8c4", .12)
+    fin, water, foam = M("8ce0dc", "c8f8f0", "5cb4b8"), M("5cc4f0", "a4e8ff", "2c94d0").glow(), M("f0fcff", "ffffff")
+    # Raised neck, and where a head should be a spring bubbles.
+    p.part("chest", (0, 16, -4), (-.5, 0, 0), None, ("nod", 0, .4))
+    p.box("chest", (-4, -4, -5), (8, 8, 9), scale)
+    p.part("neck", (0, -1, -4), (-.5, 0, 0), "chest", ("nod", 1, .5))
+    p.box("neck", (-3.5, -3.5, -8), (7, 7, 9), scale)
+    p.part("neck2", (0, 0, -7.4), (.15, 0, 0), "neck", ("nod", 2, .6))
+    p.box("neck2", (-3, -3, -7), (6, 6, 8), scale)
+    p.part("spring", (0, 0, -7), (.85, 0, 0), "neck2", ("look", 0, .6))
+    p.box("spring", (-4, -4, -2), (8, 8, 2), M("b8c0b4", "d4dacc", "949c90").spots("7aa060", .15))
+    p.box("spring", (-3, -3, -3), (6, 6, 1), water)
+    for n, (x, y, high) in enumerate(((0, 0, 7), (-1.8, 1.4, 4), (1.8, 1.4, 4), (0, -2, 5))):
+        name = f"jet{n}"
+        p.part(name, (x, y, -3), (0, 0, 0), "spring", ("pulse", n * 1.7, 2.2))
+        p.box(name, (-1, -1, -high), (2, 2, high), water)
+        p.box(name, (-1.5, -1.5, -high - 1), (3, 3, 1), foam)
+    # The crown of a king made of falling water.
+    for n in range(8):
+        a = PI * 2 * n / 8
+        name = f"fall{n}"
+        p.part(name, (4 * round(math.cos(a), 3), 4 * round(math.sin(a), 3), -2), (0, 0, a), "spring", ("twitch", n, 1))
+        p.box(name, (0, -1, -3 - n % 2), (1, 2, 3 + n % 2), fin)
+    for s, side in sides():
+        p.part("mane_" + side, (s * 3.4, -2, -2), (.3, s * .6, s * .3), "neck", ("flap", 0 if s < 0 else PI, .5))
+        p.box("mane_" + side, (-.5, -6, 0), (1, 7, 7), fin)
+        p.part("leg_f" + side, (s * 4.2, 17, -3), (-.3, 0, 0), None, ("leg", 0 if s < 0 else PI, .7))
+        p.box("leg_f" + side, (-1.5, -1, -1.5), (3, 8, 3), scale)
+        p.box("leg_f" + side, (-2, 6, -3.5), (4, 1, 5), fin)
+    last, pivot = None, (0, 17, 0)
+    for n, (w, bend) in enumerate(((8, -.25), (7, .45), (6, .5), (5, -.4), (4, -.5), (3, -.3))):
+        name = f"seg{n}"
+        p.part(name, pivot, (.06 if n else -.02, bend, 0), last, ("wave", n * .8, .8))
+        p.box(name, (-w / 2, -w / 2, 0), (w, w, 8), scale)
+        p.box(name, (-.5, -w / 2 - 3, 1), (1, 3, 6), fin)
+        last, pivot = name, (0, 0, 7.4)
+    p.box("seg5", (-.5, -5, 6), (1, 10, 5), fin)
+
+
+# ---- Petalfall Vale ----
+@pal
+def petaldancer(p):
+    p.hover = 5
+    petal, deep, heart = M("f8b8d0", "ffd4e4", "e890b4").low("f078a8", 2), M("f090b8", "f8b4d0", "d8689a").low("fff0f6", 2), M("ffd860", "fff0a0", "f0b030").glow()
+    # Five petals and nothing in between but a spark.
+    p.part("core", (0, 13, 0), anim=("pulse", 0, 2))
+    p.box("core", (-1, -1, -1), (2, 2, 2), heart)
+    p.part("head", (0, 9.6, 0), anim=("look", 0, 1))
+    p.box("head", (-2.5, -6, -1), (5, 6, 2), petal, Eyes(2, 1, "7a2850", (1, 2), "7a2850"))
+    p.box("head", (-1.5, -8, -.5), (3, 2, 1), deep)
+    for s, side in sides():
+        p.part("arm_" + side, (s * 1.6, 12, 0), (0, 0, s * -2.2 if s < 0 else -1.0), None, ("flap", 0 if s < 0 else PI, .8))
+        p.box("arm_" + side, (-1.5, 1, -.5), (3, 7, 1), petal)
+        p.box("arm_" + side, (-1, 8, -.5), (2, 2, 1), deep)
+        p.part("leg_" + side, (s * 1, 14.6, 0), (-.9 if s < 0 else .15, 0, -s * .12), None, ("twitch", s, 2))
+        p.box("leg_" + side, (-2, 0, -.5), (4, 7, 1), deep)
+        p.box("leg_" + side, (-1, 7, -.5), (2, 3, 1), petal)
+
+
+@pal
+def pollenmonk(p):
+    robe, sash, comb = M("b06a34", "c88448", "8a4e24").low("e8b860", 1), M("e8c060", "f8dc90"), M("f0b040", "ffd070", "c88420").spots("8a5210", .22)
+    p.part("body", (0, 18, 0), anim=("nod", 0, .3))
+    p.box("body", (-4, 0, -3), (8, 6, 6), robe)
+    p.box("body", (-3.5, -6, -2.5), (7, 6, 5), robe)
+    p.box("body", (-3.8, -1, -2.8), (8, 1, 6), sash)
+    p.box("body", (-1, -5, -3.2), (2, 4, 1), sash)
+    # The comb it has for a head, with honey running down and bees at home.
+    p.part("head", (0, 11.6, 0), anim=("look", 0, .8))
+    p.box("head", (-3, -8, -3), (6, 8, 6), comb.glow("8a5210"), Eyes(3, 2, "fff8d0", (1, 2), "fff8d0"))
+    p.box("head", (-4, -6.5, -2.5), (8, 5, 5), comb)
+    p.box("head", (1.6, -3, -3.6), (1, 4, 1), M("ffc030", "ffe080").glow())
+    p.box("head", (-2.6, -8.6, -2), (4, 1, 3), M("ffc030", "ffe080").glow())
+    for n in range(3):
+        a = n * 2.1
+        name = f"bee{n}"
+        p.part(name + "_way", (0, -5 - n * 1.8, 0), (.2, a, .15), "head", ("spin_y", 0, 1.6 + n * .4))
+        p.part(name, (6.5, 0, 0), (0, 0, 0), name + "_way", ("twitch", n, 3))
+        p.box(name, (-.5, -.5, -1), (1, 1, 2), M("ffd040").stripes("3a2410", 2, 2))
+        p.box(name, (-1.5, -1, -.5), (3, 1, 1), M("f4faff"))
+    for s, side in sides():
+        p.part("arm_" + side, (s * 4, 13.4, -.5), (-1.15, s * .35, 0), None, ("nod", s * 2, 1))
+        p.box("arm_" + side, (-1.5, -1, -1.5), (3, 6, 3), robe)
+        p.box("arm_" + side, (-1, 5, -1), (2, 2, 2), M("e8c898"))
+        p.part("foot_" + side, (s * 2, 23, 0), anim=("leg", 0 if s < 0 else PI, .5))
+        p.box("foot_" + side, (-1, 0, -2.5), (2, 1, 4), M("6a4424"))
+    p.part("pollen", (0, 14, -8), anim=("dangle", 0, 1))
+    p.box("pollen", (-2, -2, -2), (4, 4, 4), M("fff080", "ffffc8", "ffd040").glow())
+    p.box("pollen", (-2.6, -.5, -.5), (5, 1, 1), M("ffffe0").glow())
+
+
+@pal
+def thornsworn(p):
+    vine, thorn, bud = M("3c5c34", "527a46", "28422a").stripes("2e4a2a", 1, 3), M("8a5a3c", "b07a50"), M("d04468", "ea6a8a", "a02a4c").stripes("b83458", 0, 3)
+    biped(p, (7, 8, 5), vine, (3, 6, 3), vine, (3, 8, 3), vine, None)
+    p.box("body", (-3, -3, -3), (6, 5, 1), M("527a46", "6a985a"))
+    for x, y, z in ((-2, -4.6, 0), (1.2, -5.4, .5), (3.2, 0, -1), (-4.2, 1, 0), (0, -2, -4), (-1, 1.4, 2.4), (1, -2, 2.4)):
+        p.box("body", (x, y, z), (1, 1, 1), thorn)
+    p.box("body", (-5, -5, -3), (4, 2, 6), bud)
+    p.box("body", (1, -5, -3), (4, 2, 6), bud)
+    # A closed bud is its helmet.
+    p.part("head", (0, 9.6, 0), anim=("look", 0, .8))
+    p.box("head", (-3, -6, -3), (6, 6, 6), bud, Eyes(3, 2, "f8ffb0", (1, 1), "d8f070"))
+    p.box("head", (-2.4, -8, -2.4), (5, 2, 5), bud)
+    p.box("head", (-1, -10, -1), (2, 2, 2), M("ea6a8a", "ffa0b8"))
+    for n in range(4):
+        name = f"sepal{n}"
+        p.part(name, (0, 0, 0), (0, n * PI / 2, 0), "head")
+        p.box(name, (-1.5, -4, -3.6), (3, 4, 1), M("527a46", "6a985a"))
+    for side in "rl":
+        p.box("arm_" + side, (-2, -1.6, -2), (4, 2, 4), vine)
+        p.box("arm_" + side, (-.5, 2, -2.4), (1, 1, 1), thorn)
+        p.box("leg_" + side, (-.5, 2, -2.4), (1, 1, 1), thorn)
+    p.parts["arm_r"]["rot"] = (-1.05, .1, .1)
+    p.part("lance", (0, 6.6, 0), (1.05 - 1.5, 0, 0), "arm_r")
+    p.box("lance", (-1, -8, -1), (2, 22, 2), vine)
+    p.box("lance", (-.5, 14, -.5), (1, 5, 1), M("e8d8b0", "fff4d8"))
+    for y, x in ((9, 1), (6, -2), (12, -2), (3, 1), (-4, 1)):
+        p.box("lance", (x, y, -.5), (1, 1, 1), thorn)
+    p.part("cape", (0, 10.6, 2.6), (.25, 0, 0), None, ("nod", 1, 1))
+    p.box("cape", (-3.5, 0, 0), (7, 10, 1), M("6a985a", "82b070").stripes("527a46", 0, 2))
+
+
+@pal
+def cherubrook(p):
+    p.hover = 8
+    cloud, blush = M("f4eef4", "ffffff", "e0ccdc"), M("f8a8b8", "ffc4d0")
+    p.part("body", (0, 14, 0), anim=("pulse", 0, 1.4))
+    p.box("body", (-6, -4, -4), (12, 8, 8), cloud, Eyes(3, 4, "5a4a68", (1, 2), "5a4a68"))
+    p.box("body", (-4, -6.5, -3), (7, 3, 6), cloud)
+    p.box("body", (0, -5.5, -3.4), (5, 3, 5), cloud)
+    p.box("body", (-8, -2, -3), (2, 5, 6), cloud)
+    p.box("body", (6, -1, -3), (2, 5, 5), cloud)
+    p.box("body", (-4, 3, -3), (8, 2, 6), M("e8c8dc", None, "e8a8c4"))
+    for s, _ in sides():
+        p.box("body", (-5.4 if s < 0 else 2.4, .6, -5), (3, 2, 1), blush)
+    p.box("body", (-1, 1.6, -4.4), (2, 1, 1), M("d86a88"))
+    for s, side in sides():
+        p.part("wing_" + side, (s * 5, -3, 3.4), (0, -s * .5, s * -.5), "body", ("flap", 0 if s < 0 else PI, 1))
+        p.box("wing_" + side, (-5 if s < 0 else 0, -2, 0), (5, 4, 1), M("fff4d8", "ffffff"))
+        p.part("arm_" + side, (s * 5.4, 2, -3.4), (-.9, s * -.5, 0), "body", ("nod", s, 1.4))
+        p.box("arm_" + side, (-1, 0, -1), (2, 3, 2), cloud)
+    # The cup it pours blossom tea from.
+    p.part("cup", (0, 4.4, -6), (.35, 0, .1), "body", ("nod", 0, 1))
+    p.box("cup", (-2, -2, -2), (4, 3, 4), M("8ab8a0", "f0a0b8", "6a9880"))
+    p.box("cup", (2, -1.4, -.5), (1, 2, 1), M("8ab8a0"))
+    for n, (x, z) in enumerate(((-4, -1), (-1.5, 2), (1, -1.5), (3.6, 1.4), (-2.8, 1.6), (2.6, -2.4))):
+        name = f"rain{n}"
+        p.part(name, (x, 5.4, z), (0, 0, 0), "body", ("dangle", n * 1.3, 1.6))
+        p.box(name, (-.5, n % 3, -.5), (1, 2, 1), M("f090b0", "ffc0d4").glow() if n % 2 else M("ffd4e0"))
+
+
+@pal
+def hanamori(p):
+    bark, blossom, rope = M("5c4038", "7a584c", "42302a").stripes("4c342c", 0, 3), M("f8b4cc", "ffd8e6", "e088ac").spots("fff0f6", .2).spots("e87aa4", .1), M("e8dcb8", "fff4d4").stripes("c8b480", 0, 2)
+    red, light = M("c83a34", "e05a4c", "9a2824"), M("ffd890", "fff4c8").glow()
+    p.part("body", (0, 17, 0), anim=("nod", 0, .25))
+    p.box("body", (-5, -12, -4.5), (10, 13, 9), bark)
+    p.box("body", (-5.5, -10.4, -5), (11, 2, 10), rope)
+    for x in (-3.5, -.5, 2.5):
+        p.box("body", (x, -8.4, -5.4), (1, 3, 1), M("ffffff"))
+    # The shrine in its trunk: a gate with a light behind it.
+    p.box("body", (-2, -5, -4.8), (4, 6, 1), light)
+    for x in (-3.5, 2.5):
+        p.box("body", (x, -5, -6), (1, 6, 1), red)
+    p.box("body", (-4.5, -6, -6.2), (9, 1, 1), red)
+    p.box("body", (-3.5, -4, -6), (7, 1, 1), red)
+    p.box("body", (-3, .6, -7), (6, 1, 3), M("9a948a", "b8b2a6"))
+    # Roots to walk on
+    for n in range(6):
+        a = PI / 6 + n * PI / 3
+        name = f"root{n}"
+        p.part(name, (4 * round(math.cos(a), 3), 17.5, 4 * round(math.sin(a), 3)), (0, -a, .5), None, ("scuttle", n * 2.1, .7))
+        p.box(name, (-1, -1, -1.5), (7, 3, 3), bark)
+        p.part(name + "b", (5.4, 0, 0), (0, 0, .75), name)
+        p.box(name + "b", (-1, -1, -1), (6, 2, 2), bark)
+    # Branches for arms and a crown full of blossom.
+    for s, side in sides():
+        p.part("arm_" + side, (s * 5, 7.5, -1), (-.35, 0, s * -.75), None, ("arm", PI if s < 0 else 0, .5))
+        p.box("arm_" + side, (-1, -1, -1), (2, 10, 2), bark)
+        for k in (-1, 1):
+            p.part(f"twig_{side}{k}", (0, 8.4, 0), (k * .5, 0, 0), "arm_" + side)
+            p.box(f"twig_{side}{k}", (-.5, 0, -.5), (1, 5, 1), bark)
+            p.box(f"twig_{side}{k}", (-1.5, 3.6, -1.5), (3, 3, 3), blossom)
+    p.part("head", (0, 5, 0), anim=("look", 0, .4))
+    p.box("head", (-3, -4, -3), (6, 4, 6), bark, Eyes(1, 2, "ffd8a0", (1, 2), "ffb870"))
+    p.part("crown", (0, -3.5, 0), (0, 0, 0), "head", ("twitch", 0, .5))
+    for x, y, z, w, h, d in ((-9, -8, -7, 18, 6, 14), (-7, -12, -6, 13, 4, 12), (-4, -15, -4, 9, 3, 8), (-11, -5, -3, 5, 4, 8), (6, -6, -5, 6, 4, 9), (-4, -5, 4, 9, 4, 6)):
+        p.box("crown", (x, y, z), (w, h, d), blossom)
+    for n, (x, z) in enumerate(((-9, -4), (9, -3), (-6, 6), (7, 6), (-3, -7), (4, -7))):
+        p.part(f"petal{n}", (x, -1.6, z), (0, 0, 0), "crown", ("dangle", n * 1.1, 1.8))
+        p.box(f"petal{n}", (-.5, 0, -.5), (1, 4 + n % 3, 1), blossom)
+
+
+# ---- Amber Steppe ----
+@pal
+def sunstrider(p):
+    fur, gold, fire = M("d89a44", "ecb860", "f0d8a0").spots("c4822c", .1), M("f0c040", "ffe080", "c08a20"), M("ff9a30", "ffd870", "f06018").glow()
+    p.part("body", (0, 14, 0))
+    p.box("body", (-4, -4, -8), (8, 7, 17), fur)
+    for n, (z, phase) in enumerate(((-6, 0), (0, PI), (6, 0))):
+        for s, side in sides():
+            name = f"leg_{'fmb'[n]}{side}"
+            p.part(name, (s * 3, 16, z), anim=("leg", phase + (0 if s < 0 else PI), .9))
+            p.box(name, (-1.5, 0, -1.5), (3, 7, 3), fur)
+            p.box(name, (-2, 6, -2.5), (4, 2, 4), M("f0d8a0", "ecb860"))
+    p.part("neck", (0, 11, -7.5), anim=("look", 0, .7))
+    # A wheel of sun where others have a mane.
+    p.part("wheel", (0, -1, -1), (0, 0, 0), "neck", ("spin", 0, .25))
+    for n in range(12):
+        a = PI * 2 * n / 12
+        name = f"ray{n}"
+        p.part(name, (0, 0, 0), (0, 0, a), "wheel")
+        p.box(name, (-1.5, -9, -.5), (3, 4, 1), gold)
+        if n % 2 == 0:
+            p.box(name, (-.5, -12, -.5), (1, 3, 1), fire)
+            p.box(name, (-.5, -5, -.5), (1, 4, 1), gold)
+    p.part("head", (0, -.5, -1.5), (0, 0, 0), "neck")
+    p.box("head", (-3.5, -4, -5), (7, 7, 6), fur, Eyes(2, 3, "fff8d0", (1, 2), "7a3410"))
+    p.box("head", (-2, 0, -8), (4, 3, 3), M("f0d8a0", "f8e8c0"))
+    p.box("head", (-1, -.4, -8.4), (2, 1, 1), M("5a3018"))
+    ears(p, fur, 2.8, -3.4, -2, (2, 2, 1), .4)
+    p.part("tail", (0, 12, 8.5), (-.7, 0, 0), None, ("sway", 0, 1))
+    p.box("tail", (-.5, -.5, 0), (1, 1, 10), fur)
+    p.box("tail", (-1.5, -1.5, 9), (3, 3, 4), fire)
+
+
+@pal
+def amberborn(p):
+    amber, shell, blade = M("f0982c", "ffc860", "c86a14").spots("ffd888", .12).spots("d87a18", .12).glow("ffd888"), M("3c4a30", "566a44", "28321f").ridge("8aa060", 1), M("c8d090", "e8f0b8")
+    p.part("shard", (0, 24, 0), (0, .2, 0))
+    p.box("shard", (-6, -8, -5), (12, 6, 11), amber)
+    p.box("shard", (-5, -11, -3), (9, 3, 9), amber)
+    p.box("shard", (-3, -14, 1.5), (6, 3, 5), amber)
+    p.box("shard", (3, -12, -2), (4, 5, 5), amber)
+    for n, z in enumerate((-3, 3)):
+        for s, side in sides():
+            name = f"foot_{side}{n}"
+            p.part(name, (s * 5, 20, z), (0, 0, -s * .35), None, ("scuttle", n * PI + (0 if s < 0 else PI), .7))
+            p.box(name, (-1, -1, -1), (2, 5, 2), shell)
+    # The warrior that has come out halfway
+    p.part("body", (0, 14, -2), (.25, 0, 0), None, ("nod", 0, .5))
+    p.box("body", (-3, -8, -2), (6, 10, 4), shell.stripes("6a8050", 1, 3))
+    p.box("body", (-4, -9, -2.5), (8, 3, 5), shell)
+    p.part("head", (0, -9, 0), (-.2, 0, 0), "body", ("look", 0, 1))
+    p.box("head", (-3, -4, -4), (6, 4, 5), shell, Eyes(1, 2, "ffd860", (2, 2), "f0a020"))
+    for s, side in sides():
+        p.part("feeler_" + side, (s * 1.6, -4, -3), (-.5, 0, s * .4), "head", ("twitch", s, 2))
+        p.box("feeler_" + side, (-.5, -7, -.5), (1, 7, 1), shell)
+        p.part("jaw_" + side, (s * 1.6, -.8, -4), (0, s * .3, 0), "head", ("nod", s, 1))
+        p.box("jaw_" + side, (-.5, -.5, -3), (1, 1, 3), blade)
+        p.part("arm_" + side, (s * 4.4, -7, -1), (-.95, 0, -s * .25), "body", ("arm", PI if s < 0 else 0, .5))
+        p.box("arm_" + side, (-1, -1, -1), (2, 7, 2), shell)
+        p.part("blade_" + side, (0, 5.6, 0), (-1.4, 0, 0), "arm_" + side)
+        p.box("blade_" + side, (-.5, -1, -2), (1, 10, 3), blade)
+    p.box("body", (-3.4, -4, 1), (3, 5, 2), amber)
+
+
+@pal
+def dustdjinn(p):
+    dust, dark, gold = M("d8bc8c", "ecd4a8", "b89868").spots("c8a874", .2), M("b08c5c", "c8a474"), M("d89a30", "f4c860")
+    horn = M("7a4a2c", "9a6440", "5a3420").stripes("8c5834", 1, 4)
+    # The jug, made of a horn
+    p.part("jug", (0, 24, 0), (0, 0, 0), None, ("twitch", 0, .8))
+    p.box("jug", (-4, -6, -4), (8, 6, 8), horn)
+    p.box("jug", (-3, -7, -3), (6, 1, 6), gold)
+    p.box("jug", (-4.4, -3.5, -4.4), (9, 1, 9), gold)
+    p.part("spout", (0, -4, 4), (-.7, 0, 0), "jug")
+    p.box("spout", (-1.5, -1.5, 0), (3, 3, 5), horn)
+    p.box("spout", (-1, -1, 5), (2, 2, 3), horn)
+    # Whirling dust that turns into somebody
+    for n, (w, y) in enumerate(((3, 16), (4, 13.5), (6, 11))):
+        p.part(f"whirl{n}", (0, y, 0), (.1, n * .6, 0), None, ("spin_y", 0, 2 - n * .4))
+        p.box(f"whirl{n}", (-w / 2 - .5, -2, -w / 2 + .5), (w, 3, w), dust if n % 2 else dark)
+    p.part("body", (0, 9.5, 0), anim=("sway", 0, .3))
+    p.box("body", (-4.5, -7, -2.5), (9, 6, 5), dust)
+    p.box("body", (-3.5, -1, -2), (7, 2, 4), dark)
+    p.box("body", (-1, -5, -3), (2, 2, 1), M("48c8b8", "90f0e0").glow())
+    p.part("head", (0, -7, 0), (0, 0, 0), "body", ("look", 0, 1))
+    p.box("head", (-3, -6, -3), (6, 6, 6), dust, Eyes(2, 2, "c8fff4", (1, 2), "60e8d4", mouth="7a5a34"))
+    p.box("head", (-3.5, -8, -3.5), (7, 3, 7), M("a83a34", "c85a48").stripes("d88a4a", 0, 3))
+    p.box("head", (-2, -9.4, -2), (4, 2, 4), M("a83a34", "c85a48"))
+    p.box("head", (-.5, -10, -4), (1, 3, 1), gold)
+    p.box("head", (-1, 0, -3.4), (2, 3, 1), dark)
+    for s, side in sides():
+        p.part("arm_" + side, (s * 5.6, -5.6, 0), (-.6, 0, -s * .7), "body", ("arm", PI if s < 0 else 0, .8))
+        p.box("arm_" + side, (-1.5, -1.5, -1.5), (3, 7, 3), dust)
+        p.box("arm_" + side, (-2, 4, -2), (4, 1, 4), gold)
+        p.box("arm_" + side, (-2, 5.4, -2), (4, 4, 4), dust)
+
+
+@pal
+def grassserpent(p):
+    skin, grass, tip = M("b09a54", "c8b468", "e0d094").spots("94803e", .15), M("d8b84c", "ecd478", "b08e30"), M("f4e49c", "fff4c0")
+    p.part("neck", (0, 21, -8), (-.7, 0, 0), None, ("nod", 0, .6))
+    p.box("neck", (-2.5, -2.5, -6), (5, 5, 7), skin)
+    p.part("head", (0, 0, -5.4), (.75, 0, 0), "neck", ("look", 0, 1))
+    p.box("head", (-3, -2.5, -6), (6, 4, 7), skin, Eyes(1, 4, "fff8c0", (1, 1), "5a3c10"))
+    p.box("head", (-2, -.5, -8), (4, 2, 2), skin)
+    p.part("tongue", (0, 1, -8), (.1, 0, 0), "head", ("nod", 0, 3))
+    p.box("tongue", (-.5, -.5, -3), (1, 1, 3), M("d84a5a"))
+    rng = [3, 5, 4, 6, 4, 5, 3, 6]
+
+    def meadow(name, w, long, n):
+        for k in range(long // 2):
+            for j, x in enumerate((-w / 2 + .3, -.5, w / 2 - 1.3)):
+                tall = rng[(n * 3 + k * 2 + j) % 8]
+                p.box(name, (x, -w / 2 - tall, k * 2 + (j % 2)), (1, tall, 1), grass.high("f4e49c", 1))
+    meadow("neck", 5, 2, 0)
+    last, pivot = None, (0, 21.2, -8)
+    for n, (w, bend) in enumerate(((5, .5), (6, -.65), (6, -.75), (5, .7), (4, .8), (3, -.5), (2, -.5))):
+        name = f"seg{n}"
+        p.part(name, pivot, (0, bend, 0), last, ("wave", n * .9, .8))
+        p.box(name, (-w / 2, -w / 2, 0), (w, w, 6), skin)
+        if n < 6:
+            meadow(name, w, 6, n + 1)
+        last, pivot = name, (0, 0, 5.4)
+    p.box("seg6", (-1.5, -1.5, 5), (3, 3, 3), tip)
+
+
+@pal
+def khanhoof(p):
+    coat, spirit = M("7a5434", "946a44", "5c3e26").low("c8b08a", 1), M("e0c89a", "f4e2bc", "bca070")
+    amber, armor, cloth = M("f0982c", "ffcc68", "c86a14").glow(), M("6a4a34", "8a6448", "4c3424").stripes("c89a48", 1, 3), M("a82c2c", "c84a3c", "7c1e1e")
+    p.part("body", (0, 12, 2))
+    p.box("body", (-4.5, -4.5, -8), (9, 9, 17), coat)
+    p.box("body", (-5, -5, -4), (10, 6, 8), cloth.low("f0b040", 1))
+    legs(p, coat.low("3a281c", 2), 3, -4.4, 8.6, (3, 9, 3))
+    # The rider that is one with the horse
+    p.part("torso", (0, 8, -5), (.05, 0, 0), None, ("nod", 0, .4))
+    p.box("torso", (-4, -10, -2.5), (8, 11, 5), armor)
+    p.box("torso", (-5.5, -11, -3), (11, 3, 6), M("8a6448", "a88058"))
+    p.box("torso", (-1, -7, -3.4), (2, 2, 1), amber)
+    p.part("head", (0, -10.5, 0), (0, 0, 0), "torso", ("look", 0, .8))
+    p.box("head", (-3, -6, -3), (6, 6, 6), spirit, Eyes(2, 2, "ffe8a0", (1, 1), "ffb030", mouth="6a4a2c"))
+    p.box("head", (-3.5, -8, -3.5), (7, 3, 7), M("b8863c", "dcae5c").low("5c3e26", 1))
+    p.box("head", (-1.5, -10, -1.5), (3, 2, 3), M("b8863c", "dcae5c"))
+    p.part("plume", (0, -10, 0), (-.6, 0, 0), "head", ("nod", 1, 1.2))
+    p.box("plume", (-1, -6, -.5), (2, 6, 2), cloth)
+    p.box("head", (-2, 0, -3.4), (4, 3, 1), M("4c3424"))
+    for s, side in sides():
+        p.part("arm_" + side, (s * 5.4, -8.6, 0), (-.55 if s < 0 else -.2, 0, -s * .15), "torso", ("arm", PI if s < 0 else 0, .5))
+        p.box("arm_" + side, (-1.5, -1.5, -1.5), (3, 9, 3), spirit)
+        p.box("arm_" + side, (-2, 4, -2), (4, 3, 4), armor)
+    p.part("glaive", (0, 7.4, 0), (.55, 0, 0), "arm_r")
+    p.box("glaive", (-.5, -16, -.5), (1, 26, 1), M("5c3e26", "7a5434"))
+    p.box("glaive", (-.5, -25, -2.5), (1, 9, 4), M("ffd070", "fff0b8", "f0982c").glow())
+    # The banner on its back: a pole with threads of amber
+    p.part("banner", (0, 7.5, 4), (-.18, 0, 0), None, ("nod", 2, .4))
+    p.box("banner", (-.5, -26, -.5), (1, 26, 1), M("5c3e26", "7a5434"))
+    p.box("banner", (-6, -26, -.5), (12, 1, 1), M("d89a30", "f4c860"))
+    for n in range(6):
+        p.part(f"thread{n}", (-5 + n * 2, -25, 0), (0, 0, 0), "banner", ("dangle", n * .7, .9))
+        p.box(f"thread{n}", (-.9, 0, -.5), (2, 12 - abs(n * 2 - 5), 1), amber if n % 2 else cloth)
+    p.part("tail", (0, 9.5, 10.8), (-1.0, 0, 0), None, ("sway", 0, 1))
+    p.box("tail", (-1, -1, 0), (2, 2, 11), M("3a281c", "5c3e26"))

@@ -36,6 +36,20 @@ public class WildTest implements FabricClientGameTest {
 		}
 	}
 
+	/** Why nothing comes: what lies around the player. */
+	private static String around(ServerLevel level, net.minecraft.server.level.ServerPlayer player) {
+		StringBuilder text = new StringBuilder("; player at " + player.blockPosition().toShortString());
+		for (int i = 0; i < 8; i++) {
+			int x = player.getBlockX() + (int) (Math.cos(i * Math.PI / 4) * 36);
+			int z = player.getBlockZ() + (int) (Math.sin(i * Math.PI / 4) * 36);
+			int floor = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR, x, z);
+			BlockPos pos = new BlockPos(x, floor, z);
+			text.append(" | ").append(floor).append(' ').append(level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z)).append(' ')
+					.append(level.getBiome(pos).getRegisteredName()).append(' ').append(level.getBlockState(pos.below())).append(' ').append(level.getRawBrightness(pos, 0));
+		}
+		return text.toString();
+	}
+
 	private static void place(ClientGameTestContext context, TestSingleplayerContext game, ResourceKey<Level> dimension, String name,
 			Predicate<Holder<Biome>> biome, int height, MobCategory category) {
 		game.getServer().runOnServer(s -> {
@@ -77,7 +91,7 @@ public class WildTest implements FabricClientGameTest {
 				tries++;
 			}
 			var back = level.getEntities(EntityTypeTest.forClass(PalEntity.class), PalEntity::isAlive);
-			check(!back.isEmpty() && tries < 60, "new companions come, " + name + ": " + back.size() + " after " + tries + " tries");
+			check(!back.isEmpty() && tries < 60, "new companions come, " + name + ": " + back.size() + " after " + tries + " tries" + (tries < 60 ? "" : around(level, player(s))));
 			check(back.stream().allMatch(pal -> pal.distanceTo(player(s)) > 15), "but not right beside the player");
 		});
 		context.waitTicks(30);

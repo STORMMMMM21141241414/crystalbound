@@ -3,6 +3,7 @@ package io.github.crystalbound;
 import io.github.crystalbound.forge.ForgeBlock;
 import io.github.crystalbound.forge.ForgeMenu;
 import io.github.crystalbound.realm.GlowBlock;
+import io.github.crystalbound.realm.HangingWaterBlock;
 import io.github.crystalbound.village.QuestBoardBlock;
 import java.util.function.Function;
 import net.minecraft.core.Registry;
@@ -15,6 +16,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
 
 public final class ModBlocks {
 	public static final Block REINFORCING_FORGE = block("reinforcing_forge", ForgeBlock::new, BlockBehaviour.Properties.of()
@@ -23,6 +25,9 @@ public final class ModBlocks {
 			.mapColor(MapColor.WOOD).strength(2, 3).sound(SoundType.WOOD).noOcclusion());
 	/** Nothing but light, see the Lantern Set. */
 	public static final Block GLOW = block("glow", GlowBlock::new, BlockBehaviour.Properties.of().replaceable().noCollision().noLootTable().air().lightLevel(state -> 10));
+	/** The rivers of the Ribbon Rivers, which fly through the air. */
+	public static final Block HANGING_WATER = block("hanging_water", HangingWaterBlock::new, BlockBehaviour.Properties.of()
+			.mapColor(MapColor.WATER).replaceable().noCollision().noLootTable().strength(100).pushReaction(PushReaction.DESTROY).liquid().sound(SoundType.EMPTY));
 	public static final MenuType<ForgeMenu> FORGE_MENU = Registry.register(BuiltInRegistries.MENU, Crystalbound.id("reinforcing_forge"),
 			new MenuType<>(ForgeMenu::new, FeatureFlags.VANILLA_SET));
 

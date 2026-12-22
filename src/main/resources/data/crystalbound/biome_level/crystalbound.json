@@ -19,5 +19,26 @@
       4,
       8
     ]
+  },
+  "crystalbound:ribbon_rivers": {
+    "climate": "temperate",
+    "levels": [
+      4,
+      9
+    ]
+  },
+  "crystalbound:petalfall_vale": {
+    "climate": "mountain",
+    "levels": [
+      5,
+      10
+    ]
+  },
+  "crystalbound:amber_steppe": {
+    "climate": "warm",
+    "levels": [
+      7,
+      12
+    ]
   }
 }

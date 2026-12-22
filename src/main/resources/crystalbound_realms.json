@@ -83,5 +83,90 @@
       "under": "minecraft:mud",
       "patch": "minecraft:grass_block"
     }
+  },
+  {
+    "id": "ribbon_rivers",
+    "material": "bound_water",
+    "parts": [
+      "water_ribbon",
+      "prayer_pebble",
+      "keystone",
+      "still_drop",
+      "source_stone"
+    ],
+    "gear": [
+      "ribbon_rapier",
+      "river_crook",
+      "riverbound_helmet",
+      "riverbound_chestplate",
+      "riverbound_leggings",
+      "riverbound_boots",
+      "spring_band",
+      "keystone_shield"
+    ],
+    "boss": "",
+    "alpha": "springsovereign",
+    "ground": {
+      "pools": true,
+      "top": "minecraft:grass_block",
+      "under": "minecraft:dirt",
+      "patch": "minecraft:moss_block"
+    }
+  },
+  {
+    "id": "petalfall_vale",
+    "material": "ever_petal",
+    "parts": [
+      "dancing_petal",
+      "charged_pollen",
+      "sworn_thorn",
+      "blossom_tea",
+      "shrine_branch"
+    ],
+    "gear": [
+      "bloom_foil",
+      "honeyed_bow",
+      "petalguard_helmet",
+      "petalguard_chestplate",
+      "petalguard_leggings",
+      "petalguard_boots",
+      "spring_prayer"
+    ],
+    "boss": "",
+    "alpha": "hanamori",
+    "ground": {
+      "pools": false,
+      "top": "minecraft:grass_block",
+      "under": "minecraft:dirt",
+      "patch": "minecraft:moss_block"
+    }
+  },
+  {
+    "id": "amber_steppe",
+    "material": "steppe_amber",
+    "parts": [
+      "sunwheel_spoke",
+      "amber_limb",
+      "djinn_horn",
+      "grass_scale",
+      "khan_banner"
+    ],
+    "gear": [
+      "sunwheel_spear",
+      "resin_blade",
+      "steppe_helmet",
+      "steppe_chestplate",
+      "steppe_leggings",
+      "steppe_boots",
+      "khans_tooth"
+    ],
+    "boss": "",
+    "alpha": "khanhoof",
+    "ground": {
+      "pools": false,
+      "top": "minecraft:grass_block",
+      "under": "minecraft:dirt",
+      "patch": "minecraft:coarse_dirt"
+    }
   }
 ]

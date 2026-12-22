@@ -87,6 +87,30 @@ PICTURES = {
     "eternal_wick": lambda x, y: flame(x * 1.4, y * 1.3 + 3) if y < -1.4 and flame(x * 1.4, y * 1.3 + 3) else "o" if abs(x) < .6 and y < 0 and y > -3 else "h" if abs(x + 1.6) < .8 and 0 <= y < 4 else lit(x, y - 3) if abs(x) < 2.8 and 0 <= y < 6.4 else None,
     "wish_locket": lambda x, y: "T" if y < -1 and abs(abs(x) - (6 - (y + 7) * .7)) < .8 else ("G" if ball(x, y - 2.6, 1.6) else "t" if not ball(x, y - 2.6, 3.4) else lit(x, y - 2)) if ball(x, y - 2.6, 4.4) else None,
     "guiding_lamp": lambda x, y: "T" if abs((x * x + (y + 3) ** 2) ** .5 - 3.6) < .7 and y < -3 else "t" if -3 <= y < -1.6 and abs(x) < 4.6 or 4.6 < y < 6.4 and abs(x) < 5 else ("w" if abs(x) + abs(y - 1.6) < 1.6 else "G" if abs(x) + abs(y - 1.6) < 3 else "h") if -1.6 <= y <= 4.6 and abs(x) < 3.8 else None,
+    # Ribbon Rivers
+    "bound_water": lambda x, y: ("w" if abs(y + 2 + 1.6 * math.sin(x * .9)) < .8 and x < 2 else "h" if ball(x + 1, y + 1, 3.6) else lit(x, y)) if ball(x, y, 6) else None,
+    "water_ribbon": lambda x, y: ("w" if (x + y * 3) % 5 < 1 else lit(x, y)) if abs(y - 3.6 * math.sin(x * .75)) < 1.9 and abs(x) < 7 else None,
+    "prayer_pebble": lambda x, y: ("G" if abs(((x * x + y * y) ** .5) - 2.4) < .8 or abs(x) < .6 and abs(y) < 1 else lit(x, y)) if (x / 6) ** 2 + (y / 4.8) ** 2 < 1 else None,
+    "keystone": lambda x, y: ("G" if abs(x) < 1.2 and abs(y) < 2.4 or abs(y) < .8 and abs(x) < 2.4 else "d" if abs(y - 4) < .6 else lit(x, y)) if abs(x) < 4.4 - y * .32 and abs(y) < 6 else None,
+    "still_drop": lambda x, y: ("w" if ball(x + 1.6, y - 1, 1.2) else "G" if abs(x) + abs(y - 2.6) < 1.8 else lit(x, y)) if flame(x, y * .92, 4.8) else None,
+    "source_stone": lambda x, y: "w" if y < -3 and abs(x) < .8 or -5 < y < -3 and abs(abs(x) - 1.8) < .8 else "G" if -3 <= y < .6 and abs(x) < 2.6 else lit(x, y - 2) if (x / 6) ** 2 + ((y - 2) / 4) ** 2 < 1 else None,
+    "spring_band": lambda x, y: ("w" if y < -5 and abs(x) < 1 else "G") if abs(x) + abs(y + 4.4) < 2.8 else ("t" if x + y < 0 else "T") if 3 < (x * x + (y - 1.4) ** 2) ** .5 < 5 else None,
+    # Petalfall Vale
+    "ever_petal": lambda x, y: ("w" if abs(x - y * .1) < .7 and y > -1 else lit(x, y)) if (x / 5) ** 2 + ((y - .4) / 6.4) ** 2 < 1 and not (y < -3.4 and abs(x) < -3.4 - y) else None,
+    "dancing_petal": lambda x, y: ("G" if ball(x, y, 1.4) else "w" if ball(x, y, 2.4) else lit(x, y)) if (x * x + y * y) ** .5 < 4 + 2.4 * math.cos(5 * math.atan2(x, -y)) else None,
+    "charged_pollen": lambda x, y: ("w" if ball(x + 1.4, y + 1.4, 1.2) else "h" if ball(x, y, 2.6) else "b") if ball(x, y, 4.2) else "G" if ball(x, y, 6.8) and (abs(abs(x) - abs(y)) < .8 or min(abs(x), abs(y)) < .6) else None,
+    "sworn_thorn": lambda x, y: ("G" if y < -4 else "h" if x < -.6 else "b") if abs(x - (y + 7) ** 2 * .03 + 1.8) < (y + 7.4) * .24 and y < 5 else "e" if 5 <= y < 6.6 and abs(x - 2) < 3.8 else None,
+    "blossom_tea": lambda x, y: ("G" if y < -1 else "d" if y > 4 else "t" if abs(y - 1.4) < .6 else lit(x, y)) if -2.6 < y < 5.8 and abs(x + .8) < 5 - max(0, y - 2) * .7 else "b" if 1.4 < ((x - 4.4) ** 2 + (y - .8) ** 2) ** .5 < 2.8 and x > 3 else "w" if y <= -3.4 and y > -7 and abs(x + 1 - math.sin(y * 1.3)) < .7 else None,
+    "shrine_branch": lambda x, y: "G" if any(ball(x - a, y - b, r) for a, b, r in ((3.6, -4.2, 2.6), (-2.6, -3.4, 2.2), (4.4, 1, 1.8))) else "w" if ball(x + 3, y - 2.2, 1.5) else "e" if abs(x + y * .8 - .4) < 1 and y > -4.4 or abs(y + 1.2 - x * .6) < .7 and -3 < x < 1.6 or abs(y - 1.6 + x * .2) < .7 and 0 < x < 4 else None,
+    "spring_prayer": lambda x, y: "T" if y < -5 and abs(x) < .8 else "t" if -5 <= y < -3.4 and abs(x) < 3.4 or 5 <= y < 6.4 and abs(x) < 3.4 else ("G" if (x * x + (y - .8) ** 2) ** .5 < 1.6 + .9 * math.cos(5 * math.atan2(x, -(y - .8))) else "h" if x < -1 else "b") if -3.4 <= y < 5 and abs(x) < 2.8 else None,
+    # Amber Steppe
+    "steppe_amber": lambda x, y: ("e" if abs(x - .4) < .7 and abs(y) < 2.4 or abs(abs(y) - 1) < .5 and abs(x - .4) < 2.4 else "w" if ball(x + 2.6, y + 3, 1.2) else lit(x, y)) if abs(x) + abs(y) * .72 < 6.2 and abs(x) < 4.8 and abs(y) < 6.4 else None,
+    "sunwheel_spoke": lambda x, y: "w" if ball(x, y, 1) else "G" if ball(x, y, 2.2) else lit(x, y) if abs((x * x + y * y) ** .5 - 4.4) < .9 or (x * x + y * y) ** .5 < 7 and abs(math.sin(4 * math.atan2(y, x))) < .34 else None,
+    "amber_limb": lambda x, y: ("G" if y > 1.6 else "h" if x + y < 0 else "b") if abs(x + 2.6 - (y - 3) ** 2 * .1) < 1.3 and -6.4 < y < 6.6 else "h" if abs(y + 5.4 - (x - 3) * .3) < .8 and 0 < x < 7 else None,
+    "djinn_horn": lambda x, y: ("G" if abs((x * x + (y - 4) ** 2) ** .5 % 3 - 1.4) < .5 and y > -3 else lit(x, y)) if abs(((x - 5) ** 2 + (y + 5) ** 2) ** .5 - 8.6) < 2.9 * max(0, min(1, (y + 7.4) / 8)) and x < 5.6 and y < 6.6 else None,
+    "grass_scale": lambda x, y: ("G" if abs(x) < .7 and y > -3 or y < -2 and int(x + 20) % 2 == 0 else lit(x, y)) if abs(x) < 5 * (1 - (max(0, y) / 7) ** 1.8) and y > (-3 if abs(x) > 3.4 else -5.4 if int(x + 20) % 2 else -7) and y < 7 else None,
+    "khan_banner": lambda x, y: "e" if abs(x + 4.6) < .8 and abs(y) < 7.4 else "t" if ball(x + 4.6, y + 7, 1.4) else ("G" if abs(x - .6) + abs(y + 1.6) < 2 else "h" if y < -4 else "b") if -4 < x < 6 and -5.6 < y < 2.4 + (int(x + 20) * 5 % 3) * 1.4 else None,
+    "khans_tooth": lambda x, y: ("w" if x < -.8 and y > -1 else "b") if abs(x + (y - 1) ** 2 * .06 - 1) < (6.8 - y) * .34 and -1.6 < y < 6.8 else "G" if ball(x, y + 2.6, 1.3) else "t" if -3.4 < y <= -1.6 and abs(x) < 3 else "T" if 2 < (x * x + (y + 5.4) ** 2) ** .5 < 3.2 and y < -3 else None,
     "vigil_candle": lambda x, y: ("G" if y < -1 else "w") if flame(x * 1.6, y * 1.4 + 3.4) and y < -.4 else "b" if abs(x) < 2 and -.4 <= y < 3 else "t" if 3 <= y < 4.2 and abs(x) < 5.6 else "T" if 4.2 <= y < 6 and abs(x) < 3.6 or abs(((x - 5.6) ** 2 + (y - 4) ** 2) ** .5 - 1.6) < .6 else None,
 }
 
@@ -139,9 +163,55 @@ REALMS = [
           ("fenwalker", "Fenwalker Set", "Enemies notice you later", ((78, 88, 58), (150, 132, 88), (255, 190, 84))),
           ("vigil_candle", "Vigil Candle", "Shows hidden stalkers and traps nearby", ((240, 226, 190), (150, 118, 70), (255, 170, 50))),
           boss="gulgrath", tags="allows_surface_slime_spawns"),
+    Realm("ribbon_rivers", (4, 9), "temperate", ("bound_water", "Bound Water", (70, 168, 226)),
+          (.7, True, "7ac4f0 c4e6f4 2ec0f0 0c4a70 6cbc58 5aae50", ("falling_water", .0012), "flower_default patch_grass_plain patch_sugar_cane patch_firefly_bush_near_water seagrass_river", {}),
+          {"top": GRASS, "under": DIRT, "patch": "minecraft:moss_block", "pools": True},
+          {"river_ribbon": ("ribbon", "crystalbound:hanging_water", "smooth_stone", "sea_lantern", 14, 26, 1), "great_ribbon": ("ribbon", "crystalbound:hanging_water", "mossy_stone_bricks", "sea_lantern", 30, 44, 5)},
+          [Kind("ribboneel", "water", "flyer", 28, 6, .31, "water_jet gale", "water_ribbon", "Water Ribbon", "silk", (110, 194, 238), None, "light gills"),
+           Kind("pebblepriest", "earth", "disruptor", 30, 5, .24, "rock_throw sonic_pulse", "prayer_pebble", "Prayer Pebble", "core_dust", (158, 164, 168), None),
+           Kind("bridgeback", "earth", "breaker", 48, 7, .19, "ground_slam rock_throw", "keystone", "Keystone", "shell", (160, 154, 140), None, "gills"),
+           Kind("droplancer", "water", "charger", 36, 7, .27, "ram water_jet", "still_drop", "Still Drop", "bone", (76, 162, 220), None, "gills"),
+           Kind("springsovereign", "water", "alpha", 60, 8, .26, "tidal_wave water_jet", "source_stone", "Source Stone", "hide", (74, 150, 168), None, "gills")],
+          [("ribbon_rapier", "Ribbon Rapier", "sword", "The third hit reaches one and a half blocks farther", ((190, 236, 252), (58, 142, 196), (255, 255, 255)), ""),
+           ("river_crook", "River Crook", "staff", "Every hit heals teammates and pets near you a little", ((140, 148, 150), (84, 176, 220), (150, 232, 255)), "")],
+          ("riverbound", "Riverbound Set", "Your skills come back 10% faster in the rain", ((62, 132, 176), (170, 164, 148), (170, 236, 255))),
+          ("spring_band", "Spring Band", "A dodge puts out the fire on you", ((120, 196, 220), (176, 196, 200), (90, 190, 240))),
+          {"keystone_shield": ("Keystone Shield", "kite", 2, "Nothing pushes you back while you block", ((156, 150, 136), (92, 100, 96), (92, 190, 232)),
+                               lambda x, y: "G" if abs(x) < 1.6 + -y * .3 and -3.6 < y < 1.6 else "d" if abs(y - 3) < .5 or abs(y + 4.6) < .5 or abs(x) < .5 and y > 3 else None)}),
+    Realm("petalfall_vale", (5, 10), "mountain", ("ever_petal", "Ever Petal", (248, 168, 200)),
+          (.5, True, "f0b8d8 f8d8e8 7ab8d8 2a4a6a a8cc7c e8a0c0", ("cherry_leaves", .006), "patch_tall_grass_2 patch_grass_plain flower_cherry", {"fog_end_distance": 420.0}),
+          {"top": GRASS, "under": DIRT, "patch": "minecraft:moss_block"},
+          {"petal_tree": ("tree", "cherry_wood", "cherry_leaves", "pearlescent_froglight", 13, 24, -1), "petal_elder": ("tree", "cherry_wood", "cherry_leaves", "pearlescent_froglight", 28, 38, 6),
+           "petal_gate": ("torii", "stripped_mangrove_wood", "polished_blackstone", "lantern[hanging=true]", 7, 13, 9)},
+          [Kind("petaldancer", "plant", "swarm", 20, 5, .33, "gale pounce", "dancing_petal", "Dancing Petal", "silk", (246, 150, 190), None, "light"),
+           Kind("pollenmonk", "lightning", "shooter", 30, 6, .25, "chain_spark static_burst", "charged_pollen", "Charged Pollen", "core_dust", (244, 200, 64), None),
+           Kind("thornsworn", "plant", "charger", 40, 7, .27, "ram root_snare", "sworn_thorn", "Sworn Thorn", "claw", (92, 128, 74), None),
+           Kind("cherubrook", "water", "disruptor", 32, 6, .27, "water_jet gale", "blossom_tea", "Blossom Tea", "sap", (138, 184, 160), None, "light"),
+           Kind("hanamori", "plant", "alpha", 66, 9, .23, "root_snare ground_slam", "shrine_branch", "Shrine Branch", "bone", (110, 76, 66), None)],
+          [("bloom_foil", "Bloom Foil", "sword", "You strike 20% faster with it", ((250, 214, 228), (206, 92, 140), (255, 240, 150)), ""),
+           ("honeyed_bow", "Honeyed Bow", "bow", "Its arrows stick to enemies and slow them", ((176, 106, 52), (240, 184, 64), (255, 224, 120)), "")],
+          ("petalguard", "Petalguard Set", "A dodge leaves petals that blind enemies", ((236, 160, 190), (92, 124, 74), (255, 236, 244))),
+          ("spring_prayer", "Spring Prayer", "Food heals you 20% more", ((248, 240, 232), (178, 60, 56), (244, 130, 176))),
+          tags="is_mountain"),
+    Realm("amber_steppe", (7, 12), "warm", ("steppe_amber", "Steppe Amber", (242, 156, 50)),
+          (1.2, False, "f0c070 f4dca0 5a9a98 1e3c3c e0b448 c89a3c", ("white_ash", .001), "patch_tall_grass flower_warm patch_grass_savanna patch_dead_bush", {}),
+          {"top": GRASS, "under": DIRT, "patch": "minecraft:coarse_dirt"},
+          {"amber_sleeper": ("amber", "orange_stained_glass", "bone_block", "ochre_froglight", 5, 9, 2), "khan_standard": ("standard", "stripped_dark_oak_wood", "orange_wool", "red_wool", 10, 18, 5)},
+          [Kind("sunstrider", "fire", "charger", 44, 8, .3, "ram heat_wave", "sunwheel_spoke", "Sunwheel Spoke", "hide", (240, 190, 70), None, "fire"),
+           Kind("amberborn", "earth", "breaker", 54, 8, .22, "ground_slam rock_throw", "amber_limb", "Amber Limb", "shell", (150, 170, 96), None),
+           Kind("dustdjinn", "neutral", "disruptor", 34, 7, .28, "gale void_blink", "djinn_horn", "Djinn Horn", "core_dust", (142, 92, 58), None, "light"),
+           Kind("grassserpent", "plant", "stalker", 32, 8, .33, "pounce root_snare", "grass_scale", "Grass Scale", "hide", (204, 176, 88), None),
+           Kind("khanhoof", "earth", "alpha", 74, 10, .3, "ram ground_slam", "khan_banner", "Khan Banner", "bone", (196, 60, 48), None)],
+          [("sunwheel_spear", "Sunwheel Spear", "spear", "Every third stab sets the enemy on fire", ((246, 206, 96), (190, 104, 40), (255, 140, 40)), ""),
+           ("resin_blade", "Resin Blade", "sword", "Its hits slow enemies down", ((244, 164, 58), (108, 74, 42), (255, 226, 140)), "")],
+          ("steppe", "Steppe Set", "Sprinting costs only half the hunger", ((176, 122, 70), (212, 158, 62), (250, 186, 80))),
+          ("khans_tooth", "Khan's Tooth", "5% more damage while you have full health", ((240, 230, 206), (206, 150, 62), (255, 160, 50)))),
 ]
 
-ACCENTS = {"living_loam": (122, 184, 74), "carved_mask": (184, 67, 46), "spark_belly": (255, 228, 92), "moss_visor": (110, 150, 62), "reed_hex": (200, 70, 160)}
+ACCENTS = {"prayer_pebble": (92, 180, 216), "keystone": (92, 190, 232), "still_drop": (214, 246, 255), "source_stone": (110, 206, 246), "dancing_petal": (255, 216, 96), "charged_pollen": (120, 190, 255),
+           "sworn_thorn": (208, 68, 104), "blossom_tea": (250, 170, 196), "shrine_branch": (248, 172, 204), "sunwheel_spoke": (255, 130, 40), "amber_limb": (242, 156, 50), "djinn_horn": (222, 168, 72),
+           "grass_scale": (246, 230, 156), "khan_banner": (250, 180, 66),
+           "living_loam": (122, 184, 74), "carved_mask": (184, 67, 46), "spark_belly": (255, 228, 92), "moss_visor": (110, 150, 62), "reed_hex": (200, 70, 160)}
 # In the form pals.py and biomes.py use for everything else. New companions have no dish, so no favourite food.
 SPECIES = {k.id: (k.element, k.health, k.attack, k.speed, "", k.abilities, "land", k.flags) for r in REALMS for k in r.kinds}
 EXTRAS = {k.id: (k.secondary, k.role) for r in REALMS for k in r.kinds}
@@ -195,7 +265,7 @@ SCROLL = ["................", "..oooooooooo....", ".obbbbbbbbbbo...", ".obhhhhhh
 def loot(write, assets, data, lang, item, sprite, tones):
     """Materials, parts and scrolls."""
     from gear import drawn
-    accents = lambda name, color: dict(tones(color), G=ACCENTS.get(name, (255, 255, 255)), e=(104, 74, 50))
+    accents = lambda name, color: dict(tones(color), G=ACCENTS.get(name, (255, 255, 255)), e=(104, 74, 50), t=(196, 140, 62), T=(140, 96, 44))
     pristine = []
     for r in REALMS:
         name, title, color = r.material

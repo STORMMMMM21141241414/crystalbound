@@ -232,9 +232,11 @@ public class PlayTest implements FabricClientGameTest {
 			PlayerProgress progress = Progression.get(p);
 			Progression.spend(p, PlayerStat.HEALTH.id());
 			check(p.getMaxHealth() == 21 && Progression.get(p).statPoints() == progress.statPoints() - 1, "a health point adds half a heart");
-			ModEntities.PALS.forEach(type -> check(BuiltInRegistries.ITEM.containsKey(Crystalbound.id("dish_" + BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath())), "dish of " + type.toShortString()));
+			// Those of the new biomes have none.
+			List<String> eaters = ModEntities.PALS.stream().map(type -> BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath()).filter(id -> io.github.crystalbound.ModData.species(id).realm() == null).toList();
+			eaters.forEach(id -> check(BuiltInRegistries.ITEM.containsKey(Crystalbound.id("dish_" + id)), "dish of " + id));
 			long recipes = s.getRecipeManager().getRecipes().stream().filter(x -> x.id().identifier().getPath().startsWith("dish/")).count();
-			check(recipes == ModEntities.PALS.size(), "every dish has a recipe that loads: " + recipes);
+			check(recipes == eaters.size(), "every dish has a recipe that loads: " + recipes);
 		});
 		context.waitTicks(20);
 		server.runCommand("difficulty peaceful");

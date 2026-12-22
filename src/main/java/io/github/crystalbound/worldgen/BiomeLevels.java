@@ -30,7 +30,7 @@ import java.util.Map;
  *
  * Biomes of the namespace {@code minecraft} are the normal ones: they stay where they are as long as they fit the level, otherwise another
  * normal one replaces them. All others are new ones: they get every second patch of about 500 blocks in which one of them fits, and share
- * those evenly. Biomes without an entry (rivers, beaches, shores, mushroom fields, deep dark) are never replaced. The biomes with an arena
+ * those, with better chances for the one whose levels end first. Biomes without an entry (rivers, beaches, shores, mushroom fields, deep dark) are never replaced. The biomes with an arena
  * are not listed here, see {@link RareBiome#bossLevel}. A world keeps the entries it was opened with, so /reload changes nothing in it.
  */
 public final class BiomeLevels {
@@ -115,10 +115,12 @@ public final class BiomeLevels {
 	private static Entry best(List<Entry> of, Entry found, int level, double soft, long patch) {
 		Entry best = null;
 		double highest = -1;
+		// Of the new ones the one that ends first has better chances, because it finds no place later on.
+		int first = of.stream().filter(e -> !e.isNormal() && e.fits(level)).mapToInt(Entry::max).min().orElse(0);
 		for (Entry entry : of) {
 			if (entry.fits(level)) {
 				double score = WorldLevel.unit(WorldLevel.mix(patch, entry.id.hashCode()));
-				score += (entry.fits(soft) ? 4 : 0) + (!entry.zone.isEmpty() && entry.zone.equals(found.zone) ? 2 : 0);
+				score += (entry.fits(soft) ? 4 : 0) + (!entry.zone.isEmpty() && entry.zone.equals(found.zone) ? 2 : 0) + (entry.max == first ? 0.5 : 0);
 				if (score > highest) {
 					highest = score;
 					best = entry;

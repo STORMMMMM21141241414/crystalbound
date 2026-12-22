@@ -1,0 +1,14 @@
+{
+  "element": "earth",
+  "health": 74,
+  "attack": 10,
+  "speed": 0.3,
+  "role": "alpha",
+  "secondary": "bone",
+  "abilities": [
+    "ram",
+    "ground_slam"
+  ],
+  "realm": "amber_steppe",
+  "part": "khan_banner"
+}

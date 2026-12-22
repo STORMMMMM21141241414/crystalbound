@@ -1,0 +1,30 @@
+{
+  "type": "crystalbound:pile",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crystalbound:keystone",
+      "count": 6
+    },
+    {
+      "item": "crystalbound:bound_water",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:shell",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:earth_essence",
+      "count": 6
+    },
+    {
+      "item": "minecraft:shield",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "crystalbound:keystone_shield",
+    "count": 1
+  }
+}

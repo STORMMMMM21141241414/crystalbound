@@ -50,7 +50,7 @@ Weitere Befehle: `/crystalbound reset` (Fortschritt löschen), `/crystalbound re
 
 ## Was neu ist seit 0.8.1
 
-- **Companions sind Gegner.** Man fängt sie nicht mehr. Jede der 78 Arten hat eine von acht Rollen und kämpft entsprechend. Bis Level 4 greifen sie nur an, wenn man sie angreift.
+- **Companions sind Gegner.** Man fängt sie nicht mehr. Jede der 93 Arten hat eine von acht Rollen und kämpft entsprechend. Bis Level 4 greifen sie nur an, wenn man sie angreift.
 - **Neuer Kampf** mit Schlagfolgen, schweren Schlägen, Haltung und Fokus.
 - **Fünf Skill-Bäume** mit 50 Skills.
 - **Reinforcing Forge** statt Verzaubern.
@@ -151,12 +151,20 @@ Ein Mist Marsh liegt immer in der Nähe des Starts. Die Kampffläche ist überal
 | Whisperfield | 1–4 | zwischen Ebenen und Wäldern | Pufflet, Gossipeep, Hushhare, Loamling | **Windmother** |
 | Lanternwood | 2–6 | zwischen Ebenen und Wäldern | Wickwing, Barkmask, Glimmerimp, Mossknight | **Lampbearer** |
 | Candlefen | 4–8 | wo sonst Sümpfe sind | Waxwalker, Fenlure, Drownbell, Reedwitch | **Wickfather** |
+| Ribbon Rivers | 4–9 | zwischen Ebenen und Wäldern | Ribboneel, Pebblepriest, Bridgeback, Droplancer | **Springsovereign** |
+| Petalfall Vale | 5–10 | in Bergen und auf Bergwiesen | Petaldancer, Pollenmonk, Thornsworn, Cherubrook | **Hanamori** |
+| Amber Steppe | 7–12 | wo sonst Savannen und Wüsten sind | Sunstrider, Amberborn, Dustdjinn, Grassserpent | **Khanhoof** |
 
 | Biom | Set | Waffen | Accessoire |
 |---|---|---|---|
 | Whisperfield | **Whisper**: 5 % schneller auf Gras | **Parasol Saber**: jeder dritte Treffer hebt den Gegner hoch. **Rumor Bow**: Pfeile springen auf einen zweiten Gegner über | **Wish Locket**: 5 % mehr XP |
 | Lanternwood | **Lantern**: leuchtet im Dunkeln | **Wick Wand**: Kugeln zünden an. **Masked Spear**: jeder dritte Stich trifft doppelt. Dazu der Schild **Mask Buckler**: ein perfekter Block blendet 3 Sekunden | **Guiding Lamp**: Funken fliegen zu Truhen in der Nähe |
 | Candlefen | **Fenwalker**: Gegner bemerken dich später | **Candlebrand**: nach einem schweren Treffer brennen die nächsten fünf. **Lurebow**: schwere Schüsse locken Gegner an | **Vigil Candle**: zeigt versteckte Gegner und Fallen |
+| Ribbon Rivers | **Riverbound**: Skills im Regen 10 % schneller wieder bereit | **Ribbon Rapier**: der dritte Treffer reicht 1,5 Blöcke weiter. **River Crook**: jeder Treffer heilt Mitspieler und Haustiere in der Nähe um 4 %. Dazu der Schild **Keystone Shield**: kein Rückstoß beim Blocken | **Spring Band**: Ausweichen löscht Feuer |
+| Petalfall Vale | **Petalguard**: Ausweichen hinterlässt Blüten, die Gegner 2 Sekunden blenden | **Bloom Foil**: schlägt 20 % schneller. **Honeyed Bow**: Pfeile verlangsamen | **Spring Prayer**: Nahrung heilt 20 % mehr |
+| Amber Steppe | **Steppe**: Sprinten macht nur halb so hungrig | **Sunwheel Spear**: jeder dritte Stich zündet an. **Resin Blade**: Treffer verlangsamen | **Khan's Tooth**: 5 % mehr Schaden bei vollem Leben |
+
+In den Ribbon Rivers fliegen Flüsse in Bögen durch die Luft. Man kann in ihnen hinaufschwimmen.
 
 - Jede Art hat ein eigenes Teil. Selten ist es **makellos** (Pristine): Das braucht die Forge, um Ausrüstung dieses Bioms ab +6 zu verstärken.
 - Die **Recipe Scroll** eines Bioms lehrt alle seine Rezepte. Companions dort lassen sie selten fallen, ihr Alpha viel öfter. Man kann die Rezepte auch im Buch für 2 Punkte lernen.
@@ -187,7 +195,7 @@ Jeder Boss wird mit seinem Sigil am Altarblock in der Mitte der Arena gerufen, b
 
 | Sigil | Rezeptpaket | Zutaten |
 |---|---|---|
-| Bog Sigil | Bog Sigil | 4 Kupferbarren, 2 Schleimbälle, 2 Schlamm, 1 Laterne |
+| Bog Sigil | Bog Sigil | je 4 Teile der fünf Arten im Candlefen |
 | Canyon Sigil | Canyon Sigil | 4 Kupferbarren, 2 roter Sandstein, 2 Amethystscherben, 1 Notenblock |
 | Ash Sigil | Ash Sigil | 4 Eisenbarren, 2 Kohle, 2 Basalt, 1 Feuer-Essenz |
 | Spore Sigil | Spore Sigil | 4 Eisenbarren, 2 rote Pilze, 2 braune Pilze, 1 Pflanzen-Essenz |
@@ -302,7 +310,7 @@ Nach dem großen Angriff ist jeder von ihnen erschöpft und nimmt mehr Schaden. 
 
 ## Noch offen
 
-1. 37 weitere Biome mit je fünf Companions und ihrer Ausrüstung
+1. 34 weitere Biome mit je fünf Companions und ihrer Ausrüstung
 
 ## Werte ändern
 

@@ -83,6 +83,24 @@
       "level": 8,
       "material": "fen_wax",
       "realm": "candlefen"
+    },
+    {
+      "id": "riverbound",
+      "level": 9,
+      "material": "bound_water",
+      "realm": "ribbon_rivers"
+    },
+    {
+      "id": "petalguard",
+      "level": 10,
+      "material": "ever_petal",
+      "realm": "petalfall_vale"
+    },
+    {
+      "id": "steppe",
+      "level": 12,
+      "material": "steppe_amber",
+      "realm": "amber_steppe"
     }
   ],
   "weapons": [
@@ -221,6 +239,54 @@
       "element": "water",
       "material": "fen_wax",
       "realm": "candlefen"
+    },
+    {
+      "id": "ribbon_rapier",
+      "kind": "sword",
+      "level": 9,
+      "element": "water",
+      "material": "bound_water",
+      "realm": "ribbon_rivers"
+    },
+    {
+      "id": "river_crook",
+      "kind": "staff",
+      "level": 9,
+      "element": "earth",
+      "material": "bound_water",
+      "realm": "ribbon_rivers"
+    },
+    {
+      "id": "bloom_foil",
+      "kind": "sword",
+      "level": 10,
+      "element": "plant",
+      "material": "ever_petal",
+      "realm": "petalfall_vale"
+    },
+    {
+      "id": "honeyed_bow",
+      "kind": "bow",
+      "level": 10,
+      "element": "lightning",
+      "material": "ever_petal",
+      "realm": "petalfall_vale"
+    },
+    {
+      "id": "sunwheel_spear",
+      "kind": "spear",
+      "level": 12,
+      "element": "fire",
+      "material": "steppe_amber",
+      "realm": "amber_steppe"
+    },
+    {
+      "id": "resin_blade",
+      "kind": "sword",
+      "level": 12,
+      "element": "earth",
+      "material": "steppe_amber",
+      "realm": "amber_steppe"
     }
   ],
   "accessories": [
@@ -279,6 +345,18 @@
     {
       "id": "vigil_candle",
       "realm": "candlefen"
+    },
+    {
+      "id": "spring_band",
+      "realm": "ribbon_rivers"
+    },
+    {
+      "id": "spring_prayer",
+      "realm": "petalfall_vale"
+    },
+    {
+      "id": "khans_tooth",
+      "realm": "amber_steppe"
     }
   ],
   "shields": [
@@ -309,6 +387,13 @@
       "level": 6,
       "material": "lantern_amber",
       "realm": "lanternwood"
+    },
+    {
+      "id": "keystone_shield",
+      "kind": "kite",
+      "level": 9,
+      "material": "bound_water",
+      "realm": "ribbon_rivers"
     }
   ]
 }

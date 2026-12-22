@@ -83,8 +83,13 @@ class RulesTest {
 
 	@Test
 	void everythingUpToIronCrystalIsAffordableAtItsLevel() throws IOException {
-		for (RecipePack pack : packs()) {
-			int spent = packs().stream().filter(o -> o.level() <= pack.level()).mapToInt(RecipePack::cost).sum();
+		// The packs of the new biomes are a choice, and their scrolls teach them for nothing.
+		var realms = JsonParser.parseString(Files.readString(Path.of("src/main/resources/crystalbound_realms.json"))).getAsJsonArray().asList().stream()
+				.map(r -> r.getAsJsonObject().get("id").getAsString()).toList();
+		List<RecipePack> needed = packs().stream().filter(p -> !realms.contains(p.id())).toList();
+		assertEquals(packs().size() - realms.size(), needed.size());
+		for (RecipePack pack : needed) {
+			int spent = needed.stream().filter(o -> o.level() <= pack.level()).mapToInt(RecipePack::cost).sum();
 			if (pack.level() == 12) {
 				assertTrue(spent <= 2 * 13, "cost " + spent);
 			}
@@ -116,7 +121,7 @@ class RulesTest {
 		Path assets = Path.of("src/main/resources/assets/crystalbound");
 		var lang = JsonParser.parseString(Files.readString(assets.resolve("lang/en_us.json"))).getAsJsonObject();
 		var registry = JsonParser.parseString(Files.readString(Path.of("src/main/resources/crystalbound_pals.json"))).getAsJsonArray();
-		assertEquals(78, registry.size());
+		assertEquals(93, registry.size());
 		for (var entry : registry) {
 			String id = entry.getAsJsonObject().get("id").getAsString();
 			PalSpecies species = PalSpecies.parse(id, JsonParser.parseString(Files.readString(DATA.resolve("pal_species/" + id + ".json"))).getAsJsonObject());

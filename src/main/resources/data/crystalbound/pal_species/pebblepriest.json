@@ -1,0 +1,14 @@
+{
+  "element": "earth",
+  "health": 30,
+  "attack": 5,
+  "speed": 0.24,
+  "role": "disruptor",
+  "secondary": "core_dust",
+  "abilities": [
+    "rock_throw",
+    "sonic_pulse"
+  ],
+  "realm": "ribbon_rivers",
+  "part": "prayer_pebble"
+}

@@ -9,6 +9,7 @@ import io.github.crystalbound.entity.PalEntity;
 import io.github.crystalbound.skill.Abilities;
 import java.util.Comparator;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -20,10 +21,12 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.BasePressurePlateBlock;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.TripWireBlock;
 import net.minecraft.world.level.block.entity.BarrelBlockEntity;
@@ -39,6 +42,7 @@ final class RealmEffects {
 	private static final double WATCHED = 16;
 	private static final int BURNING_HITS = 5;
 	private static final int BLIND = 60;
+	private static final double FRIENDS = 8;
 
 	private RealmEffects() {
 	}
@@ -144,6 +148,25 @@ final class RealmEffects {
 		} else if (heavy && !melee && Gear.is(weapon, "lurebow")) {
 			lure(player, victim, at);
 		}
+		if (third && Gear.is(weapon, "sunwheel_spear")) {
+			victim.igniteForSeconds(5);
+			burst(player, at, ParticleTypes.FLAME, 24, 0.35);
+			level.playSound(null, victim, SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 0.6F, 1.4F);
+		} else if (melee && Gear.is(weapon, "resin_blade")) {
+			slow(player, victim, 1, Blocks.HONEY_BLOCK);
+		} else if (!melee && Gear.is(weapon, "honeyed_bow")) {
+			slow(player, victim, 2, Blocks.HONEYCOMB_BLOCK);
+		} else if (Gear.is(weapon, "river_crook")) {
+			for (LivingEntity friend : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(FRIENDS), e -> e != player && e.isAlive()
+					&& (e instanceof ServerPlayer other && !other.isSpectator() || e instanceof OwnableEntity pet && pet.getOwner() == player))) {
+				if (friend.getHealth() < friend.getMaxHealth()) {
+					friend.heal(friend.getMaxHealth() * 0.04F);
+					level.sendParticles(ParticleTypes.HEART, friend.getX(), friend.getY(1.1), friend.getZ(), 2, 0.3, 0.2, 0.3, 0);
+				}
+			}
+			burst(player, at, ParticleTypes.SPLASH, 20, 0.4);
+		}
+		GearEffects.reach(player);
 		if (melee && Gear.is(weapon, "candlebrand")) {
 			Fighter fighter = Combat.fighter(player);
 			if (heavy) {
@@ -155,6 +178,32 @@ final class RealmEffects {
 				victim.igniteForSeconds(3);
 				burst(player, at, ParticleTypes.FLAME, 14, 0.3);
 				Abilities.hurt(player, victim, Element.FIRE, 0.3, 4);
+			}
+		}
+	}
+
+	private static void slow(ServerPlayer player, LivingEntity victim, int strength, Block block) {
+		if (!Combat.isBoss(victim)) {
+			victim.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, strength));
+		}
+		burst(player, victim.getBoundingBox().getCenter(), new BlockParticleOption(ParticleTypes.BLOCK, block.defaultBlockState()), 14, 0.3);
+	}
+
+	/** When a dodge starts. */
+	static void dodged(ServerPlayer player) {
+		if (player.isOnFire() && Accessories.wears(player, "spring_band")) {
+			player.clearFire();
+			burst(player, player.position().add(0, 1, 0), ParticleTypes.SPLASH, 40, 0.4);
+			player.level().playSound(null, player, SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 0.6F, 1.3F);
+		}
+		if (Gear.fullSet(player).equals("petalguard")) {
+			Vec3 at = player.position().add(0, 1, 0);
+			burst(player, at, ParticleTypes.CHERRY_LEAVES, 70, 1.1);
+			player.level().playSound(null, player, SoundEvents.CHERRY_LEAVES_BREAK, SoundSource.PLAYERS, 1, 1.2F);
+			for (LivingEntity enemy : Abilities.around(player, at, 3)) {
+				if (enemy instanceof Mob mob && !Combat.isBoss(mob)) {
+					Combat.blind(mob, 40);
+				}
 			}
 		}
 	}

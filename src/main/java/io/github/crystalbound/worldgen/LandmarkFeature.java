@@ -22,7 +22,7 @@ public final class LandmarkFeature extends Feature<LandmarkFeature.Config> {
 	private static final int ARENA_RADIUS = 118;
 
 	public enum Shape implements StringRepresentable {
-		SPIRE, ARCH, TREE, MUSHROOM, RIBS, FISSURE, COLUMNS, REEDS, DANDELION, PARASOL, LANTERN_TREE, CANDLES;
+		SPIRE, ARCH, TREE, MUSHROOM, RIBS, FISSURE, COLUMNS, REEDS, DANDELION, PARASOL, LANTERN_TREE, CANDLES, RIBBON, TORII, AMBER, STANDARD;
 
 		static final Codec<Shape> CODEC = StringRepresentable.fromEnum(Shape::values);
 
@@ -72,6 +72,10 @@ public final class LandmarkFeature extends Feature<LandmarkFeature.Config> {
 			case PARASOL -> brush.parasol(size);
 			case LANTERN_TREE -> brush.lanternTree(size);
 			case CANDLES -> brush.candles(size);
+			case RIBBON -> brush.ribbon(size);
+			case TORII -> brush.torii(size);
+			case AMBER -> brush.amber(size);
+			case STANDARD -> brush.standard(size);
 		}
 		return true;
 	}
@@ -407,6 +411,157 @@ public final class LandmarkFeature extends Feature<LandmarkFeature.Config> {
 					put(x, bottom + tall + 3, z, config.light, false);
 				}
 			}
+		}
+
+		/** A river that leaves its bed, flies in a bow and falls into another pool. The tall ones wind around themselves on their way. */
+		private void ribbon(int height) {
+			double angle = random.nextDouble() * Math.PI;
+			double cos = Math.cos(angle);
+			double sin = Math.sin(angle);
+			boolean winding = height > 28;
+			double half = winding ? 9 : 10 + random.nextDouble();
+			double bend = (random.nextBoolean() ? 1 : -1) * (winding ? 5 : 2 + random.nextDouble() * 2);
+			double turns = winding ? 6 : 2;
+			double[] ends = {ground(-half * cos, -half * sin), ground(half * cos, half * sin)};
+			for (int side = 0; side < 2; side++) {
+				pool((side * 2 - 1) * half * cos, (side * 2 - 1) * half * sin);
+			}
+			for (double t = 0; t <= 1; t += 0.12 / height) {
+				double along = (t * 2 - 1) * half + (winding ? Math.sin(t * Math.PI * turns) * 2.5 : 0);
+				double aside = Math.sin(t * Math.PI * turns) * bend;
+				double x = along * cos - aside * sin;
+				double z = along * sin + aside * cos;
+				double y = Math.sin(t * Math.PI) * height + ends[0] * (1 - t) + ends[1] * t - 1;
+				for (int i = -1; i <= 1; i++) {
+					for (int k = -1; k <= 1; k++) {
+						if (Math.abs(i) + Math.abs(k) < 2) {
+							put(x + i, y, z + k, config.main, false);
+						}
+					}
+				}
+			}
+		}
+
+		/** Water with a rim of stones and a light on its floor. */
+		private void pool(double x, double z) {
+			for (int i = -4; i <= 4; i++) {
+				for (int k = -4; k <= 4; k++) {
+					double far = Math.hypot(i, k);
+					int y = ground(x + i, z + k) - 1;
+					if (far > 3.9 || Math.abs(y - ground(x, z)) > 6) {
+						continue;
+					}
+					if (far <= 2.6) {
+						put(x + i, y, z + k, config.main, true);
+						put(x + i, y - 1, z + k, config.main, true);
+						put(x + i, y - 2, z + k, far < 1 ? config.light : config.second, true);
+					} else {
+						put(x + i, y, z + k, config.second, true);
+						put(x + i, y - 1, z + k, config.second, true);
+					}
+				}
+			}
+		}
+
+		/** A gate of two posts and two beams, the upper one with raised ends. */
+		private void torii(int height) {
+			boolean along = random.nextBoolean();
+			int half = height / 2 + 1;
+			int top = Math.max(ground(along ? half : 0, along ? 0 : half), ground(along ? -half : 0, along ? 0 : -half)) + height;
+			for (int side = -1; side <= 1; side += 2) {
+				for (int i = 0; i < 4; i++) {
+					double x = (along ? side * half : 0) + (i & 1);
+					double z = (along ? 0 : side * half) + (i >> 1);
+					int bottom = ground(x, z);
+					for (int y = bottom - 3; y < top; y++) {
+						put(x, y, z, y < bottom + 2 ? config.second : config.main, false);
+					}
+				}
+			}
+			for (int a = -half - 3; a <= half + 4; a++) {
+				int up = a < -half - 1 || a > half + 2 ? 1 : 0;
+				for (int b = -1; b <= 2; b++) {
+					boolean inner = b == 0 || b == 1;
+					if (inner) {
+						put(along ? a : b, top + up, along ? b : a, config.main, false);
+						if (a >= -half - 1 && a <= half + 2) {
+							put(along ? a : b, top - 3, along ? b : a, config.main, false);
+						}
+					}
+					put(along ? a : b, top + 1 + up, along ? b : a, config.second, false);
+				}
+			}
+			for (int a : new int[] {-half / 2, half / 2 + 1}) {
+				put(along ? a : 0, top - 4, along ? 0 : a, config.light, false);
+			}
+		}
+
+		/** A block of amber, half in the ground, with somebody inside who has slept for ages. */
+		private void amber(int size) {
+			double turn = random.nextDouble() * Math.PI;
+			double lean = (random.nextDouble() - 0.5) * 0.8;
+			int middle = size / 2;
+			for (int x = -size - 2; x <= size + 2; x++) {
+				for (int y = -size - 2; y <= size * 3 / 2 + 2; y++) {
+					for (int z = -size - 2; z <= size + 2; z++) {
+						double u = Math.cos(turn) * x + Math.sin(turn) * z + lean * y;
+						double v = -Math.sin(turn) * x + Math.cos(turn) * z;
+						double shape = Math.pow(Math.abs(u) / size, 4) + Math.pow(Math.abs(v) / (size * 0.75), 4) + Math.pow(Math.abs(y) / (size * 1.25), 4);
+						if (shape < 1 && Math.abs(u) / size + Math.abs(v) / size + Math.abs(y) / (size * 1.6) < 1.55) {
+							put(x, middle + y, z, config.main, false);
+						}
+					}
+				}
+			}
+			// Curled up: a bent back, a head, six thin legs and a heart that still glows.
+			for (double t = -1; t <= 1; t += 0.05) {
+				double u = t * size * 0.6;
+				double y = middle + size * 0.45 * (1 - t * t) + 1;
+				inside(turn, u, y, 0, config.second);
+				inside(turn, u, y - 1, 0, config.second);
+			}
+			for (int i = -1; i <= 1; i++) {
+				inside(turn, size * 0.6, middle + 1 + i, i, config.second);
+				inside(turn, size * 0.6, middle + 1 + i, -i, config.second);
+				for (int side = -1; side <= 1; side += 2) {
+					for (double t = 0; t <= 1; t += 0.15) {
+						inside(turn, i * size * 0.35 + t, middle + size * 0.35 - t * size * 0.5, side * (1 + Math.sin(t * Math.PI) * size * 0.35), config.second);
+					}
+				}
+			}
+			for (int i = 0; i < 2; i++) {
+				inside(turn, i, middle + size * 0.2, 0, config.light);
+			}
+		}
+
+		private void inside(double turn, double u, double y, double v, BlockState state) {
+			double x = Math.cos(turn) * u - Math.sin(turn) * v;
+			double z = Math.sin(turn) * u + Math.cos(turn) * v;
+			int dx = (int) Math.floor(x + 0.5);
+			int dy = (int) Math.floor(y + 0.5);
+			int dz = (int) Math.floor(z + 0.5);
+			if (Math.max(Math.abs(dx), Math.abs(dz)) <= REACH && level.getBlockState(origin.offset(dx, dy, dz)).getBlock() == config.main.getBlock()) {
+				put(dx, dy, dz, state, true);
+			}
+		}
+
+		/** The standard of a khan: a pole with a crossbeam from which threads as wide as sails hang. */
+		private void standard(int height) {
+			boolean along = random.nextBoolean();
+			for (int y = -3; y <= height + 2; y++) {
+				put(0, y, 0, config.main, false);
+			}
+			int half = 3 + height / 6;
+			for (int a = -half; a <= half; a++) {
+				put(along ? a : 0, height, along ? 0 : a, config.main, false);
+				if (a != 0) {
+					int long1 = height / 3 + random.nextInt(height / 3) + (half - Math.abs(a)) / 2;
+					for (int y = 1; y <= long1; y++) {
+						put(along ? a : 0, height - y, along ? 0 : a, Math.floorMod(a, 2) == 0 ? config.second : config.light, false);
+					}
+				}
+			}
+			ball(0, height + 3, 0, 1, config.second);
 		}
 
 		private void reeds(int height) {

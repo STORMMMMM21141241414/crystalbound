@@ -1,0 +1,30 @@
+{
+  "type": "crystalbound:pile",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crystalbound:sworn_thorn",
+      "count": 5
+    },
+    {
+      "item": "crystalbound:ever_petal",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:claw",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:plant_essence",
+      "count": 4
+    },
+    {
+      "item": "minecraft:copper_helmet",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "crystalbound:petalguard_helmet",
+    "count": 1
+  }
+}

@@ -32,10 +32,10 @@ abstract class LivingEntityMixin {
 		return (Object) this instanceof ServerPlayer player ? visibility * GearEffects.visibility(player) : visibility;
 	}
 
-	/** Steadfast: no knockback while a heavy hit is charged or lands. */
+	/** Steadfast: no knockback while a heavy hit is charged or lands, or behind the Keystone Shield. */
 	@Inject(method = "knockback(DDD)V", at = @At("HEAD"), cancellable = true)
 	private void crystalbound$steadfast(double power, double x, double z, CallbackInfo info) {
-		if ((Object) this instanceof ServerPlayer player && Combat.steadfast(player)) {
+		if ((Object) this instanceof ServerPlayer player && (Combat.steadfast(player) || GearEffects.rooted(player))) {
 			info.cancel();
 		}
 	}
