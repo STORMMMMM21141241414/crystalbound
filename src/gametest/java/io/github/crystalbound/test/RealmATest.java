@@ -100,7 +100,7 @@ public class RealmATest implements FabricClientGameTest {
 				check(p.hasEffect(MobEffects.NIGHT_VISION) == set.equals("rootlight"), set + " and the dark");
 				Zombie z = GearTest.zombie(p, 0, 5);
 				GearEffects.dodged(p, Combat.fighter(p));
-				check(Combat.hidden(p) == set.equals("mirage") && p.isInvisible() == set.equals("mirage"), set + " and a dodge");
+				check(Combat.hidden(p) == set.equals("mirage") && p.hasEffect(MobEffects.INVISIBILITY) == set.equals("mirage"), set + " and a dodge");
 				check(z.canAttack(p) != set.equals("mirage"), set + " and who sees it");
 			});
 			context.waitTicks(33);
@@ -275,7 +275,12 @@ public class RealmATest implements FabricClientGameTest {
 	}
 
 	private static void bows(ClientGameTestContext context, TestSingleplayerContext game) {
-		float[] usual = new float[1];
+		var hits = new java.util.concurrent.atomic.AtomicInteger();
+		net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.AFTER_DAMAGE.register((victim, source, all, taken, blocked) -> {
+			if (source.getDirectEntity() instanceof AbstractArrow && taken > 0) {
+				hits.incrementAndGet();
+			}
+		});
 		for (String bow : new String[] {"velvet_bow", "mirage_bow", "galebow"}) {
 			game.getServer().runOnServer(s -> {
 				GearTest.hands(player(s), bow);
@@ -298,11 +303,8 @@ public class RealmATest implements FabricClientGameTest {
 			});
 			context.waitTicks(12);
 			game.getServer().runOnServer(s -> {
-				if (bow.equals("velvet_bow")) {
-					usual[0] = lost(byAge(s, 0));
-				} else if (bow.equals("mirage_bow")) {
-					System.out.println("[crystalbound-test] arrows: " + usual[0] + " " + GearTest.state(s));
-					check(lost(byAge(s, 0)) > usual[0] * 1.2, "the second arrow hits, too: " + usual[0] + " " + lost(byAge(s, 0)));
+				if (!bow.equals("galebow")) {
+					check(hits.getAndSet(0) == (bow.equals("mirage_bow") ? 2 : 1), bow + " and how many arrows hit: " + GearTest.state(s));
 				}
 			});
 			GearTest.clear(game);
