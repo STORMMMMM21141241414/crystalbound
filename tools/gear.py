@@ -272,12 +272,20 @@ def shield(write, assets, name, kind, colors, sign):
     sprite(f"item/{name}.png", shield_shape(kind, sign), palette(colors))
     big = {"buckler": .95, "kite": 1.15, "tower": 1.35}[kind]
 
-    def hand(rotation, right, left):
-        return {hand: {"rotation": [rotation[0], turn, rotation[2]], "translation": place, "scale": [big] * 3} for hand, place, turn in (right, left)}
+    # For the eyes of the holder much smaller, and only its upper part reaches into the picture.
+    low = big * .52
+
+    def hand(rotation, right, left, size=big):
+        return {hand: {"rotation": [rotation[0], turn, rotation[2]], "translation": place, "scale": [size] * 3} for hand, place, turn in (right, left)}
+
+    def eyes(x, top, turn, tilt):
+        """Its upper edge {top} below the middle of the view."""
+        place = [x, round((.52 - top - low / 2) * 16, 2), 0]
+        return hand([0, 0, tilt], ("firstperson_righthand", place, turn), ("firstperson_lefthand", place, turn), round(low, 3))
     rest = hand([0, 0, 0], ("thirdperson_righthand", [2.5, 3, 1], 90), ("thirdperson_lefthand", [2.5, 3, 1], -90))
-    rest |= hand([0, 0, 0], ("firstperson_righthand", [2, 1, 0], 10), ("firstperson_lefthand", [2, 1, 0], 10))
+    rest |= eyes(.5, .27, 10, -4)
     block = hand([35, 0, 0], ("thirdperson_righthand", [2, 4, -2], 45), ("thirdperson_lefthand", [2, 4, -2], -45))
-    block |= hand([0, 0, 0], ("firstperson_righthand", [-4, 4, 0], 0), ("firstperson_lefthand", [-4, 4, 0], 0))
+    block |= eyes(-3, .14, 0, -4)
     texture = {"layer0": "crystalbound:item/" + name}
     write(assets / f"models/item/{name}.json", {"parent": "minecraft:item/generated", "textures": texture, "display": rest})
     write(assets / f"models/item/{name}_blocking.json", {"parent": "minecraft:item/generated", "textures": texture, "display": block})
