@@ -1,0 +1,439 @@
+"""Computes all sounds of the dragons, writes them as ogg together with sounds.json and the class ModSounds.
+
+    python3 tools/make_sounds.py [name...]
+
+Needs numpy and ffmpeg. The lengths belong to the ticks in DragonFight and BossEffect (20 ticks are one second).
+"""
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import numpy as np
+
+SR = 44100
+ROOT = Path(__file__).parent.parent
+ASSETS = ROOT / "src/main/resources/assets/crystalbound"
+SOUNDS = {}
+
+
+# ---------------------------------------------------------------- building blocks
+def time(length):
+    return np.arange(int(length * SR)) / SR
+
+
+def curve(t, *points):
+    """Straight lines through (time, value)."""
+    return np.interp(t, [p[0] for p in points], [p[1] for p in points])
+
+
+def sweep(t, *points):
+    """Phase of a tone whose pitch follows the points on a logarithmic scale."""
+    return 2 * np.pi * np.cumsum(np.exp(curve(t, *[(a, np.log(b)) for a, b in points]))) / SR
+
+
+def saw(phase, partials=40):
+    top = np.gradient(phase).max() * SR / (2 * np.pi)
+    return sum(np.sin(phase * n) / n for n in range(1, min(partials, int(14000 / top)) + 1))
+
+
+def shape(signal, gain):
+    """A filter that changes over time: gain(frequencies, seconds) for every window."""
+    size = 2048
+    hop = size // 4
+    window = np.hanning(size + 1)[:size]
+    padded = np.concatenate([np.zeros(size), signal, np.zeros(size * 2)])
+    out = np.zeros_like(padded)
+    frequencies = np.fft.rfftfreq(size, 1 / SR)
+    for start in range(0, len(padded) - size, hop):
+        spectrum = np.fft.rfft(padded[start:start + size] * window)
+        out[start:start + size] += np.fft.irfft(spectrum * gain(frequencies, (start - size / 2) / SR), size) * window
+    return out[size:size + len(signal)] / 1.5
+
+
+def low(signal, *points):
+    return shape(signal, lambda f, s: 1 / (1 + (f / np.interp(s, [p[0] for p in points], [p[1] for p in points])) ** 4))
+
+
+def band(signal, width, *points):
+    """Around a moving middle, {width} in octaves."""
+    return shape(signal, lambda f, s: np.exp(-(np.log2(np.maximum(f, 1) / np.interp(s, [p[0] for p in points], [p[1] for p in points])) / width) ** 2))
+
+
+def high(signal, cut):
+    return shape(signal, lambda f, s: 1 / (1 + (cut / np.maximum(f, 1)) ** 4))
+
+
+def noise(rng, length):
+    return rng.standard_normal(int(length * SR))
+
+
+def fade(t, attack, release):
+    return np.minimum(1, t / attack) * np.minimum(1, np.maximum(0, t[-1] - t) / release)
+
+
+def hall(signal, rng, seconds, amount, dark=2500):
+    """Echo of a wide stone arena."""
+    t = time(seconds)
+    answer = low(rng.standard_normal(len(t)) * np.exp(-t * 6.9 / seconds), (0, dark), (seconds, dark / 5))
+    answer[:int(0.02 * SR)] = 0
+    answer /= np.sqrt(np.sum(answer ** 2))
+    size = len(signal) + len(answer)
+    wet = np.fft.irfft(np.fft.rfft(signal, size) * np.fft.rfft(answer, size), size)[:size]
+    return np.concatenate([signal, np.zeros(len(answer))]) + wet * amount
+
+
+def drive(signal, amount):
+    return np.tanh(signal / np.max(np.abs(signal)) * amount)
+
+
+def mix(*parts):
+    """(start in seconds, volume, signal)..."""
+    out = np.zeros(max(int(s * SR) + len(x) for s, _, x in parts))
+    for start, volume, x in parts:
+        at = int(start * SR)
+        out[at:at + len(x)] += x / np.max(np.abs(x)) * volume
+    return out
+
+
+def boom(rng, length, start=120, end=26, bright=7000):
+    """Pressure wave: a falling bass, a roll of fire and a hard crack in front."""
+    t = time(length)
+    bass = np.sin(sweep(t, (0, start), (0.12 * length, start * 0.45), (length, end))) * np.exp(-t * 4.2 / length)
+    fire = low(noise(rng, length), (0, bright), (0.1 * length, bright / 5), (length, 90)) * np.exp(-t * 5 / length)
+    crack = high(noise(rng, 0.05), 900) * np.exp(-time(0.05) * 90)
+    return mix((0, 1, drive(bass, 2.2)), (0, 0.85, drive(fire, 2)), (0, 0.6, crack))
+
+
+def rubble(rng, length, count, tone=700):
+    """Stones that fall and bounce, fewer and fewer."""
+    parts = []
+    for _ in range(count):
+        size = rng.uniform(0.3, 1)
+        t = time(0.06 + 0.12 * size)
+        pitch = tone * rng.uniform(0.6, 1.8) / size
+        stone = (np.sin(2 * np.pi * pitch * t) * 0.4 + band(rng.standard_normal(len(t)), 0.7, (0, pitch * 1.6))) * np.exp(-t * 40 / size)
+        parts.append((length * rng.beta(1.2, 3), size ** 2, stone))
+    return mix(*parts)
+
+
+def crackle(rng, length, rate, sharp=2500):
+    """Electric sparks or burning wood."""
+    clicks = (rng.random(int(length * SR)) < rate / SR) * rng.standard_normal(int(length * SR))
+    return high(np.convolve(clicks, np.exp(-np.arange(400) / 60) * rng.standard_normal(400))[:len(clicks)], sharp)
+
+
+def throat(rng, length, pitch, growl, formants, breath, rough=0.16):
+    """A voice: a torn tone that beats against itself, shaped by a throat that opens and closes."""
+    t = time(length)
+    wobble = np.interp(t, np.linspace(0, length, int(length * 30)), rng.standard_normal(int(length * 30)))
+    base = sweep(t, *pitch) + np.cumsum(wobble) * rough * 0.02
+    tone = saw(base) + 0.8 * saw(base * 0.5 + 1) + 0.5 * saw(base * 1.012 + 2)
+    beat = 0.55 + 0.45 * np.sin(sweep(t, *growl) + 1.5 * wobble)
+    source = tone / np.max(np.abs(tone)) * beat + noise(rng, length) * breath * (0.5 + 0.5 * beat)
+
+    def mouth(f, s):
+        gain = 0.05 / (1 + (f / 400) ** 2) + 0.004
+        for width, volume, points in formants:
+            middle = np.interp(s, [p[0] for p in points], [p[1] for p in points])
+            gain = gain + volume * np.exp(-((f - middle) / (middle * width)) ** 2)
+        return gain
+    return shape(source, mouth)
+
+
+def sound(name, subtitle, *seeds):
+    """Every seed gives a variant, the game picks one at random."""
+    def add(function):
+        SOUNDS[name] = (function, subtitle, seeds or (1,))
+        return function
+    return add
+
+
+# ---------------------------------------------------------------- voices
+@sound("solareth_roar", "Solareth roars", 1, 2)
+def solareth_roar(rng):
+    p = rng.uniform(0.94, 1.06)
+    voice = throat(rng, 2.6, [(0, 95 * p), (0.25, 210 * p), (0.9, 235 * p), (1.8, 170 * p), (2.6, 70 * p)], [(0, 22), (1, 34), (2.6, 15)],
+                   [(0.3, 1, [(0, 350), (0.3, 850), (1.7, 760), (2.6, 300)]), (0.22, 0.8, [(0, 900), (0.3, 1900), (1.7, 1500), (2.6, 700)]), (0.15, 0.45, [(0, 2600), (2.6, 2400)])], 0.5)
+    t = time(2.6)
+    scream = np.sin(sweep(t, (0, 420 * p), (0.3, 980 * p), (1.4, 860 * p), (2.6, 330 * p)) + 3 * np.sin(2 * np.pi * 47 * t)) * fade(t, 0.3, 1.3)
+    return hall(mix((0, 1, drive(voice * fade(t, 0.08, 0.9), 3)), (0, 0.22, scream), (0, 0.4, low(noise(rng, 2.6), (0, 180), (2.6, 90)) * fade(t, 0.2, 1))), rng, 2.2, 0.55)
+
+
+@sound("noctyrr_roar", "Noctyrr roars", 1, 2)
+def noctyrr_roar(rng):
+    p = rng.uniform(0.94, 1.06)
+    voice = throat(rng, 3, [(0, 48 * p), (0.35, 92 * p), (1.2, 84 * p), (2.1, 62 * p), (3, 34 * p)], [(0, 14), (1, 23), (3, 9)],
+                   [(0.35, 1, [(0, 180), (0.4, 480), (2, 400), (3, 170)]), (0.25, 0.7, [(0, 600), (0.4, 1150), (2, 900), (3, 420)]), (0.2, 0.3, [(0, 2300), (3, 1900)])], 0.42, 0.3)
+    t = time(3)
+    sub = np.sin(sweep(t, (0, 38), (0.4, 52), (3, 27))) * fade(t, 0.15, 1.2)
+    return hall(mix((0, 1, drive(voice * fade(t, 0.1, 1), 4)), (0, 0.6, sub), (0, 0.2, crackle(rng, 3, 90) * fade(t, 0.2, 1))), rng, 2.6, 0.6, 1800)
+
+
+@sound("dragon_attack", "Dragon snarls", 1, 2, 3)
+def dragon_attack(rng):
+    p = rng.uniform(0.85, 1.15)
+    voice = throat(rng, 0.8, [(0, 80 * p), (0.12, 150 * p), (0.8, 60 * p)], [(0, 30), (0.8, 19)],
+                   [(0.3, 1, [(0, 400), (0.15, 800), (0.8, 320)]), (0.25, 0.6, [(0, 1100), (0.15, 1700), (0.8, 800)])], 0.6)
+    return hall(drive(voice * fade(time(0.8), 0.03, 0.45), 3.5), rng, 0.9, 0.35)
+
+
+@sound("dragon_hurt", "Dragon hurts", 1, 2, 3)
+def dragon_hurt(rng):
+    p = rng.uniform(0.85, 1.2)
+    voice = throat(rng, 0.55, [(0, 190 * p), (0.08, 240 * p), (0.55, 95 * p)], [(0, 38), (0.55, 24)],
+                   [(0.3, 1, [(0, 900), (0.55, 420)]), (0.2, 0.7, [(0, 2100), (0.55, 1200)])], 0.5)
+    return hall(drive(voice * fade(time(0.55), 0.015, 0.4), 2.5), rng, 0.7, 0.3)
+
+
+@sound("dragon_death", "Dragon falls")
+def dragon_death(rng):
+    t = time(3.6)
+    voice = throat(rng, 3.6, [(0, 130), (0.4, 190), (1.2, 110), (2.2, 70), (3.6, 26)], [(0, 28), (3.6, 7)],
+                   [(0.35, 1, [(0, 700), (0.5, 900), (3.6, 180)]), (0.25, 0.6, [(0, 1700), (3.6, 500)])], 0.55, 0.4)
+    return hall(mix((0, 1, drive(voice * fade(t, 0.05, 1.8), 3)), (0.4, 0.4, np.sin(sweep(t, (0, 60), (3.6, 22))) * fade(t, 0.5, 2))), rng, 3, 0.7, 1500)
+
+
+@sound("awaken", "Something ancient wakes")
+def awaken(rng):
+    t = time(3.4)
+    rumble = low(noise(rng, 3.4), (0, 60), (3, 260), (3.4, 700)) * curve(t, (0, 0), (3.1, 1), (3.4, 0.2)) ** 2
+    choir = sum(np.sin(sweep(t, (0, f * 0.8), (3.4, f))) for f in (55, 82.5, 110, 131, 165)) * curve(t, (0, 0), (3, 1), (3.4, 0)) ** 1.5
+    return hall(mix((0, 1, drive(rumble, 2.5)), (0, 0.5, choir), (1, 0.35, rubble(rng, 2.4, 40))), rng, 2.4, 0.6)
+
+
+# ---------------------------------------------------------------- body
+@sound("wing", "Wings beat", 1, 2)
+def wing(rng):
+    t = time(0.65)
+    gust = band(noise(rng, 0.65), 1.1, (0, 140), (0.22, 520), (0.65, 130)) * np.sin(np.pi * np.minimum(1, t / 0.65) ** 0.7) ** 2
+    thump = np.sin(sweep(t, (0, 85), (0.65, 38))) * np.exp(-((t - 0.2) / 0.09) ** 2)
+    return hall(mix((0, 1, gust), (0, 0.8, thump)), rng, 0.6, 0.3)
+
+
+@sound("step", "Giant footsteps", 1, 2, 3)
+def step(rng):
+    t = time(0.5)
+    thud = np.sin(sweep(t, (0, 95 * rng.uniform(0.9, 1.1)), (0.1, 48), (0.5, 30))) * np.exp(-t * 11)
+    grit = low(noise(rng, 0.5), (0, 1800), (0.15, 500), (0.5, 200)) * np.exp(-t * 15)
+    return hall(mix((0, 1, drive(thud, 2)), (0, 0.5, grit), (0.05, 0.16, rubble(rng, 0.4, 7))), rng, 0.8, 0.35)
+
+
+@sound("bite", "Jaws snap", 1, 2)
+def bite(rng):
+    snap = high(noise(rng, 0.09), 1300) * np.exp(-time(0.09) * 60)
+    bone = np.sin(sweep(time(0.16), (0, 520), (0.16, 170))) * np.exp(-time(0.16) * 32)
+    return hall(mix((0, 1, snap), (0.005, 0.9, bone), (0.035, 0.7, snap[::1] * 0.8), (0, 0.8, boom(rng, 0.45, 150, 45, 2500))), rng, 0.7, 0.35)
+
+
+@sound("swipe", "Claws slash", 1, 2, 3)
+def swipe(rng):
+    t = time(0.5)
+    air = band(noise(rng, 0.5), 0.6, (0, 300), (0.2, 2400 * rng.uniform(0.8, 1.2)), (0.5, 500)) * np.sin(np.pi * t / 0.5) ** 3
+    body = band(noise(rng, 0.5), 0.8, (0, 120), (0.22, 420), (0.5, 120)) * np.sin(np.pi * t / 0.5) ** 2
+    return hall(mix((0, 1, air), (0, 0.9, body)), rng, 0.5, 0.25)
+
+
+@sound("slam", "Ground breaks", 1, 2, 3)
+def slam(rng):
+    return hall(mix((0, 1, boom(rng, 1.5, 105 * rng.uniform(0.9, 1.1), 24, 3500)), (0.06, 0.5, rubble(rng, 1.4, 45))), rng, 1.6, 0.4, 1600)
+
+
+@sound("shockwave", "Shockwave rolls")
+def shockwave(rng):
+    t = time(1.7)
+    roll = low(noise(rng, 1.7), (0, 900), (0.4, 420), (1.7, 110)) * np.exp(-t * 2) * (0.7 + 0.3 * np.sin(sweep(t, (0, 26), (1.7, 9))))
+    return hall(mix((0, 1, boom(rng, 2.2, 90, 20, 5000)), (0.05, 0.8, roll), (0.15, 0.3, rubble(rng, 1.7, 35))), rng, 1.8, 0.4, 1500)
+
+
+@sound("collapse", "Pillar collapses")
+def collapse(rng):
+    parts = [(0, 1, boom(rng, 1.6, 95, 25, 4500)), (0.1, 0.8, rubble(rng, 2.8, 150, 520))]
+    for at in (0.45, 0.8, 1.05, 1.5, 1.9):
+        parts.append((at + rng.uniform(-0.08, 0.08), rng.uniform(0.35, 0.7), boom(rng, 0.7, 80 * rng.uniform(0.8, 1.3), 34, 1600)))
+    return hall(mix(*parts), rng, 1.8, 0.4, 1800)
+
+
+# ---------------------------------------------------------------- sun
+@sound("sun_warning", "Ground heats up", 1, 2)
+def sun_warning(rng):
+    t = time(0.9)
+    return mix((0, 1, band(noise(rng, 0.9), 0.5, (0, 500), (0.9, 2600)) * fade(t, 0.5, 0.15)), (0, 0.5, np.sin(sweep(t, (0, 220), (0.9, 520))) * fade(t, 0.4, 0.2)), (0, 0.3, crackle(rng, 0.9, 60)))
+
+
+@sound("sun_strike", "Pillar of fire erupts", 1, 2, 3)
+def sun_strike(rng):
+    t = time(1.6)
+    roar = band(noise(rng, 1.6), 1.3, (0, 1500), (0.3, 700), (1.6, 220)) * np.exp(-t * 2.6) * (0.75 + 0.25 * np.sin(sweep(t, (0, 31), (1.6, 14))))
+    return hall(mix((0, 1, boom(rng, 1.4, 130 * rng.uniform(0.9, 1.15), 28)), (0, 0.8, roar), (0.1, 0.3, crackle(rng, 1.4, 45) * np.exp(-time(1.4) * 1.5)), (0.12, 0.3, rubble(rng, 1.2, 20))), rng, 1.5, 0.35)
+
+
+@sound("breath_charge", "Solareth inhales")
+def breath_charge(rng):
+    t = time(1.1)
+    air = band(noise(rng, 1.1), 0.8, (0, 250), (1, 2300), (1.1, 3000)) * curve(t, (0, 0), (1, 1), (1.1, 0)) ** 2
+    glow = saw(sweep(t, (0, 70), (1.1, 290)), 12) * curve(t, (0, 0), (1, 1), (1.1, 0)) ** 2
+    return hall(mix((0, 1, air), (0, 0.5, glow)), rng, 0.5, 0.25)
+
+
+@sound("breath", "Solareth breathes fire")
+def breath(rng):
+    t = time(2.2)
+    flutter = 0.65 + 0.35 * np.interp(t, np.linspace(0, 2.2, 70), rng.uniform(-1, 1, 70))
+    jet = band(noise(rng, 2.2), 1.5, (0, 1700), (0.3, 850), (1.8, 700), (2.2, 250))
+    deep = low(noise(rng, 2.2), (0, 260), (2.2, 120))
+    beam = saw(sweep(t, (0, 190), (0.15, 92), (2.2, 74)), 20) * (0.7 + 0.3 * np.sin(2 * np.pi * 37 * t))
+    shell = fade(t, 0.04, 0.45)
+    return hall(mix((0, 1, drive(jet * flutter, 2.5) * shell), (0, 0.9, drive(deep * flutter, 2) * shell), (0, 0.4, beam * shell), (0, 0.8, boom(rng, 0.8, 140, 40)), (0, 0.25, crackle(rng, 2.2, 90) * shell)), rng, 1.3, 0.35)
+
+
+@sound("feather", "Burning feathers fly", 1, 2, 3)
+def feather(rng):
+    parts = []
+    for i in range(6):
+        t = time(0.45)
+        whistle = band(noise(rng, 0.45), 0.3, (0, 3400 * rng.uniform(0.8, 1.2)), (0.45, 900)) * np.exp(-t * 7)
+        parts.append((i * 0.022, rng.uniform(0.6, 1), whistle))
+    t = time(0.5)
+    parts.append((0, 0.9, band(noise(rng, 0.5), 0.9, (0, 900), (0.5, 250)) * np.exp(-t * 8)))
+    return hall(mix(*parts), rng, 0.8, 0.3)
+
+
+@sound("nova_charge", "A sun is born")
+def nova_charge(rng):
+    # Bursts after 120 ticks, so it has to be silent for a blink at 5.85 seconds.
+    t = time(6)
+    grow = curve(t, (0, 0.05), (5.7, 1), (5.85, 0), (6, 0)) ** 1.6
+    beat = 0.6 + 0.4 * np.sin(sweep(t, (0, 1.5), (5.85, 16)))
+    chord = sum(saw(sweep(t, (0, f), (5.85, f * 3)), 10) for f in (55, 82.7, 110.6))
+    wind = band(noise(rng, 6), 0.7, (0, 200), (5.85, 4200))
+    shine = np.sin(sweep(t, (0, 440), (5.85, 1760)) + 2 * np.sin(sweep(t, (0, 5), (5.85, 40))))
+    return mix((0, 1, drive(chord * beat * grow, 1.8)), (0, 0.8, wind * grow), (0, 0.25, shine * grow ** 2), (0, 0.7, low(noise(rng, 6), (0, 60), (5.85, 200)) * grow))
+
+
+@sound("nova", "The sun bursts")
+def nova(rng):
+    t = time(5)
+    storm = low(noise(rng, 5), (0, 5000), (0.6, 1100), (5, 110)) * np.exp(-t * 1.1) * (0.8 + 0.2 * np.sin(sweep(t, (0, 19), (5, 6))))
+    ring = sum(np.sin(2 * np.pi * f * t) for f in (311, 466, 622, 933)) * np.exp(-t * 2.2)
+    return hall(mix((0, 1, boom(rng, 4.5, 140, 17, 12000)), (0.08, 0.7, boom(rng, 3.5, 70, 18, 3000)), (0, 0.85, drive(storm, 2.5)), (0.02, 0.18, ring), (0.7, 0.35, rubble(rng, 3.4, 130))), rng, 3.5, 0.55, 1800)
+
+
+# ---------------------------------------------------------------- storm
+@sound("storm_warning", "Air crackles", 1, 2)
+def storm_warning(rng):
+    t = time(0.9)
+    hum = np.sign(np.sin(sweep(t, (0, 90), (0.9, 210)))) * fade(t, 0.5, 0.1)
+    return mix((0, 1, crackle(rng, 0.9, 160) * curve(t, (0, 0.2), (0.9, 1))), (0, 0.3, low(hum, (0, 900), (0.9, 2500))))
+
+
+@sound("storm_strike", "Lightning strikes", 1, 2, 3)
+def storm_strike(rng):
+    # Several cracks right after each other, then thunder.
+    parts = [(0, 0.9, boom(rng, 1.5, 100, 24, 9000))]
+    at = 0
+    for i in range(7):
+        length = rng.uniform(0.03, 0.09)
+        parts.append((at, 1 - i * 0.1, high(noise(rng, length), 700) * np.exp(-time(length) * 45)))
+        at += rng.uniform(0.012, 0.07)
+    t = time(2.2)
+    roll = low(noise(rng, 2.2), (0, 900), (2.2, 110)) * np.interp(t, np.linspace(0, 2.2, 16), rng.uniform(0.2, 1, 16)) * np.exp(-t * 1.7)
+    parts += [(0.1, 0.8, roll), (0, 0.25, crackle(rng, 0.7, 260) * np.exp(-time(0.7) * 4))]
+    return hall(mix(*parts), rng, 1.8, 0.4, 2000)
+
+
+@sound("lance_charge", "Lightning gathers")
+def lance_charge(rng):
+    # 12 ticks, the length of the warning.
+    t = time(0.6)
+    zap = saw(sweep(t, (0, 160), (0.55, 1500), (0.6, 1700)), 14) * (0.5 + 0.5 * np.sign(np.sin(sweep(t, (0, 30), (0.6, 85)))))
+    return mix((0, 1, zap * curve(t, (0, 0.1), (0.55, 1), (0.6, 0))), (0, 0.7, crackle(rng, 0.6, 320) * curve(t, (0, 0), (0.55, 1), (0.6, 0))))
+
+
+@sound("lance", "Lightning lance tears the air", 1, 2)
+def lance(rng):
+    t = time(0.8)
+    ray = saw(sweep(t, (0, 2600), (0.1, 480), (0.8, 70)), 12) * np.exp(-t * 5.5) * (0.7 + 0.3 * np.sin(2 * np.pi * 71 * t))
+    return hall(mix((0, 1, storm_strike(rng)), (0, 0.7, drive(ray, 2.5))), rng, 1.2, 0.25)
+
+
+@sound("overload_charge", "Noctyrr overloads")
+def overload_charge(rng):
+    t = time(2.5)
+    grow = curve(t, (0, 0.1), (2.4, 1), (2.5, 0)) ** 1.4
+    engine = saw(sweep(t, (0, 38), (2.5, 160)), 24) * (0.55 + 0.45 * np.sin(sweep(t, (0, 7), (2.5, 34))))
+    return hall(mix((0, 1, drive(engine * grow, 3)), (0, 0.6, crackle(rng, 2.5, 330) * grow), (0, 0.5, band(noise(rng, 2.5), 0.6, (0, 300), (2.5, 3500)) * grow)), rng, 0.6, 0.25)
+
+
+@sound("overload", "Lightning floods the arena", 1, 2)
+def overload(rng):
+    first, second = storm_strike(rng), storm_strike(rng)
+    return hall(mix((0, 1, boom(rng, 2.4, 125, 20, 9000)), (0, 0.8, first), (0.09, 0.6, second), (0.2, 0.3, rubble(rng, 1.8, 50))), rng, 2, 0.35, 1800)
+
+
+# ---------------------------------------------------------------- output
+JAVA = '''package io.github.crystalbound;
+
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.sounds.SoundEvent;
+
+/** The sounds of the dragons. Written by tools/make_sounds.py. */
+public final class ModSounds {
+%s
+
+	private ModSounds() {
+	}
+
+	private static SoundEvent sound(String name) {
+		Identifier id = Crystalbound.id("boss." + name);
+		return Registry.register(BuiltInRegistries.SOUND_EVENT, id, SoundEvent.createVariableRangeEvent(id));
+	}
+
+	static void register() {
+	}
+}
+'''
+
+
+def finish(signal):
+    # Less of what only big speakers can play, more of what every headphone does.
+    signal = shape(signal, lambda f, s: (f > 18) * (0.35 + 0.65 / (1 + (75 / np.maximum(f, 1)) ** 4)) * (1 + 2.2 / (1 + (420 / np.maximum(f, 1)) ** 2)))
+    signal = signal / np.max(np.abs(signal))
+    # Loud parts are pressed together, so that it has weight without clipping.
+    signal = np.tanh(signal * 1.7) / np.tanh(1.7) * 0.93
+    last = np.nonzero(np.abs(signal) > 0.004)[0][-1]
+    signal = signal[:last + 1]
+    end = min(len(signal), int(0.06 * SR))
+    signal[-end:] *= np.linspace(1, 0, end)
+    return signal
+
+
+def main():
+    folder = ASSETS / "sounds/boss"
+    folder.mkdir(parents=True, exist_ok=True)
+    events, fields = {}, []
+    language = ASSETS / "lang/en_us.json"
+    text = {k: v for k, v in json.loads(language.read_text()).items() if not k.startswith("subtitles.crystalbound.boss.")}
+    for number, (name, (function, subtitle, seeds)) in enumerate(SOUNDS.items()):
+        files = []
+        for i, seed in enumerate(seeds):
+            file = name + (str(i + 1) if len(seeds) > 1 else "")
+            files.append(f"crystalbound:boss/{file}")
+            if len(sys.argv) > 1 and name not in sys.argv[1:]:
+                continue
+            signal = finish(function(np.random.default_rng(1000 * number + seed)))
+            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-", "-map_metadata", "-1", "-fflags", "+bitexact",
+                            "-flags:a", "+bitexact", "-c:a", "libvorbis", "-q:a", "5", str(folder / f"{file}.ogg")], input=signal.astype(np.float32).tobytes(), check=True)
+            print(f"{file:20} {len(signal) / SR:5.2f} s")
+        events[f"boss.{name}"] = {"subtitle": f"subtitles.crystalbound.boss.{name}", "sounds": files}
+        text[f"subtitles.crystalbound.boss.{name}"] = subtitle
+        fields.append(f'\tpublic static final SoundEvent {name.upper()} = sound("{name}");')
+    (ASSETS / "sounds.json").write_text(json.dumps(events, indent=2) + "\n")
+    language.write_text(json.dumps(text, indent=2, ensure_ascii=False) + "\n")
+    (ROOT / "src/main/java/io/github/crystalbound/ModSounds.java").write_text(JAVA % "\n".join(fields))
+
+
+if __name__ == "__main__":
+    main()

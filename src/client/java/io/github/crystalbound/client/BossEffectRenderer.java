@@ -52,6 +52,9 @@ public final class BossEffectRenderer extends EntityRenderer<BossEffect, BossEff
 	private static final Palette SUN = new Palette(0xFFF4C8, 0xFFB030, 0xFF5A10, 0xFF5A08, 0x2A0A00);
 	private static final Palette STORM = new Palette(0xFFFFFF, 0xFFE860, 0xE0A010, 0xFFD020, 0x141000);
 
+	private static final int DUST = 0xB9AA90;
+	private static final int SMOKE = 0x2B2725;
+
 	public BossEffectRenderer(EntityRendererProvider.Context context) {
 		super(context);
 		BossEffect.clientStrike = CameraShake::add;
@@ -98,7 +101,8 @@ public final class BossEffectRenderer extends EntityRenderer<BossEffect, BossEff
 		if (warning) {
 			collector.submitCustomGeometry(pose, RenderTypes.debugQuads(), (p, buffer) -> warn(state, new Brush(p.pose(), buffer, Pass.WARNING, 1)));
 		}
-		if (!warning || state.kind == BossEffect.Kind.NOVA || state.kind == BossEffect.Kind.BEAM) {
+		boolean over = state.kind != BossEffect.Kind.BEAM && state.kind != BossEffect.Kind.FEATHER && state.age - state.delay > BossEffect.BLAST_TICKS;
+		if (!warning && !over || state.kind == BossEffect.Kind.NOVA && !over || state.kind == BossEffect.Kind.BEAM) {
 			float dim = warning ? 1 : dim(state, camera.pos);
 			collector.submitCustomGeometry(pose, RenderTypes.debugQuads(), (p, buffer) -> strike(state, new Brush(p.pose(), buffer, Pass.PAINT, dim)));
 			collector.order(1).submitCustomGeometry(pose, RenderTypes.lightning(), (p, buffer) -> strike(state, new Brush(p.pose(), buffer, Pass.LIGHT, dim)));
@@ -117,7 +121,7 @@ public final class BossEffectRenderer extends EntityRenderer<BossEffect, BossEff
 				double across = Math.abs(Mth.cos(s.yaw) * x + Mth.sin(s.yaw) * z) - s.size / 2;
 				yield Math.max(across, Math.max(-along, along - s.length));
 			}
-			case NOVA -> 0.8;
+			case NOVA -> 1.2;
 			default -> 9;
 		};
 		return Mth.clampedLerp((float) outside / 2, 0.25F, 1);
@@ -170,6 +174,17 @@ public final class BossEffectRenderer extends EntityRenderer<BossEffect, BossEff
 		float fade = (1 - t) * (1 - t);
 		// Changes a few times per tick, so that lightning and fire flicker.
 		int flicker = s.seed + (int) (s.age * 0.8F);
+		if (!s.harmless && after >= 0) {
+			switch (s.kind) {
+				case CIRCLE -> blast(b, s.size > 8 ? 5 : s.size, s.size <= 8, after, s.seed, c);
+				case RING -> blast(b, 5, true, after, s.seed, c);
+				case NOVA -> blast(b, 13, true, after, s.seed, c);
+				default -> { }
+			}
+		}
+		if (after > BossEffect.STRIKE_TICKS && (s.kind == BossEffect.Kind.CIRCLE || s.kind == BossEffect.Kind.LINE || s.kind == BossEffect.Kind.DONUT)) {
+			return;
+		}
 		switch (s.kind) {
 			case CIRCLE -> {
 				if (s.harmless) {
@@ -261,6 +276,54 @@ public final class BossEffectRenderer extends EntityRenderer<BossEffect, BossEff
 			case FEATHER -> feather(s, b, c);
 			case NOVA -> nova(s, b, c, after);
 		}
+	}
+
+	/** An explosion: a flash, a dome of pressed air, dust along the ground, and a ball of fire that rises and turns into smoke. */
+	private static void blast(Brush b, float size, boolean fire, float after, int seed, Palette c) {
+		float flash = 1 - after / 5;
+		if (flash > 0) {
+			b.sphere(0, size * 0.4F, 0, size * (1.1F - flash * 0.6F), c.core, 0.9F * flash, 10);
+		}
+		float dome = after / 11;
+		if (dome < 1) {
+			b.sphere(0, 0, 0, size * (0.6F + 2 * slow(dome)), c.main, 0.22F * (1 - dome), 20);
+		}
+		float dust = after / 22;
+		if (dust < 1) {
+			float radius = size * (1 + 2.4F * slow(dust));
+			b.band(radius * 0.6F, radius, FLOOR + 0.08F, DUST, 0, 0.4F * (1 - dust));
+			b.curtain(radius, 1.2F + size * 0.25F, DUST, 0.38F * (1 - dust));
+		}
+		if (!fire) {
+			return;
+		}
+		for (int i = 0; i < 11; i++) {
+			float life = BossEffect.BLAST_TICKS * (0.6F + 0.4F * noise(seed, i + 60));
+			float t = after / life;
+			if (t >= 1) {
+				continue;
+			}
+			float a = TAU * (i + noise(seed, i)) / 11;
+			float out = size * (i < 3 ? 0.15F : 0.35F + 0.75F * noise(seed, i + 20)) * slow(Math.min(1, t * 2.2F));
+			float up = size * (0.25F + (i < 3 ? 1.5F : 0.7F) * noise(seed, i + 40)) * slow(Math.min(1, t * 1.8F)) + after * 0.045F * (1 + size * 0.12F);
+			float radius = size * (0.24F + 0.2F * noise(seed, i + 80)) * (0.45F + 0.75F * slow(Math.min(1, after / 9)));
+			float cool = Mth.clamp((after - 2) / (9 + 9 * noise(seed, i + 100)), 0, 1);
+			int color = cool < 0.35F ? blend(c.main, c.edge, cool / 0.35F) : blend(c.edge, SMOKE, (cool - 0.35F) / 0.65F);
+			b.sphere(Mth.cos(a) * out, up + radius * 0.5F, Mth.sin(a) * out, radius, color, 0.62F * (1 - t) * Math.min(1, (1 - t) * 2.5F), size > 8 ? 18 : 10);
+		}
+	}
+
+	/** Fast at first. */
+	private static float slow(float t) {
+		return 1 - (1 - t) * (1 - t) * (1 - t);
+	}
+
+	private static int blend(int from, int to, float t) {
+		int color = 0;
+		for (int shift = 0; shift <= 16; shift += 8) {
+			color |= (int) Mth.lerp(t, from >> shift & 255, to >> shift & 255) << shift;
+		}
+		return color;
 	}
 
 	private static void breath(State s, Brush b, Palette c, float after, int flicker) {

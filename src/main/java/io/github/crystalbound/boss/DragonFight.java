@@ -1,5 +1,6 @@
 package io.github.crystalbound.boss;
 
+import io.github.crystalbound.ModSounds;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
@@ -9,7 +10,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -64,6 +64,7 @@ public final class DragonFight {
 	private Vec3 to = Vec3.ZERO;
 	private int flight;
 	private int circling;
+	private Wreckage wreckage;
 
 	DragonFight(DragonBoss boss) {
 		this.boss = boss;
@@ -88,6 +89,14 @@ public final class DragonFight {
 		arena = input.getBooleanOr("Arena", false);
 		paid = input.getBooleanOr("Paid", false);
 		interrupted = arena;
+	}
+
+	/** The damage to the ground. */
+	public Wreckage wreckage(ServerLevel level) {
+		if (wreckage == null) {
+			wreckage = new Wreckage(level, home != null ? home : boss.position(), arena, boss.kind());
+		}
+		return wreckage;
 	}
 
 	int playerCount() {
@@ -314,6 +323,10 @@ public final class DragonFight {
 	// ---- Both dragons ----
 	private void awaken(ServerLevel level, int age) {
 		boolean sun = boss.kind() == DragonKind.SOLARETH;
+		wreckage(level).repair(age);
+		if (age == 2) {
+			boss.sound(ModSounds.AWAKEN, 1);
+		}
 		if (age == 0 && target != null) {
 			turn(yawTo(target.position()), 360);
 		}
@@ -342,7 +355,7 @@ public final class DragonFight {
 
 	/** Pushes everybody away without hurting them. */
 	private void shove(ServerLevel level, double radius, double strength) {
-		boss.sound(SoundEvents.WIND_CHARGE_BURST.value(), 0.5F);
+		boss.sound(ModSounds.SHOCKWAVE, 0.9F);
 		level.sendParticles(ParticleTypes.GUST_EMITTER_LARGE, boss.getX(), boss.getY() + 2, boss.getZ(), 1, 0, 0, 0, 0);
 		level.getEntitiesOfClass(LivingEntity.class, boss.getBoundingBox().inflate(radius), boss::canHit).forEach(e -> boss.push(e, strength));
 	}
@@ -352,7 +365,7 @@ public final class DragonFight {
 			BossEffect.circle(boss, ground(boss.position()), radius, 19, damage);
 		}
 		if (age == 14) {
-			boss.sound(SoundEvents.ENDER_DRAGON_FLAP, 0.6F);
+			boss.sound(ModSounds.SWIPE, 0.6F);
 		}
 	}
 
@@ -367,8 +380,11 @@ public final class DragonFight {
 		if (age >= 11 && age < 15) {
 			step(forward(boss.getYRot()), 0.5);
 		}
+		if (age == 6) {
+			boss.sound(ModSounds.DRAGON_ATTACK, 1.1F);
+		}
 		if (age == 15) {
-			boss.sound(SoundEvents.EVOKER_FANGS_ATTACK, 0.5F);
+			boss.sound(ModSounds.BITE, 0.9F);
 		}
 	}
 
@@ -377,7 +393,7 @@ public final class DragonFight {
 			face(6);
 		}
 		if (age == 6) {
-			boss.sound(SoundEvents.ENDER_DRAGON_AMBIENT, 0.7F);
+			boss.sound(ModSounds.BREATH_CHARGE, 1);
 		}
 		if (age == 18) {
 			float side = boss.mirrored() ? -57.4F : 57.4F;
@@ -392,7 +408,8 @@ public final class DragonFight {
 		if (target == null || age != 26 && age != 42 && age != 58) {
 			return;
 		}
-		boss.sound(SoundEvents.ENDER_DRAGON_FLAP, 0.9F);
+		boss.sound(ModSounds.WING, 1.2F);
+		boss.sound(ModSounds.FEATHER, 1);
 		Vec3 origin = ahead(4, 0).add(0, 9, 0);
 		Vec3 aim = target.position().add(0, target.getBbHeight() / 2, 0).subtract(origin);
 		int count = boss.enraged() ? 9 : 7;
@@ -427,14 +444,14 @@ public final class DragonFight {
 			face(4);
 		}
 		if (age == 15) {
-			boss.sound(SoundEvents.ENDER_DRAGON_FLAP, 0.5F);
+			boss.sound(ModSounds.WING, 0.7F);
 		}
 		altitude = FLY_HEIGHT * smooth((age - 14) / 11.0);
 	}
 
 	private void fly(int age) {
 		if (age % 24 == 10) {
-			boss.sound(SoundEvents.ENDER_DRAGON_FLAP, 0.7F);
+			boss.sound(ModSounds.WING, 0.95F);
 		}
 		altitude += (FLY_HEIGHT + 2 - altitude) * 0.15;
 		if (toNova) {
@@ -499,7 +516,7 @@ public final class DragonFight {
 	private void land(int age) {
 		altitude = age >= 8 ? 0 : altitude * 0.7;
 		if (age == 8) {
-			boss.sound(SoundEvents.GENERIC_EXPLODE.value(), 0.6F);
+			boss.sound(ModSounds.SLAM, 0.8F);
 			if (!toNova) {
 				BossEffect.ring(boss, ground(boss.position()), 0.8F, 26, 0, 20);
 			}
@@ -513,10 +530,7 @@ public final class DragonFight {
 			Vec3 sun = ahead(-4, 0);
 			BossEffect.nova(boss, new Vec3(sun.x, floorAt(home) + FLY_HEIGHT + 6, sun.z), 75, 120, 60);
 		}
-		if (age % 24 == 12 && age < 110) {
-			boss.sound(SoundEvents.BEACON_AMBIENT, 0.6F + age / 80F);
-		}
-		if (age == 121) {
+		if (age == 124) {
 			boss.roar(1.1F);
 		}
 	}
@@ -539,8 +553,11 @@ public final class DragonFight {
 		} else if (age == 48) {
 			BossEffect.ring(boss, ground(ahead(7, 0)), 0.75F, 20, 0, 18);
 		}
-		if (age == 14 || age == 28) {
-			boss.sound(SoundEvents.PLAYER_ATTACK_SWEEP, 0.4F);
+		if (age == 12 || age == 26 || age == 44) {
+			boss.sound(ModSounds.SWIPE, 0.8F);
+		}
+		if (age == 8 || age == 36) {
+			boss.sound(ModSounds.DRAGON_ATTACK, 0.7F);
 		}
 	}
 
@@ -557,7 +574,8 @@ public final class DragonFight {
 			turn(yaw(to.subtract(from)), 15);
 		}
 		if (age == 16) {
-			boss.sound(SoundEvents.RAVAGER_ATTACK, 0.6F);
+			boss.sound(ModSounds.DRAGON_ATTACK, 0.65F);
+			boss.sound(ModSounds.WING, 0.6F);
 		}
 		if (age > 16 && age <= 40) {
 			double t = (age - 16) / 24.0;
@@ -567,7 +585,7 @@ public final class DragonFight {
 		}
 		if (age == 40) {
 			altitude = 0;
-			boss.sound(SoundEvents.GENERIC_EXPLODE.value(), 0.5F);
+			boss.sound(ModSounds.SLAM, 0.6F);
 			BossEffect.ring(boss, ground(boss.position()), 0.8F, 28, 0, 20);
 			if (boss.enraged() && !toOverload) {
 				BossEffect.ring(boss, ground(boss.position()), 0.8F, 28, 16, 20);
@@ -582,7 +600,7 @@ public final class DragonFight {
 		if (age == 12) {
 			Vec3 direction = forward(boss.getYRot());
 			BossEffect.line(boss, ground(boss.position()), boss.getYRot(), (float) Math.max(10, exit(boss.position(), direction, CHARGE_RADIUS)), 6, 18, 0);
-			boss.sound(SoundEvents.RAVAGER_ROAR, 0.6F);
+			boss.sound(ModSounds.DRAGON_ATTACK, 0.55F);
 		}
 	}
 
@@ -590,12 +608,15 @@ public final class DragonFight {
 		Vec3 direction = forward(boss.getYRot());
 		boss.setPos(boss.position().add(direction.scale(CHARGE_SPEED)));
 		rush(level, 3.6, 36);
-		if (age % 7 == 0) {
-			boss.sound(SoundEvents.IRON_GOLEM_STEP, 0.5F);
+		if (age % 3 == 0) {
+			wreckage(level).crater(ground(boss.position()), 1.8, level.getRandom().nextInt(3) == 0 ? 1 : 0, 25);
 		}
 		if (blocked(level, direction)) {
-			boss.sound(SoundEvents.GENERIC_EXPLODE.value(), 0.8F);
-			boss.sound(SoundEvents.RAVAGER_STUNNED, 0.7F);
+			boss.sound(ModSounds.COLLAPSE, 1);
+			boss.sound(ModSounds.DRAGON_HURT, 0.6F);
+			Vec3 chest = boss.position().add(direction.scale(5));
+			wreckage(level).breakPillar(chest, boss.position());
+			level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, true, true, chest.x, chest.y + 4, chest.z, 3, 1.5, 2, 1.5, 0);
 			start(DragonMove.STUNNED);
 		} else if (flat(boss.position().add(direction).subtract(home)) > CHARGE_RADIUS && direction.dot(boss.position().subtract(home)) > 0 || age > 70) {
 			start(DragonMove.SKID);
@@ -663,13 +684,13 @@ public final class DragonFight {
 			for (int i = -spread; i <= spread; i++) {
 				BossEffect.line(boss, ground(boss.position()), boss.getYRot() + i * 16, 45, 2.6F, 12, 30);
 			}
-			boss.sound(SoundEvents.CREEPER_PRIMED, 0.6F);
+			boss.sound(ModSounds.LANCE_CHARGE, 1);
 		}
 	}
 
 	private void overload(ServerLevel level, int age) {
-		if (age == 26) {
-			boss.sound(SoundEvents.GENERIC_EXPLODE.value(), 0.4F);
+		if (age == 0) {
+			boss.sound(ModSounds.OVERLOAD_CHARGE, 1);
 		}
 		for (int i = 0; i < BEATS.length; i++) {
 			if (age == BEATS[i] - 27) {

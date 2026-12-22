@@ -1,6 +1,7 @@
 package io.github.crystalbound.boss;
 
 import io.github.crystalbound.ModEntities;
+import io.github.crystalbound.ModSounds;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
@@ -61,6 +62,10 @@ public class BossEffect extends Entity {
 	/** How long strikes stay visible. */
 	public static final int STRIKE_TICKS = 12;
 	public static final int NOVA_TICKS = 18;
+	/** Fire and smoke above the place that was hit. */
+	public static final int BLAST_TICKS = 44;
+	/** Craters go on smoking. */
+	private static final int SMOKE_TICKS = 160;
 	private static final int FEATHER_LIFE = 60;
 	private static final int BURST_TICKS = 6;
 	private static final int BEAM_HIT_INTERVAL = 10;
@@ -224,11 +229,11 @@ public class BossEffect extends Entity {
 	/** Age at which nothing is left to see. */
 	public int end() {
 		return delay() + switch (effectKind()) {
-			case CIRCLE, LINE, DONUT -> harmless() ? 0 : STRIKE_TICKS;
-			case RING -> (int) Math.ceil(length() / Math.max(0.05F, size())) + 1;
+			case CIRCLE, LINE, DONUT -> harmless() ? 0 : SMOKE_TICKS;
+			case RING -> Math.max(BLAST_TICKS, (int) Math.ceil(length() / Math.max(0.05F, size())) + 1);
 			case BEAM -> (int) length();
 			case FEATHER -> burst() >= 0 ? burst() + BURST_TICKS : FEATHER_LIFE;
-			case NOVA -> NOVA_TICKS;
+			case NOVA -> BLAST_TICKS;
 		};
 	}
 
@@ -248,8 +253,12 @@ public class BossEffect extends Entity {
 				warn(level);
 			}
 			hit(level);
+			destroy(level);
 		} else {
 			sparkle();
+			if (effectKind() == Kind.CIRCLE || effectKind() == Kind.LINE || effectKind() == Kind.DONUT) {
+				smoulder();
+			}
 		}
 	}
 
@@ -257,14 +266,12 @@ public class BossEffect extends Entity {
 		boolean sun = style() == DragonKind.SOLARETH;
 		switch (effectKind()) {
 			case CIRCLE, LINE, DONUT -> {
-				if (delay() > 4) {
-					sound(level, position(), sun ? SoundEvents.FIRECHARGE_USE : SoundEvents.BREEZE_CHARGE, 0.7F, sun ? 0.6F : 1.4F);
+				if (delay() > 4 && owner.fight().wreckage(level).mayBeHeard(true)) {
+					sound(level, position(), sun ? ModSounds.SUN_WARNING : ModSounds.STORM_WARNING, 2.5F, 0.9F + random.nextFloat() * 0.2F);
 				}
 			}
-			case BEAM -> sound(level, position(), SoundEvents.BREEZE_INHALE, 4, 0.5F);
-			case FEATHER -> sound(level, position(), SoundEvents.BLAZE_SHOOT, 0.6F, 1.5F);
-			case NOVA -> sound(level, position(), SoundEvents.BEACON_ACTIVATE, 6, 0.5F);
-			case RING -> { }
+			case NOVA -> sound(level, position(), ModSounds.NOVA_CHARGE, 7, 1);
+			case BEAM, FEATHER, RING -> { }
 		}
 	}
 
@@ -293,7 +300,7 @@ public class BossEffect extends Entity {
 				}
 			}
 			case RING -> {
-				if (tickCount >= delay()) {
+				if (tickCount >= delay() && waveRadius(tickCount) <= length() + size()) {
 					float radius = waveRadius(tickCount);
 					for (LivingEntity e : near(level, radius + 2)) {
 						if (EffectMath.wave(dx(e), dy(e), dz(e), half(e), radius) && lastHits.put(e.getId(), tickCount) == null) {
@@ -307,12 +314,69 @@ public class BossEffect extends Entity {
 			case NOVA -> {
 				if (strikes) {
 					near(level, size()).stream().filter(e -> e.distanceToSqr(this) < size() * size() && !covered(e)).forEach(e -> strike(level, e, 1.6));
-				} else if (tickCount < delay() && tickCount % 16 == 0) {
-					float grown = (float) tickCount / delay();
-					sound(level, position(), SoundEvents.BLAZE_BURN, 4, 0.5F + grown);
-					sound(level, position(), SoundEvents.RESPAWN_ANCHOR_CHARGE, 4, 0.5F + grown);
 				}
 			}
+		}
+	}
+
+	/** What stays: craters, scorched ground and broken pillars. */
+	private void destroy(ServerLevel level) {
+		if (harmless() || owner.isRemoved()) {
+			return;
+		}
+		Wreckage wreckage = owner.fight().wreckage(level);
+		boolean strikes = tickCount == Math.max(1, delay());
+		switch (effectKind()) {
+			case CIRCLE -> {
+				if (strikes) {
+					// Wide blows only crack the ground, everything else digs.
+					wreckage.crater(position(), size() * (size() > 8 ? 0.6 : 0.85), size() > 8 ? 0.6 : 2, size() > 8 ? 6 : 30);
+				}
+			}
+			case LINE -> {
+				if (strikes) {
+					wreckage.trench(position(), new Vec3(EffectMath.directionX(yaw()), 0, EffectMath.directionZ(yaw())), 6, length(), size() * 0.7);
+				}
+			}
+			case DONUT -> {
+				if (strikes) {
+					for (int i = 0; i < 12; i++) {
+						wreckage.crater(onRing(Mth.lerp(random.nextDouble(), Math.max(10, size()), Math.min(44, length()))), 1.6 + random.nextDouble() * 1.4, 1.6, 35);
+					}
+				}
+			}
+			case RING -> {
+				if (strikes) {
+					wreckage.crater(position(), 5.5, 1.6, 40);
+				}
+			}
+			case BEAM -> {
+				if (tickCount >= delay()) {
+					float yaw = beamYaw(tickCount);
+					double reach = beamReach(yaw);
+					Vec3 mouth = position().add(EffectMath.mouthX(yaw, beamMiddle()), 0, EffectMath.mouthZ(yaw, beamMiddle()));
+					Vec3 way = new Vec3(EffectMath.directionX(yaw), 0, EffectMath.directionZ(yaw));
+					for (double along = EffectMath.BREATH_FLOOR + random.nextDouble() * 2; along < reach; along += 2.4) {
+						wreckage.burn(mouth.add(way.scale(along)), 1.2);
+					}
+					if (tickCount % 5 == 0) {
+						wreckage.crater(mouth.add(way.scale(Mth.lerp(random.nextDouble(), EffectMath.BREATH_FLOOR, Math.max(EffectMath.BREATH_FLOOR, reach)))), 2, 1.3, 30);
+					}
+				}
+			}
+			case NOVA -> {
+				int after = tickCount - delay();
+				if (after >= 0 && after < 12) {
+					wreckage.burnRing(position(), after * 4, after * 4 + 4);
+				}
+				if (after == 12) {
+					wreckage.breakTops(position());
+				}
+				if (after >= 1 && after <= 9) {
+					wreckage.crater(onRing(8 + after * 4).with(net.minecraft.core.Direction.Axis.Y, owner.getY() - 9), 2 + random.nextDouble() * 1.5, 2, 45);
+				}
+			}
+			case FEATHER -> { }
 		}
 	}
 
@@ -322,9 +386,6 @@ public class BossEffect extends Entity {
 		}
 		float yaw = beamYaw(tickCount);
 		double reach = beamReach(yaw);
-		if (tickCount % 6 == 0) {
-			sound(level, position().add(0, EffectMath.MOUTH_UP, 0), SoundEvents.BLAZE_SHOOT, 2.5F, 0.5F + random.nextFloat() * 0.2F);
-		}
 		for (LivingEntity e : near(level, EffectMath.BREATH_LENGTH + 10)) {
 			if (EffectMath.breath(dx(e), dy(e), dz(e), half(e), yaw, beamMiddle(), reach)) {
 				Integer last = lastHits.get(e.getId());
@@ -353,7 +414,8 @@ public class BossEffect extends Entity {
 		}
 		if (stop) {
 			entityData.set(BURST, tickCount);
-			sound(level, to, SoundEvents.FIRECHARGE_USE, 0.8F, 1.3F);
+			sound(level, to, ModSounds.SUN_STRIKE, 1.2F, 1.5F);
+			owner.fight().wreckage(level).crater(to, 1.5, 1, 30);
 		}
 	}
 
@@ -389,23 +451,29 @@ public class BossEffect extends Entity {
 
 	private void strikeSound(ServerLevel level) {
 		boolean sun = style() == DragonKind.SOLARETH;
+		float pitch = 0.9F + random.nextFloat() * 0.2F;
+		if ((effectKind() == Kind.CIRCLE || effectKind() == Kind.LINE) && !owner.fight().wreckage(level).mayBeHeard(false)) {
+			return;
+		}
 		switch (effectKind()) {
 			case CIRCLE -> {
 				if (extra() == 1) {
-					sound(level, position(), SoundEvents.MACE_SMASH_GROUND, 2, sun ? 0.7F : 0.6F);
-					return;
+					sound(level, position(), ModSounds.SLAM, 4, sun ? pitch * 1.1F : pitch * 0.85F);
+				} else {
+					sound(level, position(), sun ? ModSounds.SUN_STRIKE : ModSounds.STORM_STRIKE, 3.5F, pitch);
 				}
-				sound(level, position(), sun ? SoundEvents.DRAGON_FIREBALL_EXPLODE : SoundEvents.LIGHTNING_BOLT_IMPACT, 1.6F, sun ? 0.9F : 1.1F);
-				sound(level, position(), sun ? SoundEvents.BLAZE_SHOOT : SoundEvents.TRIDENT_THUNDER.value(), 1.2F, sun ? 0.6F : 1.5F);
 			}
-			case LINE -> sound(level, position(), sun ? SoundEvents.DRAGON_FIREBALL_EXPLODE : SoundEvents.TRIDENT_THUNDER.value(), 2.5F, sun ? 0.8F : 1.6F);
-			case DONUT -> sound(level, position(), sun ? SoundEvents.GENERIC_EXPLODE.value() : SoundEvents.LIGHTNING_BOLT_IMPACT, 4, 0.7F);
-			case RING -> sound(level, position(), SoundEvents.MACE_SMASH_GROUND_HEAVY, 4, 0.6F);
+			case LINE -> sound(level, position(), extra() == 1 ? ModSounds.LANCE : ModSounds.STORM_STRIKE, 4, pitch);
+			case DONUT -> {
+				sound(level, position(), ModSounds.OVERLOAD, 7, pitch);
+				sound(level, position(), SoundEvents.GENERIC_EXPLODE.value(), 5, 0.6F);
+			}
+			case RING -> sound(level, position(), ModSounds.SHOCKWAVE, 6, pitch);
 			case NOVA -> {
+				sound(level, position(), ModSounds.NOVA, 9, 1);
 				sound(level, position(), SoundEvents.GENERIC_EXPLODE.value(), 8, 0.5F);
-				sound(level, position(), SoundEvents.LIGHTNING_BOLT_THUNDER, 8, 0.7F);
 			}
-			case BEAM -> sound(level, position(), SoundEvents.ENDER_DRAGON_SHOOT, 4, 0.6F);
+			case BEAM -> sound(level, position().add(0, EffectMath.MOUTH_UP, 0), ModSounds.BREATH, 6, 1);
 			case FEATHER -> { }
 		}
 	}
@@ -421,8 +489,9 @@ public class BossEffect extends Entity {
 		switch (effectKind()) {
 			case CIRCLE -> {
 				if (strikes) {
-					clientStrike.strike(position(), sun ? 0.7F : 1);
-					for (int i = 0; i < 26; i++) {
+					clientStrike.strike(position(), extra() == 1 ? 1.8F : 1.3F);
+					blast();
+					for (int i = 0; i < 40; i++) {
 						Vec3 p = onDisc(size());
 						particle(i % 5 == 0 ? ParticleTypes.LARGE_SMOKE : spark(sun), p, 0.12, 0.25 + random.nextDouble() * 0.4);
 					}
@@ -439,12 +508,14 @@ public class BossEffect extends Entity {
 					particle(strikes ? spark(sun) : ember(sun), p, strikes ? 0.15 : 0, strikes ? 0.3 : 0.08);
 				}
 				if (strikes) {
-					clientStrike.strike(position().add(way.scale(length() / 2)), 0.9F);
+					clientStrike.strike(position().add(way.scale(length() / 2)), 1.5F);
+					flash();
 				}
 			}
 			case DONUT -> {
 				if (strikes) {
-					clientStrike.strike(position(), 1.6F);
+					clientStrike.strike(position(), 2.6F);
+					flash();
 					for (int i = 0; i < 70; i++) {
 						particle(spark(sun), onRing(Mth.lerp(random.nextDouble(), size(), length())), 0.1, 0.3 + random.nextDouble() * 0.3);
 					}
@@ -452,10 +523,11 @@ public class BossEffect extends Entity {
 			}
 			case RING -> {
 				if (strikes) {
-					clientStrike.strike(position(), 1.5F);
+					clientStrike.strike(position(), 2.4F);
+					blast();
 				}
-				if (tickCount >= delay()) {
-					for (int i = 0; i < 8; i++) {
+				if (tickCount >= delay() && waveRadius(tickCount) <= length()) {
+					for (int i = 0; i < 14; i++) {
 						particle(i % 3 == 0 ? ParticleTypes.CLOUD : spark(sun), onRing(waveRadius(tickCount)), 0.03, 0.12);
 					}
 				}
@@ -488,7 +560,8 @@ public class BossEffect extends Entity {
 			}
 			case NOVA -> {
 				if (strikes) {
-					clientStrike.strike(position(), 4);
+					clientStrike.strike(position(), 6);
+					flash();
 				} else if (tickCount < delay()) {
 					// Sucks light in from all around.
 					for (int i = 0; i < 6; i++) {
@@ -499,6 +572,37 @@ public class BossEffect extends Entity {
 					}
 				}
 			}
+		}
+	}
+
+	/** The sky lights up, unless the player has turned that off. */
+	private void flash() {
+		level().setSkyFlashTime(3);
+	}
+
+	/** Pieces of the ground and smoke that rises. */
+	private void blast() {
+		var ground = level().getBlockState(net.minecraft.core.BlockPos.containing(getX(), getY() - 0.5, getZ()));
+		for (int i = 0; i < 50 && !ground.isAir(); i++) {
+			particle(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, ground), onDisc(size()), 0.3, 0.5 + random.nextDouble() * 0.6);
+		}
+		particle(ParticleTypes.EXPLOSION_EMITTER, position().add(0, 1, 0), 0, 0);
+	}
+
+	/** What was hit goes on smoking and glowing. */
+	private void smoulder() {
+		int after = tickCount - delay();
+		if (harmless() || after < 6 || after > SMOKE_TICKS || random.nextInt(SMOKE_TICKS) < after) {
+			return;
+		}
+		boolean sun = style() == DragonKind.SOLARETH;
+		Vec3 at = effectKind() == Kind.LINE
+				? position().add(new Vec3(EffectMath.directionX(yaw()), 0, EffectMath.directionZ(yaw())).scale(length() * random.nextDouble()))
+				: effectKind() == Kind.DONUT ? onRing(Mth.lerp(random.nextDouble(), Math.max(10, size()), Math.min(44, length()))) : onDisc(size() * 0.6);
+		if (after % 4 == 0) {
+			particle(ParticleTypes.CAMPFIRE_COSY_SMOKE, at, 0.008, 0.05);
+		} else if (after % 3 == 0) {
+			particle(sun ? ParticleTypes.LAVA : ParticleTypes.ELECTRIC_SPARK, at, 0.1, 0.1);
 		}
 	}
 

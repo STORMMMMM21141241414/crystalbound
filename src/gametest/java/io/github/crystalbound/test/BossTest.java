@@ -52,6 +52,8 @@ public class BossTest implements FabricClientGameTest {
 	private TestSingleplayerContext game;
 	private BlockPos middle;
 	private DragonBoss dragon;
+	/** Blocks changed by the last move. */
+	private int damaged;
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
@@ -133,6 +135,7 @@ public class BossTest implements FabricClientGameTest {
 	private void move(DragonKind kind, DragonMove move, int photo, int length, IntFunction<Vec3> danger, IntFunction<Vec3> safe) {
 		float hurt = play(kind, move, photo, length, danger);
 		check(hurt > 0, kind.id() + " " + move.id() + " hurts: " + hurt);
+		check(damaged > 0, kind.id() + " " + move.id() + " leaves traces: " + damaged);
 		if (safe != null) {
 			float spared = play(kind, move, -1, length, safe);
 			check(spared == 0, kind.id() + " " + move.id() + " can be avoided: " + spared);
@@ -156,6 +159,7 @@ public class BossTest implements FabricClientGameTest {
 			}
 		}
 		float after = game.getServer().computeOnServer(s -> player(s).getHealth());
+		damaged = game.getServer().computeOnServer(s -> dragon.fight().wreckage(player(s).level()).size());
 		clear();
 		return before - after;
 	}
@@ -176,6 +180,8 @@ public class BossTest implements FabricClientGameTest {
 
 	private void clear() {
 		server(s -> {
+			// The next move needs flat ground again.
+			dragon.fight().wreckage(player(s).level()).restore(0);
 			if (!dragon.isRemoved()) {
 				dragon.discard();
 			}
@@ -327,10 +333,44 @@ public class BossTest implements FabricClientGameTest {
 		context.takeScreenshot("boss_" + kind.id() + "_arena");
 		check(outside.isEmpty(), kind.id() + " stays in the arena: " + outside.stream().limit(3).toList());
 		check(seen.size() >= 6, kind.id() + " used " + seen);
+		check(game.getServer().computeOnServer(s -> dragon.fight().wreckage(s.overworld()).size()) > 100, kind.id() + " destroys the arena");
+		check(game.getServer().computeOnServer(s -> s.overworld().getBlockState(middle).is(biome.arena.trim())), "the altar stays whole");
+		if (kind == DragonKind.NOCTYRR) {
+			breakPillar(biome);
+		}
 		server(s -> player(s).setGameMode(GameType.SPECTATOR));
 		until(kind.id() + " leaves when nobody is there", 230, () -> dragon.isRemoved());
 		server(s -> check(!s.overworld().getEntitiesOfClass(ItemEntity.class, new AABB(middle).inflate(3), e -> e.getItem().is(sigil)).isEmpty(), "the sigil lies on the altar again"));
+		// The damage stays until the next dragon awakens.
+		check(game.getServer().computeOnServer(s -> dragon.fight().wreckage(s.overworld()).size()) > 100, "the arena stays destroyed");
+		server(s -> {
+			player(s).setGameMode(GameType.SURVIVAL);
+			player(s).setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(sigil, 1));
+			check(use(s, middle).consumesAction(), "the dragon can be called again");
+			dragon = s.overworld().getEntitiesOfClass(DragonBoss.class, new AABB(middle).inflate(20)).getFirst();
+		});
+		until("the arena repairs itself", 90, () -> dragon.move() == DragonMove.AWAKEN && dragon.fight().wreckage((ServerLevel) dragon.level()).size() == 0);
 	}
+
+	/** Runs from the altar towards the player in front of a pillar. */
+	private void breakPillar(RareBiome biome) {
+		double angle = Math.PI * 2 * 0.5 / 8;
+		Vec3 way = new Vec3(Math.cos(angle), 0, Math.sin(angle));
+		BlockPos pillar = BlockPos.containing(Vec3.atCenterOf(middle).add(way.scale(37)));
+		server(s -> {
+			dragon.fight().wreckage(s.overworld()).restore(0);
+			Vec3 start = Vec3.atBottomCenterOf(middle.below(3)).add(way.scale(12));
+			dragon.setPos(start);
+			dragon.setYRot((float) Math.toDegrees(Math.atan2(-way.x, way.z)));
+			Vec3 spot = Vec3.atBottomCenterOf(middle.below(3)).add(way.scale(31));
+			player(s).teleportTo(s.overworld(), spot.x, spot.y, spot.z, Set.of(), 0, 0, true);
+			check(!s.overworld().getBlockState(pillar).isAir(), "a pillar stands there");
+			dragon.fight().order(DragonMove.CHARGE_START);
+		});
+		until("the pillar stops noctyrr", 90, () -> dragon.move() == DragonMove.STUNNED);
+		check(game.getServer().computeOnServer(s -> s.overworld().getBlockState(pillar).isAir()), "the pillar breaks");
+	}
+
 
 	private static InteractionResult use(MinecraftServer server, BlockPos pos) {
 		ServerPlayer player = player(server);

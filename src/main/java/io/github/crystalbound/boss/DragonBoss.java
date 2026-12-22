@@ -1,10 +1,13 @@
 package io.github.crystalbound.boss;
 
 import io.github.crystalbound.ModItems;
+import io.github.crystalbound.ModSounds;
 import io.github.crystalbound.Progression;
 import io.github.crystalbound.Teams;
 import io.github.crystalbound.entity.PalEntity;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -164,6 +167,8 @@ public final class DragonBoss extends Monster {
 	void push(LivingEntity target, double strength) {
 		if (strength > 0) {
 			target.knockback(strength, getX() - target.getX(), getZ() - target.getZ());
+			// Heavy blows also lift off the ground.
+			target.push(0, Math.min(0.4, strength * 0.22), 0);
 			target.hurtMarked = true;
 		}
 	}
@@ -193,7 +198,6 @@ public final class DragonBoss extends Monster {
 		if (level() instanceof ServerLevel && !dead) {
 			killedBy = source;
 			play(DragonMove.DEATH, false);
-			roar(0.6F);
 			for (ServerPlayer player : fight.participants()) {
 				Progression.addExperience(player, EXPERIENCE);
 				PalEntity helper = Teams.active(player);
@@ -218,11 +222,73 @@ public final class DragonBoss extends Monster {
 			if (deathTime == 1 && move() != DragonMove.DEATH) {
 				play(DragonMove.DEATH, false);
 			}
+			if (deathTime == (kind == DragonKind.SOLARETH ? 73 : 83)) {
+				sound(ModSounds.SHOCKWAVE, 0.8F);
+				fight.wreckage(level).crater(position(), 7, 1, 30);
+			}
 			if (deathTime >= DragonMove.DEATH.length(kind) && !isRemoved()) {
+				sound(kind == DragonKind.SOLARETH ? ModSounds.NOVA : ModSounds.OVERLOAD, 0.9F);
+				level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, true, true, getX(), getY() + 3, getZ(), 6, 3, 2, 3, 0);
+				level.sendParticles(ParticleTypes.CAMPFIRE_SIGNAL_SMOKE, true, true, getX(), getY() + 1, getZ(), 60, 3, 1, 3, 0.03);
+				fight.wreckage(level).crater(position(), 8, 2, 45);
 				super.dropAllDeathLoot(level, killedBy != null ? killedBy : damageSources().generic());
 				level.broadcastEntityEvent(this, (byte) 60);
 				remove(RemovalReason.KILLED);
 			}
+		}
+	}
+
+	// ---- Weight ----
+	private double walked;
+
+	@Override
+	public void tick() {
+		super.tick();
+		if (level().isClientSide()) {
+			feelWeight();
+		}
+	}
+
+	/** On the client: steps shake the ground, and so do the great moments of the animations. */
+	private void feelWeight() {
+		DragonMove move = move();
+		int age = (int) moveTime(0);
+		if (move == DragonMove.IDLE || move == DragonMove.CHARGE) {
+			walked += Math.min(2, Math.hypot(getX() - xo, getZ() - zo));
+			double stride = move == DragonMove.CHARGE ? 7 : 5;
+			if (walked > stride) {
+				walked = 0;
+				level().playLocalSound(getX(), getY(), getZ(), ModSounds.STEP, getSoundSource(), 4, 0.9F + random.nextFloat() * 0.2F, false);
+				BossEffect.clientStrike.strike(position(), move == DragonMove.CHARGE ? 1.1F : 0.45F);
+				dust(12, 0.1);
+			}
+		}
+		boolean sun = kind == DragonKind.SOLARETH;
+		if (move == DragonMove.ROAR && age >= 24 && age < 48 && age % 3 == 0) {
+			BossEffect.clientStrike.strike(position(), 1.4F);
+			dust(16, 0.45);
+		} else if (move == DragonMove.AWAKEN && (age == (sun ? 62 : 40) || age == 68)) {
+			BossEffect.clientStrike.strike(position(), 2.2F);
+			dust(60, 0.5);
+		} else if (move == DragonMove.TAKEOFF && age == 15) {
+			dust(60, 0.55);
+		} else if (move == DragonMove.DEATH && (age == (sun ? 73 : 83) || age == DragonMove.DEATH.length(kind) - 2)) {
+			BossEffect.clientStrike.strike(position(), 4);
+			dust(90, 0.6);
+		}
+	}
+
+	/** Bits of the ground fly out in a ring. */
+	private void dust(int count, double speed) {
+		BlockPos below = BlockPos.containing(getX(), getY() - 0.5, getZ());
+		var ground = level().getBlockState(below);
+		for (int i = 0; i < count; i++) {
+			double angle = random.nextDouble() * Math.PI * 2;
+			double x = Math.cos(angle);
+			double z = Math.sin(angle);
+			var particle = i % 2 == 0 && !ground.isAir() ? new BlockParticleOption(ParticleTypes.BLOCK, ground) : ParticleTypes.CAMPFIRE_COSY_SMOKE;
+			double push = particle == ParticleTypes.CAMPFIRE_COSY_SMOKE ? speed * 0.4 : speed;
+			level().addAlwaysVisibleParticle(particle, true, getX() + x * 3, getY() + 0.3, getZ() + z * 3, x * push, 0.05 + speed * 0.1, z * push);
 		}
 	}
 
@@ -259,21 +325,21 @@ public final class DragonBoss extends Monster {
 	}
 
 	void roar(float pitch) {
-		sound(SoundEvents.ENDER_DRAGON_GROWL, kind == DragonKind.SOLARETH ? pitch * 1.2F : pitch * 0.8F);
+		sound(kind == DragonKind.SOLARETH ? ModSounds.SOLARETH_ROAR : ModSounds.NOCTYRR_ROAR, pitch);
 	}
 
 	void sound(SoundEvent sound, float pitch) {
-		level().playSound(null, getX(), getY(0.6), getZ(), sound, getSoundSource(), 5, pitch);
+		level().playSound(null, getX(), getY(0.6), getZ(), sound, getSoundSource(), 6, pitch);
 	}
 
 	@Override
 	protected SoundEvent getHurtSound(DamageSource source) {
-		return SoundEvents.ENDER_DRAGON_HURT;
+		return ModSounds.DRAGON_HURT;
 	}
 
 	@Override
 	protected SoundEvent getDeathSound() {
-		return SoundEvents.RAVAGER_STUNNED;
+		return ModSounds.DRAGON_DEATH;
 	}
 
 	@Override

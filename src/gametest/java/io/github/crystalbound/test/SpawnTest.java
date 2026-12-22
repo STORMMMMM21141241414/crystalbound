@@ -38,8 +38,8 @@ public class SpawnTest implements FabricClientGameTest {
 				RandomSource random = RandomSource.create(1);
 				int before = level.getEntities(EntityTypeTest.forClass(Animal.class), Animal::isAlive).size();
 				int savannas = 0;
-				for (int dx = -2; dx <= 2; dx++) {
-					for (int dz = -2; dz <= 2; dz++) {
+				for (int dx = -5; dx <= 5; dx++) {
+					for (int dz = -5; dz <= 5; dz++) {
 						ChunkPos chunk = new ChunkPos(center.x() + dx, center.z() + dz);
 						level.getChunk(chunk.x(), chunk.z());
 						BlockPos middle = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, chunk.getMiddleBlockPosition(0));

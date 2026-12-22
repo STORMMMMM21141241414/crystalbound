@@ -8,9 +8,9 @@ import net.minecraft.world.phys.Vec3;
 /** Shakes the view when something heavy hits nearby. The strength follows the option for screen effects. */
 public final class CameraShake {
 	private static final double RANGE = 60;
-	private static final float MAX = 2.5F;
+	private static final float MAX = 4;
 	/** Share that is left after one second. */
-	private static final double FADE = 0.03;
+	private static final double FADE = 0.06;
 	private static float strength;
 	private static long updated;
 

@@ -7,7 +7,7 @@ Im Spiel ist alles auf Englisch, die Kreaturen heißen dort „Companions“.
 
 1. Im Prism Launcher **Instanz hinzufügen**, Version **26.1.2**, Mod-Loader **Fabric**.
 2. Instanz **bearbeiten › Mods › Mods herunterladen**: **Fabric API** installieren.
-3. Unter **Mods › Datei hinzufügen** die Datei `crystalbound-0.6.0.jar` auswählen.
+3. Unter **Mods › Datei hinzufügen** die Datei `crystalbound-0.7.0.jar` auswählen.
 4. Unter **Einstellungen › Java** muss **Java 25** eingestellt sein. Prism kann es selbst herunterladen.
 5. Instanz starten und eine **neue Welt** anlegen, zum schnellen Ausprobieren mit erlaubten Cheats.
 
@@ -90,6 +90,9 @@ In der Mitte steht ein Altar. In Elder Grove und Storm Reef lässt sich dort ein
 - Betäubt nehmen sie 1,5-fachen Schaden.
 - Der Sieg gibt allen Beteiligten 1000 Erfahrung, dazu Diamanten, Eisenkristalle, Netherit und mehr.
 - Sind 10 Sekunden lang alle Spieler tot oder fort, verschwindet der Drache und das Sigil liegt wieder auf dem Altar.
+- **Die Arena geht zu Bruch:** Einschläge reißen Krater, Feuer und Blitze verbrennen den Boden, die Nova kappt die Säulen, und Noctyrrs Sturmlauf bricht eine Säule zu einem Stumpf. Kurze Säulen schützen weiter, brauchen aber mehr Vorsicht. Der Schaden bleibt nach dem Kampf und nach einem Neustart. Erst bei der nächsten Beschwörung setzt sich die Arena wieder zusammen.
+- Der Altar und alles außerhalb der Arena bleiben heil. Mit `/gamerule minecraft:mob_griefing false` bleibt auch der Boden ganz.
+- Brüllen, Schritte, Warnungen und Einschläge haben eigene Klänge mit Untertiteln.
 
 | Solareth | So weicht man aus |
 |---|---|
@@ -180,6 +183,7 @@ Alles liegt als JSON unter `src/main/resources/data/crystalbound/`: `pal_species
 
 Die Dateien der Companions erzeugt `tools/pals.py`. Dort stehen Werte, Fähigkeiten und Biome aller Arten an einer Stelle, die Modelle in `tools/pal_models.py`.
 Farben, Pflanzen und Landmarken der seltenen Biome stehen in `tools/biomes.py`, Boden und Arenen in `RareBiome.java`.
+Die Klänge der Drachen berechnet `tools/make_sounds.py` (braucht numpy und ffmpeg), samt `sounds.json`, Untertiteln und `ModSounds.java`.
 Nach einer Änderung das Skript laufen lassen und neu bauen. Direkt geänderte Dateien überschreibt es.
 
 ## Bauen
@@ -187,10 +191,11 @@ Nach einer Änderung das Skript laufen lassen und neu bauen. Direkt geänderte D
 Braucht Java 25.
 
 ```
-./gradlew build                # fertige Datei: build/libs/crystalbound-0.6.0.jar
+./gradlew build                # fertige Datei: build/libs/crystalbound-0.7.0.jar
 ./gradlew test                 # Formeln und Daten
 ./gradlew runClientGameTest    # spielt die Kernpunkte in einem echten Client durch
 python3 tools/make_textures.py # Texturen neu zeichnen
 python3 tools/biomes.py        # Dateien der seltenen Biome und Arenen neu erzeugen
+python3 tools/make_sounds.py   # Klänge der Drachen neu berechnen
 python3 tools/pals.py         # alle Dateien der Companions neu erzeugen
 ```
