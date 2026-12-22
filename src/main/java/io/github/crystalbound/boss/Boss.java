@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -317,6 +318,11 @@ public abstract class Boss extends Monster {
 		dust(dust, speed);
 	}
 
+	/** What rises together with the bits of the ground. */
+	protected ParticleOptions cloud() {
+		return ParticleTypes.CAMPFIRE_COSY_SMOKE;
+	}
+
 	/** Bits of the ground fly out in a ring. */
 	protected final void dust(int count, double speed) {
 		BlockPos below = BlockPos.containing(getX(), getY() - 0.5, getZ());
@@ -325,7 +331,7 @@ public abstract class Boss extends Monster {
 			double angle = random.nextDouble() * Math.PI * 2;
 			double x = Math.cos(angle);
 			double z = Math.sin(angle);
-			var particle = i % 2 == 0 && !ground.isAir() ? new BlockParticleOption(ParticleTypes.BLOCK, ground) : ParticleTypes.CAMPFIRE_COSY_SMOKE;
+			var particle = i % 2 == 0 && !ground.isAir() ? new BlockParticleOption(ParticleTypes.BLOCK, ground) : cloud();
 			double push = particle == ParticleTypes.CAMPFIRE_COSY_SMOKE ? speed * 0.4 : speed;
 			level().addAlwaysVisibleParticle(particle, true, getX() + x * 3, getY() + 0.3, getZ() + z * 3, x * push, 0.05 + speed * 0.1, z * push);
 		}

@@ -30,7 +30,9 @@ public final class GulgrathFight extends BossFight {
 	private static final double MOUTH = 4;
 	private static final double CAUGHT = 6;
 	/** Only shrine and lantern stick out of the ground. */
-	private static final double TUNNEL_DEPTH = -4.6;
+	private static final double TUNNEL_DEPTH = -3.9;
+	/** Every client shows the place of the boss this much later than its animation, so jumps begin and end earlier. */
+	private static final int LAG = 3;
 	private static final double HIDDEN = -11;
 	private static final int TUNNEL_LEAST = 36;
 	private static final int TUNNEL_MOST = 90;
@@ -155,17 +157,17 @@ public final class GulgrathFight extends BossFight {
 		if (age == 10 || age == 26) {
 			boss.sound(ModSounds.BURROW, 0.8F);
 		}
-		if (age < AWAKEN_BURST) {
+		if (age < AWAKEN_BURST - LAG) {
 			// Rises a little with every breath, like something that turns over in its sleep.
 			altitude = TUNNEL_DEPTH - 1.2 + 0.7 * smooth((age - 8) / 26.0);
-		} else if (age <= AWAKEN_LAND) {
-			altitude = hop(TUNNEL_DEPTH - 0.5, 5, (age - AWAKEN_BURST) / (double) (AWAKEN_LAND - AWAKEN_BURST));
+		} else if (age <= AWAKEN_LAND - LAG) {
+			altitude = hop(TUNNEL_DEPTH - 0.5, 5, (age + LAG - AWAKEN_BURST) / (double) (AWAKEN_LAND - AWAKEN_BURST));
 		} else {
 			altitude = 0;
 		}
 		if (age == AWAKEN_BURST) {
 			boss.sound(ModSounds.ERUPT, 0.9F);
-			wreckage(level).crater(boss.position(), 6, 2, 50);
+			wreckage(level).crater(ground(boss.position()), 6, 2, 50);
 			shove(level, 9, 1.4);
 		}
 		if (age == AWAKEN_LAND) {
@@ -187,7 +189,7 @@ public final class GulgrathFight extends BossFight {
 		}
 		if (age == 2) {
 			double distance = target == null ? CAUGHT : Math.clamp(flat(target.position().subtract(boss.position())), 4.5, 7);
-			BossEffect.blow(boss, waveGround(ahead(distance, 0)), 2.8F, 18, CHOMP_DAMAGE);
+			BossEffect.circle(boss, ground(ahead(distance, 0)), 2.8F, 18, CHOMP_DAMAGE);
 			boss.sound(ModSounds.CROAK, 0.8F);
 		}
 		if (age > 15 && age <= 20) {
@@ -253,15 +255,15 @@ public final class GulgrathFight extends BossFight {
 			to = target == null ? boss.position() : inside(target.position(), WALK_RADIUS);
 			BossEffect.circle(boss, ground(to), 4.8F, SLAM_LAND - 8, SLAM_DAMAGE);
 		}
-		if (age > 8 && age <= SLAM_JUMP && flat(to.subtract(from)) > 1) {
+		if (age > 8 && age < SLAM_JUMP && flat(to.subtract(from)) > 1) {
 			turn(yaw(to.subtract(from)), 24);
 		}
 		if (age == SLAM_JUMP) {
 			boss.sound(ModSounds.CROAK, 0.6F);
 			boss.sound(ModSounds.SPLAT, 0.8F);
 		}
-		if (age > SLAM_JUMP && age <= SLAM_LAND) {
-			double t = (age - SLAM_JUMP) / (double) (SLAM_LAND - SLAM_JUMP);
+		if (age > SLAM_JUMP - LAG && age <= SLAM_LAND - LAG) {
+			double t = (age + LAG - SLAM_JUMP) / (double) (SLAM_LAND - SLAM_JUMP);
 			Vec3 spot = from.lerp(to, t);
 			boss.setPos(spot.x, boss.getY(), spot.z);
 			altitude = 4 * 8 * t * (1 - t);
@@ -325,7 +327,7 @@ public final class GulgrathFight extends BossFight {
 		}
 		if (age % 5 == 0) {
 			// Leaves a furrow behind.
-			wreckage(level).crater(boss.position(), 2.2, age % 10 == 0 ? 1.1 : 0, 12);
+			wreckage(level).crater(ground(boss.position()), 2.2, age % 10 == 0 ? 1.1 : 0, 12);
 		}
 		if (age >= TUNNEL_LEAST && (distance < 2 || age >= TUNNEL_MOST) || target == null) {
 			start(GulgrathMove.ERUPT);
@@ -342,12 +344,12 @@ public final class GulgrathFight extends BossFight {
 			BossEffect.circle(boss, ground(to), 5, ERUPT_HIT, ERUPT_DAMAGE, true);
 			boss.sound(ModSounds.BURROW, 0.7F);
 		}
-		if (age < ERUPT_HIT) {
+		if (age < ERUPT_HIT - LAG) {
 			altitude = Mth.lerp(smooth(age / 9.0), TUNNEL_DEPTH, HIDDEN);
 			Vec3 spot = from.lerp(to, smooth((age - 8) / 10.0));
 			boss.setPos(spot.x, boss.getY(), spot.z);
-		} else if (age <= ERUPT_LAND) {
-			altitude = age == ERUPT_HIT ? -3 : hop(0, 7, (age - ERUPT_HIT + 2) / (double) (ERUPT_LAND - ERUPT_HIT + 2));
+		} else if (age <= ERUPT_LAND - LAG) {
+			altitude = age == ERUPT_HIT - LAG ? -3 : hop(0, 7, (age + LAG - ERUPT_HIT + 2) / (double) (ERUPT_LAND - ERUPT_HIT + 2));
 		} else {
 			altitude = 0;
 		}

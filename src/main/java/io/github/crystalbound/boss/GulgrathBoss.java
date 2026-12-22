@@ -2,12 +2,15 @@ package io.github.crystalbound.boss;
 
 import io.github.crystalbound.ModSounds;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
 /** The giant toad of the mist marsh. {@link GulgrathFight} decides what it does. */
@@ -89,6 +92,12 @@ public final class GulgrathBoss extends Boss {
 			}
 			default -> { }
 		}
+	}
+
+	/** Nothing burns in a swamp: only mud flies. */
+	@Override
+	protected ParticleOptions cloud() {
+		return new BlockParticleOption(ParticleTypes.BLOCK, Blocks.MUD.defaultBlockState());
 	}
 
 	@Override

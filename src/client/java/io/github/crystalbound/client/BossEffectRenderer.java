@@ -345,7 +345,6 @@ public final class BossEffectRenderer extends EntityRenderer<BossEffect, BossEff
 				b.sphere(x, y, z, radius, i % 2 == 0 ? c.edge : c.main, 1, 10);
 				if (i == 0) {
 					b.sphere(x, y + 0.14F, z, radius * 0.85F, c.main, 1, 10);
-					b.sphere(x, y, z, radius * 1.5F, c.core, 0.12F, 8);
 				}
 			}
 			return;

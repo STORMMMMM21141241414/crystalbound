@@ -347,7 +347,7 @@ def gulgrath():
     wart = M("66683a", "8f8a4c", "474a2a").spots("a89a56", 0.12, 1)
     stone = M("6f746c", "858b80", "50554f").spots("5d625b", 0.2, 2).spots("5c7040", 0.13, 2)
     moss = M("4f7032", "64893d", "3a5426").spots("76a047", 0.15, 1)
-    wood, roof = M("4c3a28", "5e4a34", "35281b").stripes("3d2e1f", 2, 3), M("3d4a4a", "4c5c5a", "2a3434").stripes("2c3737", 0, 3)
+    wood, roof = M("6a5238", "806546", "4d3b28").stripes("574330", 2, 3), M("3d4a4a", "4c5c5a", "2a3434").stripes("2c3737", 0, 3)
     reed, cat = M("6f8a3c", "86a34b", "4f6529"), M("5a3a20", "6e4a2a", "3f2815")
     light = M("ffc14a", "ffe39a", "f09a28").spots("fff2c0", 0.3).glow()
     sac = M("b9c04a", "d2d860", "8f9a34").spots("e8ee86", 0.16, 1).stripes("7d8a2c", 0, 5).glow("b9c04a", "d2d860", "8f9a34", "e8ee86", "7d8a2c")
