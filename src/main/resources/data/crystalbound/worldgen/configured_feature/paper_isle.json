@@ -11,7 +11,7 @@
     "light": {
       "Name": "minecraft:sea_lantern"
     },
-    "min": 10,
+    "min": 11,
     "max": 15
   }
 }

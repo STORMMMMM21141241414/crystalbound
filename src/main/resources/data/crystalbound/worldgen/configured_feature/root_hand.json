@@ -11,7 +11,7 @@
     "light": {
       "Name": "minecraft:verdant_froglight"
     },
-    "min": 8,
-    "max": 15
+    "min": 14,
+    "max": 22
   }
 }

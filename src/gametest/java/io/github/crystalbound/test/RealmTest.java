@@ -11,6 +11,7 @@ import io.github.crystalbound.ModItems;
 import io.github.crystalbound.Progression;
 import io.github.crystalbound.combat.Combat;
 import io.github.crystalbound.core.Element;
+import io.github.crystalbound.core.PlayerProgress;
 import io.github.crystalbound.entity.PalEntity;
 import io.github.crystalbound.gear.Accessories;
 import io.github.crystalbound.gear.Gear;
@@ -833,7 +834,31 @@ public class RealmTest implements FabricClientGameTest {
 		game.getServer().runOnServer(s -> {
 			spawns(s.overworld(), spot.get(), realm);
 			trail(player(s), spot.get(), realm);
+			if (realm.id().equals("paper_isles")) {
+				var progress = Progression.get(player(s));
+				for (int level : new int[] {1, 14, 26, 48}) {
+					PlayerProgress next = PlayerProgress.EMPTY;
+					while (next.level() < level) {
+						next = next.addExperience(50);
+					}
+					Progression.set(player(s), next);
+					long begin = System.nanoTime();
+					boolean found = io.github.crystalbound.gear.RealmEffects.compass(s.overworld(), player(s));
+					System.out.println("[crystalbound-test] compass for level " + level + ": " + found + " after " + (System.nanoTime() - begin) / 1_000_000 + " ms");
+					check(found, "the compass finds an arena for level " + level);
+				}
+				Progression.set(player(s), progress);
+				GearTest.relic(player(s), "folded_compass");
+			}
 		});
+		if (realm.id().equals("paper_isles")) {
+			context.runOnClient(mc -> mc.options.hideGui = false);
+			game.getServer().runCommand("gamemode survival @a");
+			context.getInput().holdKey(o -> o.keyShift);
+			context.waitTicks(40);
+			context.takeScreenshot("compass_way");
+			context.getInput().releaseKey(o -> o.keyShift);
+		}
 		context.waitTicks(5);
 	}
 

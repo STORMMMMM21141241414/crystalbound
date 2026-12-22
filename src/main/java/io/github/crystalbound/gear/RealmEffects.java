@@ -95,7 +95,8 @@ public final class RealmEffects {
 		return best;
 	}
 
-	private static void compass(ServerLevel level, ServerPlayer player) {
+	/** Whether it has found an arena. */
+	public static boolean compass(ServerLevel level, ServerPlayer player) {
 		RareBiome goal = goal(Progression.get(player).level());
 		Way way = WAYS.get(player.getUUID());
 		int now = level.getServer().getTickCount();
@@ -107,7 +108,7 @@ public final class RealmEffects {
 		}
 		if (way.pos == null) {
 			player.sendOverlayMessage(Component.translatable("message.crystalbound.compass_nothing"));
-			return;
+			return false;
 		}
 		Vec3 at = Vec3.atCenterOf(way.pos);
 		player.sendOverlayMessage(Component.translatable("message.crystalbound.compass", Component.translatable("biome.crystalbound." + goal.id()), goal.bossLevel(),
@@ -116,6 +117,7 @@ public final class RealmEffects {
 		for (int i = 2; i < 7; i++) {
 			show(player, ParticleTypes.END_ROD, player.position().add(step.scale(i)).add(0, 0.5, 0), 1, 0.03);
 		}
+		return true;
 	}
 
 	/** Calligraph Staff: ink along the way of a bolt hurts everybody but the one it has hit. */

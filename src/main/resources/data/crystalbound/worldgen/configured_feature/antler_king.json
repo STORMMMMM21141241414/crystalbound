@@ -11,7 +11,7 @@
     "light": {
       "Name": "minecraft:ochre_froglight"
     },
-    "min": 22,
+    "min": 24,
     "max": 32
   }
 }

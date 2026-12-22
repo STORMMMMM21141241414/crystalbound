@@ -749,7 +749,7 @@ public final class LandmarkFeature extends Feature<LandmarkFeature.Config> {
 		private void folds(int radius) {
 			int surface = level.getSeaLevel() - origin.getY();
 			double angle = random.nextDouble() * Math.PI;
-			double fold = 5 + random.nextInt(3);
+			double fold = 5 + random.nextInt(2);
 			for (int x = -REACH; x <= REACH; x++) {
 				for (int z = -REACH; z <= REACH; z++) {
 					double u = Math.cos(angle) * x + Math.sin(angle) * z;
@@ -760,9 +760,9 @@ public final class LandmarkFeature extends Feature<LandmarkFeature.Config> {
 						continue;
 					}
 					double wave = Math.abs(Math.floorMod((int) Math.round(u * 16), (int) (fold * 32)) / 16.0 - fold) / fold;
-					int top = surface + (int) Math.round(wave * Math.min(5, edge * 0.7 + 1) + Math.min(1, edge * 0.3));
+					int top = surface + (int) Math.round(wave * 5 + 0.4);
 					for (int y = surface - 1; y <= top; y++) {
-						put(x, y, z, y == top && (wave > 0.86 || Math.floorMod(Math.round(v), 5) == 0 && wave > 0.3) ? config.second : config.main, true);
+						put(x, y, z, y == top && (wave > 0.86 || edge < 1) ? config.second : config.main, true);
 					}
 					if (wave < 0.1 && edge > 2 && random.nextInt(14) == 0) {
 						put(x, top, z, config.light, true);
@@ -816,14 +816,14 @@ public final class LandmarkFeature extends Feature<LandmarkFeature.Config> {
 		private void hand(int size) {
 			double angle = random.nextDouble() * Math.PI * 2;
 			for (int y = -5; y < size * 0.4; y++) {
-				double wide = size * (0.16 + Math.max(0, y) * 0.012);
+				double wide = size * (0.1 + Math.max(0, y) * 0.35 / size);
 				for (double side = -wide; side <= wide; side += 0.7) {
-					ball(Math.sin(angle) * side, y, -Math.cos(angle) * side, 1.2, random.nextInt(4) == 0 ? config.second : config.main);
+					ball(Math.sin(angle) * side, y, -Math.cos(angle) * side, 1, random.nextInt(4) == 0 ? config.second : config.main);
 				}
 			}
 			for (int n = 0; n < 5; n++) {
 				boolean thumb = n == 4;
-				double side = thumb ? size * 0.28 : (n - 1.5) * size * 0.13;
+				double side = thumb ? size * 0.22 : (n - 1.5) * size * 0.17;
 				double x = Math.sin(angle) * side;
 				double z = -Math.cos(angle) * side;
 				double y = size * (thumb ? 0.18 : 0.38);
@@ -835,7 +835,7 @@ public final class LandmarkFeature extends Feature<LandmarkFeature.Config> {
 					x += (Math.cos(angle) * Math.sin(bend) + Math.sin(angle) * out * (1 - t)) * 0.6;
 					z += (Math.sin(angle) * Math.sin(bend) - Math.cos(angle) * out * (1 - t)) * 0.6;
 					boolean joint = Math.abs(t - 0.45) < 0.05;
-					ball(x, y, z, (1 - t) * size * 0.07 + (joint ? 1 : 0.6), t > 0.9 ? Blocks.BONE_BLOCK.defaultBlockState() : joint ? config.second : config.main);
+					ball(x, y, z, (1 - t) * size * 0.03 + (joint ? 1.1 : 0.6), t > 0.9 ? Blocks.BONE_BLOCK.defaultBlockState() : joint ? config.second : config.main);
 				}
 			}
 			ball(Math.cos(angle) * size * 0.16, size * 0.5, Math.sin(angle) * size * 0.16, 1, config.light);
