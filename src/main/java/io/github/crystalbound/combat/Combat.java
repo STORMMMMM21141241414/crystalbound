@@ -423,9 +423,7 @@ public final class Combat {
 			return false;
 		}
 		if (state.held > 0) {
-			if (--state.held % 8 == 0) {
-				((ServerLevel) mob.level()).sendParticles(ParticleTypes.CLOUD, mob.getX(), mob.getBoundingBox().maxY + 0.2, mob.getZ(), 1, 0.2, 0.05, 0.2, 0.01);
-			}
+			RealmEffectsB.holding(mob, --state.held);
 			stop(mob);
 			return true;
 		}

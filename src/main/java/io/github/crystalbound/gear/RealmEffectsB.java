@@ -7,6 +7,7 @@ import io.github.crystalbound.combat.Fighter;
 import io.github.crystalbound.core.Element;
 import io.github.crystalbound.skill.Abilities;
 import java.util.Comparator;
+import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -224,6 +225,21 @@ public final class RealmEffectsB {
 			victim.addEffect(new MobEffectInstance(MobEffects.GLOWING, MARKED, 0, false, false));
 			burst(player, at, ParticleTypes.SQUID_INK, 24, 0.4);
 			player.level().playSound(null, victim, ModSounds.WEB, SoundSource.PLAYERS, 0.8F, 1.6F);
+		}
+	}
+
+	/** Shows what holds an enemy: a bubble around it, or little clouds above its head. */
+	public static void holding(Mob mob, int left) {
+		ServerLevel level = (ServerLevel) mob.level();
+		if (mob.hasEffect(MobEffects.LEVITATION)) {
+			Vec3 middle = mob.getBoundingBox().getCenter();
+			double radius = Math.max(mob.getBbWidth(), mob.getBbHeight()) * 0.5 + 0.35;
+			for (int i = 0; i < 16; i++) {
+				Vec3 at = middle.add(Vec3.directionFromRotation(mob.getRandom().nextFloat() * 180 - 90, mob.getRandom().nextFloat() * 360).scale(radius));
+				level.sendParticles(new DustParticleOptions(i % 3 == 0 ? 0xF6BFE8 : 0xBFEFFA, 0.7F), at.x, at.y, at.z, 1, 0, 0, 0, 0);
+			}
+		} else if (left % 8 == 0) {
+			level.sendParticles(ParticleTypes.CLOUD, mob.getX(), mob.getBoundingBox().maxY + 0.2, mob.getZ(), 1, 0.2, 0.05, 0.2, 0.01);
 		}
 	}
 
