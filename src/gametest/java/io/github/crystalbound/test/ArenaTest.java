@@ -163,6 +163,19 @@ public class ArenaTest implements FabricClientGameTest {
 				next.add(at.below());
 			}
 		}
+		if (nearest >= 44 && nearest < 999) {
+			// What stands in the way there, from the middle of the road to its edge.
+			for (int along = nearest + 1; along >= nearest - 2; along--) {
+				for (int side = -8; side <= 8; side += 2) {
+					StringBuilder column = new StringBuilder("[arena] " + along + "/" + side + ":");
+					for (int y = -8; y <= 14; y++) {
+						BlockPos pos = floor.relative(out, along).relative(out.getClockWise(), side).above(y);
+						column.append(' ').append(level.getBlockState(pos).getBlock().getDescriptionId().replace("block.minecraft.", ""));
+					}
+					System.out.println(column);
+				}
+			}
+		}
 		return nearest;
 	}
 

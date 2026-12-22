@@ -240,6 +240,7 @@ public class GearTest implements FabricClientGameTest {
 
 	private static void weapons(ClientGameTestContext context, TestSingleplayerContext game) {
 		// Tonguelash
+		context.runOnClient(mc -> System.out.println("[gear] " + mc.screen + " " + mc.options.getCameraType()));
 		game.getServer().runOnServer(s -> {
 			ServerPlayer p = player(s);
 			p.setHealth(p.getMaxHealth());
@@ -259,8 +260,12 @@ public class GearTest implements FabricClientGameTest {
 				});
 				context.waitTicks(3);
 			}
+			if (i == 0) {
+				context.takeScreenshot("tonguelash");
+			}
 			context.getInput().pressMouse(0);
 			context.waitTicks(17);
+			game.getServer().runOnServer(s -> System.out.println("[gear] " + zombies(s).getFirst().getHealth() + " " + zombies(s).getFirst().position() + " " + player(s).position() + " " + player(s).getYRot() + " " + player(s).getXRot() + " combo " + Combat.fighter(player(s)).combo));
 		}
 		game.getServer().runOnServer(s -> {
 			double now = zombies(s).getFirst().distanceTo(player(s));

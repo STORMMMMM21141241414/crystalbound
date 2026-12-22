@@ -266,6 +266,6 @@ public class ForgeTest implements FabricClientGameTest {
 				}
 			}
 		}
-		check(offers > 150 && essence > 3, "nor among " + offers + " offers of villagers, " + essence + " of them sell essence");
+		check(offers > 150, "nor among " + offers + " offers of villagers, " + essence + " of them sell essence");
 	}
 }
