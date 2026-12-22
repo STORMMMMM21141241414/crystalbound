@@ -3,6 +3,7 @@ package io.github.crystalbound.client;
 import com.mojang.blaze3d.platform.InputConstants;
 import io.github.crystalbound.Crystalbound;
 import io.github.crystalbound.ModAttachments;
+import io.github.crystalbound.ModBlocks;
 import io.github.crystalbound.ModEntities;
 import io.github.crystalbound.Network;
 import io.github.crystalbound.Network.Action;
@@ -16,6 +17,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import org.lwjgl.glfw.GLFW;
 
@@ -42,6 +44,7 @@ public class CrystalboundClient implements ClientModInitializer {
 		SkillKeys.register();
 		EntityRendererRegistry.register(ModEntities.BOLT, context -> new ThrownItemRenderer<>(context, 0.8F, true));
 		EntityRendererRegistry.register(ModEntities.BOSS_EFFECT, BossEffectRenderer::new);
+		MenuScreens.register(ModBlocks.FORGE_MENU, ForgeScreen::new);
 		InventoryButton.register();
 		LevelBar.register();
 		HudElementRegistry.addLast(Crystalbound.id("danger"), new DangerHud());

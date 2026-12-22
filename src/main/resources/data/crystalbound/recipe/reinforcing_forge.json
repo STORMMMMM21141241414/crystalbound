@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "E": "#crystalbound:essences",
+    "S": "minecraft:cobblestone",
+    "F": "minecraft:furnace"
+  },
+  "pattern": [
+    "CEC",
+    "SFS",
+    "SSS"
+  ],
+  "result": {
+    "id": "crystalbound:reinforcing_forge",
+    "count": 1
+  }
+}

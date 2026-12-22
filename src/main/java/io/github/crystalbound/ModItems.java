@@ -7,6 +7,7 @@ import io.github.crystalbound.core.BossTrophy;
 import io.github.crystalbound.core.Element;
 import io.github.crystalbound.core.WeaponKind;
 import io.github.crystalbound.entity.PalEntity;
+import io.github.crystalbound.forge.Fitting;
 import io.github.crystalbound.skill.BogCoreItem;
 import io.github.crystalbound.worldgen.RareBiome;
 import java.io.IOException;
@@ -28,9 +29,11 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -47,6 +50,9 @@ public final class ModItems {
 	private static final Map<Element, Item> ESSENCES = new EnumMap<>(Element.class);
 	private static final Map<Element, Item> STAFFS = new EnumMap<>(Element.class);
 	public static final Item MEMORY_SHARD;
+	public static final TagKey<Item> ESSENCE_TAG = TagKey.create(Registries.ITEM, Crystalbound.id("essences"));
+	/** What the last steps at the Reinforcing Forge take. */
+	public static final TagKey<Item> RARE_PARTS_TAG = TagKey.create(Registries.ITEM, Crystalbound.id("rare_parts"));
 
 	static {
 		for (Element element : Element.values()) {
@@ -65,11 +71,14 @@ public final class ModItems {
 			}
 		}
 		for (BossTrophy trophy : BossTrophy.values()) {
-			Item.Properties core = new Item.Properties().rarity(Rarity.EPIC).stacksTo(16).component(DataComponents.LORE, new ItemLore(List.of(
-					Component.translatable("item.crystalbound." + trophy.core + ".info").withStyle(style -> style.withColor(ChatFormatting.GRAY).withItalic(false)))));
+			Item.Properties core = new Item.Properties().rarity(Rarity.EPIC).stacksTo(16).component(DataComponents.LORE, info(trophy.core));
 			item(trophy.core, trophy == BossTrophy.GULGRATH ? BogCoreItem::new : Item::new, core);
 			item(trophy.material, Item::new, new Item.Properties().rarity(Rarity.RARE));
 		}
+		for (Fitting fitting : Fitting.values()) {
+			item(fitting.item(), Item::new, new Item.Properties().stacksTo(16).component(DataComponents.LORE, info(fitting.item())));
+		}
+		item("reinforcing_forge", p -> new BlockItem(ModBlocks.REINFORCING_FORGE, p), new Item.Properties().useBlockDescriptionPrefix());
 		MEMORY_SHARD = item("memory_shard", Item::new, new Item.Properties().rarity(Rarity.UNCOMMON));
 	}
 
@@ -78,6 +87,10 @@ public final class ModItems {
 	public static final Item BOG_SIGIL = item("bog_sigil", p -> new SigilItem(p, BossKind.GULGRATH, RareBiome.MIST_MARSH), new Item.Properties().stacksTo(16));
 
 	private ModItems() {
+	}
+
+	private static ItemLore info(String item) {
+		return new ItemLore(List.of(Component.translatable("item.crystalbound." + item + ".info").withStyle(style -> style.withColor(ChatFormatting.GRAY).withItalic(false))));
 	}
 
 	/** An item of this mod. */

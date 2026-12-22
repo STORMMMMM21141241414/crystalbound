@@ -1,6 +1,7 @@
 package io.github.crystalbound.mixin;
 
 import io.github.crystalbound.RecipeLock;
+import io.github.crystalbound.forge.Reinforced;
 import net.minecraft.world.inventory.ItemCombinerMenu;
 import net.minecraft.world.inventory.SmithingMenu;
 import net.minecraft.world.item.ItemStack;
@@ -20,6 +21,10 @@ abstract class SmithingMenuMixin extends ItemCombinerMenu {
 		if (resultSlots.getRecipeUsed() != null && !RecipeLock.allowed(player, resultSlots.getRecipeUsed())) {
 			resultSlots.setRecipeUsed(null);
 			resultSlots.setItem(0, ItemStack.EMPTY);
+		}
+		ItemStack result = resultSlots.getItem(0);
+		if (Reinforced.steps(result) > 0) {
+			Reinforced.set(result, Reinforced.steps(result));
 		}
 	}
 }

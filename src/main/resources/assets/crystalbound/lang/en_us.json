@@ -497,5 +497,22 @@
   "subtitles.crystalbound.boss.bog_warning": "Mud bubbles",
   "subtitles.crystalbound.boss.dig": "Gulgrath digs in",
   "subtitles.crystalbound.boss.burrow": "Something digs under the ground",
-  "subtitles.crystalbound.boss.erupt": "Gulgrath bursts out of the ground"
+  "subtitles.crystalbound.boss.erupt": "Gulgrath bursts out of the ground",
+  "item.crystalbound.gentle_fitting": "Gentle Fitting",
+  "item.crystalbound.gentle_fitting.info": "Makes a tool mine blocks whole. Mount it at a Reinforcing Forge",
+  "item.crystalbound.prospector_fitting": "Prospector Fitting",
+  "item.crystalbound.prospector_fitting.info": "Makes a tool find more in ores. Mount it at a Reinforcing Forge",
+  "block.crystalbound.reinforcing_forge": "Reinforcing Forge",
+  "item.crystalbound.reinforced": "%s +%s",
+  "screen.crystalbound.forge.reinforce": "Reinforce",
+  "screen.crystalbound.forge.reinforce.info": "Makes a weapon, armor or shield stronger, up to +10. It never fails. Takes essence, and from +6 also a rare part",
+  "screen.crystalbound.forge.repair": "Repair",
+  "screen.crystalbound.forge.repair.info": "Every essence restores 20 % durability",
+  "screen.crystalbound.forge.mount": "Mount fitting",
+  "screen.crystalbound.forge.mount.info": "Puts a fitting on a tool. A former fitting is lost",
+  "screen.crystalbound.forge.only_tools": "Fittings are for tools only",
+  "screen.crystalbound.forge.needs_essence": "Needs %s × %s",
+  "screen.crystalbound.forge.needs_essences": "Needs %s essences of one kind",
+  "screen.crystalbound.forge.needs_part": "Needs a rare part: material from a boss",
+  "message.crystalbound.no_enchanting": "Its magic has faded. Use a Reinforcing Forge instead"
 }

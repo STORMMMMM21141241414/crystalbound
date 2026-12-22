@@ -10,10 +10,12 @@ import io.github.crystalbound.core.CombatMath;
 import io.github.crystalbound.core.Element;
 import io.github.crystalbound.core.PlayerStat;
 import io.github.crystalbound.core.Role;
+import io.github.crystalbound.core.Reinforcing;
 import io.github.crystalbound.core.ShieldKind;
 import io.github.crystalbound.core.Skill;
 import io.github.crystalbound.core.WeaponKind;
 import io.github.crystalbound.entity.PalEntity;
+import io.github.crystalbound.forge.Reinforced;
 import io.github.crystalbound.skill.Movement;
 import io.github.crystalbound.skill.Skills;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
@@ -99,7 +101,7 @@ public final class Combat {
 			return (float) (damage * elementFactor(player, fighter.spell != null ? fighter.spell : ((Bolt) source.getDirectEntity()).spellElement(), victim) * bonuses(player, fighter, victim, true));
 		}
 		if (source.getDirectEntity() instanceof AbstractArrow && weapon != null) {
-			result *= weapon.damage() / ARROW * (1 + Progression.get(player).bonus(PlayerStat.ATTACK));
+			result *= weapon.damage() * Reinforced.damage(source.getDirectEntity().getWeaponItem()) / ARROW * (1 + Progression.get(player).bonus(PlayerStat.ATTACK));
 		}
 		boolean melee = source.getDirectEntity() == player;
 		fighter.full = !melee || damage >= player.getAttributeValue(Attributes.ATTACK_DAMAGE) * CombatMath.FULL_HIT;
@@ -435,7 +437,7 @@ public final class Combat {
 			}
 			return damage;
 		}
-		payGuard(player, blocked * kind.posture);
+		payGuard(player, blocked * kind.posture * Reinforcing.posture(Reinforced.steps(player.getUseItem())));
 		return blocked;
 	}
 
@@ -465,7 +467,7 @@ public final class Combat {
 					&& CombatMath.inFront(holder.getYHeadRot() + 180, player.getX() - holder.getX(), player.getZ() - holder.getZ(), 60)) {
 				double stopped = damage * ShieldKind.TOWER.blocked;
 				if (player.invulnerableTime <= 10) {
-					payGuard(shield, stopped * ShieldKind.TOWER.posture);
+					payGuard(shield, stopped * ShieldKind.TOWER.posture * Reinforcing.posture(Reinforced.steps(shield.getUseItem())));
 				}
 				return (float) (damage - stopped);
 			}
