@@ -1,0 +1,19 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "crystalbound:shattered"
+      }
+    ],
+    "humanoid_baby": [
+      {
+        "texture": "crystalbound:shattered"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "crystalbound:shattered"
+      }
+    ]
+  }
+}

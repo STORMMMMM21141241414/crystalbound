@@ -1,0 +1,14 @@
+{
+  "element": "neutral",
+  "health": 130,
+  "attack": 31,
+  "speed": 0.34,
+  "role": "stalker",
+  "secondary": "claw",
+  "abilities": [
+    "void_blink",
+    "pounce"
+  ],
+  "realm": "shattered_moor",
+  "part": "living_crack"
+}

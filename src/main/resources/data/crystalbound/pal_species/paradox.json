@@ -1,0 +1,14 @@
+{
+  "element": "neutral",
+  "health": 280,
+  "attack": 33,
+  "speed": 0.3,
+  "role": "alpha",
+  "secondary": "hide",
+  "abilities": [
+    "void_blink",
+    "gale"
+  ],
+  "realm": "shattered_moor",
+  "part": "impossible_scale"
+}

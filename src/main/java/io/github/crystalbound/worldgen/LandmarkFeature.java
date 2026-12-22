@@ -28,7 +28,8 @@ public final class LandmarkFeature extends Feature<LandmarkFeature.Config> {
 		LAKE, MIRROR, CURTAIN, BLOCK, MESA, DYE, SKULLS,
 		CARROT, GOURD, BLADES, TOOL, STEPS, PAVILION, BED, JELLY, BLOOM,
 		SHELVES, TOME, SCROLL, ORCHARD, HEAP, ROSE, BRIARS, HEDGE,
-		DIAL, SUNSET, SHADE, KEEP, FROZEN, PANES, WILLOW, FERRY, FRAME;
+		DIAL, SUNSET, SHADE, KEEP, FROZEN, PANES, WILLOW, FERRY, FRAME,
+		FLIGHT, FORK, CAUSEWAY, SLABS, RIFT, HALVES, CRATER, COMET, ORRERY;
 
 		static final Codec<Shape> CODEC = StringRepresentable.fromEnum(Shape::values);
 
@@ -101,6 +102,7 @@ public final class LandmarkFeature extends Feature<LandmarkFeature.Config> {
 			case CARROT, GOURD, BLADES, TOOL, STEPS, PAVILION, BED, JELLY, BLOOM -> new LandmarksD(level, origin, config, random).place(size);
 			case SHELVES, TOME, SCROLL, ORCHARD, HEAP, ROSE, BRIARS, HEDGE -> new LandmarksE(level, origin, config, random).place(size);
 			case DIAL, SUNSET, SHADE, KEEP, FROZEN, PANES, WILLOW, FERRY, FRAME -> new LandmarksF(level, origin, config, random).place(size);
+			case FLIGHT, FORK, CAUSEWAY, SLABS, RIFT, HALVES, CRATER, COMET, ORRERY -> new LandmarksG(brush).place(size);
 		}
 		return true;
 	}

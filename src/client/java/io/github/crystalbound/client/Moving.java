@@ -1,6 +1,7 @@
 package io.github.crystalbound.client;
 
 import io.github.crystalbound.gear.RealmEffectsA;
+import io.github.crystalbound.gear.RealmEffectsG;
 import io.github.crystalbound.Network.Action;
 import io.github.crystalbound.core.Skill;
 import io.github.crystalbound.core.SkillBook;
@@ -20,6 +21,9 @@ public final class Moving {
 	private static final int SLIDE_PAUSE = 12;
 
 	private static int dodgePause;
+	/** Whether the second dash of this jump is spent, and ticks a glide has gone up. */
+	private static boolean dashedAgain;
+	private static int lifted;
 	private static int airTicks;
 	private static boolean jumped;
 	private static boolean jumpWasDown;
@@ -68,6 +72,8 @@ public final class Moving {
 		if (player.onGround()) {
 			airTicks = 0;
 			jumped = false;
+			dashedAgain = false;
+			lifted = 0;
 			wallTicks = 0;
 			wall = 0;
 		} else {
@@ -79,7 +85,9 @@ public final class Moving {
 			return;
 		}
 		SkillBook book = CrystalboundClient.progress().skills();
-		if (dodge && dodgePause == 0 && book.has(Skill.DASH) && (player.onGround() || book.has(Skill.AIR_DASH))) {
+		boolean again = dodgePause > 0 && dodgePause <= Movement.DODGE_COOLDOWN - RealmEffectsG.AGAIN && !dashedAgain && RealmEffectsG.dashesAgain(player);
+		if (dodge && (dodgePause == 0 || again) && book.has(Skill.DASH) && (player.onGround() || book.has(Skill.AIR_DASH))) {
+			dashedAgain |= again;
 			dodge(player, client.options);
 			return;
 		}
@@ -96,10 +104,13 @@ public final class Moving {
 			send("double_jump");
 			return;
 		}
-		if (keys.jump() && airTicks > 4 && player.getDeltaMovement().y < -0.1 && book.has(Skill.GLIDE)) {
+		boolean rising = lifted > 0 && lifted < RealmEffectsG.LIFT;
+		if (keys.jump() && airTicks > 4 && (rising || player.getDeltaMovement().y < -0.1) && book.has(Skill.GLIDE)) {
+			boolean up = lifted < RealmEffectsG.LIFT && RealmEffectsG.lifts(player);
+			lifted += up ? 1 : 0;
 			Vec3 speed = player.getDeltaMovement();
 			Vec3 way = forward(player).scale(0.5);
-			player.setDeltaMovement(speed.x + (way.x - speed.x) * 0.12, -0.1, speed.z + (way.z - speed.z) * 0.12);
+			player.setDeltaMovement(speed.x + (way.x - speed.x) * 0.12, up ? 0.3 : -0.1, speed.z + (way.z - speed.z) * 0.12);
 			if (airTicks % 5 == 0) {
 				send("glide");
 			}

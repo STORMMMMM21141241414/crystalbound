@@ -1,0 +1,14 @@
+{
+  "element": "lightning",
+  "health": 268,
+  "attack": 31,
+  "speed": 0.33,
+  "role": "alpha",
+  "secondary": "feather",
+  "abilities": [
+    "chain_spark",
+    "gale"
+  ],
+  "realm": "thunder_steps",
+  "part": "roc_bolt"
+}

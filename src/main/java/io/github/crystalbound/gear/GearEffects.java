@@ -87,6 +87,7 @@ public final class GearEffects {
 		RealmEffectsC.tick(player);
 		RealmEffectsE.tick(player);
 		RealmEffectsF.tick(player);
+		RealmEffectsG.tick(player);
 		if (player.getTicksFrozen() > 0 && Gear.fullSet(player).equals("moonsnow")) {
 			player.setTicksFrozen(0);
 		}
@@ -155,7 +156,7 @@ public final class GearEffects {
 		if (victim.hasEffect(MobEffects.SLOWNESS) && Accessories.wears(player, "moon_locket")) {
 			factor *= 1.08;
 		}
-		factor *= RealmEffectsC.factor(player, victim) * RealmEffectsD.factor(player, victim) * RealmEffectsE.factor(player, victim) * RealmEffectsF.factor(player);
+		factor *= RealmEffectsC.factor(player, victim) * RealmEffectsD.factor(player, victim) * RealmEffectsE.factor(player, victim) * RealmEffectsF.factor(player) * RealmEffectsG.factor(player, victim);
 		Vec3 way = player.position().subtract(victim.position()).multiply(1, 0, 1).normalize();
 		return Accessories.wears(player, "sixth_eye") && way.dot(weakSide(victim)) > 0.64 ? factor * 1.25 : factor;
 	}
@@ -181,7 +182,7 @@ public final class GearEffects {
 		if (source.is(DamageTypeTags.IS_LIGHTNING) && Accessories.wears(player, "bolt_prong") && player.invulnerableTime <= 10) {
 			Combat.addFocus(player, 50);
 		}
-		if (RealmEffectsC.ignores(player, source) || RealmEffectsE.ignores(player, source) || RealmEffectsB.ignores(player, source, damage)) {
+		if (RealmEffectsC.ignores(player, source) || RealmEffectsE.ignores(player, source) || RealmEffectsB.ignores(player, source, damage) || RealmEffectsG.ignores(player, source, damage)) {
 			return true;
 		}
 		if (damage >= 2 && player.invulnerableTime <= 10 && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) && ready(player, "tiny_temple", 600)) {
@@ -274,6 +275,7 @@ public final class GearEffects {
 	public static void parried(ServerPlayer player, DamageSource source) {
 		RealmEffects.parried(player, source);
 		RealmEffectsE.parried(player, source);
+		RealmEffectsG.parried(player, source);
 	}
 
 	/** How near an enemy has to be to notice somebody, compared to usual. */
@@ -451,6 +453,7 @@ public final class GearEffects {
 		RealmEffectsD.afterHit(player, victim, weapon, element, third, heavy, melee);
 		RealmEffectsE.afterHit(player, victim, weapon, element, third, heavy, melee);
 		RealmEffectsF.afterHit(player, victim, weapon, melee);
+		RealmEffectsG.afterHit(player, victim, weapon, heavy, melee);
 		if (third && Gear.is(weapon, "nightbolt")) {
 			strike(player, victim, 0.5);
 		}

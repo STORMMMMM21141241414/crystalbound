@@ -1,0 +1,14 @@
+{
+  "element": "neutral",
+  "health": 136,
+  "attack": 32,
+  "speed": 0.26,
+  "role": "shooter",
+  "secondary": "core_dust",
+  "abilities": [
+    "sonic_pulse",
+    "static_burst"
+  ],
+  "realm": "starfall_crater",
+  "part": "drawn_star"
+}

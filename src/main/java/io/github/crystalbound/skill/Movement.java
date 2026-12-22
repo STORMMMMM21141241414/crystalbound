@@ -6,6 +6,7 @@ import io.github.crystalbound.combat.Fighter;
 import io.github.crystalbound.core.CombatMath;
 import io.github.crystalbound.core.Skill;
 import io.github.crystalbound.gear.GearEffects;
+import io.github.crystalbound.gear.RealmEffectsG;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -54,7 +55,8 @@ public final class Movement {
 		switch (move) {
 			case "dodge" -> {
 				// The network may bring two messages closer together.
-				if (Skills.has(player, Skill.DASH) && player.tickCount - fighter.dodgedAt >= DODGE_COOLDOWN - 4 && (player.onGround() || Skills.has(player, Skill.AIR_DASH))) {
+				if (Skills.has(player, Skill.DASH) && (player.onGround() || Skills.has(player, Skill.AIR_DASH))
+						&& (player.tickCount - fighter.dodgedAt >= DODGE_COOLDOWN - 4 || RealmEffectsG.dashesAgain(player, fighter.dodgedAt))) {
 					fighter.dodgedAt = player.tickCount;
 					fighter.dodgeRewarded = false;
 					GearEffects.dodged(player, fighter);

@@ -998,5 +998,99 @@
       "under": "minecraft:dirt",
       "patch": "minecraft:mud"
     }
+  },
+  {
+    "id": "thunder_steps",
+    "material": "thunder_basalt",
+    "parts": [
+      "thunder_drum",
+      "bolt_head",
+      "basalt_vertebra",
+      "cloud_iron",
+      "roc_bolt"
+    ],
+    "gear": [
+      "thunderspear",
+      "stormstring_bow",
+      "thunderstep_helmet",
+      "thunderstep_chestplate",
+      "thunderstep_leggings",
+      "thunderstep_boots",
+      "cloud_feather",
+      "basalt_buckler"
+    ],
+    "boss": "",
+    "alpha": "stormroc",
+    "ground": {
+      "pools": false,
+      "sea": false,
+      "cave": false,
+      "ceiling": "",
+      "top": "minecraft:smooth_basalt",
+      "under": "minecraft:basalt",
+      "patch": "minecraft:moss_block"
+    }
+  },
+  {
+    "id": "shattered_moor",
+    "material": "moor_shard",
+    "parts": [
+      "living_crack",
+      "tiny_moon",
+      "split_crown",
+      "banshee_glass",
+      "impossible_scale"
+    ],
+    "gear": [
+      "riftsword",
+      "gravity_staff",
+      "shattered_helmet",
+      "shattered_chestplate",
+      "shattered_leggings",
+      "shattered_boots",
+      "gravity_bead"
+    ],
+    "boss": "nihilex",
+    "alpha": "paradox",
+    "ground": {
+      "pools": false,
+      "sea": false,
+      "cave": false,
+      "ceiling": "",
+      "top": "minecraft:grass_block",
+      "under": "minecraft:dirt",
+      "patch": "minecraft:coarse_dirt"
+    }
+  },
+  {
+    "id": "starfall_crater",
+    "material": "star_iron",
+    "parts": [
+      "comet_trail",
+      "drawn_star",
+      "star_iron_fist",
+      "nebula_fur",
+      "falling_halo"
+    ],
+    "gear": [
+      "comet_spear",
+      "zodiac_bow",
+      "starfall_helmet",
+      "starfall_chestplate",
+      "starfall_leggings",
+      "starfall_boots",
+      "orbit_ring"
+    ],
+    "boss": "",
+    "alpha": "astraeon",
+    "ground": {
+      "pools": false,
+      "sea": false,
+      "cave": false,
+      "ceiling": "",
+      "top": "minecraft:tuff",
+      "under": "minecraft:andesite",
+      "patch": "minecraft:calcite"
+    }
   }
 ]

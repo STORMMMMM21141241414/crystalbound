@@ -1,0 +1,14 @@
+{
+  "element": "earth",
+  "health": 220,
+  "attack": 31,
+  "speed": 0.18,
+  "role": "breaker",
+  "secondary": "shell",
+  "abilities": [
+    "ground_slam",
+    "rock_throw"
+  ],
+  "realm": "starfall_crater",
+  "part": "star_iron_fist"
+}

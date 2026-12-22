@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "slabs",
+    "main": {
+      "Name": "minecraft:moss_block"
+    },
+    "second": {
+      "Name": "minecraft:light_gray_terracotta"
+    },
+    "light": {
+      "Name": "minecraft:pearlescent_froglight"
+    },
+    "min": 7,
+    "max": 12
+  }
+}

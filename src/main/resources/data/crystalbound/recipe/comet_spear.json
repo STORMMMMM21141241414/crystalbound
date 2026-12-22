@@ -1,0 +1,30 @@
+{
+  "type": "crystalbound:pile",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crystalbound:comet_trail",
+      "count": 8
+    },
+    {
+      "item": "crystalbound:star_iron",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:hide",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:fire_essence",
+      "count": 8
+    },
+    {
+      "item": "minecraft:netherite_spear",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "crystalbound:comet_spear",
+    "count": 1
+  }
+}

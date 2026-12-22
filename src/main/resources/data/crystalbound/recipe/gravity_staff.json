@@ -1,0 +1,30 @@
+{
+  "type": "crystalbound:pile",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crystalbound:tiny_moon",
+      "count": 8
+    },
+    {
+      "item": "crystalbound:moor_shard",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:core_dust",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:earth_essence",
+      "count": 8
+    },
+    {
+      "item": "minecraft:netherite_ingot",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "crystalbound:gravity_staff",
+    "count": 1
+  }
+}

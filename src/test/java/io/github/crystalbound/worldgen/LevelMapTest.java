@@ -88,7 +88,7 @@ class LevelMapTest {
 	/** Nobody should have to search for the new biomes for hours. */
 	@Test
 	void newBiomesAreNotFarAway() throws IOException {
-		List<String> ids = List.of("whisperfield", "lanternwood", "candlefen", "ribbon_rivers", "petalfall_vale", "amber_steppe", "shellsong_coast", "chime_hollows", "moonsnow_fields", "paper_isles", "witchroot_mire", "antler_forest", "kiln_barrens", "mirage_sea", "kite_highlands", "rootlight_caverns", "dream_meadow", "gravewood", "idol_jungle", "bubble_marsh", "mirror_lakes", "aurora_shelf", "saffron_mesas", "giants_garden", "cloudstep_peaks", "abyss_gardens", "sunken_library", "ember_orchard", "bloodrose_thicket", "twilight_reach", "frostglass_spires", "soulwillow_valley");
+		List<String> ids = List.of("whisperfield", "lanternwood", "candlefen", "ribbon_rivers", "petalfall_vale", "amber_steppe", "shellsong_coast", "chime_hollows", "moonsnow_fields", "paper_isles", "witchroot_mire", "antler_forest", "kiln_barrens", "mirage_sea", "kite_highlands", "rootlight_caverns", "dream_meadow", "gravewood", "idol_jungle", "bubble_marsh", "mirror_lakes", "aurora_shelf", "saffron_mesas", "giants_garden", "cloudstep_peaks", "abyss_gardens", "sunken_library", "ember_orchard", "bloodrose_thicket", "twilight_reach", "frostglass_spires", "soulwillow_valley", "thunder_steps", "shattered_moor", "starfall_crater");
 		var planned = levels("crystalbound").getAsJsonObject();
 		Map<String, int[]> ranges = new HashMap<>();
 		for (String id : ids) {

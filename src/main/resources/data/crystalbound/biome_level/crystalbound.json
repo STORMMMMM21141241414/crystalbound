@@ -226,5 +226,26 @@
       40,
       44
     ]
+  },
+  "crystalbound:thunder_steps": {
+    "climate": "mountain",
+    "levels": [
+      41,
+      45
+    ]
+  },
+  "crystalbound:shattered_moor": {
+    "climate": "cold",
+    "levels": [
+      44,
+      48
+    ]
+  },
+  "crystalbound:starfall_crater": {
+    "climate": "warm",
+    "levels": [
+      45,
+      50
+    ]
   }
 }

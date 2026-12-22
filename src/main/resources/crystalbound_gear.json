@@ -257,6 +257,24 @@
       "level": 44,
       "material": "soul_leaf",
       "realm": "soulwillow_valley"
+    },
+    {
+      "id": "thunderstep",
+      "level": 45,
+      "material": "thunder_basalt",
+      "realm": "thunder_steps"
+    },
+    {
+      "id": "shattered",
+      "level": 48,
+      "material": "moor_shard",
+      "realm": "shattered_moor"
+    },
+    {
+      "id": "starfall",
+      "level": 50,
+      "material": "star_iron",
+      "realm": "starfall_crater"
     }
   ],
   "weapons": [
@@ -859,6 +877,54 @@
       "element": "plant",
       "material": "soul_leaf",
       "realm": "soulwillow_valley"
+    },
+    {
+      "id": "thunderspear",
+      "kind": "spear",
+      "level": 45,
+      "element": "lightning",
+      "material": "thunder_basalt",
+      "realm": "thunder_steps"
+    },
+    {
+      "id": "stormstring_bow",
+      "kind": "bow",
+      "level": 45,
+      "element": "lightning",
+      "material": "thunder_basalt",
+      "realm": "thunder_steps"
+    },
+    {
+      "id": "riftsword",
+      "kind": "sword",
+      "level": 48,
+      "element": "neutral",
+      "material": "moor_shard",
+      "realm": "shattered_moor"
+    },
+    {
+      "id": "gravity_staff",
+      "kind": "staff",
+      "level": 48,
+      "element": "earth",
+      "material": "moor_shard",
+      "realm": "shattered_moor"
+    },
+    {
+      "id": "comet_spear",
+      "kind": "spear",
+      "level": 50,
+      "element": "fire",
+      "material": "star_iron",
+      "realm": "starfall_crater"
+    },
+    {
+      "id": "zodiac_bow",
+      "kind": "bow",
+      "level": 50,
+      "element": "neutral",
+      "material": "star_iron",
+      "realm": "starfall_crater"
     }
   ],
   "accessories": [
@@ -1033,6 +1099,18 @@
     {
       "id": "spirit_bell",
       "realm": "soulwillow_valley"
+    },
+    {
+      "id": "cloud_feather",
+      "realm": "thunder_steps"
+    },
+    {
+      "id": "gravity_bead",
+      "realm": "shattered_moor"
+    },
+    {
+      "id": "orbit_ring",
+      "realm": "starfall_crater"
     }
   ],
   "shields": [
@@ -1112,6 +1190,13 @@
       "level": 41,
       "material": "bloodrose",
       "realm": "bloodrose_thicket"
+    },
+    {
+      "id": "basalt_buckler",
+      "kind": "buckler",
+      "level": 45,
+      "material": "thunder_basalt",
+      "realm": "thunder_steps"
     }
   ]
 }

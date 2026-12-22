@@ -1,0 +1,26 @@
+{
+  "type": "crystalbound:pile",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crystalbound:falling_halo",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:star_iron",
+      "count": 4
+    },
+    {
+      "item": "#crystalbound:essences",
+      "count": 12
+    },
+    {
+      "item": "minecraft:gold_ingot",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "crystalbound:orbit_ring",
+    "count": 1
+  }
+}

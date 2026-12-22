@@ -50,7 +50,7 @@ Weitere Befehle: `/crystalbound reset` (Fortschritt löschen), `/crystalbound re
 
 ## Was neu ist seit 0.8.1
 
-- **Companions sind Gegner.** Man fängt sie nicht mehr. Jede der 223 Arten hat eine von acht Rollen und kämpft entsprechend. Bis Level 4 greifen sie nur an, wenn man sie angreift.
+- **Companions sind Gegner.** Man fängt sie nicht mehr. Jede der 238 Arten hat eine von acht Rollen und kämpft entsprechend. Bis Level 4 greifen sie nur an, wenn man sie angreift.
 - **Neuer Kampf** mit Schlagfolgen, schweren Schlägen, Haltung und Fokus.
 - **Fünf Skill-Bäume** mit 50 Skills.
 - **Reinforcing Forge** statt Verzaubern.
@@ -180,6 +180,9 @@ Ein Mist Marsh liegt immer in der Nähe des Starts. Die Kampffläche ist überal
 | Twilight Reach | 37–42 | wo sonst Wiesen und Wälder sind | Shadetailor, Halfsun, Longshade, Duskmare | **Eclipsar** |
 | Frostglass Spires | 39–43 | wo sonst Taiga und Schnee sind | Glasswyrmling, Frozen Hussar, Chandelierm, Winterwidow | **Queen Vitrea** |
 | Soulwillow Valley | 40–44 | wo sonst Sümpfe sind | Ferryman, Willowmaid, Memorimp, Koiphantom | **Grandmother Willow Wisp** |
+| Thunder Steps | 41–45 | wo sonst Berge sind | Raijack, Volthydra, Stepgiant, Anvilcloud | **Stormroc** |
+| Shattered Moor | 44–48 | wo sonst Taiga und Schnee sind | Crackwalker, Orbitoad, Halfking, Moorbanshee | **Paradox** |
+| Starfall Crater | 45–50 | wo sonst Wüste und Savanne sind; nachts fallen Sterne und lassen Sterneneisen liegen | Cometcolt, Constellor, Meteorgolem, Nebulynx | **Astraeon** |
 
 | Biom | Set | Waffen | Accessoire |
 |---|---|---|---|
@@ -215,6 +218,9 @@ Ein Mist Marsh liegt immer in der Nähe des Starts. Die Kampffläche ist überal
 | Twilight Reach | **Twilight**: beim Ausweichen kommst du durch Gegner hindurch und verlangsamst sie | **Duskbow**: ein Pfeil, der neben einem Gegner im Boden landet, trifft seinen Schatten und damit auch ihn. **Sunset Staff**: tagsüber Feuer, nachts neutral mit 20 % mehr Schaden | **Twilight Thread**: der erste Skill nach Blink kostet keinen Fokus |
 | Frostglass Spires | **Frostglass**: wer 2 Sekunden stillsteht, bekommt einen Eisschild, der den nächsten Treffer halbiert, höchstens alle 8 Sekunden | **Frostglass Spear**: ein schwerer Stich lässt eine Reihe Eiszacken wachsen. **Hussar Sabre**: 25 % mehr Schaden aus dem Sprint | **Royal Snowflake**: Gegner ohne Haltung frieren ein und brauchen 1,5 Sekunden länger |
 | Soulwillow Valley | **Soulwillow**: 6 Sekunden nach einem Sieg zählt jede Heilung doppelt | **Ferry Staff**: besiegte Gegner kämpfen 8 Sekunden lang als Geister für dich, höchstens drei zugleich. **Willowbow**: Treffer heilen dich um 1 % und Mitspieler und Haustiere in der Nähe um 5 % | **Spirit Bell**: Execution wirkt schon unter 30 % Leben |
+| Thunder Steps | **Thunderstep**: in der Luft kannst du zweimal hintereinander ausweichen | **Thunderspear**: ein schwerer Stich aus der Luft macht doppelten Schaden. **Stormstring Bow**: Treffer springen auf drei weitere Gegner über. **Basalt Buckler** (Schild): ein perfekter Block ruft einen Blitz auf den Angreifer | **Cloud Feather**: jedes Gleiten steigt am Anfang auf |
+| Shattered Moor | **Shattered**: der erste Treffer alle 20 Sekunden geht daneben | **Riftsword**: ein schwerer Hieb trifft nach einer Sekunde noch einmal. **Gravity Staff**: Geschosse ziehen Gegner am Einschlag zusammen | **Gravity Bead**: schwere Treffer ziehen Gegner zusammen |
+| Starfall Crater | **Starfall**: wer aus der Welt fällt, steht wieder auf festem Boden, höchstens alle 5 Minuten | **Comet Spear**: ein schwerer Stich macht je nach Entfernung bis zu 60 % mehr Schaden. **Zodiac Bow**: fünf Treffer verbinden sich zu einem Sternbild, das alle darin trifft | **Orbit Ring**: zwei Sterne kreisen um dich und treffen Gegner |
 
 In den Ribbon Rivers fliegen Flüsse in Bögen durch die Luft. Man kann in ihnen hinaufschwimmen.
 
@@ -222,7 +228,7 @@ In den Ribbon Rivers fliegen Flüsse in Bögen durch die Luft. Man kann in ihnen
 - Die **Recipe Scroll** eines Bioms lehrt alle seine Rezepte. Companions dort lassen sie selten fallen, ihr Alpha viel öfter. Man kann die Rezepte auch im Buch für 2 Punkte lernen.
 - Neue Rezepte brauchen **ganze Stapel**: Alle Teile einer Zutat liegen in einem Feld. Das Rezeptbuch legt sie von selbst richtig hin.
 - Die **Alpha Trail** verkauft der Hunter im Dorf für 6 Smaragde. In einem neuen Biom führt sie zum Alpha, sonst zeigt sie den Weg zum nächsten neuen Biom.
-- Das **Bog Sigil** für Gulgrath besteht jetzt aus Teilen der fünf Arten im Candlefen, das **Canyon Sigil** für Vespergong aus denen der Chime Hollows, das **Ash Sigil** für Cindrak aus denen der Kiln Barrens, das **Spore Sigil** für Mycelia aus denen der Dream Meadow, das **Crystal Sigil** für Prismara aus denen der Mirror Lakes, das **Titan Sigil** für Ossuron aus denen von Giant's Garden, das **Abyss Sigil** für Karkathel aus denen der Sunken Library und das **Glacier Sigil** für Hrimgard aus denen der Frostglass Spires.
+- Das **Bog Sigil** für Gulgrath besteht jetzt aus Teilen der fünf Arten im Candlefen, das **Canyon Sigil** für Vespergong aus denen der Chime Hollows, das **Ash Sigil** für Cindrak aus denen der Kiln Barrens, das **Spore Sigil** für Mycelia aus denen der Dream Meadow, das **Crystal Sigil** für Prismara aus denen der Mirror Lakes, das **Titan Sigil** für Ossuron aus denen von Giant's Garden, das **Abyss Sigil** für Karkathel aus denen der Sunken Library und das **Glacier Sigil** für Hrimgard aus denen der Frostglass Spires, das **Void Sigil** für Nihilex aus denen des Shattered Moor.
 
 ## Dörfer
 
@@ -255,7 +261,7 @@ Jeder Boss wird mit seinem Sigil am Altarblock in der Mitte der Arena gerufen, b
 | Titan Sigil | Titan Sigil | je 4 Teile der fünf Arten in Giant's Garden |
 | Abyss Sigil | Abyss Sigil | je 4 Teile der fünf Arten in der Sunken Library |
 | Glacier Sigil | Glacier Sigil | je 4 Teile der fünf Arten in den Frostglass Spires |
-| Void Sigil | Void Sigil | 4 Goldbarren, 2 weinender Obsidian, 2 Enderperlen, 1 Enderauge |
+| Void Sigil | Void Sigil | je 4 Teile der fünf Arten im Shattered Moor |
 | Sun Sigil | Dragon Sigils | 4 Goldbarren, 2 Lohenstaub, 2 Diamanten, 1 Feuer-Essenz |
 | Storm Sigil | Dragon Sigils | 4 Kupferbarren, 2 Prismarinscherben, 2 Diamanten, 1 Blitz-Essenz |
 
@@ -362,7 +368,7 @@ Nach dem großen Angriff ist jeder von ihnen erschöpft und nimmt mehr Schaden. 
 
 ## Noch offen
 
-1. 8 weitere Biome mit je fünf Companions und ihrer Ausrüstung
+1. 5 weitere Biome mit je fünf Companions und ihrer Ausrüstung
 
 ## Werte ändern
 

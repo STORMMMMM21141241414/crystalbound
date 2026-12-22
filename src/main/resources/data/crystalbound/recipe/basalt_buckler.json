@@ -1,0 +1,30 @@
+{
+  "type": "crystalbound:pile",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crystalbound:basalt_vertebra",
+      "count": 6
+    },
+    {
+      "item": "crystalbound:thunder_basalt",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:bone",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:earth_essence",
+      "count": 6
+    },
+    {
+      "item": "minecraft:shield",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "crystalbound:basalt_buckler",
+    "count": 1
+  }
+}

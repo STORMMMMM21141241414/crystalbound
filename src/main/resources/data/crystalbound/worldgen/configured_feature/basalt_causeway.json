@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "causeway",
+    "main": {
+      "Name": "minecraft:basalt"
+    },
+    "second": {
+      "Name": "minecraft:polished_basalt"
+    },
+    "light": {
+      "Name": "minecraft:pearlescent_froglight"
+    },
+    "min": 8,
+    "max": 13
+  }
+}

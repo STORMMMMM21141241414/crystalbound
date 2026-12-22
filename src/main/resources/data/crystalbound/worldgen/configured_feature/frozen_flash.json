@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "fork",
+    "main": {
+      "Name": "minecraft:yellow_stained_glass"
+    },
+    "second": {
+      "Name": "minecraft:white_stained_glass"
+    },
+    "light": {
+      "Name": "minecraft:ochre_froglight"
+    },
+    "min": 15,
+    "max": 25
+  }
+}

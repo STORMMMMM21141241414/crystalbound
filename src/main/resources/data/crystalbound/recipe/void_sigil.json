@@ -1,19 +1,30 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "crystalbound:pile",
   "category": "misc",
-  "key": {
-    "C": "minecraft:gold_ingot",
-    "S": "minecraft:crying_obsidian",
-    "M": "minecraft:ender_pearl",
-    "L": "minecraft:ender_eye"
-  },
-  "pattern": [
-    "CSC",
-    "MLM",
-    "CSC"
+  "ingredients": [
+    {
+      "item": "crystalbound:living_crack",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:tiny_moon",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:split_crown",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:banshee_glass",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:impossible_scale",
+      "count": 4
+    }
   ],
   "result": {
-    "count": 1,
-    "id": "crystalbound:void_sigil"
+    "id": "crystalbound:void_sigil",
+    "count": 1
   }
 }

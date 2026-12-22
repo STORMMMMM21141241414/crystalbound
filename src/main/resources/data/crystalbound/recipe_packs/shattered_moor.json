@@ -1,0 +1,14 @@
+{
+  "icon": "crystalbound:moor_shard",
+  "level": 44,
+  "cost": 2,
+  "recipes": [
+    "crystalbound:riftsword",
+    "crystalbound:gravity_staff",
+    "crystalbound:shattered_helmet",
+    "crystalbound:shattered_chestplate",
+    "crystalbound:shattered_leggings",
+    "crystalbound:shattered_boots",
+    "crystalbound:gravity_bead"
+  ]
+}

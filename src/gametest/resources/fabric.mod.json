@@ -26,7 +26,8 @@
       "io.github.crystalbound.test.RealmCTest",
       "io.github.crystalbound.test.RealmDTest",
 			"io.github.crystalbound.test.RealmETest",
-			"io.github.crystalbound.test.RealmFTest"
+			"io.github.crystalbound.test.RealmFTest",
+			"io.github.crystalbound.test.RealmGTest"
     ]
   },
   "depends": { "crystalbound": "*" }

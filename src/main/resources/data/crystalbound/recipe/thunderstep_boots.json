@@ -1,0 +1,30 @@
+{
+  "type": "crystalbound:pile",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crystalbound:basalt_vertebra",
+      "count": 5
+    },
+    {
+      "item": "crystalbound:thunder_basalt",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:bone",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:earth_essence",
+      "count": 4
+    },
+    {
+      "item": "minecraft:netherite_boots",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "crystalbound:thunderstep_boots",
+    "count": 1
+  }
+}

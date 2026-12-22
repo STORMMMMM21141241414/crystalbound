@@ -1,0 +1,14 @@
+{
+  "element": "earth",
+  "health": 204,
+  "attack": 28,
+  "speed": 0.18,
+  "role": "breaker",
+  "secondary": "bone",
+  "abilities": [
+    "ground_slam",
+    "rock_throw"
+  ],
+  "realm": "thunder_steps",
+  "part": "basalt_vertebra"
+}
