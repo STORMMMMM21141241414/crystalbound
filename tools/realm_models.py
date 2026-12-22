@@ -1823,3 +1823,6 @@ def hornfather(p):
     p.box("staff", (-.5, -14, -.5), (1, 20, 1), M("6c5038", "8a6a4c"))
     antler(p, "staff_a", "staff", (0, -13, 0), (0, 0, .4), bone, 6, tines=2, side=1)
     antler(p, "staff_b", "staff", (0, -13, 0), (0, 0, -.4), bone, 6, tines=2, side=-1)
+
+
+import realm_models_a  # noqa: E402, F401, needs the helpers above
