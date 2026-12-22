@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:magma_cream",
+    "crystalbound:fire_essence",
+    "crystalbound:fire_essence",
+    "crystalbound:shell"
+  ],
+  "result": {
+    "id": "crystalbound:dish_magmaw",
+    "count": 2
+  }
+}

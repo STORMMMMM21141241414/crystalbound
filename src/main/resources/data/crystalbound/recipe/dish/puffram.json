@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:wheat",
+    "#crystalbound:essences",
+    "#crystalbound:essences",
+    "crystalbound:hide"
+  ],
+  "result": {
+    "id": "crystalbound:dish_puffram",
+    "count": 2
+  }
+}

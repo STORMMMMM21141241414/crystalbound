@@ -6,7 +6,6 @@ import io.github.crystalbound.ModAttachments;
 import io.github.crystalbound.ModEntities;
 import io.github.crystalbound.Network;
 import io.github.crystalbound.Network.Action;
-import io.github.crystalbound.PalTeam;
 import io.github.crystalbound.core.PlayerProgress;
 import java.util.List;
 import net.fabricmc.api.ClientModInitializer;
@@ -21,8 +20,6 @@ import org.lwjgl.glfw.GLFW;
 
 public class CrystalboundClient implements ClientModInitializer {
 	private static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(Crystalbound.id("main"));
-	public static final KeyMapping TOGGLE = key("toggle", GLFW.GLFW_KEY_R);
-	public static final KeyMapping NEXT = key("next", GLFW.GLFW_KEY_V);
 	public static final KeyMapping MENU = key("menu", GLFW.GLFW_KEY_K);
 
 	private static List<Network.PackInfo> packs = List.of();
@@ -39,17 +36,10 @@ public class CrystalboundClient implements ClientModInitializer {
 		EntityRendererRegistry.register(ModEntities.BOSS_EFFECT, BossEffectRenderer::new);
 		InventoryButton.register();
 		LevelBar.register();
-		HudElementRegistry.addLast(Crystalbound.id("team"), new TeamHud());
 		HudElementRegistry.addLast(Crystalbound.id("danger"), new DangerHud());
 		ClientPlayNetworking.registerGlobalReceiver(Network.PacksPayload.TYPE, (payload, context) -> packs = payload.packs());
 		ClientPlayNetworking.registerGlobalReceiver(Network.DangerPayload.TYPE, (payload, context) -> DangerHud.show(payload));
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
-			while (TOGGLE.consumeClick()) {
-				send(Action.TOGGLE, "");
-			}
-			while (NEXT.consumeClick()) {
-				send(Action.NEXT, "");
-			}
 			while (MENU.consumeClick()) {
 				client.setScreen(new SkillScreen(false));
 			}
@@ -68,9 +58,5 @@ public class CrystalboundClient implements ClientModInitializer {
 
 	public static PlayerProgress progress() {
 		return Minecraft.getInstance().player.getAttachedOrElse(ModAttachments.PROGRESS, PlayerProgress.EMPTY);
-	}
-
-	public static PalTeam team() {
-		return Minecraft.getInstance().player.getAttachedOrElse(ModAttachments.TEAM, PalTeam.EMPTY);
 	}
 }

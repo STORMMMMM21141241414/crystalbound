@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:red_mushroom",
+    "crystalbound:plant_essence",
+    "crystalbound:plant_essence",
+    "crystalbound:sap"
+  ],
+  "result": {
+    "id": "crystalbound:dish_gloomcap",
+    "count": 2
+  }
+}

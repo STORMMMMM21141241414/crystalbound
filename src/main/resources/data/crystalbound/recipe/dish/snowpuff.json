@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:cod",
+    "crystalbound:water_essence",
+    "crystalbound:water_essence",
+    "crystalbound:feather"
+  ],
+  "result": {
+    "id": "crystalbound:dish_snowpuff",
+    "count": 2
+  }
+}

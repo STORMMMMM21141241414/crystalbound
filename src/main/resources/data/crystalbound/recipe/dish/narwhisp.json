@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:salmon",
+    "crystalbound:water_essence",
+    "crystalbound:water_essence",
+    "crystalbound:bone",
+    "minecraft:glass_bottle"
+  ],
+  "result": {
+    "id": "crystalbound:dish_narwhisp",
+    "count": 2
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:brown_mushroom",
+    "crystalbound:plant_essence",
+    "crystalbound:plant_essence",
+    "crystalbound:shell"
+  ],
+  "result": {
+    "id": "crystalbound:dish_sporesnail",
+    "count": 2
+  }
+}

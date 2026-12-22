@@ -30,7 +30,7 @@ import net.minecraft.world.level.block.state.BlockState;
 public final class Progression {
 	public static final int BLOCK_XP = 2;
 	public static final int KILL_XP = 10;
-	public static final int CATCH_XP = 30;
+	/** For the first victory over a species, on top. */
 	public static final int NEW_SPECIES_XP = 80;
 
 	private Progression() {
@@ -63,20 +63,18 @@ public final class Progression {
 
 	private static void onKill(Entity killer, LivingEntity victim) {
 		// Dragons reward everybody in the fight on their own.
-		if (victim instanceof DragonBoss || !(victim instanceof Enemy) && !(victim instanceof PalEntity wild && !wild.isTame())) {
+		if (victim instanceof DragonBoss || !(victim instanceof Enemy)) {
 			return;
 		}
 		int danger = victim instanceof PalEntity pal ? pal.palLevel() : victim.getAttachedOrElse(ModAttachments.DANGER, 0);
 		int xp = (int) Math.round(KILL_XP * DangerMath.experience(danger));
 		if (killer instanceof ServerPlayer player) {
 			addExperience(player, xp);
-			PalEntity helper = Teams.active(player);
-			if (helper != null) {
-				helper.addPalExperience(xp / 2);
+			if (victim instanceof PalEntity pal && !get(player).knownSpecies().contains(pal.speciesId())) {
+				set(player, get(player).withKnown(pal.speciesId()));
+				addExperience(player, NEW_SPECIES_XP);
+				RecipeLock.awardDish(player, pal);
 			}
-		} else if (killer instanceof PalEntity pal && pal.getOwner() instanceof ServerPlayer owner) {
-			addExperience(owner, xp);
-			pal.addPalExperience(xp);
 		}
 	}
 

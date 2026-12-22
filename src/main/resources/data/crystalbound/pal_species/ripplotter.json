@@ -3,14 +3,10 @@
   "health": 22,
   "attack": 5,
   "speed": 0.29,
-  "catch_rate": 0.55,
-  "favorite_food": "minecraft:salmon",
+  "role": "stalker",
+  "secondary": "hide",
   "abilities": [
     "water_jet",
     "pounce"
-  ],
-  "work": {
-    "watering": 1,
-    "transporting": 1
-  }
+  ]
 }

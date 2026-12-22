@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:glow_berries",
+    "crystalbound:plant_essence",
+    "crystalbound:plant_essence",
+    "crystalbound:sap"
+  ],
+  "result": {
+    "id": "crystalbound:dish_glowgeck",
+    "count": 2
+  }
+}

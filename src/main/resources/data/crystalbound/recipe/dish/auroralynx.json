@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:salmon",
+    "crystalbound:lightning_essence",
+    "crystalbound:lightning_essence",
+    "crystalbound:hide",
+    "minecraft:glass_bottle"
+  ],
+  "result": {
+    "id": "crystalbound:dish_auroralynx",
+    "count": 2
+  }
+}

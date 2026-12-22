@@ -1,8 +1,0 @@
-{
-  "icon": "crystalbound:catch_crystal",
-  "level": 3,
-  "cost": 2,
-  "recipes": [
-    "crystalbound:catch_crystal"
-  ]
-}

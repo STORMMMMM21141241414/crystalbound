@@ -10,7 +10,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.NaturalSpawner;
 import net.minecraft.world.level.entity.EntityTypeTest;
@@ -36,7 +36,7 @@ public class SpawnTest implements FabricClientGameTest {
 				ServerLevel level = s.getPlayerList().getPlayers().getFirst().level();
 				ChunkPos center = s.getPlayerList().getPlayers().getFirst().chunkPosition();
 				RandomSource random = RandomSource.create(1);
-				int before = level.getEntities(EntityTypeTest.forClass(Animal.class), Animal::isAlive).size();
+				int before = level.getEntities(EntityTypeTest.forClass(PathfinderMob.class), PathfinderMob::isAlive).size();
 				int savannas = 0;
 				for (int dx = -5; dx <= 5; dx++) {
 					for (int dz = -5; dz <= 5; dz++) {
@@ -51,7 +51,7 @@ public class SpawnTest implements FabricClientGameTest {
 						}
 					}
 				}
-				int animals = level.getEntities(EntityTypeTest.forClass(Animal.class), Animal::isAlive).size() - before;
+				int animals = level.getEntities(EntityTypeTest.forClass(PathfinderMob.class), PathfinderMob::isAlive).size() - before;
 				int newts = level.getEntities(ModEntities.EMBERNEWT, PalEntity::isAlive).size();
 				PlayTest.check(newts > 0, "wild Embernewts appear in a savanna: " + newts + " of " + animals + " new animals, " + savannas + " chunks");
 			});

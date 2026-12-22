@@ -3,13 +3,10 @@
   "health": 54,
   "attack": 9,
   "speed": 0.23,
-  "catch_rate": 0.2,
-  "favorite_food": "minecraft:sculk",
+  "role": "breaker",
+  "secondary": "bone",
   "abilities": [
     "sonic_pulse",
     "ground_slam"
-  ],
-  "work": {
-    "mining": 3
-  }
+  ]
 }

@@ -3,14 +3,10 @@
   "health": 16,
   "attack": 3,
   "speed": 0.32,
-  "catch_rate": 0.7,
-  "favorite_food": "minecraft:pumpkin_seeds",
+  "role": "shooter",
+  "secondary": "claw",
   "abilities": [
     "rock_throw",
     "pounce"
-  ],
-  "work": {
-    "harvesting": 1,
-    "transporting": 1
-  }
+  ]
 }

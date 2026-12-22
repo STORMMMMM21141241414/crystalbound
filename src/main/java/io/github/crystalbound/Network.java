@@ -11,7 +11,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
 
 public final class Network {
-	public enum Action { TOGGLE, NEXT, SELECT, STORE, BUY, SPEND }
+	public enum Action { BUY, SPEND }
 
 	/** A button or key press. The server checks everything itself. */
 	public record ActionPayload(Action action, String argument) implements CustomPacketPayload {
@@ -67,17 +67,9 @@ public final class Network {
 
 	private static void handle(ServerPlayer player, ActionPayload payload) {
 		switch (payload.action()) {
-			case TOGGLE -> Teams.toggle(player);
-			case NEXT -> Teams.selectNext(player);
-			case SELECT -> Teams.select(player, slot(payload.argument()));
-			case STORE -> Teams.store(player, slot(payload.argument()));
 			case BUY -> Progression.buy(player, payload.argument());
 			case SPEND -> Progression.spend(player, payload.argument());
 		}
-	}
-
-	private static int slot(String text) {
-		return text.length() == 1 && Character.isDigit(text.charAt(0)) ? text.charAt(0) - '0' : -1;
 	}
 
 	static void sendPacks(ServerPlayer player) {

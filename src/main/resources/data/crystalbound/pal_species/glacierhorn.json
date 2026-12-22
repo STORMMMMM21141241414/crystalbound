@@ -3,13 +3,10 @@
   "health": 56,
   "attack": 8,
   "speed": 0.2,
-  "catch_rate": 0.25,
-  "favorite_food": "minecraft:hay_block",
+  "role": "breaker",
+  "secondary": "bone",
   "abilities": [
     "ground_slam",
     "frost_breath"
-  ],
-  "work": {
-    "cooling": 3
-  }
+  ]
 }

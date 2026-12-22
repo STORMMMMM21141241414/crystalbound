@@ -3,13 +3,10 @@
   "health": 16,
   "attack": 3,
   "speed": 0.33,
-  "catch_rate": 0.7,
-  "favorite_food": "minecraft:carrot",
+  "role": "swarm",
+  "secondary": "hide",
   "abilities": [
     "pounce",
     "root_snare"
-  ],
-  "work": {
-    "harvesting": 1
-  }
+  ]
 }

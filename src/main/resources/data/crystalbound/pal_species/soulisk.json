@@ -3,13 +3,10 @@
   "health": 32,
   "attack": 7,
   "speed": 0.27,
-  "catch_rate": 0.4,
-  "favorite_food": "minecraft:bone",
+  "role": "shooter",
+  "secondary": "bone",
   "abilities": [
     "ember_spit",
     "pounce"
-  ],
-  "work": {
-    "smelting": 2
-  }
+  ]
 }

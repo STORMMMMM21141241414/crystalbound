@@ -3,13 +3,10 @@
   "health": 36,
   "attack": 5,
   "speed": 0.21,
-  "catch_rate": 0.55,
-  "favorite_food": "minecraft:amethyst_shard",
+  "role": "breaker",
+  "secondary": "shell",
   "abilities": [
     "rock_throw",
     "ground_slam"
-  ],
-  "work": {
-    "mining": 2
-  }
+  ]
 }

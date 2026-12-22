@@ -3,14 +3,10 @@
   "health": 20,
   "attack": 5,
   "speed": 0.31,
-  "catch_rate": 0.5,
-  "favorite_food": "minecraft:melon_seeds",
+  "role": "flyer",
+  "secondary": "feather",
   "abilities": [
     "gale",
     "chain_spark"
-  ],
-  "work": {
-    "generating": 1,
-    "transporting": 1
-  }
+  ]
 }

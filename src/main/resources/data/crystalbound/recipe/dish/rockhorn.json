@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:hay_block",
+    "crystalbound:earth_essence",
+    "crystalbound:earth_essence",
+    "crystalbound:bone"
+  ],
+  "result": {
+    "id": "crystalbound:dish_rockhorn",
+    "count": 2
+  }
+}

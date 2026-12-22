@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:glowstone_dust",
+    "crystalbound:fire_essence",
+    "crystalbound:fire_essence",
+    "crystalbound:core_dust"
+  ],
+  "result": {
+    "id": "crystalbound:dish_cinderpuff",
+    "count": 2
+  }
+}

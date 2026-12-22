@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:warped_fungus",
+    "crystalbound:plant_essence",
+    "crystalbound:plant_essence",
+    "crystalbound:hide"
+  ],
+  "result": {
+    "id": "crystalbound:dish_warpfawn",
+    "count": 2
+  }
+}

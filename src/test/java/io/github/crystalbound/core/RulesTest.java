@@ -30,10 +30,15 @@ class RulesTest {
 	}
 
 	@Test
-	void catchChanceMatchesDesignExamples() {
-		assertEquals(0.48, CatchMath.chance(0.6, 6, 24, 0, 0), 1e-9);
-		assertEquals(0.63, CatchMath.chance(0.6, 6, 24, 0.15, 0), 1e-9);
-		assertEquals(0.95, CatchMath.chance(0.9, 0, 24, 0.4, 0.15), 1e-9);
+	void lootFollowsTheTable() {
+		assertEquals(1, LootRules.ESSENCE.chance(false, 1, 0));
+		assertEquals(0.65, LootRules.SECONDARY.chance(false, 1, 0.3), 1e-9);
+		assertEquals(0, LootRules.MEMORY_SHARD.chance(false, 14, 0));
+		assertEquals(0.05, LootRules.MEMORY_SHARD.chance(false, 15, 0), 1e-9);
+		assertEquals(1, LootRules.ESSENCE.roll(false, 1, 0, () -> 0));
+		assertEquals(2, LootRules.ESSENCE.roll(false, 1, 0, () -> 0.99));
+		assertEquals(6, LootRules.ESSENCE.roll(true, 1, 0, () -> 0.99));
+		assertEquals(0, LootRules.SECONDARY.roll(false, 1, 0, () -> 0.5));
 	}
 
 	@Test

@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:blackstone",
+    "crystalbound:earth_essence",
+    "crystalbound:earth_essence",
+    "crystalbound:shell",
+    "minecraft:glass_bottle"
+  ],
+  "result": {
+    "id": "crystalbound:dish_basalting",
+    "count": 2
+  }
+}

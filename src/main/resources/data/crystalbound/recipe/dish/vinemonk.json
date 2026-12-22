@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:melon_slice",
+    "crystalbound:plant_essence",
+    "crystalbound:plant_essence",
+    "crystalbound:silk",
+    "minecraft:glass_bottle"
+  ],
+  "result": {
+    "id": "crystalbound:dish_vinemonk",
+    "count": 2
+  }
+}

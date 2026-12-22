@@ -3,13 +3,10 @@
   "health": 34,
   "attack": 7,
   "speed": 0.31,
-  "catch_rate": 0.35,
-  "favorite_food": "minecraft:fern",
+  "role": "stalker",
+  "secondary": "claw",
   "abilities": [
     "pounce",
     "root_snare"
-  ],
-  "work": {
-    "harvesting": 2
-  }
+  ]
 }

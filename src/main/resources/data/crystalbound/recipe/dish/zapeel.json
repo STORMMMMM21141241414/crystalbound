@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:cod",
+    "crystalbound:lightning_essence",
+    "crystalbound:lightning_essence",
+    "crystalbound:hide"
+  ],
+  "result": {
+    "id": "crystalbound:dish_zapeel",
+    "count": 2
+  }
+}

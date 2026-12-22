@@ -3,14 +3,10 @@
   "health": 30,
   "attack": 4,
   "speed": 0.18,
-  "catch_rate": 0.6,
-  "favorite_food": "minecraft:glow_lichen",
+  "role": "shooter",
+  "secondary": "shell",
   "abilities": [
     "water_jet",
     "static_burst"
-  ],
-  "work": {
-    "watering": 1,
-    "generating": 1
-  }
+  ]
 }

@@ -3,13 +3,10 @@
   "health": 36,
   "attack": 6,
   "speed": 0.23,
-  "catch_rate": 0.45,
-  "favorite_food": "minecraft:apple",
+  "role": "charger",
+  "secondary": "bone",
   "abilities": [
     "ram",
     "root_snare"
-  ],
-  "work": {
-    "harvesting": 2
-  }
+  ]
 }

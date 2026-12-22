@@ -3,13 +3,10 @@
   "health": 32,
   "attack": 6,
   "speed": 0.22,
-  "catch_rate": 0.5,
-  "favorite_food": "minecraft:crimson_fungus",
+  "role": "disruptor",
+  "secondary": "sap",
   "abilities": [
     "spore_cloud",
     "root_snare"
-  ],
-  "work": {
-    "harvesting": 2
-  }
+  ]
 }

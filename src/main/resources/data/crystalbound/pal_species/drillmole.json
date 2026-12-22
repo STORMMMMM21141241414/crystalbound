@@ -3,13 +3,10 @@
   "health": 32,
   "attack": 6,
   "speed": 0.25,
-  "catch_rate": 0.5,
-  "favorite_food": "minecraft:beetroot",
+  "role": "breaker",
+  "secondary": "claw",
   "abilities": [
     "ram",
     "rock_throw"
-  ],
-  "work": {
-    "mining": 3
-  }
+  ]
 }

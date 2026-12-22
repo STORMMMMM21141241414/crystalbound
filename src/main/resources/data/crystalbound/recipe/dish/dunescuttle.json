@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:spider_eye",
+    "crystalbound:earth_essence",
+    "crystalbound:earth_essence",
+    "crystalbound:shell"
+  ],
+  "result": {
+    "id": "crystalbound:dish_dunescuttle",
+    "count": 2
+  }
+}

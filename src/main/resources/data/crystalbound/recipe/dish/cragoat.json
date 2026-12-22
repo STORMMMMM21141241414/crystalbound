@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:wheat",
+    "crystalbound:earth_essence",
+    "crystalbound:earth_essence",
+    "crystalbound:bone"
+  ],
+  "result": {
+    "id": "crystalbound:dish_cragoat",
+    "count": 2
+  }
+}

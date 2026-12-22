@@ -10,7 +10,6 @@ import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
-import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -25,7 +24,6 @@ final class PalRenderers {
 
 	static void register() {
 		ModEntities.PALS.forEach(PalRenderers::pal);
-		EntityRendererRegistry.register(ModEntities.THROWN_CATCH_ITEM, ThrownItemRenderer::new);
 	}
 
 	private static void pal(EntityType<PalEntity> type) {
@@ -68,8 +66,7 @@ final class PalRenderers {
 
 		@Override
 		protected Component getNameTag(PalEntity pal) {
-			Component label = Component.translatable("hud.crystalbound.name_level", pal.getName(), pal.palLevel());
-			return pal.isTame() ? label : label.copy().withStyle(DangerHud.color(pal.palLevel()));
+			return Component.translatable("hud.crystalbound.name_level", pal.getName(), pal.palLevel()).withStyle(DangerHud.color(pal.palLevel()));
 		}
 	}
 }

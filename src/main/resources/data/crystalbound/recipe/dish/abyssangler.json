@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:ink_sac",
+    "#crystalbound:essences",
+    "#crystalbound:essences",
+    "crystalbound:claw"
+  ],
+  "result": {
+    "id": "crystalbound:dish_abyssangler",
+    "count": 2
+  }
+}

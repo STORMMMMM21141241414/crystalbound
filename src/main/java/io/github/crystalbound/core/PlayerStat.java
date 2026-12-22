@@ -8,7 +8,8 @@ public enum PlayerStat {
 	ATTACK(0.02),
 	SPEED(0.005),
 	WORK_SPEED(0.02),
-	CATCH_POWER(0.005);
+	/** Share by which every loot chance grows. */
+	LOOT_LUCK(0.01);
 
 	public static final int MAX_POINTS = 30;
 

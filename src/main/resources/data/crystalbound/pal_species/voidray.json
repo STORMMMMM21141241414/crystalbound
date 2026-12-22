@@ -3,13 +3,10 @@
   "health": 36,
   "attack": 8,
   "speed": 0.32,
-  "catch_rate": 0.3,
-  "favorite_food": "minecraft:phantom_membrane",
+  "role": "flyer",
+  "secondary": "silk",
   "abilities": [
     "sonic_pulse",
     "gale"
-  ],
-  "work": {
-    "transporting": 3
-  }
+  ]
 }

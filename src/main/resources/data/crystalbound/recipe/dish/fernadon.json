@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:fern",
+    "crystalbound:plant_essence",
+    "crystalbound:plant_essence",
+    "crystalbound:claw"
+  ],
+  "result": {
+    "id": "crystalbound:dish_fernadon",
+    "count": 2
+  }
+}

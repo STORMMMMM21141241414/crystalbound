@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:popped_chorus_fruit",
+    "crystalbound:earth_essence",
+    "crystalbound:earth_essence",
+    "crystalbound:shell"
+  ],
+  "result": {
+    "id": "crystalbound:dish_shulkite",
+    "count": 2
+  }
+}

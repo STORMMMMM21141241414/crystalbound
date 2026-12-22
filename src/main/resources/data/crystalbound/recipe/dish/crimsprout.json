@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:crimson_fungus",
+    "crystalbound:plant_essence",
+    "crystalbound:plant_essence",
+    "crystalbound:sap"
+  ],
+  "result": {
+    "id": "crystalbound:dish_crimsprout",
+    "count": 2
+  }
+}

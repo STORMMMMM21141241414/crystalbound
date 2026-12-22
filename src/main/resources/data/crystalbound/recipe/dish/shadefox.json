@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:glow_berries",
+    "#crystalbound:essences",
+    "#crystalbound:essences",
+    "crystalbound:hide"
+  ],
+  "result": {
+    "id": "crystalbound:dish_shadefox",
+    "count": 2
+  }
+}

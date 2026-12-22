@@ -7,7 +7,6 @@ import io.github.crystalbound.boss.DragonBoss;
 import io.github.crystalbound.boss.DragonKind;
 import io.github.crystalbound.entity.Habitat;
 import io.github.crystalbound.entity.PalEntity;
-import io.github.crystalbound.entity.ThrownCatchItem;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.Reader;
@@ -46,10 +45,6 @@ public final class ModEntities {
 	public static final EntityType<PalEntity> EMBERNEWT = byName("embernewt");
 	public static final EntityType<PalEntity> MOSSBUCK = byName("mossbuck");
 	public static final EntityType<PalEntity> SPARKWEASEL = byName("sparkweasel");
-
-	public static final EntityType<ThrownCatchItem> THROWN_CATCH_ITEM = register("thrown_catch_item",
-			EntityType.Builder.<ThrownCatchItem>of(ThrownCatchItem::new, MobCategory.MISC)
-					.noLootTable().sized(0.25F, 0.25F).clientTrackingRange(4).updateInterval(10));
 
 	public static final EntityType<DragonBoss> SOLARETH = dragon(DragonKind.SOLARETH, 5, 9);
 	public static final EntityType<DragonBoss> NOCTYRR = dragon(DragonKind.NOCTYRR, 5, 11);

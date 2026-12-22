@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:sculk",
+    "#crystalbound:essences",
+    "#crystalbound:essences",
+    "crystalbound:bone"
+  ],
+  "result": {
+    "id": "crystalbound:dish_wardling",
+    "count": 2
+  }
+}

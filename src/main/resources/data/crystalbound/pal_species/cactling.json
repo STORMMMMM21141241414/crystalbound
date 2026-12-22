@@ -3,13 +3,10 @@
   "health": 26,
   "attack": 5,
   "speed": 0.23,
-  "catch_rate": 0.6,
-  "favorite_food": "minecraft:cactus",
+  "role": "shooter",
+  "secondary": "sap",
   "abilities": [
     "root_snare",
     "rock_throw"
-  ],
-  "work": {
-    "harvesting": 1
-  }
+  ]
 }

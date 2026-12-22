@@ -1,44 +1,103 @@
 package io.github.crystalbound;
 
+import com.google.gson.Gson;
 import io.github.crystalbound.boss.DragonKind;
 import io.github.crystalbound.boss.SigilItem;
+import io.github.crystalbound.core.Element;
 import io.github.crystalbound.entity.PalEntity;
-import io.github.crystalbound.item.CaptureCrystalItem;
-import io.github.crystalbound.item.NetTrapItem;
 import io.github.crystalbound.worldgen.RareBiome;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.Reader;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Function;
 import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.Registry;
-import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.SpawnEggItem;
+import net.minecraft.world.item.component.Consumable;
+import net.minecraft.world.item.component.Consumables;
+import net.minecraft.world.item.component.ItemLore;
+import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
 
 public final class ModItems {
-	/** Set on a crystal that holds a companion. */
-	public static final DataComponentType<PalData> STORED_PAL = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE,
-			Crystalbound.id("stored_pal"), DataComponentType.<PalData>builder().persistent(PalData.CODEC)
-					.networkSynchronized(ByteBufCodecs.fromCodec(PalData.CODEC)).build());
-
 	private static final List<Item> ALL = new ArrayList<>();
 
-	public static final Item CATCH_CRYSTAL = item("catch_crystal", p -> new CaptureCrystalItem(p, 0), new Item.Properties());
-	public static final Item IRON_CRYSTAL = item("iron_crystal", p -> new CaptureCrystalItem(p, 0.15), new Item.Properties());
-	public static final Item BAIT = item("bait", Item::new, new Item.Properties());
-	public static final Item NET_TRAP = item("net_trap", NetTrapItem::new, new Item.Properties().stacksTo(16));
+	private static final Map<Element, Item> ESSENCES = new EnumMap<>(Element.class);
+	public static final Item MEMORY_SHARD;
+
+	static {
+		for (Element element : Element.values()) {
+			if (element != Element.NEUTRAL) {
+				ESSENCES.put(element, item(element.id() + "_essence", Item::new, new Item.Properties()));
+			}
+		}
+		for (String material : List.of("hide", "claw", "shell", "feather", "silk", "bone", "sap", "core_dust")) {
+			item(material, Item::new, new Item.Properties());
+		}
+		MEMORY_SHARD = item("memory_shard", Item::new, new Item.Properties().rarity(Rarity.UNCOMMON));
+	}
 
 	public static final Item SUN_SIGIL = item("sun_sigil", p -> new SigilItem(p, DragonKind.SOLARETH, RareBiome.ELDER_GROVE), new Item.Properties().stacksTo(16));
 	public static final Item STORM_SIGIL = item("storm_sigil", p -> new SigilItem(p, DragonKind.NOCTYRR, RareBiome.STORM_REEF), new Item.Properties().stacksTo(16));
 
 	private ModItems() {
+	}
+
+	/** Of any element but neutral. */
+	public static Item essence(Element element) {
+		return ESSENCES.get(element);
+	}
+
+	private record Dish(String species, boolean drink, int nutrition, List<Effect> effects) {
+		private record Effect(String id, int seconds, int level) {
+		}
+
+		/** See tools/loot.py. */
+		static Dish[] read() {
+			try (Reader reader = new InputStreamReader(ModItems.class.getResourceAsStream("/crystalbound_dishes.json"), StandardCharsets.UTF_8)) {
+				return new Gson().fromJson(reader, Dish[].class);
+			} catch (IOException e) {
+				throw new UncheckedIOException(e);
+			}
+		}
+
+		void register() {
+			List<MobEffectInstance> given = effects.stream().map(e -> new MobEffectInstance(
+					BuiltInRegistries.MOB_EFFECT.get(Identifier.parse(e.id())).orElseThrow(), e.seconds() * 20, e.level() - 1)).toList();
+			Consumable.Builder eating = drink ? Consumables.defaultDrink() : Consumables.defaultFood();
+			Item.Properties properties = new Item.Properties().stacksTo(16)
+					.food(new FoodProperties.Builder().nutrition(nutrition).saturationModifier(0.6F).alwaysEdible().build(),
+							eating.onConsume(new ApplyStatusEffectsConsumeEffect(given)).build())
+					.component(DataComponents.LORE, new ItemLore(given.stream().map(ModItems::describe).toList()));
+			item("dish_" + species, Item::new, drink ? properties.usingConvertsTo(Items.GLASS_BOTTLE) : properties);
+		}
+	}
+
+	private static Component describe(MobEffectInstance effect) {
+		int seconds = effect.getDuration() / 20;
+		Component name = Component.translatable(effect.getDescriptionId());
+		return Component.translatable("item.crystalbound.dish.effect", effect.getAmplifier() > 0
+						? Component.translatable("potion.withAmplifier", name, Component.translatable("potion.potency." + effect.getAmplifier())) : name,
+				String.format("%d:%02d", seconds / 60, seconds % 60)).withStyle(style -> style.withColor(ChatFormatting.BLUE).withItalic(false));
 	}
 
 	private static Item item(String name, Function<Item.Properties, Item> factory, Item.Properties properties) {
@@ -49,6 +108,9 @@ public final class ModItems {
 	}
 
 	static void register() {
+		for (Dish dish : Dish.read()) {
+			dish.register();
+		}
 		for (EntityType<PalEntity> type : ModEntities.PALS) {
 			item(BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath() + "_spawn_egg", SpawnEggItem::new, new Item.Properties().spawnEgg(type));
 		}
@@ -56,7 +118,7 @@ public final class ModItems {
 			item(kind.id() + "_spawn_egg", SpawnEggItem::new, new Item.Properties().spawnEgg(ModEntities.dragon(kind)));
 		}
 		Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, Crystalbound.id("main"), FabricCreativeModeTab.builder()
-				.title(Component.translatable("itemGroup.crystalbound")).icon(() -> new ItemStack(CATCH_CRYSTAL))
+				.title(Component.translatable("itemGroup.crystalbound")).icon(() -> new ItemStack(MEMORY_SHARD))
 				.displayItems((params, output) -> ALL.forEach(output::accept)).build());
 	}
 }

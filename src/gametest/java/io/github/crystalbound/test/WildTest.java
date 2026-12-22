@@ -2,6 +2,7 @@ package io.github.crystalbound.test;
 
 import static io.github.crystalbound.test.PlayTest.check;
 
+import io.github.crystalbound.entity.CompanionSpawner;
 import io.github.crystalbound.entity.PalEntity;
 import java.util.TreeMap;
 import java.util.function.Predicate;
@@ -69,6 +70,15 @@ public class WildTest implements FabricClientGameTest {
 			player(s).getAbilities().flying = true;
 			player(s).onUpdateAbilities();
 			player(s).setYRot(0);
+			// Hunted ones come back near the player.
+			level.getEntities(EntityTypeTest.forClass(PalEntity.class), PalEntity::isAlive).forEach(PalEntity::discard);
+			int tries = 0;
+			while (tries < 400 && !CompanionSpawner.refill(level, player(s))) {
+				tries++;
+			}
+			var back = level.getEntities(EntityTypeTest.forClass(PalEntity.class), PalEntity::isAlive);
+			check(!back.isEmpty() && tries < 60, "new companions come, " + name + ": " + back.size() + " after " + tries + " tries");
+			check(back.stream().allMatch(pal -> pal.distanceTo(player(s)) > 15), "but not right beside the player");
 		});
 		context.waitTicks(30);
 		context.getInput().lookAt(0, 10);

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:melon_seeds",
+    "crystalbound:lightning_essence",
+    "crystalbound:lightning_essence",
+    "crystalbound:feather"
+  ],
+  "result": {
+    "id": "crystalbound:dish_stormacaw",
+    "count": 2
+  }
+}

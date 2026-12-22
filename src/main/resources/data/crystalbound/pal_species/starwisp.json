@@ -3,13 +3,10 @@
   "health": 24,
   "attack": 7,
   "speed": 0.3,
-  "catch_rate": 0.35,
-  "favorite_food": "minecraft:glowstone_dust",
+  "role": "shooter",
+  "secondary": "core_dust",
   "abilities": [
     "static_burst",
     "chain_spark"
-  ],
-  "work": {
-    "generating": 3
-  }
+  ]
 }

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:dried_kelp",
+    "crystalbound:water_essence",
+    "crystalbound:water_essence",
+    "crystalbound:feather"
+  ],
+  "result": {
+    "id": "crystalbound:dish_tidegull",
+    "count": 2
+  }
+}

@@ -3,13 +3,10 @@
   "health": 50,
   "attack": 8,
   "speed": 0.22,
-  "catch_rate": 0.3,
-  "favorite_food": "minecraft:hay_block",
+  "role": "charger",
+  "secondary": "bone",
   "abilities": [
     "ram",
     "ground_slam"
-  ],
-  "work": {
-    "mining": 3
-  }
+  ]
 }

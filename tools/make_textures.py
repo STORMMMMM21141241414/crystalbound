@@ -106,24 +106,11 @@ def sprite(path, rows, colors):
     save(img, path)
 
 
-CRYSTAL = ["....oo....", "...obho...", "..obbhho..", ".obbmbhho.", ".obmmbbho.", "obbmmbbbho", "rrrrrrrrrr",
-           "rRRRwwRRRr", "rrrrrrrrrr", "obbmmbbbdo", ".obmmbbdo.", ".obbmbddo.", "..obbddo..", "...obdo...", "....oo...."]
-BAIT = ["....gg....", "...gGg....", "...gg.....", "..obbo....", ".obyybo...", "obyybbbo..", "obybbbdo..", "obbbbddo..",
-        ".obbddo...", "..oooo...."]
-NET = ["o..........o", ".oooooooooo.", ".ow.w..w.wo.", ".o.w.ww.w.o.", ".ow.w..w.wo.", ".o.w.ww.w.o.", ".o.w.ww.w.o.",
-       ".ow.w..w.wo.", ".o.w.ww.w.o.", ".ow.w..w.wo.", ".oooooooooo.", "o..........o"]
 EGG = ["....oooo....", "...obbbho...", "..obbbbhho..", ".obssbbbho..", ".obssbbbbho.", "obbbbbssbbho", "obbbbbssbbbo",
        "obsbbbbbbbbo", "obbbbbbsbbdo", ".obbssbbbdo.", "..obssbddo..", "...oooooo..."]
 
 
 def items():
-    sprite("item/catch_crystal.png", CRYSTAL, dict(o=(66, 38, 104), b=(150, 98, 214), h=(222, 188, 255), m=(182, 134, 240),
-                                                    d=(104, 62, 160), r=(150, 76, 44), R=(216, 122, 74), w=(255, 220, 180)))
-    sprite("item/iron_crystal.png", CRYSTAL, dict(o=(52, 60, 84), b=(128, 156, 206), h=(226, 238, 255), m=(170, 194, 232),
-                                                   d=(86, 108, 156), r=(110, 110, 116), R=(212, 212, 216), w=(255, 255, 255)))
-    sprite("item/bait.png", BAIT, dict(o=(88, 36, 30), b=(206, 78, 56), y=(246, 160, 96), d=(156, 50, 42),
-                                       g=(58, 110, 44), G=(112, 170, 70)))
-    sprite("item/net_trap.png", NET, dict(o=(110, 78, 46), w=(224, 214, 188)))
     for name, base, spot in [("embernewt", (112, 52, 44), (255, 122, 26)), ("mossbuck", (112, 84, 58), (106, 156, 70)),
                              ("sparkweasel", (236, 184, 52), (96, 214, 255)), ("solareth", (236, 230, 218), (255, 122, 36)),
                              ("noctyrr", (44, 48, 58), (255, 200, 30))]:

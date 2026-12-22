@@ -3,8 +3,6 @@ package io.github.crystalbound.boss;
 import io.github.crystalbound.ModItems;
 import io.github.crystalbound.ModSounds;
 import io.github.crystalbound.Progression;
-import io.github.crystalbound.Teams;
-import io.github.crystalbound.entity.PalEntity;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -45,7 +43,6 @@ public final class DragonBoss extends Monster {
 	public static final int LEVEL = 50;
 	public static final int EXPERIENCE = 1000;
 	private static final double HEALTH = 1000;
-	private static final float COMPANION_DAMAGE = 0.4F;
 	private static final int MOVE_BITS = 5;
 	/** Number of the move, then one bit for mirrored, then a counter, so that a repeated move starts again. */
 	/** World time at which the move began. Has to come before {@link #MOVE}, so that it is there when the move arrives. */
@@ -160,12 +157,12 @@ public final class DragonBoss extends Monster {
 
 	// ---- Hitting and being hit ----
 	public boolean canHit(LivingEntity target) {
-		return target.isAlive() && (target instanceof Player player ? !player.isCreative() && !player.isSpectator() : target instanceof PalEntity pal && pal.isTame());
+		return target.isAlive() && target instanceof Player player && !player.isCreative() && !player.isSpectator();
 	}
 
 	/** A hit by this dragon or one of its effects. Without damage nothing happens, for effects that only warn. */
 	public boolean strike(ServerLevel level, LivingEntity target, float damage, double knockback) {
-		if (damage <= 0 || !canHit(target) || !target.hurtServer(level, damageSources().mobAttack(this), target instanceof PalEntity ? damage * COMPANION_DAMAGE : damage)) {
+		if (damage <= 0 || !canHit(target) || !target.hurtServer(level, damageSources().mobAttack(this), damage)) {
 			return false;
 		}
 		push(target, knockback);
@@ -226,10 +223,6 @@ public final class DragonBoss extends Monster {
 			play(DragonMove.DEATH, false);
 			for (ServerPlayer player : fight.participants()) {
 				Progression.addExperience(player, EXPERIENCE);
-				PalEntity helper = Teams.active(player);
-				if (helper != null) {
-					helper.addPalExperience(EXPERIENCE / 2);
-				}
 			}
 		}
 		super.die(source);

@@ -3,13 +3,10 @@
   "health": 24,
   "attack": 5,
   "speed": 0.25,
-  "catch_rate": 0.6,
-  "favorite_food": "minecraft:charcoal",
+  "role": "shooter",
+  "secondary": "hide",
   "abilities": [
     "ember_spit",
     "heat_wave"
-  ],
-  "work": {
-    "smelting": 2
-  }
+  ]
 }
