@@ -75,6 +75,7 @@ public class ArenaTest implements FabricClientGameTest {
 			BlockPos floor = start.getPieces().getFirst().getLocatorPosition().below(4);
 			middle.set(floor);
 			System.out.println("[arena] " + biome.id() + " at " + floor.toShortString() + ", chunks after " + (System.nanoTime() - begin) / 1_000_000 + " ms");
+			foreign(level, start);
 			airspace(level, floor, biome);
 			Exterior exterior = biome.arena.exterior().apply(new ArenaSite(biome, floor.getX(), floor.getY(), floor.getZ(), new int[0]));
 			for (int gate = 0; gate < 4; gate++) {
@@ -92,6 +93,23 @@ public class ArenaTest implements FabricClientGameTest {
 		int top = game.getServer().computeOnServer(s -> s.overworld().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, middle.get().getX() + gateX, middle.get().getZ() + 24)) - middle.get().getY();
 		look(context, game, middle.get().offset(gateX, Math.max(20, top + 6), 24), middle.get().offset(80, 17, 0), "gate_" + biome.id());
 		look(context, game, middle.get().offset(-30, 5, -9), middle.get().offset(20, 17, 4), "ring_" + biome.id());
+	}
+
+	/** No other building reaches into the arena above the ground. */
+	private static void foreign(ServerLevel level, StructureStart arena) {
+		Set<String> found = new HashSet<>();
+		int cx = arena.getChunkPos().x();
+		int cz = arena.getChunkPos().z();
+		for (int x = cx - 7; x <= cx + 7; x++) {
+			for (int z = cz - 7; z <= cz + 7; z++) {
+				level.getChunk(x, z).getAllReferences().forEach((structure, chunks) -> {
+					if (!chunks.isEmpty() && structure.step() == net.minecraft.world.level.levelgen.GenerationStep.Decoration.SURFACE_STRUCTURES) {
+						found.add(level.registryAccess().lookupOrThrow(Registries.STRUCTURE).getKey(structure).toString());
+					}
+				});
+			}
+		}
+		check(found.size() == 1, "nothing else stands in the arena: " + found);
 	}
 
 	private static void airspace(ServerLevel level, BlockPos floor, RareBiome biome) {
@@ -156,6 +174,10 @@ public class ArenaTest implements FabricClientGameTest {
 			for (Direction way : Direction.Plane.HORIZONTAL) {
 				if (free(level, at.above(2))) {
 					next.add(at.relative(way).above());
+					// Half a step more than a block, as the lower half of the stairs is as easy as the ground.
+					if (level.getBlockState(at.relative(way).above()).getBlock() instanceof net.minecraft.world.level.block.StairBlock) {
+						next.add(at.relative(way).above(2));
+					}
 				}
 				for (int down = 0; down <= 3 && free(level, at.relative(way).below(down)); down++) {
 					next.add(at.relative(way).below(down));

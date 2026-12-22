@@ -286,7 +286,7 @@ public class GearTest implements FabricClientGameTest {
 					var near = zombies(s).stream().min(java.util.Comparator.comparingDouble(z -> z.distanceTo(player(s)))).orElseThrow();
 					near.setPos(player(s).getX(), player(s).getY(), player(s).getZ() + 2);
 					other[0] = zombies(s).stream().filter(z -> z != near).findFirst().orElseThrow().getHealth();
-					check(other[0] == 1000, "the first two hits strike only one");
+					check(other[0] == zombies(s).getFirst().getMaxHealth(), "the first two hits strike only one");
 				});
 				context.waitTicks(8);
 			}
@@ -294,7 +294,7 @@ public class GearTest implements FabricClientGameTest {
 			context.waitTicks(i == 1 ? 5 : 13);
 		}
 		context.takeScreenshot("nightbolt");
-		game.getServer().runOnServer(s -> check(zombies(s).stream().allMatch(z -> z.getHealth() < 999), "Nightbolt strikes both with the third"));
+		game.getServer().runOnServer(s -> check(zombies(s).stream().allMatch(z -> z.getHealth() < z.getMaxHealth() - 1), "Nightbolt strikes both with the third"));
 		// Daybreak
 		clear(game);
 		game.getServer().runOnServer(s -> {
@@ -310,14 +310,14 @@ public class GearTest implements FabricClientGameTest {
 		context.takeScreenshot("daybreak_drawn");
 		context.getInput().releaseMouse(1);
 		context.waitTicks(15);
-		game.getServer().runOnServer(s -> check(zombies(s).stream().filter(z -> z.getHealth() < 1000).count() == 1 && zombies(s).stream().noneMatch(z -> z.isOnFire()), "a normal arrow hits one"));
-		game.getServer().runOnServer(s -> zombies(s).forEach(z -> z.setHealth(1000)));
+		game.getServer().runOnServer(s -> check(zombies(s).stream().filter(z -> z.getHealth() < z.getMaxHealth()).count() == 1 && zombies(s).stream().noneMatch(z -> z.isOnFire()), "a normal arrow hits one"));
+		game.getServer().runOnServer(s -> zombies(s).forEach(z -> z.setHealth(z.getMaxHealth())));
 		context.getInput().holdMouse(0);
 		context.waitTicks(20);
 		context.getInput().releaseMouse(0);
 		context.waitTicks(8);
 		context.takeScreenshot("daybreak");
 		context.waitTicks(7);
-		game.getServer().runOnServer(s -> check(zombies(s).stream().allMatch(z -> z.isOnFire() && z.getHealth() < 1000), "a heavy one burns both: " + zombies(s).stream().map(z -> z.getHealth() + " " + z.isOnFire()).toList()));
+		game.getServer().runOnServer(s -> check(zombies(s).stream().allMatch(z -> z.isOnFire() && z.getHealth() < z.getMaxHealth()), "a heavy one burns both: " + zombies(s).stream().map(z -> z.getHealth() + " " + z.isOnFire()).toList()));
 	}
 }
