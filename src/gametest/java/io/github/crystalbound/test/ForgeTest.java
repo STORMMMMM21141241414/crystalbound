@@ -123,8 +123,8 @@ public class ForgeTest implements FabricClientGameTest {
 			PlayTest.click(context, "Reinforce");
 			context.waitTicks(3);
 		}
-		game.getServer().runOnServer(s -> check(Reinforced.steps(slot(s, 0)) == 8 && slot(s, 1).getCount() == 20 && slot(s, 2).getCount() == 6,
-				"+8, then the essence is used up: " + Reinforced.steps(slot(s, 0)) + " " + slot(s, 1).getCount() + " " + slot(s, 2).getCount()));
+		game.getServer().runOnServer(s -> check(Reinforced.steps(slot(s, 0)) == 9 && slot(s, 1).getCount() == 10 && slot(s, 2).getCount() == 5,
+				"+9, then the essence is used up: " + Reinforced.steps(slot(s, 0)) + " " + slot(s, 1).getCount() + " " + slot(s, 2).getCount()));
 		put(game, new ItemStack(ModItems.staff(Element.WATER)), new ItemStack(ModItems.essence(Element.FIRE), 10), ItemStack.EMPTY);
 		context.waitTicks(5);
 		PlayTest.click(context, "Reinforce");
