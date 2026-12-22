@@ -50,7 +50,7 @@ Weitere Befehle: `/crystalbound reset` (Fortschritt löschen), `/crystalbound re
 
 ## Was neu ist seit 0.8.1
 
-- **Companions sind Gegner.** Man fängt sie nicht mehr. Jede der 108 Arten hat eine von acht Rollen und kämpft entsprechend. Bis Level 4 greifen sie nur an, wenn man sie angreift.
+- **Companions sind Gegner.** Man fängt sie nicht mehr. Jede der 123 Arten hat eine von acht Rollen und kämpft entsprechend. Bis Level 4 greifen sie nur an, wenn man sie angreift.
 - **Neuer Kampf** mit Schlagfolgen, schweren Schlägen, Haltung und Fokus.
 - **Fünf Skill-Bäume** mit 50 Skills.
 - **Reinforcing Forge** statt Verzaubern.
@@ -157,6 +157,9 @@ Ein Mist Marsh liegt immer in der Nähe des Starts. Die Kampffläche ist überal
 | Shellsong Coast | 3–7 | im Meer, mit Sandbänken und riesigen Muscheln | Conchorus, Foamfoal, Sandwright, Gullwraith | **Pearlempress** |
 | Chime Hollows | 9–13 | in Bergen und auf Bergwiesen | Gongling, Fluteworm, Echotwin, Drumgolem | **Maestrix** |
 | Moonsnow Fields | 9–14 | wo sonst Taiga und Schnee sind | Craterkit, Moonmoth, Snowmute, Tidewolf | **Selenarch** |
+| Paper Isles | 10–16 | im Meer, Inseln aus gefaltetem Papier | Origamanta, Inkscribe, Cutoutlaw, Tomecrab | **Thousandfold** |
+| Witchroot Mire | 11–16 | wo sonst Sümpfe sind | Cauldronkin, Hexhand, Poppetling, Mirecrone | **Coventree** |
+| Antler Forest | 12–17 | wo sonst Taiga und Schnee sind | Tinehound, Velvetwight, Runebuck, Pinebeard | **Hornfather** |
 
 | Biom | Set | Waffen | Accessoire |
 |---|---|---|---|
@@ -169,6 +172,9 @@ Ein Mist Marsh liegt immer in der Nähe des Starts. Die Kampffläche ist überal
 | Shellsong Coast | **Tidesong**: 20 % schneller schwimmen | **Siren Staff**: Kugeln verlangsamen. **Foamlance**: ein schwerer Stich hinterlässt eine Welle, die Gegner wegspült | **Pearl Diadem**: 30 Sekunden länger tauchen |
 | Chime Hollows | **Resonance**: Schall stößt dich nicht zurück | **Resonant Edge**: bricht die Haltung eines Gegners, sind alle um ihn herum auch betäubt. **Flutebow**: Pfeile gehen durch zwei Gegner. Dazu der Schild **Gong Buckler**: ein perfekter Block verletzt alle um dich herum | **Echo Bell**: perfektes Ausweichen gibt 5 Fokus mehr |
 | Moonsnow Fields | **Moonsnow**: Du erfrierst nie | **Crescent Saber**: nachts 10 % mehr Schaden. **Lunar Rod**: Kugeln wachsen im Flug, bis zu 50 % mehr Schaden aus der Ferne | **Moon Locket**: 8 % mehr Schaden gegen verlangsamte Gegner |
+| Paper Isles | **Origami**: 30 % weniger Fallschaden | **Foldblade**: ein schwerer Treffer klappt es um, lang reicht es 1,5 Blöcke weiter, kurz schlägt es 25 % schneller. **Calligraph Staff**: Kugeln ziehen eine Tintenlinie, die alle darauf verletzt | **Folded Compass**: zeigt beim Schleichen den Weg zur nächsten passenden Arena |
+| Witchroot Mire | **Hexbound**: Gift wirkt nur halb so lange | **Brewstaff**: jede Kugel hat ein zufälliges Element. **Grasping Spear**: ein schwerer Stich zieht Gegner heran | **Hex Charm**: vergiftete Companions geben 50 % mehr Essenz |
+| Antler Forest | **Antlerguard**: 15 % mehr Haltung | **Tine Longspear**: ein schwerer Stich lässt bluten. **Velvet Bow**: wer dich noch nicht bemerkt hat, weiß 2 Sekunden lang nicht, wer geschossen hat | **Hunt Horn**: Companions, die 5 Level unter dir sind, greifen nicht mehr von selbst an |
 
 In den Ribbon Rivers fliegen Flüsse in Bögen durch die Luft. Man kann in ihnen hinaufschwimmen.
 
@@ -316,7 +322,7 @@ Nach dem großen Angriff ist jeder von ihnen erschöpft und nimmt mehr Schaden. 
 
 ## Noch offen
 
-1. 31 weitere Biome mit je fünf Companions und ihrer Ausrüstung
+1. 28 weitere Biome mit je fünf Companions und ihrer Ausrüstung
 
 ## Werte ändern
 

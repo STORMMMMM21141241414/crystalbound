@@ -6,9 +6,11 @@ import io.github.crystalbound.Crystalbound;
 import io.github.crystalbound.Loot;
 import io.github.crystalbound.ModBlocks;
 import io.github.crystalbound.ModData;
+import io.github.crystalbound.ModEntities;
 import io.github.crystalbound.ModItems;
 import io.github.crystalbound.Progression;
 import io.github.crystalbound.combat.Combat;
+import io.github.crystalbound.core.Element;
 import io.github.crystalbound.entity.PalEntity;
 import io.github.crystalbound.gear.Accessories;
 import io.github.crystalbound.gear.Gear;
@@ -389,6 +391,7 @@ public class RealmTest implements FabricClientGameTest {
 
 		moreWeapons(context, game);
 		evenMoreWeapons(context, game);
+		fourthBatch(context, game);
 		for (String weapon : new String[] {"wick_wand", "rumor_bow", "lurebow"}) {
 			game.getServer().runOnServer(s -> {
 				GearTest.hands(player(s), weapon);
@@ -634,6 +637,117 @@ public class RealmTest implements FabricClientGameTest {
 		context.getInput().releaseMouse(1);
 		context.waitTicks(5);
 		GearTest.clear(game);
+	}
+
+	/** Paper Isles, Witchroot Mire and Antler Forest. */
+	private static void fourthBatch(ClientGameTestContext context, TestSingleplayerContext game) {
+		var reach = net.minecraft.world.entity.ai.attributes.Attributes.ENTITY_INTERACTION_RANGE;
+		var speed = net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_SPEED;
+		game.getServer().runOnServer(s -> {
+			GearTest.hands(player(s), "foldblade");
+			GearTest.zombie(player(s), 0, 2).getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE).setBaseValue(1);
+		});
+		context.waitTicks(15);
+		context.takeScreenshot("weapon_foldblade");
+		double[] before = new double[2];
+		game.getServer().runOnServer(s -> {
+			before[0] = player(s).getAttributeValue(reach);
+			before[1] = player(s).getAttributeValue(speed);
+		});
+		GearTest.heavy(context);
+		context.waitTicks(4);
+		game.getServer().runOnServer(s -> {
+			ServerPlayer p = player(s);
+			check(p.getAttributeValue(reach) == before[0] - 1.5 && p.getAttributeValue(speed) > before[1] * 1.2,
+					"the blade folds: " + before[0] + " " + before[1] + " to " + p.getAttributeValue(reach) + " " + p.getAttributeValue(speed));
+		});
+		GearTest.clear(game);
+
+		game.getServer().runOnServer(s -> {
+			GearTest.hands(player(s), "calligraph_staff");
+			GearTest.zombie(player(s), 1.1, 4);
+			GearTest.zombie(player(s), 0, 9);
+		});
+		GearTest.heavy(context);
+		context.waitTicks(8);
+		context.takeScreenshot("weapon_calligraph_staff");
+		context.waitTicks(8);
+		game.getServer().runOnServer(s -> check(GearTest.zombies(s).stream().allMatch(z -> z.getHealth() < z.getMaxHealth()), "the line hurts: " + GearTest.state(s)));
+		GearTest.clear(game);
+
+		game.getServer().runOnServer(s -> {
+			ServerPlayer p = player(s);
+			GearTest.hands(p, "brewstaff");
+			Set<Element> all = new java.util.HashSet<>();
+			for (int i = 0; i < 200; i++) {
+				all.add(GearEffects.bolt(p, Element.NEUTRAL));
+			}
+			check(all.size() == 5 && !all.contains(Element.NEUTRAL), "all elements: " + all);
+			GearTest.hands(p, "grasping_spear");
+			GearTest.zombie(p, 0, 5);
+		});
+		GearTest.heavy(context);
+		context.waitTicks(3);
+		context.takeScreenshot("weapon_grasping_spear");
+		context.waitTicks(15);
+		game.getServer().runOnServer(s -> check(GearTest.zombies(s).getFirst().distanceTo(player(s)) < 3.5, "the spear pulls: " + GearTest.state(s)));
+		GearTest.clear(game);
+
+		game.getServer().runOnServer(s -> {
+			GearTest.hands(player(s), "tine_longspear");
+			GearTest.zombie(player(s), 0, 3);
+		});
+		GearTest.heavy(context);
+		context.waitTicks(4);
+		float[] health = new float[1];
+		game.getServer().runOnServer(s -> health[0] = GearTest.zombies(s).getFirst().getHealth());
+		context.waitTicks(45);
+		game.getServer().runOnServer(s -> check(GearTest.zombies(s).getFirst().getHealth() < health[0], "the wound bleeds: " + health[0] + " " + GearTest.state(s)));
+		GearTest.clear(game);
+
+		game.getServer().runOnServer(s -> {
+			GearTest.hands(player(s), "velvet_bow");
+			GearTest.zombie(player(s), 0, 7).setTarget(null);
+			GearEffects.afterHit(player(s), GearTest.zombies(s).getFirst(), player(s).getMainHandItem(), Element.NEUTRAL, false, false, false);
+			check(Combat.blinded(GearTest.zombies(s).getFirst()), "it does not know who shot");
+			GearTest.zombies(s).forEach(Zombie::discard);
+		});
+
+		game.getServer().runOnServer(s -> {
+			ServerPlayer p = player(s);
+			GearTest.wear(p, "hexbound");
+			p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.POISON, 200));
+			check(p.getEffect(net.minecraft.world.effect.MobEffects.POISON).getDuration() == 100, "half as much poison");
+			p.removeAllEffects();
+			GearTest.wear(p, "antlerguard");
+			check(Math.abs(GearEffects.posture(p) - 1 / 1.15) < 1e-6, "more posture");
+			GearTest.wear(p, "origami");
+			PalEntity pal = (PalEntity) ModEntities.byName("pufflet").create(p.level(), EntitySpawnReason.COMMAND);
+			pal.snapTo(p.position().add(3, 0, 0));
+			pal.setPalLevel(5);
+			p.level().addFreshEntity(pal);
+			var progress = Progression.get(p);
+			GearTest.relic(p, "hex_charm");
+			check(GearEffects.essence(p, pal) == 1, "nothing without poison");
+			pal.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.POISON, 200));
+			check(GearEffects.essence(p, pal) == 1.5, "more essence with poison");
+			GearTest.relic(p, "hunt_horn");
+			check(pal.canAttack(p), "equals attack");
+			Progression.set(p, progress.addExperience(1_000_000));
+			check(!pal.canAttack(p), "the weak do not dare: " + Progression.get(p).level());
+			pal.setLastHurtByMob(p);
+			check(pal.canAttack(p), "unless somebody hurts them");
+			Progression.set(p, progress);
+			pal.discard();
+			GearTest.relic(p, "folded_compass");
+		});
+		context.waitTicks(12);
+		game.getServer().runOnServer(s -> check(player(s).getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.FALL_DAMAGE_MULTIPLIER) < 0.71, "light as paper"));
+		context.getInput().holdKey(o -> o.keyShift);
+		context.waitTicks(40);
+		context.takeScreenshot("folded_compass");
+		context.getInput().releaseKey(o -> o.keyShift);
+		context.waitTicks(5);
 	}
 
 	private static void visit(ClientGameTestContext context, TestSingleplayerContext game, Realms.Realm realm) {
