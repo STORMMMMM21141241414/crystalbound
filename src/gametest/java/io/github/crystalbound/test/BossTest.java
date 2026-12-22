@@ -1,0 +1,365 @@
+package io.github.crystalbound.test;
+
+import static io.github.crystalbound.test.PlayTest.check;
+
+import io.github.crystalbound.Crystalbound;
+import io.github.crystalbound.ModEntities;
+import io.github.crystalbound.ModItems;
+import io.github.crystalbound.Progression;
+import io.github.crystalbound.boss.DragonBoss;
+import io.github.crystalbound.boss.DragonKind;
+import io.github.crystalbound.boss.DragonMove;
+import io.github.crystalbound.core.PlayerProgress;
+import io.github.crystalbound.worldgen.RareBiome;
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Set;
+import java.util.function.BooleanSupplier;
+import java.util.function.IntFunction;
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.TicketType;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.entity.EntityTypeTest;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+
+/** Every move of both dragons, once standing in it and once in the safe place, and the course of a fight. BOSS=0/6 plays only a sixth. */
+public class BossTest implements FabricClientGameTest {
+	private static final Vec3 PILLAR = new Vec3(0, 0, 25);
+
+	private ClientGameTestContext context;
+	private TestSingleplayerContext game;
+	private BlockPos middle;
+	private DragonBoss dragon;
+
+	@Override
+	public void runTest(ClientGameTestContext context) {
+		this.context = context;
+		List<Runnable> cases = List.of(
+				() -> move(DragonKind.SOLARETH, DragonMove.BITE, 15, 40, at(0, 0, 10), at(0, 0, -14)),
+				() -> move(DragonKind.SOLARETH, DragonMove.BREATH, 46, 90, at(0, 0, 18), at(0, 0, 4)),
+				() -> move(DragonKind.SOLARETH, DragonMove.FEATHERS, 34, 110, at(0, 0, 18), at(0, 0, 30)),
+				() -> move(DragonKind.SOLARETH, DragonMove.TAIL_WHIP, 20, 40, at(0, 0, -8), at(0, 0, 13)),
+				() -> move(DragonKind.SOLARETH, DragonMove.PILLARS, 52, 100, at(0, 0, 18), null),
+				() -> move(DragonKind.SOLARETH, DragonMove.TAKEOFF, 106, 210, at(0, 0, 18), null),
+				() -> move(DragonKind.SOLARETH, DragonMove.LAND, 12, 60, at(0, 0, 18), at(0, 2, 18)),
+				() -> move(DragonKind.SOLARETH, DragonMove.NOVA, 121, 150, at(0, 0, 18), at(0, 0, 30)),
+				() -> move(DragonKind.NOCTYRR, DragonMove.CLAWS, 30, 90, at(0, 0, 9), at(0, 0, -38)),
+				() -> move(DragonKind.NOCTYRR, DragonMove.LEAP, 41, 110, at(0, 0, 18), t -> t < 8 ? new Vec3(0, 0, 18) : new Vec3(0, 0, -32)),
+				() -> move(DragonKind.NOCTYRR, DragonMove.STORM, 57, 100, at(0, 0, 18), null),
+				() -> move(DragonKind.NOCTYRR, DragonMove.LANCE, 35, 90, at(0, 0, 18), null),
+				() -> move(DragonKind.NOCTYRR, DragonMove.TAIL_SWEEP, 20, 40, at(0, 0, -8), at(0, 0, 14)),
+				() -> move(DragonKind.NOCTYRR, DragonMove.OVERLOAD, 81, 200, at(0, 0, 24), t -> new Vec3(0, 0, (t + 10) / 30 % 2 == 0 ? 6 : 18)),
+				this::charge,
+				() -> turningPoints(DragonKind.SOLARETH),
+				() -> turningPoints(DragonKind.NOCTYRR),
+				() -> death(DragonKind.SOLARETH),
+				() -> death(DragonKind.NOCTYRR),
+				() -> altar(RareBiome.ELDER_GROVE, DragonKind.SOLARETH, ModItems.SUN_SIGIL),
+				() -> altar(RareBiome.STORM_REEF, DragonKind.NOCTYRR, ModItems.STORM_SIGIL));
+		String[] part = System.getenv().getOrDefault("BOSS", "0/1").split("/");
+		int parts = Integer.parseInt(part[1]);
+		int own = Integer.parseInt(part[0]);
+		// The last two need a real world, all others play on flat ground.
+		int flat = cases.size() - 2;
+		try (TestSingleplayerContext world = context.worldBuilder().create()) {
+			game = world;
+			world.getClientLevel().waitForChunksRender();
+			prepare();
+			server(s -> {
+				ServerPlayer player = player(s);
+				middle = player.blockPosition();
+				for (BlockPos pos : BlockPos.betweenClosed(middle.offset(-3, 0, (int) PILLAR.z), middle.offset(3, 14, (int) PILLAR.z + 2))) {
+					player.level().setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState());
+				}
+			});
+			for (int i = own; i < flat; i += parts) {
+				cases.get(i).run();
+			}
+		}
+		for (int i = flat; i < cases.size(); i++) {
+			if (i % parts == own) {
+				try (TestSingleplayerContext world = context.worldBuilder().setUseConsistentSettings(false).create()) {
+					game = world;
+					prepare();
+					cases.get(i).run();
+				}
+			}
+		}
+	}
+
+	private void prepare() {
+		// Hundreds of hearts would cover the pictures.
+		context.runOnClient(mc -> mc.options.hideGui = true);
+		for (String command : new String[] {"difficulty normal", "gamemode survival @a", "time set 5000", "gamerule minecraft:spawn_mobs false", "gamerule minecraft:natural_health_regeneration false",
+				"gamerule minecraft:fall_damage false"}) {
+			game.getServer().runCommand(command);
+		}
+		server(s -> {
+			ServerPlayer player = player(s);
+			player.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1024);
+			player.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(1);
+			player.setHealth(1024);
+		});
+	}
+
+	// ---- One move ----
+	private static IntFunction<Vec3> at(double x, double y, double z) {
+		return t -> new Vec3(x, y, z);
+	}
+
+	/** The dragon stands in the middle and looks to +z. Places are relative to it, {@code safe} may depend on the tick. */
+	private void move(DragonKind kind, DragonMove move, int photo, int length, IntFunction<Vec3> danger, IntFunction<Vec3> safe) {
+		float hurt = play(kind, move, photo, length, danger);
+		check(hurt > 0, kind.id() + " " + move.id() + " hurts: " + hurt);
+		if (safe != null) {
+			float spared = play(kind, move, -1, length, safe);
+			check(spared == 0, kind.id() + " " + move.id() + " can be avoided: " + spared);
+		}
+	}
+
+	private float play(DragonKind kind, DragonMove move, int photo, int length, IntFunction<Vec3> place) {
+		summon(kind, place.apply(0));
+		float before = game.getServer().computeOnServer(s -> player(s).getHealth());
+		server(s -> dragon.fight().order(move));
+		Vec3[] stood = {place.apply(0)};
+		for (int t = 0; t < length; t++) {
+			Vec3 spot = place.apply(t);
+			if (!spot.equals(stood[0])) {
+				stood[0] = spot;
+				server(s -> stand(player(s), spot));
+			}
+			context.waitTick();
+			if (t == photo) {
+				context.takeScreenshot("boss_" + kind.id() + "_" + move.id());
+			}
+		}
+		float after = game.getServer().computeOnServer(s -> player(s).getHealth());
+		clear();
+		return before - after;
+	}
+
+	/** Waits until the dragon is there and awake, and the player is unhurt. */
+	private void summon(DragonKind kind, Vec3 place) {
+		server(s -> {
+			ServerPlayer player = player(s);
+			player.setHealth(1024);
+			player.invulnerableTime = 0;
+			stand(player, place);
+			dragon = ModEntities.dragon(kind).create(player.level(), EntitySpawnReason.COMMAND);
+			dragon.snapTo(Vec3.atBottomCenterOf(middle), 0, 0);
+			player.level().addFreshEntity(dragon);
+		});
+		context.waitTicks(4);
+	}
+
+	private void clear() {
+		server(s -> {
+			if (!dragon.isRemoved()) {
+				dragon.discard();
+			}
+			player(s).level().getEntities(EntityTypeTest.forClass(ItemEntity.class), e -> true).forEach(ItemEntity::discard);
+		});
+		context.waitTicks(3);
+	}
+
+	/** Puts the player there, looking at the dragon. A place in the air gets a block below it. */
+	private void stand(ServerPlayer player, Vec3 place) {
+		Vec3 spot = Vec3.atBottomCenterOf(middle).add(place);
+		if (place.y > 0) {
+			player.level().setBlockAndUpdate(BlockPos.containing(spot).below(), Blocks.STONE.defaultBlockState());
+		}
+		float yaw = (float) Math.toDegrees(Math.atan2(place.x, -place.z));
+		player.teleportTo(player.level(), spot.x, spot.y, spot.z, Set.of(), yaw, -22, true);
+	}
+
+	// ---- Charge ----
+	private void charge() {
+		// Straight into the pillar, with the player in front of it.
+		float hurt = play(DragonKind.NOCTYRR, DragonMove.CHARGE_START, 46, 0, at(0, 0, 20));
+		check(hurt == 0, "nothing happens before the charge");
+		summon(DragonKind.NOCTYRR, new Vec3(0, 0, 20));
+		server(s -> dragon.fight().order(DragonMove.CHARGE_START));
+		context.waitTicks(38);
+		context.takeScreenshot("boss_noctyrr_charge");
+		until("a pillar stuns noctyrr", 40, () -> dragon.move() == DragonMove.STUNNED);
+		check(game.getServer().computeOnServer(s -> player(s).getHealth()) < 1024, "the charge hurts");
+		context.waitTicks(10);
+		context.takeScreenshot("boss_noctyrr_stunned");
+		clear();
+		// To the other side nothing is in the way. The player steps aside after the warning.
+		summon(DragonKind.NOCTYRR, new Vec3(0, 0, -20));
+		server(s -> dragon.fight().order(DragonMove.CHARGE_START));
+		context.waitTicks(18);
+		server(s -> stand(player(s), new Vec3(12, 0, -20)));
+		until("without a pillar noctyrr skids", 90, () -> dragon.move() == DragonMove.SKID);
+		check(game.getServer().computeOnServer(s -> player(s).getHealth()) == 1024, "the charge can be avoided");
+		clear();
+	}
+
+	// ---- Course of a fight ----
+	private void turningPoints(DragonKind kind) {
+		boolean sun = kind == DragonKind.SOLARETH;
+		summon(kind, new Vec3(0, 0, 14));
+		check(game.getServer().computeOnServer(s -> dragon.move() == DragonMove.AWAKEN && !hit(s, 10)), kind.id() + " cannot be hurt while it awakens");
+		context.waitTicks(74);
+		context.takeScreenshot("boss_" + kind.id() + "_awaken");
+		until(kind.id() + " attacks on its own", 220, () -> dragon.move().ordinal() > DragonMove.STAGGER.ordinal());
+		check(game.getServer().computeOnServer(s -> !dragon.hurtServer(player(s).level(), dragon.damageSources().lava(), 10)), kind.id() + " is only hurt by the living");
+		check(!game.getServer().computeOnServer(s -> dragon.enraged()), kind.id() + " is calm at first");
+		server(s -> dragon.setHealth(480));
+		until(kind.id() + " roars at half health", 500, () -> dragon.move() == DragonMove.ROAR);
+		context.waitTicks(28);
+		context.takeScreenshot("boss_" + kind.id() + "_roar");
+		check(game.getServer().computeOnServer(s -> dragon.enraged()), kind.id() + " is enraged");
+		until(kind.id() + " uses its big attack", 400, () -> dragon.move() == (sun ? DragonMove.NOVA : DragonMove.OVERLOAD));
+		until(kind.id() + " is exhausted afterwards", 300, () -> dragon.move() == (sun ? DragonMove.STAGGER : DragonMove.STUNNED));
+		float tired = game.getServer().computeOnServer(s -> damage(s));
+		context.waitTicks(20);
+		context.takeScreenshot("boss_" + kind.id() + "_exhausted");
+		until(kind.id() + " recovers", 120, () -> dragon.move() == DragonMove.IDLE);
+		float alert = game.getServer().computeOnServer(s -> damage(s));
+		check(tired > alert * 1.4F, kind.id() + " takes more damage while exhausted: " + tired + " and " + alert);
+		server(s -> dragon.setHealth(200));
+		until(kind.id() + " uses its big attack again", 900, () -> dragon.move() == (sun ? DragonMove.NOVA : DragonMove.OVERLOAD));
+		clear();
+	}
+
+	private boolean hit(MinecraftServer server, float damage) {
+		dragon.invulnerableTime = 0;
+		return dragon.hurtServer(player(server).level(), dragon.damageSources().playerAttack(player(server)), damage);
+	}
+
+	private float damage(MinecraftServer server) {
+		float before = dragon.getHealth();
+		hit(server, 40);
+		return before - dragon.getHealth();
+	}
+
+	private void death(DragonKind kind) {
+		summon(kind, new Vec3(0, 0, 14));
+		context.waitTicks(110);
+		int before = game.getServer().computeOnServer(s -> {
+			Progression.set(player(s), PlayerProgress.EMPTY);
+			return Progression.get(player(s)).level();
+		});
+		server(s -> check(hit(s, 100_000), kind.id() + " can be killed"));
+		check(game.getServer().computeOnServer(s -> Progression.get(player(s)).level()) > before, kind.id() + " gives experience");
+		context.waitTicks(70);
+		context.takeScreenshot("boss_" + kind.id() + "_death");
+		check(game.getServer().computeOnServer(s -> !dragon.isRemoved() && dragon.move() == DragonMove.DEATH), kind.id() + " falls slowly");
+		until(kind.id() + " is gone", 60, () -> dragon.isRemoved());
+		server(s -> {
+			for (Item item : new Item[] {Items.DIAMOND, ModItems.IRON_CRYSTAL, Items.NETHERITE_INGOT}) {
+				boolean dropped = player(s).level().getEntities(EntityTypeTest.forClass(ItemEntity.class), e -> e.getItem().is(item)).size()
+						+ player(s).getInventory().countItem(item) > 0;
+				check(dropped, kind.id() + " drops " + item);
+			}
+		});
+		clear();
+	}
+
+	// ---- Altar ----
+	private void altar(RareBiome biome, DragonKind kind, Item sigil) {
+		server(s -> {
+			ServerLevel level = s.overworld();
+			var arena = level.registryAccess().lookupOrThrow(Registries.STRUCTURE).getOrThrow(ResourceKey.create(Registries.STRUCTURE, Crystalbound.id(biome.id() + "_arena")));
+			BlockPos pos = level.getChunkSource().getGenerator().findNearestMapStructure(level, HolderSet.direct(arena), BlockPos.ZERO, 100, false).getFirst();
+			var chunk = level.getChunk(pos.getX() >> 4, pos.getZ() >> 4);
+			var loading = level.getChunkSource().addTicketAndLoadWithRadius(TicketType.FORCED, chunk.getPos(), 6);
+			while (!loading.isDone()) {
+				if (!level.getChunkSource().pollTask()) {
+					Thread.onSpinWait();
+				}
+			}
+			middle = chunk.getStartForStructure(arena.value()).getPieces().getFirst().getLocatorPosition();
+			ServerPlayer player = player(s);
+			player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(sigil, 2));
+			player.teleportTo(level, middle.getX() + 0.5, middle.getY() - 3, middle.getZ() - 14, Set.of(), 0, -10, true);
+		});
+		context.waitTicks(60);
+		server(s -> {
+			check(!use(s, middle.offset(12, -4, 0)).consumesAction(), "the " + sigil + " needs the altar");
+			check(use(s, middle).consumesAction(), "the " + sigil + " works on the altar");
+			check(player(s).getMainHandItem().getCount() == 1, "the sigil is used up");
+			check(!use(s, middle).consumesAction(), "there is only one dragon at a time");
+			dragon = s.overworld().getEntitiesOfClass(DragonBoss.class, new AABB(middle).inflate(20)).getFirst();
+			check(dragon.kind() == kind, kind.id() + " appears");
+		});
+		context.waitTicks(76);
+		context.takeScreenshot("boss_" + kind.id() + "_altar");
+		// A whole fight in the arena, in which the dragon has to stay on the fighting ground.
+		Set<DragonMove> seen = EnumSet.noneOf(DragonMove.class);
+		List<String> outside = new ArrayList<>();
+		server(s -> dragon.setHealth(500));
+		for (int i = 0; i < 900; i++) {
+			context.waitTick();
+			server(s -> {
+				seen.add(dragon.move());
+				double distance = Math.hypot(dragon.getX() - middle.getX() - 0.5, dragon.getZ() - middle.getZ() - 0.5);
+				if (distance > 46 || dragon.getY() < middle.getY() - 3.1 || dragon.getY() > middle.getY() + 14) {
+					outside.add(dragon.move() + " " + dragon.position());
+				}
+				player(s).setHealth(1024);
+			});
+		}
+		context.takeScreenshot("boss_" + kind.id() + "_arena");
+		check(outside.isEmpty(), kind.id() + " stays in the arena: " + outside.stream().limit(3).toList());
+		check(seen.size() >= 6, kind.id() + " used " + seen);
+		server(s -> player(s).setGameMode(GameType.SPECTATOR));
+		until(kind.id() + " leaves when nobody is there", 230, () -> dragon.isRemoved());
+		server(s -> check(!s.overworld().getEntitiesOfClass(ItemEntity.class, new AABB(middle).inflate(3), e -> e.getItem().is(sigil)).isEmpty(), "the sigil lies on the altar again"));
+	}
+
+	private static InteractionResult use(MinecraftServer server, BlockPos pos) {
+		ServerPlayer player = player(server);
+		return player.gameMode.useItemOn(player, player.level(), player.getMainHandItem(), InteractionHand.MAIN_HAND,
+				new BlockHitResult(Vec3.atCenterOf(pos).add(0, 0.5, 0), Direction.UP, pos, false));
+	}
+
+	// ---- Helpers ----
+	private interface Task {
+		void run(MinecraftServer server);
+	}
+
+	private void server(Task task) {
+		game.getServer().runOnServer(task::run);
+	}
+
+	private void until(String what, int ticks, BooleanSupplier condition) {
+		for (int i = 0; i < ticks; i++) {
+			if (game.getServer().computeOnServer(s -> condition.getAsBoolean())) {
+				check(true, what);
+				return;
+			}
+			context.waitTick();
+		}
+		DragonMove move = game.getServer().computeOnServer(s -> dragon.move());
+		check(false, what + ", but it is at " + move);
+	}
+
+	private static ServerPlayer player(MinecraftServer server) {
+		return server.getPlayerList().getPlayers().getFirst();
+	}
+}

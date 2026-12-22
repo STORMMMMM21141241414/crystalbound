@@ -3,6 +3,7 @@ package io.github.crystalbound.client;
 import com.mojang.blaze3d.platform.InputConstants;
 import io.github.crystalbound.Crystalbound;
 import io.github.crystalbound.ModAttachments;
+import io.github.crystalbound.ModEntities;
 import io.github.crystalbound.Network;
 import io.github.crystalbound.Network.Action;
 import io.github.crystalbound.PalTeam;
@@ -12,6 +13,7 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -32,6 +34,8 @@ public class CrystalboundClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		PalRenderers.register();
+		DragonRenderer.register();
+		EntityRendererRegistry.register(ModEntities.BOSS_EFFECT, BossEffectRenderer::new);
 		InventoryButton.register();
 		LevelBar.register();
 		HudElementRegistry.addLast(Crystalbound.id("team"), new TeamHud());

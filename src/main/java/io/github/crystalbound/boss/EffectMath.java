@@ -1,0 +1,103 @@
+package io.github.crystalbound.boss;
+
+/** Where the attacks hit. Plain numbers, so that the server, the drawing and the tests share the same shapes. Angles are Minecraft yaw degrees. */
+public final class EffectMath {
+	/** Height of Solareth's mouth while it breathes. */
+	public static final double MOUTH_UP = 2.8;
+	/** Lengths from the mouth: here the breath meets the floor, and here it ends. */
+	public static final double BREATH_FLOOR = 9.5;
+	public static final double BREATH_LENGTH = 26;
+	public static final double BREATH_WIDTH = 1.8;
+	/** Low enough for pillars to stop the breath, high enough to pass the altar. */
+	public static final double BREATH_COVER = 5.2;
+	private static final double BREATH_HEIGHT = 5;
+
+	public static final double WAVE_HEIGHT = 1;
+	public static final double WAVE_THICKNESS = 0.8;
+	/** Strikes from the sky reach this high, so that small jumps or steps do not help. */
+	private static final double STRIKE_HEIGHT = 14;
+	private static final double BELOW = -3;
+
+	private EffectMath() {
+	}
+
+	public static double directionX(double yaw) {
+		return -Math.sin(Math.toRadians(yaw));
+	}
+
+	public static double directionZ(double yaw) {
+		return Math.cos(Math.toRadians(yaw));
+	}
+
+	/** dx, dy, dz: feet of the target relative to the effect; half: half its width. */
+	public static boolean circle(double dx, double dy, double dz, double half, double radius) {
+		return reaches(dy) && Math.hypot(dx, dz) <= radius + half;
+	}
+
+	public static boolean donut(double dx, double dy, double dz, double inner, double outer) {
+		double distance = Math.hypot(dx, dz);
+		return reaches(dy) && distance >= inner && distance <= outer;
+	}
+
+	public static boolean line(double dx, double dy, double dz, double half, double yaw, double length, double width) {
+		double along = along(dx, dz, yaw);
+		return reaches(dy) && along >= -half && along <= length + half && Math.abs(across(dx, dz, yaw)) <= width / 2 + half;
+	}
+
+	/** Only feet near the ground are hit, so a jump at the right time clears the wave. */
+	public static boolean wave(double dx, double dy, double dz, double half, double radius) {
+		return dy > BELOW && dy < WAVE_HEIGHT && Math.abs(Math.hypot(dx, dz) - radius) <= WAVE_THICKNESS + half;
+	}
+
+	/** The neck turns half as far as the breath: direction of the mouth as seen from the feet. {@code middle}: middle of the sweep. */
+	public static double mouthYaw(double yaw, double middle) {
+		return middle + (yaw - middle) / 2;
+	}
+
+	/** Distance of the mouth from the feet, a little less at the ends of the sweep. */
+	public static double mouthDistance(double yaw, double middle) {
+		double side = Math.clamp((yaw - middle) / 57.4, -1, 1);
+		return 8.7 - 0.6 * side * side;
+	}
+
+	public static double mouthX(double yaw, double middle) {
+		return directionX(mouthYaw(yaw, middle)) * mouthDistance(yaw, middle);
+	}
+
+	public static double mouthZ(double yaw, double middle) {
+		return directionZ(mouthYaw(yaw, middle)) * mouthDistance(yaw, middle);
+	}
+
+	/** {@code reach}: from the mouth to where a pillar stops it. */
+	public static boolean breath(double dx, double dy, double dz, double half, double yaw, double middle, double reach) {
+		double x = dx - mouthX(yaw, middle);
+		double z = dz - mouthZ(yaw, middle);
+		double along = along(x, z, yaw);
+		return dy > BELOW && dy < BREATH_HEIGHT && along >= 0 && along <= reach + half && Math.abs(across(x, z, yaw)) <= BREATH_WIDTH + half;
+	}
+
+	/** Shortest distance from a point to a piece of a flight path. */
+	public static double toSegment(double px, double py, double pz, double ax, double ay, double az, double bx, double by, double bz) {
+		double x = bx - ax;
+		double y = by - ay;
+		double z = bz - az;
+		double square = x * x + y * y + z * z;
+		double t = square == 0 ? 0 : Math.clamp(((px - ax) * x + (py - ay) * y + (pz - az) * z) / square, 0, 1);
+		double ex = px - ax - x * t;
+		double ey = py - ay - y * t;
+		double ez = pz - az - z * t;
+		return Math.sqrt(ex * ex + ey * ey + ez * ez);
+	}
+
+	private static double along(double dx, double dz, double yaw) {
+		return dx * directionX(yaw) + dz * directionZ(yaw);
+	}
+
+	private static double across(double dx, double dz, double yaw) {
+		return dx * directionZ(yaw) - dz * directionX(yaw);
+	}
+
+	private static boolean reaches(double dy) {
+		return dy > BELOW && dy < STRIKE_HEIGHT;
+	}
+}

@@ -1,0 +1,63 @@
+package io.github.crystalbound.boss;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import java.util.EnumSet;
+import org.junit.jupiter.api.Test;
+
+class AttackChoiceTest {
+	@Test
+	void thereIsAlwaysAnotherAttackOfTheSameDragon() {
+		for (DragonKind kind : DragonKind.values()) {
+			for (DragonMove last : DragonMove.values()) {
+				for (double distance = 0; distance < 90; distance += 0.5) {
+					for (double roll = 0; roll <= 1; roll += 0.05) {
+						for (boolean behind : new boolean[] {false, true}) {
+							DragonMove move = AttackChoice.choose(kind, distance, behind, last, roll);
+							assertNotEquals(last, move);
+							assertTrue(move.belongsTo(kind), move + " of " + kind);
+						}
+					}
+				}
+			}
+		}
+	}
+
+	@Test
+	void everyAttackIsUsed() {
+		for (DragonKind kind : DragonKind.values()) {
+			EnumSet<DragonMove> used = EnumSet.noneOf(DragonMove.class);
+			for (double distance = 0; distance < 40; distance++) {
+				for (double roll = 0; roll < 1; roll += 0.02) {
+					used.add(AttackChoice.choose(kind, distance, false, DragonMove.IDLE, roll));
+				}
+			}
+			assertEquals(6, used.size(), kind + ": " + used);
+		}
+	}
+
+	@Test
+	void somebodyBehindMeetsTheTail() {
+		assertEquals(DragonMove.TAIL_WHIP, AttackChoice.choose(DragonKind.SOLARETH, 6, true, DragonMove.BITE, 0.9));
+		assertEquals(DragonMove.TAIL_SWEEP, AttackChoice.choose(DragonKind.NOCTYRR, 6, true, DragonMove.CLAWS, 0.1));
+	}
+
+	@Test
+	void damageDependsOnPlayersAndStagger() {
+		assertEquals(1, AttackChoice.damageFactor(false, 1), 1e-6);
+		assertEquals(1.5, AttackChoice.damageFactor(true, 1), 1e-6);
+		assertEquals(0.5, AttackChoice.damageFactor(false, 3), 1e-6);
+	}
+
+	@Test
+	void bigAttacksComeAtHalfAndAtAQuarter() {
+		assertEquals(0, AttackChoice.signaturesDue(0.51F));
+		assertEquals(1, AttackChoice.signaturesDue(0.5F));
+		assertEquals(2, AttackChoice.signaturesDue(0.25F));
+	}
+
+	@Test
+	void anEnragedDragonRestsLess() {
+		assertTrue(AttackChoice.pause(true, 1) < AttackChoice.pause(false, 0));
+	}
+}

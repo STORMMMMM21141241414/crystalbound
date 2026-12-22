@@ -19,7 +19,7 @@ BIOMES = {
                    "trees_swamp flower_swamp patch_grass_normal patch_waterlily red_mushroom_swamp patch_firefly_bush_swamp seagrass_swamp",
                    {"fog_start_distance": 0.0, "fog_end_distance": 110.0, "sky_fog_end_distance": 120.0}),
     "echo_canyon": (2.0, False, 32, "e8a878 e8b890 3f9a96 0f3a38 a08848 98803c", ("white_ash", .004), "patch_dead_bush", {}),
-    "elder_grove": (.7, True, 30, "8fd0b0 b4e0c0 3a9a78 0c3a2c 3f9a3a 2f8a34", ("firefly", .0015),
+    "elder_grove": (.7, True, 50, "8fd0b0 b4e0c0 3a9a78 0c3a2c 3f9a3a 2f8a34", ("firefly", .0015),
                     "dark_forest_vegetation forest_flowers flower_default patch_grass_forest", {}),
     "void_rift": (.5, False, 50, "1c0f30 3a2058 5a2a9a 180630 7a5a9a 6a4a90", ("reverse_portal", .012), "", {"fog_end_distance": 300.0}),
     "crystal_forest": (.6, True, 28, "b8a0f0 dcc8ff 9a7af0 30205a b49ae0 c8a4f0", ("end_rod", .0015), "patch_grass_forest", {}),
@@ -29,7 +29,7 @@ BIOMES = {
     "titan_boneyard": (2.0, False, 38, "d8c08a e4d0a0 5a9a90 183a34 b0a058 a09450", ("white_ash", .01),
                        "patch_dry_grass_desert patch_dead_bush_2 patch_cactus_desert", {}),
     "sunken_kingdom": (.8, True, 32, "6ad0e8 a0e8f0 20c8c0 064a50 60b080 50a878", None, "warm_ocean_vegetation seagrass_warm sea_pickle", {}),
-    "storm_reef": (.5, True, 42, "3a4454 56606e 2a4a62 0a1826 5a7a64 4a6a58", ("electric_spark", .002), "seagrass_deep kelp_cold", {"fog_end_distance": 300.0}),
+    "storm_reef": (.5, True, 50, "3a4454 56606e 2a4a62 0a1826 5a7a64 4a6a58", ("electric_spark", .002), "seagrass_deep kelp_cold", {"fog_end_distance": 300.0}),
 }
 
 # name: biome, shape, main, second, light, min, max, chance (1 in n chunks, negative: n per chunk)

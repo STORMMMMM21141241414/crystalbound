@@ -125,9 +125,35 @@ def items():
                                        g=(58, 110, 44), G=(112, 170, 70)))
     sprite("item/net_trap.png", NET, dict(o=(110, 78, 46), w=(224, 214, 188)))
     for name, base, spot in [("embernewt", (112, 52, 44), (255, 122, 26)), ("mossbuck", (112, 84, 58), (106, 156, 70)),
-                             ("sparkweasel", (236, 184, 52), (96, 214, 255))]:
+                             ("sparkweasel", (236, 184, 52), (96, 214, 255)), ("solareth", (236, 230, 218), (255, 122, 36)),
+                             ("noctyrr", (44, 48, 58), (255, 200, 30))]:
         sprite(f"item/{name}_spawn_egg.png", EGG, dict(o=shade(base, .5)[:3], b=base, h=shade(base, 1.35)[:3],
                                                         d=shade(base, .75)[:3], s=spot))
+
+
+def sigils():
+    """A sun and a bolt of lightning, set in a metal ring."""
+    for name, ring, sign, light in (("sun", (204, 146, 52), (255, 122, 36), (255, 232, 140)), ("storm", (74, 82, 100), (255, 200, 30), (255, 250, 214))):
+        img = Image.new("RGBA", (16, 16))
+        for x in range(16):
+            for y in range(16):
+                dx, dy = x - 7.5, y - 7.5
+                r = (dx * dx + dy * dy) ** .5
+                f = 1.15 - (x + y) / 45
+                color = None
+                if r < 8 and r >= 5.8:
+                    color = shade(ring, f * (.55 if r > 7.2 else 1.1 if (x * 7 + y * 3) % 5 else 1.35))
+                elif r < 5.8:
+                    color = shade((58, 26, 20) if name == "sun" else (24, 28, 42), f)
+                    if name == "sun" and (r < 2.4 or r < 5.2 and (abs(dx) < 1 or abs(dy) < 1 or abs(abs(dx) - abs(dy)) < .5)):
+                        color = light + (255,) if r < 1.6 else sign + (255,)
+                if color:
+                    img.putpixel((x, y), color)
+        if name == "storm":
+            for y, xs in enumerate(((8, 9, 10), (7, 8, 9), (6, 7, 8), (5, 6, 7, 8, 9), (7, 8, 9), (6, 7, 8), (6, 7), (5, 6), (5,)), 3):
+                for n, x in enumerate(xs):
+                    img.putpixel((x, y), (light if n == 0 else sign) + (255,))
+        save(img, f"item/{name}_sigil.png")
 
 
 def book():
@@ -197,5 +223,6 @@ embernewt()
 mossbuck()
 sparkweasel()
 items()
+sigils()
 book()
 level_bar()

@@ -77,7 +77,8 @@ final class PalModel extends EntityModel<PalRenderState> {
 			PartDefinition parent = part.has("parent") ? parts.get(part.get("parent").getAsString()) : mesh.getRoot();
 			String name = part.get("name").getAsString();
 			parts.put(name, parent.addOrReplaceChild(name, cubes,
-					PartPose.offsetAndRotation(pivot[0], pivot[1], pivot[2], rotation[0], rotation[1], rotation[2])));
+					PartPose.offsetAndRotation(pivot[0], pivot[1], pivot[2], rotation[0], rotation[1], rotation[2])
+							.withScale(part.has("scale") ? part.get("scale").getAsFloat() : 1)));
 		}
 		float[] texture = floats(json, "texture");
 		return LayerDefinition.create(mesh, (int) texture[0], (int) texture[1]);

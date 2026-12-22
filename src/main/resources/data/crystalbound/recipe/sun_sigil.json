@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "D": "minecraft:diamond",
+    "S": "minecraft:blaze_powder",
+    "C": "crystalbound:iron_crystal",
+    "G": "minecraft:gold_ingot"
+  },
+  "pattern": [
+    "GSG",
+    "DCD",
+    "GSG"
+  ],
+  "result": {
+    "count": 1,
+    "id": "crystalbound:sun_sigil"
+  }
+}

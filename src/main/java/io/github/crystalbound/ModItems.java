@@ -1,8 +1,11 @@
 package io.github.crystalbound;
 
+import io.github.crystalbound.boss.DragonKind;
+import io.github.crystalbound.boss.SigilItem;
 import io.github.crystalbound.entity.PalEntity;
 import io.github.crystalbound.item.CaptureCrystalItem;
 import io.github.crystalbound.item.NetTrapItem;
+import io.github.crystalbound.worldgen.RareBiome;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
@@ -32,6 +35,9 @@ public final class ModItems {
 	public static final Item BAIT = item("bait", Item::new, new Item.Properties());
 	public static final Item NET_TRAP = item("net_trap", NetTrapItem::new, new Item.Properties().stacksTo(16));
 
+	public static final Item SUN_SIGIL = item("sun_sigil", p -> new SigilItem(p, DragonKind.SOLARETH, RareBiome.ELDER_GROVE), new Item.Properties().stacksTo(16));
+	public static final Item STORM_SIGIL = item("storm_sigil", p -> new SigilItem(p, DragonKind.NOCTYRR, RareBiome.STORM_REEF), new Item.Properties().stacksTo(16));
+
 	private ModItems() {
 	}
 
@@ -45,6 +51,9 @@ public final class ModItems {
 	static void register() {
 		for (EntityType<PalEntity> type : ModEntities.PALS) {
 			item(BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath() + "_spawn_egg", SpawnEggItem::new, new Item.Properties().spawnEgg(type));
+		}
+		for (DragonKind kind : DragonKind.values()) {
+			item(kind.id() + "_spawn_egg", SpawnEggItem::new, new Item.Properties().spawnEgg(ModEntities.dragon(kind)));
 		}
 		Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, Crystalbound.id("main"), FabricCreativeModeTab.builder()
 				.title(Component.translatable("itemGroup.crystalbound")).icon(() -> new ItemStack(CATCH_CRYSTAL))

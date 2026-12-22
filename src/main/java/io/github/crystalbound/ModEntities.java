@@ -2,6 +2,9 @@ package io.github.crystalbound;
 
 import com.google.gson.Gson;
 import com.google.gson.annotations.SerializedName;
+import io.github.crystalbound.boss.BossEffect;
+import io.github.crystalbound.boss.DragonBoss;
+import io.github.crystalbound.boss.DragonKind;
 import io.github.crystalbound.entity.Habitat;
 import io.github.crystalbound.entity.PalEntity;
 import io.github.crystalbound.entity.ThrownCatchItem;
@@ -48,6 +51,11 @@ public final class ModEntities {
 			EntityType.Builder.<ThrownCatchItem>of(ThrownCatchItem::new, MobCategory.MISC)
 					.noLootTable().sized(0.25F, 0.25F).clientTrackingRange(4).updateInterval(10));
 
+	public static final EntityType<DragonBoss> SOLARETH = dragon(DragonKind.SOLARETH, 5, 9);
+	public static final EntityType<DragonBoss> NOCTYRR = dragon(DragonKind.NOCTYRR, 5, 11);
+	public static final EntityType<BossEffect> BOSS_EFFECT = register("boss_effect",
+			EntityType.Builder.<BossEffect>of(BossEffect::new, MobCategory.MISC).noLootTable().noSave().sized(1, 1).clientTrackingRange(16).updateInterval(20));
+
 	private record Entry(String id, float width, float height, String habitat, @SerializedName("fire_immune") boolean fireImmune) {
 	}
 
@@ -75,6 +83,17 @@ public final class ModEntities {
 		BiomeModifications.addSpawn(BiomeSelectors.tag(TagKey.create(Registries.BIOME, Crystalbound.id("spawns_" + entry.id()))),
 				habitat.category, type, habitat.spawnWeight, 1, 3);
 		return type;
+	}
+
+	private static EntityType<DragonBoss> dragon(DragonKind kind, float width, float height) {
+		EntityType<DragonBoss> type = register(kind.id(), EntityType.Builder.<DragonBoss>of((t, level) -> new DragonBoss(t, level, kind), MobCategory.MONSTER)
+				.fireImmune().sized(width, height).clientTrackingRange(16).updateInterval(1));
+		FabricDefaultAttributeRegistry.register(type, DragonBoss.createAttributes());
+		return type;
+	}
+
+	public static EntityType<DragonBoss> dragon(DragonKind kind) {
+		return kind == DragonKind.SOLARETH ? SOLARETH : NOCTYRR;
 	}
 
 	private static <T extends Entity> EntityType<T> register(String name, EntityType.Builder<T> builder) {

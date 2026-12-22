@@ -1,8 +1,8 @@
-"""The models of the two dragon bosses. They are not in the game yet.
+"""The models of the two dragon bosses. tools/bosses.py writes them into the game.
 
-    python3 tools/boss_models.py picture.png
+    python3 tools/boss_models.py picture.png            # or only one: picture.png solareth
 
-Same units as in pal_models.py. In the game they should be drawn about 2.5 times as large.
+Same units as in pal_models.py. In the game they are drawn 2.5 times as large (DragonKind.SCALE).
 """
 import math
 import sys
@@ -56,8 +56,8 @@ def solareth():
     p = Pal("solareth")
     coat = M("f1ede4", "fffdf6", "d9cfc0").spots("e4dccd", 0.12, 2)
     belly, gold = M("e9d9b4", "f6e8c6"), M("d9a441", "f4cf6e", "a87424")
-    fire, ember = M("ff7a24", "ffae3c", "d84a14").back("ffe07a", 3), M("e2402a", "ff7238")
-    feather = M("ece6da", "fbf8f0").back("ff8a2c", 4).back("e2402a", 1)
+    fire, ember = M("ff7a24", "ffae3c", "d84a14").back("ffe07a", 3).glow(), M("e2402a", "ff7238").glow()
+    feather = M("ece6da", "fbf8f0").back("ff8a2c", 4).back("e2402a", 1).glow("ff8a2c", "e2402a")
     down = M("fbf7ee", "ffffff").back("f0c46a", 2)
 
     p.part("body", (0, -14, 0), (-0.12, 0, 0), None, ("nod", 0, 0.3))
@@ -82,8 +82,8 @@ def solareth():
         part = p.part(f"mane{n}", (0, -3.5, -3), (0.65, 0, 0), f"neck{n}", ("nod", n, 0.8))
         p.box(part, (-1.5, -1, 0), (3, 2, 10 - n), feather)
     # Wedge-shaped head: heavy brows, narrow glowing eyes, open jaws full of teeth.
-    dark, tooth, glow = M("5c1a14", "7a261a", "3a0e0a"), M("fff6e0", "ffffff", "e0d0b0"), M("ff3a10", "ffb030").front("ffe070", 1)
-    p.part("head", tip, (0.68, 0, 0), end, ("look", 0, 1))
+    dark, tooth, glow = M("5c1a14", "7a261a", "3a0e0a"), M("fff6e0", "ffffff", "e0d0b0"), M("ff3a10", "ffb030").front("ffe070", 1).glow()
+    p.part("head", tip, (0.68, 0, 0), end, ("look", 0, 1), scale=0.87)
     p.box("head", (-4.5, -4, -7), (9, 7, 9), coat)
     p.box("head", (-3.5, -2.5, -13), (7, 4, 7), coat)
     p.box("head", (-2.5, -1.8, -19), (5, 3, 7), coat)
@@ -121,11 +121,13 @@ def solareth():
             p.box(b, (-0.5, -1, 0), (1, 2, 9 - n * 2), feather)
 
     # The sun disc floats behind the shoulders.
-    p.part("sun", (0, -27, 7), (-0.1, 0, 0), "body", ("spin", 0, 0.25))
+    # The halo tilts, the sun turns inside it.
+    p.part("halo", (0, -27, 7), (-0.1, 0, 0), "body")
+    p.part("sun", (0, 0, 0), (0, 0, 0), "halo", ("spin", 0, 0.25))
     for n in range(12):
         ray = p.part(f"ray{n}", (0, 0, 0), (0, 0, n * PI / 6), "sun")
-        p.box(ray, (-3, -12, -0.5), (6, 2, 1), gold)
-        p.box(ray, (-1, -17 if n % 2 else -20, -0.5), (2, 5 if n % 2 else 8, 1), M("ffae3c").high("fff0b0", 2))
+        p.box(ray, (-3, -12, -0.5), (6, 2, 1), M("d9a441", "f4cf6e", "a87424").glow())
+        p.box(ray, (-1, -17 if n % 2 else -20, -0.5), (2, 5 if n % 2 else 8, 1), M("ffae3c").high("fff0b0", 2).glow())
 
     # A large and a small pair of feathered wings.
     for pair, (z, y, scale, lift, sweep) in enumerate(((-7, -5, 1.0, 0.85, 0.05), (7, -3, 0.62, 0.3, -0.4))):
@@ -173,9 +175,9 @@ def noctyrr():
     p = Pal("noctyrr")
     hide = M("23252b", "30333b", "17181d").spots("2c2f37", 0.14, 2)
     plate = M("3d434f", "586070", "1d2027").low("14161b", 1)
-    bolt, core = M("ffc81e", "ffe67a", "d08a10").spots("fff3b8", 0.15), M("ffe45a", "fffbd8").spots("ffffff", 0.25)
+    bolt, core = M("ffc81e", "ffe67a", "d08a10").spots("fff3b8", 0.15).glow(), M("ffe45a", "fffbd8").spots("ffffff", 0.25).glow()
     bone, claw = M("b9b2a0", "dcd6c4", "7c7666"), "e6dfcc"
-    blade = M("333946", "4a5262", "1d2027").low("ffc81e", 3).low("fff0a0", 1)
+    blade = M("333946", "4a5262", "1d2027").low("ffc81e", 3).low("fff0a0", 1).glow("ffc81e", "fff0a0")
 
     # Hips and legs: thigh forward, shin back, ankle forward, like a raptor.
     p.part("body", (0, -14, 0), (0, 0, 0), None, ("nod", 0, 0.2))
@@ -235,7 +237,7 @@ def noctyrr():
         p.box(q, (-5, -3, -5.5), (10, 5, 11), plate)
         p.box(q, (-3.5, -4.5, -3.5), (7, 2, 7), plate)
         t = p.part("shoulderspine_" + side, (0, -4, 0), (-0.5, 0, s * 0.3), q)
-        p.box(t, (-1.5, -8, -1.5), (3, 8, 3), bone.high("ffc81e", 2))
+        p.box(t, (-1.5, -8, -1.5), (3, 8, 3), bone.high("ffc81e", 2).glow("ffc81e"))
         f = p.part("forearm_" + side, (0, 13, 0), (-0.95, 0, s * 0.45), a)
         p.box(f, (-4, -2, -4), (8, 14, 8), hide)
         p.box(f, (-4.5, 0, 0), (9, 10, 5), plate)
@@ -291,7 +293,7 @@ def noctyrr():
             h = p.part(f"horn_{side}{n}", (s * x, y, 0), (pitch, s * yaw, 0), "head")
             p.box(h, (-thick / 2, -thick / 2, 0), (thick, thick, first), bone)
             t = p.part(f"horntip_{side}{n}", (0, 0, first - 1), (-0.3, -s * 0.15, 0), h)
-            p.box(t, (-thick / 2 + 0.5, -thick / 2 + 0.5, 0), (thick - 1, thick - 1, second), bone.back("ffc81e", 4).back("fff0a0", 1))
+            p.box(t, (-thick / 2 + 0.5, -thick / 2 + 0.5, 0), (thick - 1, thick - 1, second), bone.back("ffc81e", 4).back("fff0a0", 1).glow("ffc81e", "fff0a0"))
 
     # Wings of hanging blades, each broken sideways like a bolt of lightning.
     for side, s in SIDES:
@@ -334,9 +336,9 @@ def noctyrr():
     return p
 
 
-def picture(path):
-    dragons = ((solareth(), "Solareth", (74, 32, 30)), (noctyrr(), "Noctyrr", (38, 54, 74)))
-    img = Image.new("RGB", (1800, 2000))
+def picture(path, *names):
+    dragons = [d for d in ((solareth(), "Solareth", (74, 32, 30)), (noctyrr(), "Noctyrr", (38, 54, 74))) if not names or d[0].name in names]
+    img = Image.new("RGB", (1800, 1000 * len(dragons)))
     draw = ImageDraw.Draw(img)
     for row, (dragon, name, color) in enumerate(dragons):
         y = row * 1000
@@ -352,4 +354,4 @@ def picture(path):
 
 
 if __name__ == "__main__":
-    picture(sys.argv[1])
+    picture(*sys.argv[1:])

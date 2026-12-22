@@ -1,0 +1,62 @@
+package io.github.crystalbound.boss;
+
+import java.util.Locale;
+
+/** Everything a dragon can do. The lengths in ticks are the same as in tools/boss_anims.py; loops repeat until the next move. */
+public enum DragonMove {
+	/** Stands, walks and looks around, without a keyframe animation. */
+	IDLE(0),
+	AWAKEN(100, 104),
+	ROAR(60),
+	DEATH(120),
+	STAGGER(90),
+	// Solareth
+	BREATH(84),
+	FEATHERS(80),
+	TAIL_WHIP(40),
+	PILLARS(74),
+	BITE(30),
+	TAKEOFF(26),
+	FLY(24),
+	DIVE(16),
+	LAND(26),
+	NOVA(150),
+	// Noctyrr
+	CLAWS(66),
+	LEAP(68),
+	CHARGE_START(30),
+	CHARGE(14),
+	SKID(28),
+	STUNNED(100),
+	STORM(98),
+	LANCE(82),
+	TAIL_SWEEP(40),
+	OVERLOAD(200);
+
+	private final int solareth;
+	private final int noctyrr;
+
+	DragonMove(int length) {
+		this(length, length);
+	}
+
+	DragonMove(int solareth, int noctyrr) {
+		this.solareth = solareth;
+		this.noctyrr = noctyrr;
+	}
+
+	public int length(DragonKind kind) {
+		return kind == DragonKind.SOLARETH ? solareth : noctyrr;
+	}
+
+	/** Moves before BREATH belong to both, except that Noctyrr has STUNNED in place of STAGGER. */
+	public boolean belongsTo(DragonKind kind) {
+		boolean sun = kind == DragonKind.SOLARETH;
+		return this == STAGGER ? sun : ordinal() < STAGGER.ordinal() || ordinal() <= NOVA.ordinal() == sun;
+	}
+
+	/** Name of the animation in assets/crystalbound/boss_anims. */
+	public String id() {
+		return name().toLowerCase(Locale.ROOT);
+	}
+}

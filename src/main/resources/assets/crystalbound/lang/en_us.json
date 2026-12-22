@@ -220,5 +220,19 @@
   "biome.crystalbound.glowshroom_hollow": "Glowshroom Hollow",
   "biome.crystalbound.titan_boneyard": "Titan Boneyard",
   "biome.crystalbound.sunken_kingdom": "Sunken Kingdom",
-  "biome.crystalbound.storm_reef": "Storm Reef"
+  "biome.crystalbound.storm_reef": "Storm Reef",
+  "entity.crystalbound.solareth": "Solareth",
+  "entity.crystalbound.noctyrr": "Noctyrr",
+  "entity.crystalbound.boss_effect": "Dragon Magic",
+  "item.crystalbound.solareth_spawn_egg": "Solareth Spawn Egg",
+  "item.crystalbound.noctyrr_spawn_egg": "Noctyrr Spawn Egg",
+  "item.crystalbound.sun_sigil": "Sun Sigil",
+  "item.crystalbound.storm_sigil": "Storm Sigil",
+  "pack.crystalbound.dragon_sigils": "Dragon Sigils",
+  "pack.crystalbound.dragon_sigils.info": "Sigils that call the dragons of Elder Grove and Storm Reef",
+  "message.crystalbound.sigil.wrong_place": "This sigil only works on the altar in the arena of the %s.",
+  "message.crystalbound.sigil.peaceful": "The dragon does not come in peaceful difficulty.",
+  "message.crystalbound.sigil.already_here": "The dragon is already here!",
+  "commands.crystalbound.no_dragon": "There is no dragon nearby",
+  "commands.crystalbound.no_move": "This dragon does not know the move %s"
 }

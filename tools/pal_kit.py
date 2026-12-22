@@ -26,7 +26,7 @@ class Mat:
         self.side = hexc(side)
         self.top = hexc(top) if top else mul(self.side, 1.08)
         self.bottom = hexc(bottom) if bottom else mul(self.side, 0.8)
-        self.noise, self.patterns = noise, []
+        self.noise, self.patterns, self.shine, self.lit = noise, [], (), False
 
     def _with(self, pattern):
         m = Mat.__new__(Mat)
@@ -69,11 +69,19 @@ class Mat:
         c = hexc(color)
         return self._with(lambda p, s, r, f: c if min(p[0], s[0] - p[0]) < size else None)
 
+    def glow(self, *colors):
+        """These colours of the patterns (or everything) also go into the glowing texture."""
+        m = self._with(lambda *_: None)
+        m.shine = [hexc(c) for c in colors] or True
+        return m
+
     def at(self, position, size, key, face, rng):
+        self.lit = self.shine is True
         base = self.top if face == "top" else self.bottom if face == "bottom" else mix(mul(self.side, 1.05), mul(self.side, 0.84), position[1] / max(1, size[1]))
         for pattern in self.patterns:
             found = pattern(position, size, key, face)
             if found:
+                self.lit = self.shine is True or found in self.shine
                 base = found if face != "bottom" else mul(found, 0.85)
         return mul(base, 1 + rng.uniform(-self.noise, self.noise))
 
@@ -91,9 +99,9 @@ class Pal:
         self.hover = 0
         self.rng = random.Random(zlib.crc32(name.encode()))
 
-    def part(self, name, pivot, rot=(0, 0, 0), parent=None, anim=None):
-        """anim: (kind, phase, amount), see PalModel.java."""
-        self.parts[name] = dict(name=name, parent=parent, pivot=pivot, rot=rot, anim=anim)
+    def part(self, name, pivot, rot=(0, 0, 0), parent=None, anim=None, scale=1):
+        """anim: (kind, phase, amount), see PalModel.java. scale also counts for everything that hangs on the part."""
+        self.parts[name] = dict(name=name, parent=parent, pivot=pivot, rot=rot, anim=anim, scale=(scale,) * 3)
         self.order.append(name)
         return name
 
@@ -131,7 +139,8 @@ class Pal:
     def paint(self):
         self.layout()
         img = Image.new("RGBA", self.size)
-        px = img.load()
+        self.glow_texture = Image.new("RGBA", self.size)
+        px, shining = img.load(), self.glow_texture.load()
         for n, b in enumerate(self.boxes):
             for name, u, v, w, h, where in self.faces(b):
                 for i in range(w):
@@ -141,6 +150,8 @@ class Pal:
                         if w > 3 and h > 3 and (i in (0, w - 1) or j == h - 1):
                             c = mul(c, 0.93)
                         px[u + i, v + j] = tuple(int(x) for x in c) + (255,)
+                        if b["mat"].lit:
+                            shining[u + i, v + j] = px[u + i, v + j]
             if b["eyes"]:
                 self.face(px, b)
         self.texture = img
@@ -185,6 +196,8 @@ class Pal:
                 out["parent"] = p["parent"]
             if any(p["rot"]):
                 out["rotation"] = [round(x, 3) for x in p["rot"]]
+            if p["scale"] != (1, 1, 1):
+                out["scale"] = p["scale"][0]
             if p["anim"]:
                 kind, phase, amount = p["anim"]
                 out["anim"] = {"kind": kind, "phase": round(phase, 3), "amount": amount}
@@ -214,7 +227,7 @@ class Pal:
         cx, sx, cy, sy, cz, sz = math.cos(rx), math.sin(rx), math.cos(ry), math.sin(ry), math.cos(rz), math.sin(rz)
         r = np.array([[cz, -sz, 0], [sz, cz, 0], [0, 0, 1]]) @ np.array([[cy, 0, sy], [0, 1, 0], [-sy, 0, cy]]) @ np.array([[1, 0, 0], [0, cx, -sx], [0, sx, cx]])
         m = np.eye(4)
-        m[:3, :3], m[:3, 3] = r, p["pivot"]
+        m[:3, :3], m[:3, 3] = r * p["scale"], p["pivot"]
         return self.matrix(p["parent"]) @ m if p["parent"] else m
 
     def preview(self, size=220, yaw=0.62, pitch=0.35, zoom=6.5, steps=6):

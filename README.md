@@ -7,7 +7,7 @@ Im Spiel ist alles auf Englisch, die Kreaturen heißen dort „Companions“.
 
 1. Im Prism Launcher **Instanz hinzufügen**, Version **26.1.2**, Mod-Loader **Fabric**.
 2. Instanz **bearbeiten › Mods › Mods herunterladen**: **Fabric API** installieren.
-3. Unter **Mods › Datei hinzufügen** die Datei `crystalbound-0.5.0.jar` auswählen.
+3. Unter **Mods › Datei hinzufügen** die Datei `crystalbound-0.6.0.jar` auswählen.
 4. Unter **Einstellungen › Java** muss **Java 25** eingestellt sein. Prism kann es selbst herunterladen.
 5. Instanz starten und eine **neue Welt** anlegen, zum schnellen Ausprobieren mit erlaubten Cheats.
 
@@ -33,9 +33,16 @@ Die Tasten lassen sich in den Steuerungs-Einstellungen unter „Crystalbound“ 
 /summon crystalbound:embernewt
 /locate biome crystalbound:ash_basin
 /locate structure crystalbound:ash_basin_arena
+/locate structure crystalbound:elder_grove_arena
+/locate structure crystalbound:storm_reef_arena
+/give @s crystalbound:sun_sigil
+/give @s crystalbound:storm_sigil
+/summon crystalbound:solareth
+/crystalbound dragon nova
 ```
 
 Weitere Befehle: `/crystalbound reset` (Fortschritt löschen), `/crystalbound resetstats` (Statpunkte zurück).
+`/crystalbound dragon <Angriff>` lässt den nächsten Drachen genau diesen Angriff ausführen und danach warten, `/crystalbound dragon fight` lässt ihn wieder von selbst kämpfen.
 
 ## Was schon geht
 
@@ -45,6 +52,7 @@ Weitere Befehle: `/crystalbound reset` (Fortschritt löschen), `/crystalbound re
 - **Kampf:** Der Companion folgt dir, greift dein Ziel an und nutzt zwei Fähigkeiten. Ein starkes Element macht 1,5-fachen Schaden. Rechtsklick mit leerer Hand lässt ihn sitzen.
 - **Spieler-Level:** Erfahrung fürs Sammeln, Kämpfen und Fangen, 2 Rezeptpunkte und 2 Statpunkte pro Level. Die lila Leiste über den Inventarplätzen ersetzt die normale Erfahrungsleiste. Minecrafts eigene Level gibt es weiter, sie erscheinen beim Verzaubern und am Amboss.
 - **Rezeptbaum:** Alle Minecraft-Rezepte sind anfangs gesperrt, auch in Ofen, Steinsäge, Schmiedetisch und Crafter. Öfen und Crafter merken sich, was ihre Benutzer freigeschaltet haben. Nach dem Kauf eines Pakets also einmal öffnen.
+- **Zwei Drachen:** Solareth und Noctyrr, Bosse auf Level 50 mit eigenen Arenen (siehe unten).
 - **Gefahrenlevel:** Gegner sind je nach Biom stärker, nachts und in Höhlen zusätzlich.
 
 ## Seltene Biome und Boss-Arenen
@@ -57,18 +65,51 @@ Pro 2048 × 2048 Blöcke gibt es höchstens eines, nie direkt am Weltursprung. I
 | Ash Basin | 25 | graue Asche, verkohlte Bäume, Lavaspalten |
 | Mist Marsh | 15 | dichter Nebel, leuchtendes Schilf, Ruinen |
 | Echo Canyon | 32 | rote Felsbögen und Felsnadeln |
-| Elder Grove | 30 | Wald mit Baumriesen und Glühwürmchen |
+| Elder Grove | 50 | Wald mit Baumriesen und Glühwürmchen |
 | Void Rift | 50 | violetter Himmel, Endstein, Obsidianstacheln |
 | Crystal Forest | 28 | Amethystspitzen, rosa Bäume |
 | Glacier Crown | 35 | riesige Eisspitzen und Eisbögen |
 | Glowshroom Hollow | 30 | leuchtende Riesenpilze |
 | Titan Boneyard | 38 | Wüste voller Riesenskelette |
 | Sunken Kingdom | 32 | versunkene Tempel im Meer |
-| Storm Reef | 42 | dunkles Meer mit Felsnadeln |
+| Storm Reef | 50 | dunkles Meer mit Felsnadeln |
 
 **Die Arenen** sind rund 150 Blöcke breit. Die Kampffläche ist eben, misst 93 Blöcke und ist nach oben offen. Acht Säulen bieten Deckung.
 Darum liegen ein Graben mit vier Brücken, Tribünen und eine Mauer mit vier Toren. Normale Monster spawnen dort nicht.
-In der Mitte steht ein Altar, an dem später der Boss beschworen wird. Die Bosse selbst gibt es noch nicht.
+In der Mitte steht ein Altar. In Elder Grove und Storm Reef lässt sich dort ein Drache beschwören, die übrigen Bosse fehlen noch.
+
+## Die beiden Drachen
+
+1. Auf Level 45 das Rezeptpaket **Dragon Sigils** kaufen (4 Punkte).
+2. **Sun Sigil** herstellen (4 Goldbarren, 2 Lohenstaub, 2 Diamanten, 1 Eisenkristall) oder **Storm Sigil** (4 Kupferbarren, 2 Prismarinscherben, 2 Diamanten, 1 Eisenkristall).
+3. Damit den Altarblock in der Mitte der Arena rechtsklicken: das Sun Sigil in **Elder Grove** ruft **Solareth**, das Storm Sigil in **Storm Reef** ruft **Noctyrr**.
+
+- Beide haben 1000 Leben. Jeder weitere Spieler verringert den Schaden, den sie nehmen, so als hätten sie 50 % mehr Leben.
+- Leuchtende Flächen am Boden zeigen, wo gleich etwas einschlägt. Nach jedem Angriff folgt eine kurze Pause zum Zuschlagen.
+- Bei halbem Leben brüllen sie und werden schneller. Danach und noch einmal bei einem Viertel kommt der große Angriff.
+- Betäubt nehmen sie 1,5-fachen Schaden.
+- Der Sieg gibt allen Beteiligten 1000 Erfahrung, dazu Diamanten, Eisenkristalle, Netherit und mehr.
+- Sind 10 Sekunden lang alle Spieler tot oder fort, verschwindet der Drache und das Sigil liegt wieder auf dem Altar.
+
+| Solareth | So weicht man aus |
+|---|---|
+| Biss | zur Seite oder nach hinten gehen |
+| Feueratem, schwenkt von einer Seite zur anderen | dicht unter das Kinn laufen oder hinter eine Säule |
+| Drei Salven aus Federn | hinter eine Säule oder durch die Lücken |
+| Schwanzschlag im Kreis | mindestens 11 Blöcke Abstand |
+| Feuersäulen unter den Spielern | in Bewegung bleiben |
+| Sturzflug mit Explosionen, wütend dreimal | quer zur markierten Bahn laufen, bei der Landung über die Welle springen |
+| **Nova** über dem Altar | hinter eine Säule, danach ist er betäubt |
+
+| Noctyrr | So weicht man aus |
+|---|---|
+| Zwei Krallenhiebe und ein Schlag mit beiden | hinter ihn laufen, dann über die Welle springen |
+| Sprung auf eine markierte Stelle | weglaufen und über die Welle springen |
+| Sturmlauf | vor eine Säule stellen und ausweichen: rennt er dagegen, ist er betäubt |
+| Blitze in Strahlen, versetzten Strahlen und Kreisen | in die Lücken gehen, nach jedem Schlag wechseln |
+| Drei Blitzlanzen | im letzten Moment zur Seite |
+| Schwanzschlag im Kreis | mindestens 12 Blöcke Abstand |
+| **Overload** auf dem Altar, fünf Schläge | abwechselnd dicht bei ihm und weit weg stehen, zuerst dicht bei ihm, danach ist er betäubt |
 
 ## Welche Companions wo leben
 
@@ -131,7 +172,7 @@ In der Mitte steht ein Altar, an dem später der Boss beschworen wird. Die Bosse
 ## Noch offen
 
 Arbeit in der Basis (E), Kristallschleuder und Schlafpfeil (D), Lexikon, Reiten, Zucht und eigene Mobs (F), Dörfer und Strukturen (G),
-Die Bosse für die fertigen Arenen (H), Wegpunkte und Dungeons (I), und die Splitterlande (L).
+Die Bosse für die übrigen neun Arenen (H), Wegpunkte und Dungeons (I), und die Splitterlande (L).
 
 ## Werte ändern
 
@@ -146,7 +187,7 @@ Nach einer Änderung das Skript laufen lassen und neu bauen. Direkt geänderte D
 Braucht Java 25.
 
 ```
-./gradlew build                # fertige Datei: build/libs/crystalbound-0.5.0.jar
+./gradlew build                # fertige Datei: build/libs/crystalbound-0.6.0.jar
 ./gradlew test                 # Formeln und Daten
 ./gradlew runClientGameTest    # spielt die Kernpunkte in einem echten Client durch
 python3 tools/make_textures.py # Texturen neu zeichnen
