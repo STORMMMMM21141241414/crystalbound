@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "block",
+    "main": {
+      "Name": "minecraft:blue_ice"
+    },
+    "second": {
+      "Name": "minecraft:deepslate"
+    },
+    "light": {
+      "Name": "minecraft:sea_lantern"
+    },
+    "min": 5,
+    "max": 8
+  }
+}

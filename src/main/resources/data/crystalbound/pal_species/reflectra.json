@@ -1,0 +1,14 @@
+{
+  "element": "neutral",
+  "health": 82,
+  "attack": 16,
+  "speed": 0.26,
+  "role": "disruptor",
+  "secondary": "core_dust",
+  "abilities": [
+    "void_blink",
+    "sonic_pulse"
+  ],
+  "realm": "mirror_lakes",
+  "part": "stolen_face"
+}

@@ -1,0 +1,30 @@
+{
+  "type": "crystalbound:pile",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crystalbound:quicksilver",
+      "count": 7
+    },
+    {
+      "item": "crystalbound:mirror_shard",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:shell",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:earth_essence",
+      "count": 6
+    },
+    {
+      "item": "minecraft:diamond_leggings",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "crystalbound:reflection_leggings",
+    "count": 1
+  }
+}

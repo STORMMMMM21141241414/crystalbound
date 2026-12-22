@@ -1,19 +1,30 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "crystalbound:pile",
   "category": "misc",
-  "key": {
-    "C": "minecraft:gold_ingot",
-    "S": "minecraft:cobweb",
-    "M": "minecraft:amethyst_shard",
-    "L": "minecraft:amethyst_block"
-  },
-  "pattern": [
-    "CSC",
-    "MLM",
-    "CSC"
+  "ingredients": [
+    {
+      "item": "crystalbound:stolen_face",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:prism_antler",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:still_shadow",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:quicksilver",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:vain_crown",
+      "count": 4
+    }
   ],
   "result": {
-    "count": 1,
-    "id": "crystalbound:crystal_sigil"
+    "id": "crystalbound:crystal_sigil",
+    "count": 1
   }
 }

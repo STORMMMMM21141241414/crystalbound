@@ -20,7 +20,8 @@
       "io.github.crystalbound.test.BeastTest",
       "io.github.crystalbound.test.LevelMapTest",
       "io.github.crystalbound.test.VillageTest",
-      "io.github.crystalbound.test.RealmTest"
+      "io.github.crystalbound.test.RealmTest",
+      "io.github.crystalbound.test.RealmCTest"
     ]
   },
   "depends": { "crystalbound": "*" }

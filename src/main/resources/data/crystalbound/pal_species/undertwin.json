@@ -1,0 +1,14 @@
+{
+  "element": "water",
+  "health": 84,
+  "attack": 17,
+  "speed": 0.33,
+  "role": "stalker",
+  "secondary": "silk",
+  "abilities": [
+    "pounce",
+    "tidal_wave"
+  ],
+  "realm": "mirror_lakes",
+  "part": "still_shadow"
+}

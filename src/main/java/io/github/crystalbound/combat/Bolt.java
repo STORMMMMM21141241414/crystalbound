@@ -7,6 +7,7 @@ import io.github.crystalbound.core.Element;
 import io.github.crystalbound.gear.Gear;
 import io.github.crystalbound.gear.GearEffects;
 import io.github.crystalbound.gear.RealmEffects;
+import io.github.crystalbound.gear.RealmEffectsC;
 import java.util.function.Consumer;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -38,6 +39,7 @@ public class Bolt extends ThrowableItemProjectile {
 	private boolean charged;
 	private boolean grows;
 	private boolean writes;
+	private boolean shifts;
 	private Vec3 from = Vec3.ZERO;
 	private Element element = Element.NEUTRAL;
 	/** Done to whoever a spell hits. */
@@ -61,6 +63,7 @@ public class Bolt extends ThrowableItemProjectile {
 		Bolt bolt = create(player, element, damage);
 		bolt.weapon = element == weapon.element() ? weapon : new Weapon(weapon.kind(), weapon.level(), element);
 		bolt.writes = Gear.is(player.getMainHandItem(), "calligraph_staff");
+		bolt.shifts = RealmEffectsC.shifts(player);
 		bolt.charged = charged;
 		bolt.grows = Gear.is(player.getMainHandItem(), "lunar_rod");
 		bolt.setPos(player.getEyePosition().add(player.getLookAngle().scale(0.4)).add(0, -0.15, 0));
@@ -88,6 +91,23 @@ public class Bolt extends ThrowableItemProjectile {
 		bolt.shoot(way.x, way.y, way.z, 0.85F, 0);
 		shooter.level().addFreshEntity(bolt);
 		shooter.level().playSound(null, shooter, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.HOSTILE, 1, 0.8F);
+	}
+
+	/** The next of the five elements. */
+	private void shift() {
+		element = Element.values()[(element.ordinal() + 1) % Element.NEUTRAL.ordinal()];
+		weapon = new Weapon(weapon.kind(), weapon.level(), element);
+		setItem(new ItemStack(ModItems.essence(element)));
+	}
+
+	/** Another one like this from the player to whoever has shot it. */
+	public void sendBack(ServerPlayer player, LivingEntity shooter) {
+		Bolt bolt = create(player, element, damage);
+		bolt.effect = enemy -> { };
+		bolt.setPos(position());
+		Vec3 way = shooter.getBoundingBox().getCenter().subtract(position());
+		bolt.shoot(way.x, way.y, way.z, 1.4F, 0);
+		level().addFreshEntity(bolt);
 	}
 
 	/** Element of a spell, null for a staff and companions. */
@@ -129,6 +149,9 @@ public class Bolt extends ThrowableItemProjectile {
 		super.tick();
 		if (level() instanceof ServerLevel level) {
 			level.sendParticles(trail(element), getX(), getY() + 0.1, getZ(), (int) ((charged ? 6 : 2) * (grown() * 4 - 3)), charged ? 0.25 : 0.06, charged ? 0.25 : 0.06, charged ? 0.25 : 0.06, 0.01);
+			if (shifts && tickCount % 3 == 0) {
+				shift();
+			}
 			if (tickCount > LIFE) {
 				write(null);
 				discard();

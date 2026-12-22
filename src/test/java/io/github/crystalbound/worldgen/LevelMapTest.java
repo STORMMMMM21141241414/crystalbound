@@ -9,7 +9,10 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.Map;
 import java.util.function.LongFunction;
 import java.util.stream.LongStream;
@@ -31,6 +34,8 @@ import org.junit.jupiter.api.Test;
 /** The rules of the plan in many worlds, with Minecraft's real climate but without generating anything. */
 class LevelMapTest {
 	private static final int WORLDS = 100;
+	/** How far the search for the new biomes goes. */
+	private static final int FAR = 8000;
 	private static HolderLookup.Provider registries;
 	private static MultiNoiseBiomeSource source;
 	private static BiomeLevels table;
@@ -78,25 +83,36 @@ class LevelMapTest {
 
 	/** Nobody should have to search for the new biomes for hours. */
 	@Test
-	void newBiomesAreNotFarAway() {
-		for (String id : List.of("whisperfield", "lanternwood", "candlefen", "ribbon_rivers", "petalfall_vale", "amber_steppe", "shellsong_coast", "chime_hollows", "moonsnow_fields", "paper_isles", "witchroot_mire", "antler_forest")) {
-			List<Integer> far = worlds(seed -> {
-				World world = World.of(seed);
-				for (int r = 0; r < 6000; r += 64) {
-					int points = Math.max(1, (int) (r * Math.PI * 2 / 64));
-					for (int i = 0; i < points; i++) {
-						double angle = Math.PI * 2 * i / points;
-						if (world.biome((int) (Math.cos(angle) * r), (int) (Math.sin(angle) * r)).equals("crystalbound:" + id)) {
-							return r;
-						}
+	void newBiomesAreNotFarAway() throws IOException {
+		List<String> ids = List.of("whisperfield", "lanternwood", "candlefen", "ribbon_rivers", "petalfall_vale", "amber_steppe", "shellsong_coast", "chime_hollows", "moonsnow_fields", "paper_isles", "witchroot_mire", "antler_forest", "mirror_lakes", "aurora_shelf", "saffron_mesas");
+		var planned = levels("crystalbound").getAsJsonObject();
+		// Once around in every world, for all of them together.
+		List<Map<String, Integer>> worlds = worlds(seed -> {
+			World world = World.of(seed);
+			Map<String, Integer> first = new HashMap<>();
+			Set<String> missing = new HashSet<>(ids);
+			for (int r = 0; r < FAR && !missing.isEmpty(); r += 64) {
+				int points = Math.max(1, (int) (r * Math.PI * 2 / 64));
+				for (int i = 0; i < points; i++) {
+					double angle = Math.PI * 2 * i / points;
+					String id = world.biome((int) (Math.cos(angle) * r), (int) (Math.sin(angle) * r)).replace("crystalbound:", "");
+					if (missing.remove(id)) {
+						first.put(id, r);
 					}
 				}
-				return 6000;
-			}).stream().sorted().toList();
+			}
+			return first;
+		});
+		for (String id : ids) {
+			List<Integer> far = worlds.stream().map(first -> first.getOrDefault(id, FAR)).sorted().toList();
 			System.out.println(id + ": nearest " + far.getFirst() + ", usual " + far.get(WORLDS / 2) + ", 90 % " + far.get(WORLDS * 9 / 10) + ", farthest " + far.getLast());
-			assertTrue(far.get(WORLDS / 2) < 2500, id + " " + far);
+			// The distance at which its lowest level is planned, see levelRisesSmoothlyFromAnEasyStart.
+			int lowest = planned.getAsJsonObject("crystalbound:" + id).getAsJsonArray("levels").get(0).getAsInt();
+			double plan = (lowest - 3.5) / 47 * 10_000;
+			assertTrue(far.get(WORLDS / 2) < Math.max(2500, plan + 1200), id + " " + far);
 		}
 	}
+
 
 	private static com.google.gson.JsonElement levels(String of) throws IOException {
 		return JsonParser.parseString(Files.readString(Path.of("src/main/resources/data/crystalbound/biome_level/" + of + ".json")));

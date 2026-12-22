@@ -1,0 +1,30 @@
+{
+  "type": "crystalbound:pile",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crystalbound:whirling_dye",
+      "count": 8
+    },
+    {
+      "item": "crystalbound:saffron_stone",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:silk",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:fire_essence",
+      "count": 8
+    },
+    {
+      "item": "minecraft:diamond_sword",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "crystalbound:dervish_sword",
+    "count": 1
+  }
+}

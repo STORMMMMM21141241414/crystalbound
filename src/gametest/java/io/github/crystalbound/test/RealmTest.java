@@ -772,8 +772,8 @@ public class RealmTest implements FabricClientGameTest {
 			int most = 0;
 			var climate = level.getChunkSource().randomState().sampler();
 			var source = level.getChunkSource().getGenerator().getBiomeSource();
-			for (int x = -6; x <= 6; x++) {
-				for (int z = -6; z <= 6; z++) {
+			for (int x = -20; x <= 20; x++) {
+				for (int z = -20; z <= 20; z++) {
 					BlockPos at = found.getFirst().offset(x * 32, 0, z * 32);
 					if (!source.getNoiseBiome(at.getX() >> 2, 18, at.getZ() >> 2, climate).is(realm.biome())) {
 						continue;

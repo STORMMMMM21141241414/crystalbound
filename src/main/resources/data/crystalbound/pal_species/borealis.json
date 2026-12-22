@@ -1,0 +1,14 @@
+{
+  "element": "lightning",
+  "health": 166,
+  "attack": 21,
+  "speed": 0.29,
+  "role": "alpha",
+  "secondary": "hide",
+  "abilities": [
+    "lightning_leap",
+    "chain_spark"
+  ],
+  "realm": "aurora_shelf",
+  "part": "boreal_tail"
+}

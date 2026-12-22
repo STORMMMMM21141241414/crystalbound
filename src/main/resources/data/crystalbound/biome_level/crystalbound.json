@@ -84,5 +84,26 @@
       12,
       17
     ]
+  },
+  "crystalbound:mirror_lakes": {
+    "climate": "temperate",
+    "levels": [
+      24,
+      28
+    ]
+  },
+  "crystalbound:aurora_shelf": {
+    "climate": "cold",
+    "levels": [
+      26,
+      31
+    ]
+  },
+  "crystalbound:saffron_mesas": {
+    "climate": "warm",
+    "levels": [
+      28,
+      34
+    ]
   }
 }

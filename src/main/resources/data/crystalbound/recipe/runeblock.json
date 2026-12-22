@@ -1,0 +1,30 @@
+{
+  "type": "crystalbound:pile",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crystalbound:trapped_rune",
+      "count": 6
+    },
+    {
+      "item": "crystalbound:frozen_aurora",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:core_dust",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:earth_essence",
+      "count": 6
+    },
+    {
+      "item": "minecraft:shield",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "crystalbound:runeblock",
+    "count": 1
+  }
+}

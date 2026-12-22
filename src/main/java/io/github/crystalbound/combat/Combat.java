@@ -17,6 +17,7 @@ import io.github.crystalbound.core.WeaponKind;
 import io.github.crystalbound.entity.PalEntity;
 import io.github.crystalbound.forge.Reinforced;
 import io.github.crystalbound.gear.GearEffects;
+import io.github.crystalbound.gear.RealmEffectsC;
 import io.github.crystalbound.skill.Movement;
 import io.github.crystalbound.skill.Skills;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
@@ -91,7 +92,7 @@ public final class Combat {
 	/** Changes damage before armour and shields. May be asked for hits that are then refused, so it only prepares. */
 	public static float incoming(LivingEntity victim, DamageSource source, float damage) {
 		if (victim instanceof ServerPlayer player) {
-			return armor(player, source, behindTower(player, source, damage));
+			return (float) (armor(player, source, behindTower(player, source, damage)) * RealmEffectsC.taken(player));
 		}
 		if (!(source.getEntity() instanceof ServerPlayer player)) {
 			return damage;
@@ -483,6 +484,7 @@ public final class Combat {
 			return damage;
 		}
 		GearEffects.blocked(player, blocked);
+		RealmEffectsC.blocked(player, source);
 		payGuard(player, blocked * kind.posture * Reinforcing.posture(Reinforced.steps(player.getUseItem())));
 		return blocked;
 	}

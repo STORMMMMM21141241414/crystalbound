@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "skulls",
+    "main": {
+      "Name": "minecraft:bone_block"
+    },
+    "second": {
+      "Name": "minecraft:black_terracotta"
+    },
+    "light": {
+      "Name": "minecraft:shroomlight"
+    },
+    "min": 3,
+    "max": 5
+  }
+}

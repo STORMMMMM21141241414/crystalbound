@@ -1,0 +1,14 @@
+{
+  "element": "earth",
+  "health": 132,
+  "attack": 19,
+  "speed": 0.19,
+  "role": "breaker",
+  "secondary": "core_dust",
+  "abilities": [
+    "ground_slam",
+    "frost_breath"
+  ],
+  "realm": "aurora_shelf",
+  "part": "trapped_rune"
+}

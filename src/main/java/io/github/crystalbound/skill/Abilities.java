@@ -12,6 +12,7 @@ import io.github.crystalbound.core.Element;
 import io.github.crystalbound.core.PlayerStat;
 import io.github.crystalbound.core.Skill;
 import io.github.crystalbound.core.WeaponKind;
+import io.github.crystalbound.gear.RealmEffectsC;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -313,8 +314,8 @@ public final class Abilities {
 		ServerLevel level = player.level();
 		around(player, player.position().add(0, 1, 0), 5).forEach(e -> {
 			hurt(player, e, Element.WATER, 0.8, 10);
-			e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 80, 3), player);
-			e.setTicksFrozen(Math.max(e.getTicksFrozen(), 200));
+			e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, RealmEffectsC.ice(player, 80), 3), player);
+			e.setTicksFrozen(Math.max(e.getTicksFrozen(), RealmEffectsC.ice(player, 200)));
 		});
 		for (double r = 1; r <= 5; r++) {
 			ring(level, ParticleTypes.SNOWFLAKE, player.position(), r, (int) (r * 14));

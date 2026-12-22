@@ -1,0 +1,30 @@
+{
+  "type": "crystalbound:pile",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crystalbound:spice_gland",
+      "count": 7
+    },
+    {
+      "item": "crystalbound:saffron_stone",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:hide",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:fire_essence",
+      "count": 6
+    },
+    {
+      "item": "minecraft:diamond_leggings",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "crystalbound:saffron_leggings",
+    "count": 1
+  }
+}

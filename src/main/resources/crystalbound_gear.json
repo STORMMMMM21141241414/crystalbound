@@ -137,6 +137,24 @@
       "level": 17,
       "material": "antlerwood",
       "realm": "antler_forest"
+    },
+    {
+      "id": "reflection",
+      "level": 28,
+      "material": "mirror_shard",
+      "realm": "mirror_lakes"
+    },
+    {
+      "id": "aurora",
+      "level": 31,
+      "material": "frozen_aurora",
+      "realm": "aurora_shelf"
+    },
+    {
+      "id": "saffron",
+      "level": 34,
+      "material": "saffron_stone",
+      "realm": "saffron_mesas"
     }
   ],
   "weapons": [
@@ -419,6 +437,54 @@
       "element": "neutral",
       "material": "antlerwood",
       "realm": "antler_forest"
+    },
+    {
+      "id": "mirrorblade",
+      "kind": "sword",
+      "level": 28,
+      "element": "neutral",
+      "material": "mirror_shard",
+      "realm": "mirror_lakes"
+    },
+    {
+      "id": "prism_bow",
+      "kind": "bow",
+      "level": 28,
+      "element": "lightning",
+      "material": "mirror_shard",
+      "realm": "mirror_lakes"
+    },
+    {
+      "id": "aurora_staff",
+      "kind": "staff",
+      "level": 31,
+      "element": "lightning",
+      "material": "frozen_aurora",
+      "realm": "aurora_shelf"
+    },
+    {
+      "id": "valkyr_lance",
+      "kind": "spear",
+      "level": 31,
+      "element": "water",
+      "material": "frozen_aurora",
+      "realm": "aurora_shelf"
+    },
+    {
+      "id": "dervish_sword",
+      "kind": "sword",
+      "level": 34,
+      "element": "fire",
+      "material": "saffron_stone",
+      "realm": "saffron_mesas"
+    },
+    {
+      "id": "vulture_bow",
+      "kind": "bow",
+      "level": 34,
+      "element": "neutral",
+      "material": "saffron_stone",
+      "realm": "saffron_mesas"
     }
   ],
   "accessories": [
@@ -513,6 +579,18 @@
     {
       "id": "hunt_horn",
       "realm": "antler_forest"
+    },
+    {
+      "id": "hand_mirror",
+      "realm": "mirror_lakes"
+    },
+    {
+      "id": "northern_tiara",
+      "realm": "aurora_shelf"
+    },
+    {
+      "id": "gilded_coin",
+      "realm": "saffron_mesas"
     }
   ],
   "shields": [
@@ -557,6 +635,13 @@
       "level": 13,
       "material": "chime_stone",
       "realm": "chime_hollows"
+    },
+    {
+      "id": "runeblock",
+      "kind": "kite",
+      "level": 31,
+      "material": "frozen_aurora",
+      "realm": "aurora_shelf"
     }
   ]
 }

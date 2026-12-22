@@ -1,0 +1,26 @@
+{
+  "type": "crystalbound:pile",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crystalbound:boreal_tail",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:frozen_aurora",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:lightning_essence",
+      "count": 12
+    },
+    {
+      "item": "minecraft:gold_ingot",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "crystalbound:northern_tiara",
+    "count": 1
+  }
+}

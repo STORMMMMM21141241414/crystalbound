@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "curtain",
+    "main": {
+      "Name": "minecraft:lime_stained_glass"
+    },
+    "second": {
+      "Name": "minecraft:purple_stained_glass"
+    },
+    "light": {
+      "Name": "minecraft:pearlescent_froglight"
+    },
+    "min": 16,
+    "max": 26
+  }
+}

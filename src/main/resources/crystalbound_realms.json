@@ -349,5 +349,93 @@
       "under": "minecraft:dirt",
       "patch": "minecraft:podzol"
     }
+  },
+  {
+    "id": "mirror_lakes",
+    "material": "mirror_shard",
+    "parts": [
+      "stolen_face",
+      "prism_antler",
+      "still_shadow",
+      "quicksilver",
+      "vain_crown"
+    ],
+    "gear": [
+      "mirrorblade",
+      "prism_bow",
+      "reflection_helmet",
+      "reflection_chestplate",
+      "reflection_leggings",
+      "reflection_boots",
+      "hand_mirror"
+    ],
+    "boss": "prismara",
+    "alpha": "narcissara",
+    "ground": {
+      "pools": false,
+      "sea": false,
+      "top": "minecraft:grass_block",
+      "under": "minecraft:dirt",
+      "patch": "minecraft:calcite"
+    }
+  },
+  {
+    "id": "aurora_shelf",
+    "material": "frozen_aurora",
+    "parts": [
+      "aurora_drape",
+      "valkyr_plume",
+      "star_blubber",
+      "trapped_rune",
+      "boreal_tail"
+    ],
+    "gear": [
+      "aurora_staff",
+      "valkyr_lance",
+      "aurora_helmet",
+      "aurora_chestplate",
+      "aurora_leggings",
+      "aurora_boots",
+      "northern_tiara",
+      "runeblock"
+    ],
+    "boss": "",
+    "alpha": "borealis",
+    "ground": {
+      "pools": false,
+      "sea": false,
+      "top": "minecraft:snow_block",
+      "under": "minecraft:packed_ice",
+      "patch": "minecraft:packed_ice"
+    }
+  },
+  {
+    "id": "saffron_mesas",
+    "material": "saffron_stone",
+    "parts": [
+      "whirling_dye",
+      "royal_pinion",
+      "top_skull",
+      "spice_gland",
+      "lost_ledger"
+    ],
+    "gear": [
+      "dervish_sword",
+      "vulture_bow",
+      "saffron_helmet",
+      "saffron_chestplate",
+      "saffron_leggings",
+      "saffron_boots",
+      "gilded_coin"
+    ],
+    "boss": "",
+    "alpha": "caravanghost",
+    "ground": {
+      "pools": false,
+      "sea": false,
+      "top": "minecraft:red_sand",
+      "under": "minecraft:orange_terracotta",
+      "patch": "minecraft:yellow_terracotta"
+    }
   }
 ]

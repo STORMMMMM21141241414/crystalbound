@@ -1,0 +1,30 @@
+{
+  "type": "crystalbound:pile",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crystalbound:aurora_drape",
+      "count": 8
+    },
+    {
+      "item": "crystalbound:frozen_aurora",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:silk",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:lightning_essence",
+      "count": 8
+    },
+    {
+      "item": "minecraft:diamond",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "crystalbound:aurora_staff",
+    "count": 1
+  }
+}

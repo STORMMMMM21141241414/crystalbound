@@ -1,0 +1,14 @@
+{
+  "icon": "crystalbound:saffron_stone",
+  "level": 28,
+  "cost": 2,
+  "recipes": [
+    "crystalbound:dervish_sword",
+    "crystalbound:vulture_bow",
+    "crystalbound:saffron_helmet",
+    "crystalbound:saffron_chestplate",
+    "crystalbound:saffron_leggings",
+    "crystalbound:saffron_boots",
+    "crystalbound:gilded_coin"
+  ]
+}

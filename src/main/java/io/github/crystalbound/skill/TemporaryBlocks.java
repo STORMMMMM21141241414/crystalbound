@@ -5,6 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.github.crystalbound.Crystalbound;
 import java.util.ArrayList;
 import java.util.List;
+import io.github.crystalbound.gear.RealmEffectsC;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -109,7 +110,7 @@ public final class TemporaryBlocks extends SavedData {
 			int height = Math.abs(a) < 0.5 ? 4 : 3;
 			for (int i = 0; i < height; i++) {
 				if (level.getBlockState(foot.above(i)).canBeReplaced() && level.getFluidState(foot.above(i)).isEmpty()) {
-					put(level, player, foot.above(i), Blocks.PACKED_ICE.defaultBlockState(), WALL_TICKS);
+					put(level, player, foot.above(i), Blocks.PACKED_ICE.defaultBlockState(), RealmEffectsC.ice(player, WALL_TICKS));
 				}
 			}
 		}

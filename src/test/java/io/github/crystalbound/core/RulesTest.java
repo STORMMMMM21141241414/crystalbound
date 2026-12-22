@@ -121,7 +121,7 @@ class RulesTest {
 		Path assets = Path.of("src/main/resources/assets/crystalbound");
 		var lang = JsonParser.parseString(Files.readString(assets.resolve("lang/en_us.json"))).getAsJsonObject();
 		var registry = JsonParser.parseString(Files.readString(Path.of("src/main/resources/crystalbound_pals.json"))).getAsJsonArray();
-		assertEquals(123, registry.size());
+		assertEquals(138, registry.size());
 		for (var entry : registry) {
 			String id = entry.getAsJsonObject().get("id").getAsString();
 			PalSpecies species = PalSpecies.parse(id, JsonParser.parseString(Files.readString(DATA.resolve("pal_species/" + id + ".json"))).getAsJsonObject());

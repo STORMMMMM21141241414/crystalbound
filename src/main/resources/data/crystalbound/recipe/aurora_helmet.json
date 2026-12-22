@@ -1,0 +1,30 @@
+{
+  "type": "crystalbound:pile",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crystalbound:star_blubber",
+      "count": 5
+    },
+    {
+      "item": "crystalbound:frozen_aurora",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:hide",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:water_essence",
+      "count": 4
+    },
+    {
+      "item": "minecraft:diamond_helmet",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "crystalbound:aurora_helmet",
+    "count": 1
+  }
+}

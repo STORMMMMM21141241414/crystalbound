@@ -1,0 +1,15 @@
+{
+  "icon": "crystalbound:frozen_aurora",
+  "level": 26,
+  "cost": 2,
+  "recipes": [
+    "crystalbound:aurora_staff",
+    "crystalbound:valkyr_lance",
+    "crystalbound:aurora_helmet",
+    "crystalbound:aurora_chestplate",
+    "crystalbound:aurora_leggings",
+    "crystalbound:aurora_boots",
+    "crystalbound:northern_tiara",
+    "crystalbound:runeblock"
+  ]
+}

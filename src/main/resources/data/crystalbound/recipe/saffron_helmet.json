@@ -1,0 +1,30 @@
+{
+  "type": "crystalbound:pile",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crystalbound:top_skull",
+      "count": 5
+    },
+    {
+      "item": "crystalbound:saffron_stone",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:bone",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:earth_essence",
+      "count": 4
+    },
+    {
+      "item": "minecraft:diamond_helmet",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "crystalbound:saffron_helmet",
+    "count": 1
+  }
+}
