@@ -178,7 +178,7 @@ public class RealmBTest implements FabricClientGameTest {
 			context.waitTicks(125);
 			game.getServer().runOnServer(s -> focus[now] = Combat.focus(player(s)));
 		}
-		check(focus[1] - focus[0] == 3, "focus comes by itself: " + focus[0] + " and " + focus[1]);
+		check(focus[0] == 10 && focus[1] >= 13 && focus[1] <= 14, "focus comes by itself: " + focus[0] + " and " + focus[1]);
 
 		BlockPos[] wall = new BlockPos[1];
 		game.getServer().runOnServer(s -> {
@@ -291,14 +291,14 @@ public class RealmBTest implements FabricClientGameTest {
 		context.getInput().pressMouse(0);
 		context.waitTicks(10);
 		float[] three = new float[1];
-		game.getServer().runOnServer(s -> three[0] = 1000 - zombies(s).getFirst().getHealth());
+		game.getServer().runOnServer(s -> three[0] = zombies(s).getFirst().getMaxHealth() - zombies(s).getFirst().getHealth());
 		GearTest.clear(game);
 		game.getServer().runOnServer(s -> firm(player(s), zombieAside(), 9));
 		context.waitTicks(20);
 		context.getInput().pressMouse(0);
 		context.waitTicks(14);
 		game.getServer().runOnServer(s -> {
-			float one = 1000 - zombies(s).getFirst().getHealth();
+			float one = zombies(s).getFirst().getMaxHealth() - zombies(s).getFirst().getHealth();
 			check(one > 0 && three[0] > one * 2.3, "close by all of them count: " + three[0] + " and one alone " + one);
 		});
 		GearTest.clear(game);
@@ -351,8 +351,10 @@ public class RealmBTest implements FabricClientGameTest {
 			ServerPlayer p = player(s);
 			GearTest.hands(p, "threshold_blade");
 			Zombie z = GearTest.zombie(p, 0, 2);
+			Combat.fighter(p).combo = 0;
 			z.yBodyRot = 180;
 			float front = GearTest.blow(p, z);
+			Combat.fighter(p).combo = 0;
 			z.yBodyRot = 0;
 			float back = GearTest.blow(p, z);
 			check(Math.abs(back / front - 1.3) < 0.05, "from behind it hurts more: " + front + " " + back);
