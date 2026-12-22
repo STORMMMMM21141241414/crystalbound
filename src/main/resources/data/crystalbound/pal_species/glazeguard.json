@@ -1,0 +1,14 @@
+{
+  "element": "earth",
+  "health": 78,
+  "attack": 12,
+  "speed": 0.2,
+  "role": "breaker",
+  "secondary": "shell",
+  "abilities": [
+    "ground_slam",
+    "rock_throw"
+  ],
+  "realm": "kiln_barrens",
+  "part": "glazed_plate"
+}

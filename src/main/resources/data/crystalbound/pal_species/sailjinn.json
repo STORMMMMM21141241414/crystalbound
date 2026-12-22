@@ -1,0 +1,14 @@
+{
+  "element": "lightning",
+  "health": 54,
+  "attack": 12,
+  "speed": 0.31,
+  "role": "flyer",
+  "secondary": "silk",
+  "abilities": [
+    "chain_spark",
+    "gale"
+  ],
+  "realm": "mirage_sea",
+  "part": "djinn_sail"
+}

@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "kite",
+    "main": {
+      "Name": "minecraft:stone"
+    },
+    "second": {
+      "Name": "minecraft:grass_block"
+    },
+    "light": {
+      "Name": "minecraft:oak_fence"
+    },
+    "min": 18,
+    "max": 28
+  }
+}

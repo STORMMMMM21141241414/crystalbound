@@ -1,0 +1,14 @@
+{
+  "element": "fire",
+  "health": 112,
+  "attack": 14,
+  "speed": 0.2,
+  "role": "alpha",
+  "secondary": "core_dust",
+  "abilities": [
+    "heat_wave",
+    "ground_slam"
+  ],
+  "realm": "kiln_barrens",
+  "part": "kiln_core"
+}

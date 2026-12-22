@@ -1,0 +1,14 @@
+{
+  "element": "earth",
+  "health": 54,
+  "attack": 12,
+  "speed": 0.32,
+  "role": "stalker",
+  "secondary": "core_dust",
+  "abilities": [
+    "pounce",
+    "rock_throw"
+  ],
+  "realm": "kiln_barrens",
+  "part": "painted_shard"
+}

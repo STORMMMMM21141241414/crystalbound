@@ -1,0 +1,30 @@
+{
+  "type": "crystalbound:pile",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crystalbound:stone_curl",
+      "count": 5
+    },
+    {
+      "item": "crystalbound:root_light",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:bone",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:earth_essence",
+      "count": 4
+    },
+    {
+      "item": "minecraft:diamond_boots",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "crystalbound:rootlight_boots",
+    "count": 1
+  }
+}

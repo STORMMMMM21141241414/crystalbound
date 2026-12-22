@@ -1,0 +1,30 @@
+{
+  "type": "crystalbound:pile",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crystalbound:kite_rock_chip",
+      "count": 5
+    },
+    {
+      "item": "crystalbound:sky_thread",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:shell",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:earth_essence",
+      "count": 4
+    },
+    {
+      "item": "minecraft:iron_boots",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "crystalbound:skybound_boots",
+    "count": 1
+  }
+}

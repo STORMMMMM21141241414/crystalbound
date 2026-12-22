@@ -1,0 +1,14 @@
+{
+  "element": "neutral",
+  "health": 118,
+  "attack": 15,
+  "speed": 0.27,
+  "role": "alpha",
+  "secondary": "hide",
+  "abilities": [
+    "sonic_pulse",
+    "void_blink"
+  ],
+  "realm": "mirage_sea",
+  "part": "riddle_face"
+}

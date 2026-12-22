@@ -443,7 +443,7 @@ ACCENTS = {"root_light": (124, 92, 68), "vein_segment": (255, 200, 96), "crystal
            "grass_scale": (246, 230, 156), "khan_banner": (250, 180, 66),
            "living_loam": (122, 184, 74), "carved_mask": (184, 67, 46), "spark_belly": (255, 228, 92), "moss_visor": (110, 150, 62), "reed_hex": (200, 70, 160)}
 # In the form pals.py and biomes.py use for everything else. New companions have no dish, so no favourite food.
-SPECIES = {k.id: (k.element, k.health, k.attack, k.speed, "", k.abilities, "water" if r.climate == "sea" else "land", k.flags) for r in REALMS for k in r.kinds}
+SPECIES = {k.id: (k.element, k.health, k.attack, k.speed, "", k.abilities, {"sea": "water", "cave": "cave"}.get(r.climate, "land"), k.flags) for r in REALMS for k in r.kinds}
 EXTRAS = {k.id: (k.secondary, k.role) for r in REALMS for k in r.kinds}
 HOMES = {"crystalbound:" + r.id: " ".join(k.id for k in r.kinds) for r in REALMS}
 BIOMES = {r.id: (*r.look[:2], r.level[1], *r.look[2:]) for r in REALMS}
@@ -555,4 +555,4 @@ def recipes(write, data):
 def registry(path):
     """What the mod itself has to know when it starts."""
     path.write_text(json.dumps([{"id": r.id, "material": r.material[0], "parts": [k.part for k in r.kinds], "gear": gear_ids(r), "boss": r.boss, "alpha": r.kinds[4].id,
-                                 "ground": {"pools": False, "sea": False, **r.ground}} for r in REALMS], indent=2) + "\n")
+                                 "ground": {"pools": False, "sea": False, "cave": False, "ceiling": "", **r.ground}} for r in REALMS], indent=2) + "\n")

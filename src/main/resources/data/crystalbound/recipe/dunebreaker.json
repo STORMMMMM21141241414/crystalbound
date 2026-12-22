@@ -1,0 +1,30 @@
+{
+  "type": "crystalbound:pile",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crystalbound:sand_baleen",
+      "count": 8
+    },
+    {
+      "item": "crystalbound:mirage_glass",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:bone",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:earth_essence",
+      "count": 8
+    },
+    {
+      "item": "minecraft:diamond_spear",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "crystalbound:dunebreaker",
+    "count": 1
+  }
+}

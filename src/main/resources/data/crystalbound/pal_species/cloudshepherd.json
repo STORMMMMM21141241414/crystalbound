@@ -1,0 +1,14 @@
+{
+  "element": "water",
+  "health": 62,
+  "attack": 11,
+  "speed": 0.24,
+  "role": "disruptor",
+  "secondary": "hide",
+  "abilities": [
+    "water_jet",
+    "gale"
+  ],
+  "realm": "kite_highlands",
+  "part": "cloud_crook"
+}

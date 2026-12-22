@@ -1,0 +1,14 @@
+{
+  "element": "neutral",
+  "health": 54,
+  "attack": 12,
+  "speed": 0.27,
+  "role": "flyer",
+  "secondary": "silk",
+  "abilities": [
+    "sonic_pulse",
+    "void_blink"
+  ],
+  "realm": "kite_highlands",
+  "part": "cut_tether"
+}

@@ -1,0 +1,14 @@
+{
+  "element": "fire",
+  "health": 48,
+  "attack": 11,
+  "speed": 0.32,
+  "role": "flyer",
+  "secondary": "feather",
+  "abilities": [
+    "ember_spit",
+    "heat_wave"
+  ],
+  "realm": "kiln_barrens",
+  "part": "oven_wing"
+}

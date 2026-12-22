@@ -1,0 +1,14 @@
+{
+  "element": "fire",
+  "health": 58,
+  "attack": 13,
+  "speed": 0.33,
+  "role": "stalker",
+  "secondary": "shell",
+  "abilities": [
+    "pounce",
+    "ember_spit"
+  ],
+  "realm": "mirage_sea",
+  "part": "glass_stinger"
+}

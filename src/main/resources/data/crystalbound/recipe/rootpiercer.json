@@ -1,0 +1,30 @@
+{
+  "type": "crystalbound:pile",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crystalbound:vein_segment",
+      "count": 8
+    },
+    {
+      "item": "crystalbound:root_light",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:shell",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:plant_essence",
+      "count": 8
+    },
+    {
+      "item": "minecraft:diamond_spear",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "crystalbound:rootpiercer",
+    "count": 1
+  }
+}
