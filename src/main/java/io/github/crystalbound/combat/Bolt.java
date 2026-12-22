@@ -4,6 +4,7 @@ import io.github.crystalbound.ModComponents.Weapon;
 import io.github.crystalbound.ModEntities;
 import io.github.crystalbound.ModItems;
 import io.github.crystalbound.core.Element;
+import java.util.function.Consumer;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -33,6 +34,8 @@ public class Bolt extends ThrowableItemProjectile {
 	private float damage;
 	private boolean charged;
 	private Element element = Element.NEUTRAL;
+	/** Done to whoever a spell hits. */
+	private Consumer<LivingEntity> effect;
 
 	public Bolt(EntityType<? extends Bolt> type, Level level) {
 		super(type, level);
@@ -57,6 +60,15 @@ public class Bolt extends ThrowableItemProjectile {
 		player.level().playSound(null, player, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.2F, charged ? 0.6F : 1.3F);
 	}
 
+	/** Of an ability. */
+	public static void spell(ServerPlayer player, Element element, double damage, float speed, Consumer<LivingEntity> effect) {
+		Bolt bolt = create(player, element, damage);
+		bolt.effect = effect;
+		bolt.setPos(player.getEyePosition().add(player.getLookAngle().scale(0.4)).add(0, -0.15, 0));
+		bolt.shootFromRotation(player, player.getXRot(), player.getYRot(), 0, speed, 0);
+		player.level().addFreshEntity(bolt);
+	}
+
 	/** Slow enough to step aside. */
 	public static void shoot(Mob shooter, Element element, Vec3 at, double damage) {
 		Bolt bolt = create(shooter, element, damage);
@@ -66,6 +78,11 @@ public class Bolt extends ThrowableItemProjectile {
 		bolt.shoot(way.x, way.y, way.z, 0.85F, 0);
 		shooter.level().addFreshEntity(bolt);
 		shooter.level().playSound(null, shooter, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.HOSTILE, 1, 0.8F);
+	}
+
+	/** Element of a spell, null for a staff and companions. */
+	Element spellElement() {
+		return effect == null ? null : element;
 	}
 
 	Weapon weapon() {
@@ -86,7 +103,7 @@ public class Bolt extends ThrowableItemProjectile {
 		return 0;
 	}
 
-	private ParticleOptions trail() {
+	public static ParticleOptions trail(Element element) {
 		return switch (element) {
 			case FIRE -> ParticleTypes.FLAME;
 			case PLANT -> ParticleTypes.HAPPY_VILLAGER;
@@ -101,7 +118,7 @@ public class Bolt extends ThrowableItemProjectile {
 	public void tick() {
 		super.tick();
 		if (level() instanceof ServerLevel level) {
-			level.sendParticles(trail(), getX(), getY() + 0.1, getZ(), charged ? 6 : 2, charged ? 0.25 : 0.06, charged ? 0.25 : 0.06, charged ? 0.25 : 0.06, 0.01);
+			level.sendParticles(trail(element), getX(), getY() + 0.1, getZ(), charged ? 6 : 2, charged ? 0.25 : 0.06, charged ? 0.25 : 0.06, charged ? 0.25 : 0.06, 0.01);
 			if (tickCount > LIFE) {
 				discard();
 			}
@@ -123,7 +140,10 @@ public class Bolt extends ThrowableItemProjectile {
 	}
 
 	private void strike(ServerLevel level, Entity target) {
-		target.hurtServer(level, getOwner() instanceof Mob mob ? damageSources().mobProjectile(this, mob) : damageSources().thrown(this, getOwner()), damage);
+		if (target.hurtServer(level, getOwner() instanceof Mob mob ? damageSources().mobProjectile(this, mob) : damageSources().thrown(this, getOwner()), damage)
+				&& effect != null && target instanceof LivingEntity living) {
+			effect.accept(living);
+		}
 	}
 
 	@Override
@@ -136,7 +156,7 @@ public class Bolt extends ThrowableItemProjectile {
 				level.sendParticles(ParticleTypes.EXPLOSION, getX(), getY(), getZ(), 1, 0, 0, 0, 0);
 				level.playSound(null, blockPosition(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 0.6F, 1.5F);
 			}
-			level.sendParticles(trail(), getX(), getY(), getZ(), charged ? 60 : 12, charged ? 1.2 : 0.15, charged ? 1.2 : 0.15, charged ? 1.2 : 0.15, 0.08);
+			level.sendParticles(trail(element), getX(), getY(), getZ(), charged ? 60 : 12, charged ? 1.2 : 0.15, charged ? 1.2 : 0.15, charged ? 1.2 : 0.15, 0.08);
 			discard();
 		}
 	}

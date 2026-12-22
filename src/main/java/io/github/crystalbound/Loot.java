@@ -4,7 +4,9 @@ import io.github.crystalbound.core.Element;
 import io.github.crystalbound.core.LootRules;
 import io.github.crystalbound.core.PalSpecies;
 import io.github.crystalbound.core.PlayerStat;
+import io.github.crystalbound.core.Skill;
 import io.github.crystalbound.entity.PalEntity;
+import io.github.crystalbound.skill.Skills;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
@@ -28,7 +30,11 @@ public final class Loot {
 	/** @param killer null if the player is gone already */
 	public static List<ItemStack> of(PalEntity pal, Player killer) {
 		double luck = killer instanceof ServerPlayer player ? Progression.get(player).bonus(PlayerStat.LOOT_LUCK) : 0;
-		return roll(pal.species(), pal.palLevel(), luck, pal.getRandom());
+		List<ItemStack> loot = roll(pal.species(), pal.palLevel(), luck, pal.getRandom());
+		if (killer != null && Skills.has(killer, Skill.SKINNER) && pal.getRandom().nextDouble() < 0.25) {
+			add(loot, secondary(pal.species()), 1);
+		}
+		return loot;
 	}
 
 	public static List<ItemStack> roll(PalSpecies species, int level, double luck, RandomSource random) {

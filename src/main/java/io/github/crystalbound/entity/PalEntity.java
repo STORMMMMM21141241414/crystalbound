@@ -184,6 +184,11 @@ public class PalEntity extends PathfinderMob implements Enemy {
 		return entityData.get(LEVEL);
 	}
 
+	@Override
+	public boolean canAttack(LivingEntity target) {
+		return super.canAttack(target) && !Combat.hidden(target);
+	}
+
 	public boolean aggressive() {
 		return palLevel() >= AGGRESSIVE_LEVEL;
 	}

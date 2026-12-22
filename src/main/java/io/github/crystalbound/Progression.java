@@ -6,6 +6,7 @@ import io.github.crystalbound.core.PlayerProgress;
 import io.github.crystalbound.core.PlayerStat;
 import io.github.crystalbound.core.RecipePack;
 import io.github.crystalbound.entity.PalEntity;
+import io.github.crystalbound.skill.Passives;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
@@ -126,6 +127,7 @@ public final class Progression {
 		modify(player, Attributes.ATTACK_DAMAGE, PlayerStat.ATTACK, progress, Operation.ADD_MULTIPLIED_TOTAL);
 		modify(player, Attributes.MOVEMENT_SPEED, PlayerStat.SPEED, progress, Operation.ADD_MULTIPLIED_BASE);
 		modify(player, Attributes.BLOCK_BREAK_SPEED, PlayerStat.WORK_SPEED, progress, Operation.ADD_MULTIPLIED_BASE);
+		Passives.applyAttributes(player);
 		player.setHealth(Math.min(player.getHealth(), player.getMaxHealth()));
 	}
 

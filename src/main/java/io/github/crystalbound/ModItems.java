@@ -71,6 +71,11 @@ public final class ModItems {
 	private ModItems() {
 	}
 
+	/** An item of this mod. */
+	public static Item byName(String name) {
+		return BuiltInRegistries.ITEM.getValue(Crystalbound.id(name));
+	}
+
 	/** Of any element but neutral. */
 	public static Item essence(Element element) {
 		return ESSENCES.get(element);

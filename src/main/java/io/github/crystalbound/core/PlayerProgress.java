@@ -9,9 +9,9 @@ import java.util.Set;
 
 /** Immutable, so it can be stored and synced as a plain value. Known species were defeated at least once. */
 public record PlayerProgress(int level, int experience, int recipePoints, int statPoints,
-		List<Integer> stats, Set<String> packs, Set<String> knownSpecies) {
+		List<Integer> stats, Set<String> packs, Set<String> knownSpecies, SkillBook skills) {
 	public static final int POINTS_PER_LEVEL = 2;
-	public static final PlayerProgress EMPTY = new PlayerProgress(1, 0, 0, 0, List.of(), Set.of(), Set.of());
+	public static final PlayerProgress EMPTY = new PlayerProgress(1, 0, 0, 0, List.of(), Set.of(), Set.of(), SkillBook.EMPTY);
 
 	/** Raised when old saves have to be changed, see {@link #migrated}. */
 	public static final int VERSION = 1;
@@ -39,7 +39,7 @@ public record PlayerProgress(int level, int experience, int recipePoints, int st
 	public PlayerProgress addExperience(int amount) {
 		Leveling.Result r = Leveling.add(level, experience, amount);
 		int points = r.gained() * POINTS_PER_LEVEL;
-		return new PlayerProgress(r.level(), r.experience(), recipePoints + points, statPoints + points, stats, packs, knownSpecies);
+		return new PlayerProgress(r.level(), r.experience(), recipePoints + points, statPoints + points, stats, packs, knownSpecies, skills);
 	}
 
 	public boolean canBuy(RecipePack pack) {
@@ -53,7 +53,7 @@ public record PlayerProgress(int level, int experience, int recipePoints, int st
 		}
 		Set<String> owned = new LinkedHashSet<>(packs);
 		owned.add(pack.id());
-		return new PlayerProgress(level, experience, recipePoints - pack.cost(), statPoints, stats, owned, knownSpecies);
+		return new PlayerProgress(level, experience, recipePoints - pack.cost(), statPoints, stats, owned, knownSpecies, skills);
 	}
 
 	/** Returns this unchanged if no point is left or the stat is full. */
@@ -63,18 +63,26 @@ public record PlayerProgress(int level, int experience, int recipePoints, int st
 		}
 		List<Integer> next = new ArrayList<>(stats);
 		next.set(stat.ordinal(), points(stat) + 1);
-		return new PlayerProgress(level, experience, recipePoints, statPoints - 1, next, packs, knownSpecies);
+		return new PlayerProgress(level, experience, recipePoints, statPoints - 1, next, packs, knownSpecies, skills);
 	}
 
 	public PlayerProgress resetStats() {
 		int spent = stats.stream().mapToInt(Integer::intValue).sum();
-		return new PlayerProgress(level, experience, recipePoints, statPoints + spent, List.of(), packs, knownSpecies);
+		return new PlayerProgress(level, experience, recipePoints, statPoints + spent, List.of(), packs, knownSpecies, skills);
+	}
+
+	public PlayerProgress withSkills(SkillBook next) {
+		return new PlayerProgress(level, experience, recipePoints, statPoints, stats, packs, knownSpecies, next);
+	}
+
+	public int skillPoints() {
+		return skills.points(level);
 	}
 
 	public PlayerProgress withKnown(String species) {
 		Set<String> next = new LinkedHashSet<>(knownSpecies);
 		next.add(species);
-		return new PlayerProgress(level, experience, recipePoints, statPoints, stats, packs, next);
+		return new PlayerProgress(level, experience, recipePoints, statPoints, stats, packs, next, skills);
 	}
 
 	/** From version 0, when companions could be caught: gives back the points spent on that. */
@@ -87,6 +95,6 @@ public record PlayerProgress(int level, int experience, int recipePoints, int st
 		// Catch power had the place that loot luck has now.
 		List<Integer> next = new ArrayList<>(stats);
 		int catchPower = next.set(PlayerStat.LOOT_LUCK.ordinal(), 0);
-		return new PlayerProgress(level, experience, recipePoints + refund, statPoints + catchPower, next, kept, knownSpecies);
+		return new PlayerProgress(level, experience, recipePoints + refund, statPoints + catchPower, next, kept, knownSpecies, skills);
 	}
 }

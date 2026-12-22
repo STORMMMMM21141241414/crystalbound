@@ -1,24 +1,49 @@
 package io.github.crystalbound.combat;
 
 import io.github.crystalbound.core.CombatMath;
+import io.github.crystalbound.core.Element;
+import io.github.crystalbound.core.Skill;
+import java.util.EnumMap;
+import java.util.Map;
 
 /** What the server remembers about a player in a fight. */
 public final class Fighter {
 	/** Hits of the running combo. */
-	int combo;
-	int lastHit = -1000;
-	int lastCast = -1000;
+	public int combo;
+	public int lastHit = -1000;
+	public int lastCast = -1000;
 	/** Whether the blow on its way has the full strength of the weapon. */
-	boolean full;
+	public boolean full;
 	/** Set while a heavy hit is dealt. */
-	boolean heavy;
-	int chargeStart = -1000;
+	public boolean heavy;
+	public int chargeStart = -1000;
 
-	double posture = CombatMath.MAX_POSTURE;
-	int lastBlock = -1000;
-	boolean raised;
-	int raisedAt = -1000;
-	int loweredAt = -1000;
+	/** Element of an ability while it hits, else null. */
+	public Element spell;
+	/** Element used last, for the infusion. */
+	public Element lastElement;
+	/** Element the weapon has taken on, and until when. */
+	public Element infused;
+	public int infusedUntil;
+	public int dodgedAt = -1000;
+	public boolean dodgeRewarded;
+	public int slidAt = -1000;
+	public int secondWind = -10000;
+	public int healing;
+	int hiddenUntil;
+	/** Damage of the last hit it took. */
+	float lastTaken;
+	/** Set while a blow reaches more than one enemy. */
+	boolean cleaving;
+	public double armor;
+	public int sunblade;
+	public final Map<Skill, Integer> ready = new EnumMap<>(Skill.class);
+
+	public double posture = CombatMath.MAX_POSTURE;
+	public int lastBlock = -1000;
+	public boolean raised;
+	public int raisedAt = -1000;
+	public int loweredAt = -1000;
 	/** Whether raising the shield this time can be perfect. */
-	boolean fresh;
+	public boolean fresh;
 }

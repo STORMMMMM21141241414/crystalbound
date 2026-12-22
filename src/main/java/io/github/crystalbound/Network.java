@@ -1,6 +1,8 @@
 package io.github.crystalbound;
 
 import io.github.crystalbound.combat.Heavy;
+import io.github.crystalbound.skill.Movement;
+import io.github.crystalbound.skill.Skills;
 import java.util.List;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
@@ -13,7 +15,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
 
 public final class Network {
-	public enum Action { BUY, SPEND, CHARGE, HEAVY, CAST }
+	public enum Action { BUY, SPEND, CHARGE, HEAVY, CAST, LEARN, ASSIGN, USE, MOVE }
 
 	/** A button or key press. The server checks everything itself. */
 	public record ActionPayload(Action action, String argument) implements CustomPacketPayload {
@@ -56,6 +58,18 @@ public final class Network {
 		}
 	}
 
+	/** An ability was used and is not ready again before this many ticks. */
+	public record CooldownPayload(int skill, int ticks) implements CustomPacketPayload {
+		public static final Type<CooldownPayload> TYPE = new Type<>(Crystalbound.id("cooldown"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, CooldownPayload> CODEC = StreamCodec.composite(
+				ByteBufCodecs.VAR_INT, CooldownPayload::skill, ByteBufCodecs.VAR_INT, CooldownPayload::ticks, CooldownPayload::new);
+
+		@Override
+		public Type<CooldownPayload> type() {
+			return TYPE;
+		}
+	}
+
 	/** Ground that a companion is about to hit: a circle, or with a length above 0 a line. */
 	public record MarkPayload(Vec3 at, float yaw, float size, float length, int ticks, int element) implements CustomPacketPayload {
 		public static final Type<MarkPayload> TYPE = new Type<>(Crystalbound.id("mark"));
@@ -76,6 +90,7 @@ public final class Network {
 		PayloadTypeRegistry.serverboundPlay().register(ActionPayload.TYPE, ActionPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(PacksPayload.TYPE, PacksPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(DangerPayload.TYPE, DangerPayload.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(CooldownPayload.TYPE, CooldownPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(MarkPayload.TYPE, MarkPayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(ActionPayload.TYPE, (payload, context) -> handle(context.player(), payload));
 		ServerLifecycleEvents.SYNC_DATA_PACK_CONTENTS.register((player, joined) -> sendPacks(player));
@@ -88,6 +103,10 @@ public final class Network {
 			case CHARGE -> Heavy.charge(player);
 			case HEAVY -> Heavy.release(player);
 			case CAST -> Heavy.cast(player);
+			case LEARN -> Skills.learn(player, payload.argument());
+			case ASSIGN -> Skills.assign(player, payload.argument());
+			case USE -> Skills.use(player, payload.argument());
+			case MOVE -> Movement.handle(player, payload.argument());
 		}
 	}
 

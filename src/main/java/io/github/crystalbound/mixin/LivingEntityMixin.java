@@ -9,13 +9,23 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(LivingEntity.class)
 abstract class LivingEntityMixin {
 	@ModifyVariable(method = "hurtServer", at = @At("HEAD"), argsOnly = true)
 	private float crystalbound$damage(float damage, @Local(argsOnly = true) DamageSource source) {
 		return Combat.incoming((LivingEntity) (Object) this, source, damage);
+	}
+
+	/** Steadfast: no knockback while a heavy hit is charged or lands. */
+	@Inject(method = "knockback(DDD)V", at = @At("HEAD"), cancellable = true)
+	private void crystalbound$steadfast(double power, double x, double z, CallbackInfo info) {
+		if ((Object) this instanceof ServerPlayer player && Combat.steadfast(player)) {
+			info.cancel();
+		}
 	}
 
 	@ModifyReturnValue(method = "applyItemBlocking", at = @At("RETURN"))

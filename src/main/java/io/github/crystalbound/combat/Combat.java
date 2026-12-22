@@ -10,8 +10,11 @@ import io.github.crystalbound.core.Element;
 import io.github.crystalbound.core.PlayerStat;
 import io.github.crystalbound.core.Role;
 import io.github.crystalbound.core.ShieldKind;
+import io.github.crystalbound.core.Skill;
 import io.github.crystalbound.core.WeaponKind;
 import io.github.crystalbound.entity.PalEntity;
+import io.github.crystalbound.skill.Movement;
+import io.github.crystalbound.skill.Skills;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
@@ -20,6 +23,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -43,6 +47,9 @@ public final class Combat {
 	public static void register() {
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((victim, source, base, taken, blocked) -> {
 			if (taken > 0) {
+				if (victim instanceof ServerPlayer player) {
+					fighter(player).lastTaken = taken;
+				}
 				afterHit(victim, source);
 			}
 		});
@@ -79,7 +86,7 @@ public final class Combat {
 	/** Changes damage before armour and shields. May be asked for hits that are then refused, so it only prepares. */
 	public static float incoming(LivingEntity victim, DamageSource source, float damage) {
 		if (victim instanceof ServerPlayer player) {
-			return behindTower(player, source, damage);
+			return armor(player, source, behindTower(player, source, damage));
 		}
 		if (!(source.getEntity() instanceof ServerPlayer player)) {
 			return damage;
@@ -87,6 +94,9 @@ public final class Combat {
 		Fighter fighter = fighter(player);
 		Weapon weapon = weapon(source, player);
 		double result = damage;
+		if (fighter.spell != null || source.getDirectEntity() instanceof Bolt spell && spell.spellElement() != null) {
+			return (float) (damage * elementFactor(player, fighter.spell != null ? fighter.spell : ((Bolt) source.getDirectEntity()).spellElement(), victim) * bonuses(player, fighter, victim, true));
+		}
 		if (source.getDirectEntity() instanceof AbstractArrow && weapon != null) {
 			result *= weapon.damage() / ARROW * (1 + Progression.get(player).bonus(PlayerStat.ATTACK));
 		}
@@ -95,20 +105,104 @@ public final class Combat {
 		if (melee && weapon != null && !fighter.heavy && fighter.full && finishes(player, fighter)) {
 			result *= CombatMath.FINISHER;
 		}
-		if (weapon != null && victim instanceof PalEntity pal) {
-			result *= weapon.element().multiplierAgainst(pal.species().element());
+		if (weapon != null) {
+			result *= elementFactor(player, fighter.infusedUntil > player.tickCount ? fighter.infused : weapon.element(), victim);
+			if (weapon.kind() == WeaponKind.BOW && !melee && Skills.has(player, Skill.WEAK_SPOT)
+					&& source.getDirectEntity().getY() > victim.getY() + victim.getBbHeight() * 0.72) {
+				result *= 1.4;
+			}
+		}
+		return (float) (result * bonuses(player, fighter, victim, heavy(source, fighter)));
+	}
+
+	private static double elementFactor(ServerPlayer player, Element element, LivingEntity victim) {
+		Element target = victim instanceof PalEntity pal ? pal.species().element() : Element.NEUTRAL;
+		return element.beats(target) && Skills.has(player, Skill.OVERFLOW) ? 1.75 : element.multiplierAgainst(target);
+	}
+
+	/** What does not depend on the weapon. */
+	private static double bonuses(ServerPlayer player, Fighter fighter, LivingEntity victim, boolean heavy) {
+		double factor = 1;
+		if (player.tickCount - fighter.dodgedAt <= Movement.MOMENTUM_TICKS && Skills.has(player, Skill.MOMENTUM)) {
+			factor *= 1.15;
 		}
 		EnemyState state = victim.getAttached(ModAttachments.ENEMY);
+		if (state != null && state.marked > victim.tickCount) {
+			factor *= 1.1;
+		}
 		if (state != null && state.staggered > 0) {
-			result *= CombatMath.STAGGERED;
-		} else if (victim instanceof PalEntity pal && pal.guards(player.position()) && !heavy(source, fighter)) {
-			result *= CombatMath.GUARDED;
+			factor *= CombatMath.STAGGERED;
+			if (victim.getHealth() < victim.getMaxHealth() * 0.25 && Skills.has(player, Skill.EXECUTION)) {
+				factor *= 2;
+			}
+		} else if (victim instanceof PalEntity pal && pal.guards(player.position()) && !heavy) {
+			factor *= CombatMath.GUARDED;
+		}
+		return factor;
+	}
+
+	public static boolean steadfast(ServerPlayer player) {
+		int charged = player.tickCount - fighter(player).chargeStart;
+		return charged >= 0 && charged < 200 && Skills.has(player, Skill.STEADFAST);
+	}
+
+	public static int comboLength(ServerPlayer player) {
+		return Skills.has(player, Skill.LONG_COMBO) ? CombatMath.COMBO + 1 : CombatMath.COMBO;
+	}
+
+	public static double postureBonus(ServerPlayer player) {
+		return Skills.has(player, Skill.BREAKER) ? 1.3 : 1;
+	}
+
+	public static boolean isBoss(LivingEntity entity) {
+		return entity instanceof DragonBoss;
+	}
+
+	/** Element of the weapon in the hand. */
+	public static Element element(ServerPlayer player) {
+		Fighter fighter = fighter(player);
+		Weapon weapon = player.getMainHandItem().get(ModComponents.WEAPON);
+		return fighter.infusedUntil > player.tickCount ? fighter.infused : weapon == null ? Element.NEUTRAL : weapon.element();
+	}
+
+	public static void mark(LivingEntity enemy, int ticks) {
+		if (enemy instanceof Mob mob) {
+			enemy(mob).marked = enemy.tickCount + ticks;
+		}
+	}
+
+	/** Enemies lose the player for a while. */
+	public static void hide(ServerPlayer player, int ticks) {
+		fighter(player).hiddenUntil = player.tickCount + ticks;
+		for (Mob mob : player.level().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(40), m -> m.getTarget() == player && !isBoss(m))) {
+			mob.setTarget(null);
+			mob.setLastHurtByMob(null);
+			mob.setLastHurtByPlayer((Player) null, 0);
+		}
+	}
+
+	public static boolean hidden(LivingEntity target) {
+		return target instanceof ServerPlayer player && player.hasAttached(ModAttachments.FIGHTER) && fighter(player).hiddenUntil > player.tickCount;
+	}
+
+	private static float armor(ServerPlayer player, DamageSource source, float damage) {
+		Fighter fighter = fighter(player);
+		double result = damage;
+		if (Skills.has(player, Skill.TOUGH_SKIN)) {
+			result *= 0.92;
+		}
+		// Not for hits that are refused, because they come right after another.
+		if (fighter.armor > 0 && player.invulnerableTime <= 10 && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+			double stopped = Math.min(fighter.armor, result);
+			fighter.armor -= stopped;
+			result -= stopped;
 		}
 		return (float) result;
 	}
 
-	private static boolean finishes(Player player, Fighter fighter) {
-		return fighter.combo == CombatMath.COMBO - 1 && player.tickCount - fighter.lastHit <= CombatMath.COMBO_TICKS;
+	private static boolean finishes(ServerPlayer player, Fighter fighter) {
+		// The third is strong, and with Long Combo the fourth, too.
+		return (fighter.combo == CombatMath.COMBO - 1 || fighter.combo == comboLength(player) - 1) && player.tickCount - fighter.lastHit <= CombatMath.COMBO_TICKS;
 	}
 
 	private static boolean heavy(DamageSource source, Fighter fighter) {
@@ -117,32 +211,71 @@ public final class Combat {
 	}
 
 	private static void afterHit(LivingEntity victim, DamageSource source) {
+		if (victim instanceof ServerPlayer player) {
+			hurtPlayer(player, source);
+			return;
+		}
 		if (!(source.getEntity() instanceof ServerPlayer player) || !(victim instanceof Mob)) {
 			return;
+		}
+		if (!victim.isAlive() && victim instanceof Enemy && Skills.has(player, Skill.BLOOD_FOCUS)) {
+			addFocus(player, 15);
 		}
 		Fighter fighter = fighter(player);
 		Weapon weapon = weapon(source, player);
 		boolean melee = source.getDirectEntity() == player;
-		if (weapon == null || !fighter.full) {
+		if (source.getDirectEntity() instanceof Bolt bolt && bolt.spellElement() != null && victim.isAlive()) {
+			hurtPosture((Mob) victim, 10 * postureBonus(player));
+		}
+		if (weapon == null || !fighter.full || fighter.spell != null) {
 			return;
 		}
 		WeaponKind kind = weapon.kind();
 		boolean heavy = heavy(source, fighter);
 		boolean finisher = melee && !heavy && finishes(player, fighter);
 		if (!heavy && melee && fighter.lastHit != player.tickCount) {
-			fighter.combo = finisher ? 0 : player.tickCount - fighter.lastHit <= CombatMath.COMBO_TICKS ? fighter.combo + 1 : 1;
+			fighter.combo = finisher && fighter.combo >= comboLength(player) - 1 ? 0 : player.tickCount - fighter.lastHit <= CombatMath.COMBO_TICKS ? fighter.combo + 1 : 1;
 		}
 		if (fighter.lastHit != player.tickCount) {
 			fighter.lastHit = player.tickCount;
 			addFocus(player, CombatMath.FOCUS_HIT);
 		}
+		// Not for those the blow reaches besides the first.
+		if (melee && !heavy && !fighter.cleaving) {
+			cleave(player, fighter, victim);
+		}
 		if (finisher) {
+			if (Skills.has(player, Skill.BLEED)) {
+				Bleeding.start(player, victim);
+			}
 			ServerLevel level = player.level();
 			level.sendParticles(ParticleTypes.CRIT, victim.getX(), victim.getY(0.6), victim.getZ(), 14, 0.3, 0.3, 0.3, 0.4);
 			level.playSound(null, victim, SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.PLAYERS, 0.8F, 0.8F);
 		}
 		if (victim.isAlive()) {
-			hurtPosture((Mob) victim, heavy ? kind.heavyPosture : finisher ? kind.posture * 2 : kind.posture);
+			hurtPosture((Mob) victim, (heavy ? kind.heavyPosture : finisher ? kind.posture * 2 : kind.posture) * postureBonus(player));
+		}
+	}
+
+	/** Up to two others beside the one that was hit. */
+	private static void cleave(ServerPlayer player, Fighter fighter, LivingEntity first) {
+		if (!Skills.has(player, Skill.CLEAVE)) {
+			return;
+		}
+		fighter.cleaving = true;
+		try {
+			Heavy.victims(player, first.position(), 3, e -> e != first && e.distanceTo(player) < 4.5
+							&& CombatMath.inFront(player.getYRot(), e.getX() - player.getX(), e.getZ() - player.getZ(), 80)).stream().limit(2)
+					.forEach(e -> e.hurtServer(player.level(), player.damageSources().playerAttack(player), (float) player.getAttributeValue(Attributes.ATTACK_DAMAGE)));
+		} finally {
+			fighter.cleaving = false;
+		}
+	}
+
+	private static void hurtPlayer(ServerPlayer player, DamageSource source) {
+		// Only blows and bites, and not those that were thorns themselves.
+		if (source.getDirectEntity() instanceof Mob mob && mob == source.getEntity() && Skills.has(player, Skill.THORNS)) {
+			mob.hurtServer(player.level(), player.damageSources().thorns(player), (float) (fighter(player).lastTaken * 0.2));
 		}
 	}
 
@@ -193,6 +326,7 @@ public final class Combat {
 		if (state == null) {
 			return false;
 		}
+		Bleeding.tick(mob, state);
 		if (state.staggered > 0) {
 			if (--state.staggered == 0) {
 				mob.setAttached(ModAttachments.POSTURE, state.shown());
@@ -281,6 +415,13 @@ public final class Combat {
 			Vec3 at = player.getEyePosition().add(player.getLookAngle().scale(0.8));
 			level.sendParticles(ParticleTypes.END_ROD, at.x, at.y - 0.3, at.z, 12, 0.25, 0.25, 0.25, 0.12);
 			level.playSound(null, player, SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, 0.35F, 1.9F);
+			if (source.getDirectEntity() instanceof Mob mob && Skills.has(player, Skill.PARRY)) {
+				if (isBoss(mob)) {
+					hurtPosture(mob, 60);
+				} else {
+					stagger(mob, CombatMath.STAGGER_TICKS);
+				}
+			}
 			return damage;
 		}
 		payGuard(player, blocked * kind.posture);

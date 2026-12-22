@@ -1,11 +1,19 @@
 package io.github.crystalbound.combat;
 
+import net.minecraft.server.level.ServerPlayer;
+
 /** Posture of an enemy. Lives only as long as the enemy is loaded. */
 public final class EnemyState {
 	final double max;
 	double posture;
 	int staggered;
 	int sinceHit;
+	int bleeding;
+	/** Damage each second while it bleeds. */
+	double wound;
+	ServerPlayer woundedBy;
+	/** Until this tick of its life it takes more damage. */
+	int marked;
 
 	EnemyState(double max) {
 		this.max = max;

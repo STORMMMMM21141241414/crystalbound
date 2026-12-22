@@ -5,9 +5,13 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.github.crystalbound.combat.EnemyState;
 import io.github.crystalbound.combat.Fighter;
 import io.github.crystalbound.core.PlayerProgress;
+import io.github.crystalbound.core.Skill;
+import io.github.crystalbound.core.SkillBook;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Collectors;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -15,6 +19,12 @@ import net.minecraft.network.codec.ByteBufCodecs;
 
 public final class ModAttachments {
 	private static final Codec<Set<String>> STRINGS = Codec.STRING.listOf().xmap(LinkedHashSet::new, List::copyOf);
+
+	private static final Codec<SkillBook> SKILLS = RecordCodecBuilder.create(i -> i.group(
+			STRINGS.fieldOf("learned").forGetter(book -> book.learned().stream().map(Skill::id).collect(Collectors.toCollection(LinkedHashSet::new))),
+			Codec.STRING.listOf().fieldOf("slots").forGetter(SkillBook::slots),
+			Codec.BOOL.fieldOf("last_slot").forGetter(SkillBook::lastSlot)).apply(i, (learned, slots, last) ->
+					new SkillBook(learned.stream().map(Skill::find).filter(Objects::nonNull).collect(Collectors.toSet()), slots, last)));
 
 	private static final Codec<PlayerProgress> PROGRESS_CODEC = RecordCodecBuilder.create(i -> i.group(
 			Codec.INT.optionalFieldOf("version", 0).forGetter(p -> PlayerProgress.VERSION),
@@ -24,7 +34,8 @@ public final class ModAttachments {
 			Codec.INT.fieldOf("stat_points").forGetter(PlayerProgress::statPoints),
 			Codec.INT.listOf().fieldOf("stats").forGetter(PlayerProgress::stats),
 			STRINGS.fieldOf("packs").forGetter(PlayerProgress::packs),
-			STRINGS.fieldOf("caught_species").forGetter(PlayerProgress::knownSpecies)).apply(i, ModAttachments::progress));
+			STRINGS.fieldOf("caught_species").forGetter(PlayerProgress::knownSpecies),
+			SKILLS.optionalFieldOf("skills", SkillBook.EMPTY).forGetter(PlayerProgress::skills)).apply(i, ModAttachments::progress));
 
 	public static final AttachmentType<PlayerProgress> PROGRESS = AttachmentRegistry.create(Crystalbound.id("progress"), b -> b
 			.initializer(() -> PlayerProgress.EMPTY).persistent(PROGRESS_CODEC).copyOnDeath()
@@ -66,11 +77,18 @@ public final class ModAttachments {
 	public static final AttachmentType<EnemyState> ENEMY = AttachmentRegistry.create(Crystalbound.id("enemy"));
 	public static final AttachmentType<Boolean> HEAVY_ARROW = AttachmentRegistry.create(Crystalbound.id("heavy_arrow"));
 
+	/** The player slides on the ground and is as low as a swimmer. */
+	public static final AttachmentType<Boolean> SLIDING = AttachmentRegistry.create(Crystalbound.id("sliding"), b -> b
+			.syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.all()));
+
+	/** Game time from which Last Tide saves the player again. */
+	public static final AttachmentType<Long> LAST_TIDE = AttachmentRegistry.create(Crystalbound.id("last_tide"), b -> b.persistent(Codec.LONG).copyOnDeath());
+
 	private ModAttachments() {
 	}
 
-	private static PlayerProgress progress(int version, int level, int experience, int recipePoints, int statPoints, List<Integer> stats, Set<String> packs, Set<String> known) {
-		PlayerProgress progress = new PlayerProgress(level, experience, recipePoints, statPoints, stats, packs, known);
+	private static PlayerProgress progress(int version, int level, int experience, int recipePoints, int statPoints, List<Integer> stats, Set<String> packs, Set<String> known, SkillBook skills) {
+		PlayerProgress progress = new PlayerProgress(level, experience, recipePoints, statPoints, stats, packs, known, skills);
 		return version < PlayerProgress.VERSION ? progress.migrated() : progress;
 	}
 

@@ -23,6 +23,7 @@ import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.ArrowItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /** What the attack button does besides a normal hit: heavy hits after holding it, and the shots of a staff. */
@@ -77,7 +78,8 @@ public final class Heavy {
 		player.resetAttackStrengthTicker();
 		Fighter fighter = Combat.fighter(player);
 		boolean running = player.tickCount - fighter.lastCast <= CombatMath.COMBO_TICKS;
-		boolean finisher = running && fighter.combo == CombatMath.COMBO - 1;
+		int finish = Combat.comboLength(player);
+		boolean finisher = running && fighter.combo >= finish - 1;
 		fighter.combo = finisher ? 0 : running ? fighter.combo + 1 : 1;
 		fighter.lastCast = player.tickCount;
 		Bolt.shoot(player, weapon, damage(player) * (finisher ? CombatMath.FINISHER : 1), false);
@@ -89,7 +91,12 @@ public final class Heavy {
 	}
 
 	private static List<LivingEntity> victims(ServerPlayer player, double range, Predicate<LivingEntity> where) {
-		return player.level().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(range), e -> e != player && e.isAlive() && e.isAttackable()
+		return victims(player, player.position(), range, where);
+	}
+
+	/** Whom an attack of the player may hit around a point. */
+	public static List<LivingEntity> victims(ServerPlayer player, Vec3 center, double range, Predicate<LivingEntity> where) {
+		return player.level().getEntitiesOfClass(LivingEntity.class, AABB.ofSize(center, range * 2 + 2, range * 2 + 2, range * 2 + 2), e -> e != player && e.isAlive() && e.isAttackable()
 				&& !(e instanceof OwnableEntity pet && pet.getOwner() == player) && (!(e instanceof Player other) || player.canHarmPlayer(other)) && where.test(e) && player.hasLineOfSight(e));
 	}
 
@@ -141,25 +148,44 @@ public final class Heavy {
 	}
 
 	private static void pierce(ServerPlayer player) {
+		shoot(player, 0, WeaponKind.BOW.heavy, true, true);
+	}
+
+	/** Arrows side by side for one, {@code spread} degrees apart. */
+	public static boolean volley(ServerPlayer player, int count, double spread) {
+		boolean any = false;
+		for (int i = 0; i < count; i++) {
+			// The last one is paid, otherwise a single arrow would not be enough for all.
+			any |= shoot(player, (i - (count - 1) / 2.0) * spread, 1, false, i == count - 1);
+		}
+		return any;
+	}
+
+	private static boolean shoot(ServerPlayer player, double turn, double factor, boolean heavy, boolean pays) {
 		ItemStack bow = player.getMainHandItem();
 		ItemStack ammunition = player.getProjectile(bow);
 		if (ammunition.isEmpty()) {
-			return;
+			return false;
 		}
 		ServerLevel level = player.level();
 		ArrowItem item = ammunition.getItem() instanceof ArrowItem arrow ? arrow : (ArrowItem) Items.ARROW;
 		AbstractArrow arrow = item.createArrow(level, ammunition, player, bow);
-		arrow.shootFromRotation(player, player.getXRot(), player.getYRot(), 0, 3.4F, 0.2F);
-		arrow.setBaseDamage(2 * 3 / 3.4 * WeaponKind.BOW.heavy);
-		((AbstractArrowAccessor) arrow).crystalbound$setPierceLevel((byte) 4);
-		arrow.setAttached(ModAttachments.HEAVY_ARROW, true);
-		if (player.hasInfiniteMaterials()) {
+		arrow.shootFromRotation(player, player.getXRot(), player.getYRot() + (float) turn, 0, 3.4F, 0.2F);
+		arrow.setBaseDamage(2 * 3 / 3.4 * factor);
+		if (heavy) {
+			((AbstractArrowAccessor) arrow).crystalbound$setPierceLevel((byte) 4);
+			arrow.setAttached(ModAttachments.HEAVY_ARROW, true);
+		}
+		if (player.hasInfiniteMaterials() || !pays) {
 			arrow.pickup = AbstractArrow.Pickup.CREATIVE_ONLY;
 		} else {
 			ammunition.shrink(1);
 		}
 		level.addFreshEntity(arrow);
-		bow.hurtAndBreak(2, player, InteractionHand.MAIN_HAND.asEquipmentSlot());
+		if (pays) {
+			bow.hurtAndBreak(2, player, InteractionHand.MAIN_HAND.asEquipmentSlot());
+		}
 		level.playSound(null, player, SoundEvents.CROSSBOW_SHOOT, SoundSource.PLAYERS, 1, 0.7F);
+		return true;
 	}
 }

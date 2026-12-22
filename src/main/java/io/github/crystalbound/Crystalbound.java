@@ -2,6 +2,7 @@ package io.github.crystalbound;
 
 import io.github.crystalbound.combat.Combat;
 import io.github.crystalbound.entity.CompanionSpawner;
+import io.github.crystalbound.skill.Passives;
 import io.github.crystalbound.worldgen.WorldGen;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.resources.Identifier;
@@ -28,6 +29,7 @@ public class Crystalbound implements ModInitializer {
 		RecipeLock.register();
 		Loot.register();
 		Combat.register();
+		Passives.register();
 		CompanionSpawner.register();
 		MobScaling.register();
 		ModCommands.register();
