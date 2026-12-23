@@ -194,7 +194,7 @@ final class SerpentTemple implements TempleDesign {
 				double x = Math.sin(angle) * WIDE * Math.cos(up) * 0.97;
 				double z = MIDDLE + Math.cos(angle) * DEEP * Math.cos(up) * 0.97;
 				if (Math.abs(x) > 2.6 || z > 0) {
-					f.blob(x, 2.6 + Math.sin(up) * (HIGH - 1), z, 0.85, 0.85, 0.85, BONE);
+					f.blob(x, 2.6 + Math.sin(up) * (HIGH - 1), z, 0.85, 0.85, 0.85, n > 20 && n < 23 ? TemplePlan.only(look.light()) : BONE);
 				}
 			}
 		}

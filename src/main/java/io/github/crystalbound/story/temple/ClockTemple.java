@@ -77,7 +77,7 @@ final class ClockTemple implements TempleDesign {
 				f.set(x, HIGH + 4, z, look.light());
 			}
 		}
-		dial(f, look, 0, 20, -9, 7, false, 10, 2);
+		dial(f, look, 0, 20, -9, 7, false, 8, 0);
 		dial(f, look, 0, 20, 7, 6, false, 4, 1);
 		dial(f, look, -SHAFT - 1, 20, -1, 5, true, 7, 11);
 		dial(f, look, SHAFT + 1, 20, -1, 5, true, 1, 7);
@@ -208,8 +208,12 @@ final class ClockTemple implements TempleDesign {
 			// Weights hang from the ceiling.
 			f.box(side * 8, 11, -5, side * 8, LOW - 1, -5, IRON_CHAIN);
 			f.box(side * 8, 9, -5, side * 8, 10, -5, look.pillar());
+			f.set(side * 8, 8, -5, look.light());
 			f.box(side * 8, 10, 7, side * 8, LOW - 1, 7, IRON_CHAIN);
 			f.box(side * 8, 8, 7, side * 8, 9, 7, look.pillar());
+			f.set(side * 8, 7, 7, look.light());
+			f.box(side * 8, 3, 7, side * 9, 3, 7, TemplePalette.GOLD);
+			f.box(side * 8, 4, 7, side * 9, 4, 7, look.light());
 		}
 		// Beams below the ceiling
 		for (int z : new int[] {-4, 8}) {
