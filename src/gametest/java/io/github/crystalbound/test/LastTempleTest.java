@@ -124,11 +124,7 @@ public class LastTempleTest implements FabricClientGameTest {
 		});
 		// The Saint has a test of his own.
 		server(s -> Story.setWorld(s, Story.world(s).withSaint(true)));
-		server(s -> {
-			// As if the Saint was beaten: the gate is open and nobody of the cult is there.
-			Story.setWorld(s, Story.world(s).withSaint(true));
-			load(s.overworld(), ChunkPos.containing(LastTemple.place()), 9);
-		});
+		server(s -> load(s.overworld(), ChunkPos.containing(LastTemple.place()), 9));
 	}
 
 	// ---- the building ----

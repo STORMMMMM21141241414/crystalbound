@@ -61,6 +61,7 @@ public final class BossIntro implements HudElement {
 			case MORROWICK -> new Style(0xFFB040, 0xFFF0C0, 0x1C0E06, 0.15F, -0.45F, 1, true);
 			case CALLIGRAVE -> new Style(0xE8E2D0, 0xFFFFFF, 0x14131A, -0.5F, 0.35F, 3, false);
 			case CERVANE -> new Style(0x6FC8FF, 0xE8FBFF, 0x06140F, 0.25F, -0.2F, 2, true);
+			case MOURNHILD -> new Style(0x9FC8C0, 0xE8FBFF, 0x0C1414, -0.3F, 0.4F, 3, false);
 			case SAINT -> new Style(0x9FD4FF, 0xFFE8A8, 0x0A1026, 0.2F, -0.4F, 1, true);
 			case HERALD -> new Style(0xF0D890, 0xFFFFFF, 0x141008, 0, -0.35F, 1, false);
 		};

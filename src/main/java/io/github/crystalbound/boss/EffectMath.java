@@ -33,6 +33,7 @@ public final class EffectMath {
 			case OSSURON -> 6.4;
 			case KARKATHEL -> 2.3;
 			case MORROWICK, CALLIGRAVE -> 10;
+			case MOURNHILD -> 12;
 			case CERVANE -> 15;
 			case SAINT, HERALD -> 24;
 			default -> SPIT_UP;
@@ -55,6 +56,7 @@ public final class EffectMath {
 	private static final Jet WATER = new Jet(0.8, 2.1, 1.8, 27, 0.8, 0.03, 31);
 	private static final Jet ICE = new Jet(4, 5.8, 4.9, 22, 0.4, 0.13, 34);
 	private static final Jet GAZE = new Jet(0, 2.1, 3.9, 44, 0.9, 0, 46);
+	private static final Jet SOULS = new Jet(0, 3.6, 5, 21, 0.9, 0.16, 38);
 	/** So far from its opening it meets the ground. */
 	public static final double JET_FLOOR = 7;
 
@@ -63,6 +65,7 @@ public final class EffectMath {
 			case KARKATHEL -> WATER;
 			case HRIMGARD -> ICE;
 			case NIHILEX -> GAZE;
+			case MOURNHILD -> SOULS;
 			default -> FIRE;
 		};
 	}

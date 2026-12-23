@@ -128,6 +128,14 @@ public final class ModSounds {
 	public static final SoundEvent SAINT_ROAR = sound("saint_roar");
 	public static final SoundEvent SAINT_HURT = sound("saint_hurt");
 	public static final SoundEvent SAINT_DEATH = sound("saint_death");
+	public static final SoundEvent MOURNHILD_ROAR = sound("mournhild_roar");
+	public static final SoundEvent MOURNHILD_HURT = sound("mournhild_hurt");
+	public static final SoundEvent MOURNHILD_DEATH = sound("mournhild_death");
+	public static final SoundEvent GRAVE_WARNING = sound("grave_warning");
+	public static final SoundEvent GRAVE_STRIKE = sound("grave_strike");
+	public static final SoundEvent GRAVE_OPEN = sound("grave_open");
+	public static final SoundEvent GRAVE_BELL = sound("grave_bell");
+	public static final SoundEvent SOULS = sound("souls");
 
 	private ModSounds() {
 	}

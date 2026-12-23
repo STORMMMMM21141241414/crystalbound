@@ -28,6 +28,7 @@ public abstract class StoryArena {
 			case MORROWICK -> new LanternArena();
 			case CALLIGRAVE -> new PaperArena();
 			case CERVANE -> new AntlerArena();
+			case MOURNHILD -> new GraveArena();
 			default -> new StoryArena() {
 				@Override
 				public void build(Land land) {

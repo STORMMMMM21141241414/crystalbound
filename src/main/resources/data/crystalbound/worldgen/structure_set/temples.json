@@ -8,6 +8,18 @@
     {
       "structure": "crystalbound:temple_morrowick",
       "weight": 1
+    },
+    {
+      "structure": "crystalbound:temple_calligrave",
+      "weight": 1
+    },
+    {
+      "structure": "crystalbound:temple_cervane",
+      "weight": 1
+    },
+    {
+      "structure": "crystalbound:temple_mournhild",
+      "weight": 1
     }
   ]
 }

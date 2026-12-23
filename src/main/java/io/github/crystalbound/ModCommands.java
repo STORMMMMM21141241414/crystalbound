@@ -11,6 +11,7 @@ import io.github.crystalbound.story.StoryBoss;
 import io.github.crystalbound.story.StoryProgress;
 import io.github.crystalbound.story.StoryTravel;
 import io.github.crystalbound.story.StoryWorld;
+import io.github.crystalbound.story.end.Reveal;
 import io.github.crystalbound.story.last.LastTemple;
 import java.util.Comparator;
 import java.util.Locale;
@@ -64,6 +65,10 @@ final class ModCommands {
 							return Stream.of(StoryBoss.values()).filter(boss -> boss.id().equals(StringArgumentType.getString(c, "boss"))).findFirst()
 									.filter(boss -> StoryTravel.begin(boss, player.level(), player.blockPosition(), player)).isPresent() ? 1 : 0;
 						})))
+						.then(Commands.literal("reveal").executes(c -> {
+							Reveal.start(java.util.List.of(c.getSource().getPlayerOrException()));
+							return 1;
+						}))
 						.then(Commands.literal("reset").executes(c -> {
 							var player = c.getSource().getPlayerOrException();
 							Story.setWorld(c.getSource().getServer(), StoryWorld.EMPTY);

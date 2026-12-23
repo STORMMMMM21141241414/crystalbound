@@ -94,6 +94,12 @@ TEXTS = {
     "item.crystalbound.calligrave_spawn_egg": "Calligrave Spawn Egg",
     "entity.crystalbound.calligrave": "Calligrave, the Unwritten King",
     "entity.crystalbound.paper_copy": "Paper Copy",
+    "item.crystalbound.mournhild_spawn_egg": "Mournhild Spawn Egg",
+    "entity.crystalbound.mournhild": "Mournhild, the Grave Warden",
+    "boss.crystalbound.mournhild.title": "Mournhild",
+    "boss.crystalbound.mournhild.words": "the Grave Warden",
+    "entity.crystalbound.open_grave": "Open Grave",
+    "entity.crystalbound.fallen_knight": "Fallen Knight",
     "item.crystalbound.cervane_spawn_egg": "Cervane Spawn Egg",
     "entity.crystalbound.cervane": "Cervane, the Crownless Stag",
     "boss.crystalbound.cervane.title": "Cervane",
@@ -455,6 +461,22 @@ def eyes():
     save(img, "environment/eyes.png")
 
 
+# Those that exist as bosses, with the biome of their temple. The order counts for old worlds, so new ones come last.
+TEMPLES = {"morrowick": "lanternwood", "calligrave": "paper_isles", "cervane": "antler_forest", "mournhild": "gravewood"}
+
+
+def temples(data):
+    """Each of them stands only in its own biome. The chance for all of them is in temples.json."""
+    for boss, biome in TEMPLES.items():
+        write(data / f"worldgen/structure/temple_{boss}.json", {
+            "type": "crystalbound:story_temple", "boss": boss, "biomes": f"#crystalbound:has_temple_{boss}", "step": "surface_structures",
+            "spawn_overrides": {"monster": {"bounding_box": "full", "spawns": []}}})
+        write(data / f"tags/worldgen/biome/has_temple_{boss}.json", {"values": [f"crystalbound:{biome}"]})
+    file = data / "worldgen/structure_set/temples.json"
+    write(file, json.loads(file.read_text()) | {"structures": [{"structure": f"crystalbound:temple_{boss}", "weight": 1} for boss in TEMPLES]})
+    write(data / "tags/worldgen/structure/titled.json", {"values": [f"crystalbound:temple_{boss}" for boss in TEMPLES] + ["crystalbound:last_temple"]})
+
+
 def main():
     assets, data = RES / "assets/crystalbound", RES / "data/crystalbound"
     texts = dict(TEXTS)
@@ -473,11 +495,12 @@ def main():
     compass(assets)
     heart(assets)
     halo(assets, data)
+    temples(data)
     eyes()
     base = (58, 42, 40)
     sprite("item/morrowick_spawn_egg.png", EGG, dict(o=shade(base, .5)[:3], b=base, h=shade(base, 1.35)[:3], d=shade(base, .75)[:3], s=(255, 182, 72)))
     item(assets, "morrowick_spawn_egg")
-    for boss, base, spots in (("saint", (232, 227, 217), (36, 52, 110)), ("calligrave", (206, 202, 190), (38, 37, 44)), ("cervane", (107, 74, 52), (111, 200, 255))):
+    for boss, base, spots in (("saint", (232, 227, 217), (36, 52, 110)), ("calligrave", (206, 202, 190), (38, 37, 44)), ("cervane", (107, 74, 52), (111, 200, 255)), ("mournhild", (111, 115, 112), (159, 228, 255))):
         sprite(f"item/{boss}_spawn_egg.png", EGG, dict(o=shade(base, .5)[:3], b=base, h=shade(base, 1.2)[:3], d=shade(base, .75)[:3], s=spots))
         item(assets, boss + "_spawn_egg")
         write(data / f"loot_table/entities/{boss}.json", {"type": "minecraft:entity", "random_sequence": f"crystalbound:entities/{boss}", "pools": []})

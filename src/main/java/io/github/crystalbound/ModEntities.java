@@ -14,6 +14,8 @@ import io.github.crystalbound.boss.GulgrathBoss;
 import io.github.crystalbound.cult.Cultist;
 import io.github.crystalbound.entity.Habitat;
 import io.github.crystalbound.entity.PalEntity;
+import io.github.crystalbound.boss.FallenKnight;
+import io.github.crystalbound.boss.OpenGrave;
 import io.github.crystalbound.boss.PaperCopy;
 import io.github.crystalbound.boss.Sporeling;
 import io.github.crystalbound.village.Townsman;
@@ -81,6 +83,7 @@ public final class ModEntities {
 		beast(BossKind.MORROWICK, 4, 9);
 		beast(BossKind.CALLIGRAVE, 5, 11);
 		beast(BossKind.CERVANE, 5, 12);
+		beast(BossKind.MOURNHILD, 5, 10.5F);
 		beast(BossKind.SAINT, 0.7F, 1.95F);
 		beast(BossKind.HERALD, 0.8F, 2.1F);
 	}
@@ -93,7 +96,15 @@ public final class ModEntities {
 	public static final EntityType<PaperCopy> PAPER_COPY = register("paper_copy",
 			EntityType.Builder.<PaperCopy>of(PaperCopy::new, MobCategory.MONSTER).noLootTable().noSave().sized(1.8F, 3.4F).clientTrackingRange(10).updateInterval(1));
 
+	/** What Mournhild opens in the ground, and who comes out of it. */
+	public static final EntityType<OpenGrave> OPEN_GRAVE = register("open_grave",
+			EntityType.Builder.<OpenGrave>of(OpenGrave::new, MobCategory.MONSTER).noLootTable().noSave().sized(1.9F, 0.9F).clientTrackingRange(10));
+	public static final EntityType<FallenKnight> FALLEN_KNIGHT = register("fallen_knight",
+			EntityType.Builder.<FallenKnight>of(FallenKnight::new, MobCategory.MONSTER).noLootTable().noSave().sized(0.7F, 2).clientTrackingRange(10));
+
 	static {
+		FabricDefaultAttributeRegistry.register(OPEN_GRAVE, OpenGrave.createAttributes());
+		FabricDefaultAttributeRegistry.register(FALLEN_KNIGHT, FallenKnight.createAttributes());
 		FabricDefaultAttributeRegistry.register(PAPER_COPY, PaperCopy.createAttributes());
 		FabricDefaultAttributeRegistry.register(SPORELING, Sporeling.createAttributes());
 	}

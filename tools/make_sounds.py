@@ -604,6 +604,8 @@ VOICES = {
     "herald": ("The Herald calls", "The Herald hurts", "The Herald falls silent", 146, 6, 520, 1240, 0.12, lambda rng, n: sum(np.sin(2 * np.pi * 146.8 * k * time(n) + 0.3 * np.sin(2 * np.pi * 5 * time(n))) / k for k in (1, 2, 3, 4, 6)) * 0.5),
     # A human voice, and somebody else who sings along.
     "saint": ("The Saint cries out", "The Saint hurts", "The Saint falls silent", 128, 4, 640, 1180, 0.1, lambda rng, n: sum(np.sin(2 * np.pi * f * time(n) + 0.4 * np.sin(2 * np.pi * 4.4 * time(n))) for f in (256, 384, 515)) * 0.3),
+    # Stone that grinds on stone, and a choir far below.
+    "mournhild": ("Mournhild mourns", "Mournhild hurts", "Mournhild crumbles", 62, 8, 360, 860, 0.4, lambda rng, n: mix((0, 0.8, rubble(rng, n, int(18 * n), 420)), (0, 0.5, sum(np.sin(2 * np.pi * f * time(n) + 0.5 * np.sin(2 * np.pi * 3.1 * time(n) + f)) for f in (155.6, 185, 233.1)) * 0.4))),
     # Sheets that flutter in a draught.
     "calligrave": ("Calligrave rustles", "Calligrave hurts", "Calligrave tears", 82, 24, 700, 2300, 0.85, lambda rng, n: rustle(rng, n)),
     # The bellow of a stag, with a cold breath of those who run behind it.
@@ -646,7 +648,7 @@ def beast_sounds(name):
 
 
 # The seeds of a sound come from its place in the list, so whatever is new comes last.
-STORY = ("morrowick", "herald", "calligrave", "cervane", "saint")
+STORY = ("morrowick", "herald", "calligrave", "cervane", "saint", "mournhild")
 for beast_name in VOICES:
     if beast_name not in STORY:
         beast_sounds(beast_name)
@@ -811,6 +813,32 @@ def wisp(rng):
 
 
 beast_sounds("saint")
+beast_sounds("mournhild")
+warning("grave_warning", "The ground opens", lambda rng, t: low(noise(rng, 0.9), (0, 260), (0.9, 900)) * (0.6 + 0.4 * np.sin(sweep(t, (0, 9), (0.9, 24)))) * 2 + 0.3 * np.sin(sweep(t, (0, 92), (0.9, 156))))
+strike("grave_strike", "Stone hits earth", lambda rng: mix((0, 1, rubble(rng, 0.8, 18, 420)), (0, 0.9, low(noise(rng, 0.5), (0, 1500), (0.5, 180)) * np.exp(-time(0.5) * 9)), (0, 0.3, gong(time(0.9), 210 * rng.uniform(0.95, 1.05), 7, 4))), 70, 2400)
+
+
+@sound("grave_open", "Somebody climbs out of the ground", 1, 2)
+def grave_open(rng):
+    return hall(mix((0, 1, rubble(rng, 1.1, 24, 520)), (0.1, 0.7, low(noise(rng, 1), (0, 700), (0.5, 1500), (1, 300)) * fade(time(1), 0.2, 0.5)), (0.2, 0.4, creak(rng, 0.8))), rng, 1.2, 0.35, 2600)
+
+
+@sound("grave_bell", "A death bell tolls", 1, 2)
+def grave_bell(rng):
+    t = time(3.4)
+    p = rng.uniform(0.98, 1.02)
+    # The hum note, the strike and a minor third above it.
+    tones = sum(a * np.sin(2 * np.pi * 110 * p * k * t) * np.exp(-t * d) for a, k, d in ((0.8, 0.5, 0.7), (1, 1, 1.1), (0.7, 1.19, 1.5), (0.5, 1.5, 2), (0.6, 2, 2.4), (0.3, 2.74, 3.5), (0.2, 4.1, 6)))
+    return hall(mix((0, 1, tones), (0, 0.5, boom(rng, 0.4, 160, 60, 2600))), rng, 2.6, 0.45, 3200)
+
+
+@sound("souls", "Souls pour out", 1, 2)
+def souls(rng):
+    length = 3
+    t = time(length)
+    voices = sum(np.sin(sweep(t, (0, f), (1.2, f * rng.uniform(1.1, 1.5)), (length, f * 0.7)) + 2.2 * np.sin(2 * np.pi * rng.uniform(3, 6) * t)) for f in (270, 341, 420, 566)) * 0.16
+    wind = band(noise(rng, length), 0.35, (0, 500), (1, 1700), (length, 600))
+    return hall((voices + wind) * curve(t, (0, 0), (0.3, 1), (2.3, 0.9), (length, 0)), rng, 1.8, 0.45, 3600)
 
 
 JAVA = '''package io.github.crystalbound;

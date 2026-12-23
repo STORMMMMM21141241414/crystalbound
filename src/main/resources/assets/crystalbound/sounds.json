@@ -849,5 +849,62 @@
     "sounds": [
       "crystalbound:boss/saint_death"
     ]
+  },
+  "boss.mournhild_roar": {
+    "subtitle": "subtitles.crystalbound.boss.mournhild_roar",
+    "sounds": [
+      "crystalbound:boss/mournhild_roar1",
+      "crystalbound:boss/mournhild_roar2"
+    ]
+  },
+  "boss.mournhild_hurt": {
+    "subtitle": "subtitles.crystalbound.boss.mournhild_hurt",
+    "sounds": [
+      "crystalbound:boss/mournhild_hurt1",
+      "crystalbound:boss/mournhild_hurt2",
+      "crystalbound:boss/mournhild_hurt3"
+    ]
+  },
+  "boss.mournhild_death": {
+    "subtitle": "subtitles.crystalbound.boss.mournhild_death",
+    "sounds": [
+      "crystalbound:boss/mournhild_death"
+    ]
+  },
+  "boss.grave_warning": {
+    "subtitle": "subtitles.crystalbound.boss.grave_warning",
+    "sounds": [
+      "crystalbound:boss/grave_warning1",
+      "crystalbound:boss/grave_warning2"
+    ]
+  },
+  "boss.grave_strike": {
+    "subtitle": "subtitles.crystalbound.boss.grave_strike",
+    "sounds": [
+      "crystalbound:boss/grave_strike1",
+      "crystalbound:boss/grave_strike2",
+      "crystalbound:boss/grave_strike3"
+    ]
+  },
+  "boss.grave_open": {
+    "subtitle": "subtitles.crystalbound.boss.grave_open",
+    "sounds": [
+      "crystalbound:boss/grave_open1",
+      "crystalbound:boss/grave_open2"
+    ]
+  },
+  "boss.grave_bell": {
+    "subtitle": "subtitles.crystalbound.boss.grave_bell",
+    "sounds": [
+      "crystalbound:boss/grave_bell1",
+      "crystalbound:boss/grave_bell2"
+    ]
+  },
+  "boss.souls": {
+    "subtitle": "subtitles.crystalbound.boss.souls",
+    "sounds": [
+      "crystalbound:boss/souls1",
+      "crystalbound:boss/souls2"
+    ]
   }
 }

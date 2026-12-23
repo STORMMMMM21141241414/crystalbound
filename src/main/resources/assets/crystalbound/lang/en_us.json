@@ -2445,5 +2445,19 @@
   "boss.crystalbound.saint.warning": "“You may not enter.”",
   "boss.crystalbound.saint.death": "“But... I was chosen.”",
   "block.crystalbound.saint_halo": "Halo of the Saint",
-  "item.crystalbound.saint_halo.info": "He made it himself"
+  "item.crystalbound.saint_halo.info": "He made it himself",
+  "subtitles.crystalbound.boss.mournhild_roar": "Mournhild mourns",
+  "subtitles.crystalbound.boss.mournhild_hurt": "Mournhild hurts",
+  "subtitles.crystalbound.boss.mournhild_death": "Mournhild crumbles",
+  "subtitles.crystalbound.boss.grave_warning": "The ground opens",
+  "subtitles.crystalbound.boss.grave_strike": "Stone hits earth",
+  "subtitles.crystalbound.boss.grave_open": "Somebody climbs out of the ground",
+  "subtitles.crystalbound.boss.grave_bell": "A death bell tolls",
+  "subtitles.crystalbound.boss.souls": "Souls pour out",
+  "item.crystalbound.mournhild_spawn_egg": "Mournhild Spawn Egg",
+  "entity.crystalbound.mournhild": "Mournhild, the Grave Warden",
+  "boss.crystalbound.mournhild.title": "Mournhild",
+  "boss.crystalbound.mournhild.words": "the Grave Warden",
+  "entity.crystalbound.open_grave": "Open Grave",
+  "entity.crystalbound.fallen_knight": "Fallen Knight"
 }

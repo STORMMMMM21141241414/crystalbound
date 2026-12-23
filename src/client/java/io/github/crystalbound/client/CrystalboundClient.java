@@ -8,6 +8,7 @@ import io.github.crystalbound.ModEntities;
 import io.github.crystalbound.Network;
 import io.github.crystalbound.Network.Action;
 import io.github.crystalbound.core.PlayerProgress;
+import io.github.crystalbound.guild.Guild;
 import java.util.List;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -60,6 +61,8 @@ public class CrystalboundClient implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(Network.DangerPayload.TYPE, (payload, context) -> DangerHud.show(payload));
 		ClientPlayNetworking.registerGlobalReceiver(Network.CooldownPayload.TYPE, (payload, context) -> SkillKeys.start(payload));
 		ClientPlayNetworking.registerGlobalReceiver(Network.BoardPayload.TYPE, (payload, context) -> context.client().setScreen(new QuestScreen()));
+		ClientPlayNetworking.registerGlobalReceiver(Guild.ShopPayload.TYPE, (payload, context) -> context.client().setScreen(new GuildScreen(payload)));
+		ClientPlayNetworking.registerGlobalReceiver(Guild.NotesPayload.TYPE, (payload, context) -> context.client().setScreen(new NotesScreen(payload.boss())));
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			while (MENU.consumeClick()) {
 				client.setScreen(new SkillScreen(false));

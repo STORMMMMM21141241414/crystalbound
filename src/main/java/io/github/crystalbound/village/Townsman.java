@@ -4,8 +4,8 @@ import io.github.crystalbound.Crystalbound;
 import io.github.crystalbound.ModItems;
 import io.github.crystalbound.Progression;
 import io.github.crystalbound.core.Element;
-import io.github.crystalbound.core.Quest;
 import io.github.crystalbound.entity.PalEntity;
+import io.github.crystalbound.guild.Guild;
 import io.github.crystalbound.skill.Skills;
 import io.github.crystalbound.worldgen.RareBiome;
 import java.util.Comparator;
@@ -70,6 +70,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 /** Whoever works in the special houses of a village. */
 public class Townsman extends AbstractVillager {
 	public enum Role {
+		/** The master of the Hunter Guild. */
 		HUNTER(false), ESSENCE_TRADER(false), TRAINER(false), HEALER(false), MAP_KEEPER(false), GUARD(true);
 
 		final boolean fights;
@@ -231,7 +232,8 @@ public class Townsman extends AbstractVillager {
 		}
 		if (player instanceof ServerPlayer server) {
 			switch (role()) {
-				case HUNTER, ESSENCE_TRADER -> trade(server);
+				case HUNTER -> Guild.open(server, this);
+				case ESSENCE_TRADER -> trade(server);
 				case HEALER -> heal(server);
 				case TRAINER -> train(server);
 				case MAP_KEEPER -> sellMap(server);
@@ -270,12 +272,7 @@ public class Townsman extends AbstractVillager {
 
 	@Override
 	protected void updateTrades(ServerLevel level) {
-		if (role() == Role.HUNTER) {
-			for (String material : Quest.MATERIALS) {
-				getOffers().add(new MerchantOffer(new ItemCost(ModItems.byName(material), 5), new ItemStack(Items.EMERALD), 12, 0, 0));
-			}
-			getOffers().add(new MerchantOffer(new ItemCost(Items.EMERALD, 6), new ItemStack(ModItems.byName("alpha_trail")), 4, 0, 0));
-		} else if (role() == Role.ESSENCE_TRADER) {
+		if (role() == Role.ESSENCE_TRADER) {
 			for (Element given : Element.values()) {
 				for (Element wanted : Element.values()) {
 					if (given != wanted && given != Element.NEUTRAL && wanted != Element.NEUTRAL) {

@@ -1,6 +1,9 @@
 {
   "values": [
     "crystalbound:temple_morrowick",
+    "crystalbound:temple_calligrave",
+    "crystalbound:temple_cervane",
+    "crystalbound:temple_mournhild",
     "crystalbound:last_temple"
   ]
 }

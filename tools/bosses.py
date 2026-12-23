@@ -14,9 +14,10 @@ import beast_anims  # noqa: F401 - fills ANIMS
 from beast_models import BEASTS, sporeling
 from boss_anims import ANIMS, finish
 from boss_calligrave import paper_copy
+from boss_mournhild import fallen_knight, open_grave
 from boss_models import gulgrath, noctyrr, solareth
 
-STORY = ("morrowick", "calligrave", "cervane", "saint", "herald")
+STORY = ("morrowick", "calligrave", "cervane", "mournhild", "saint", "herald")
 ASSETS = Path(__file__).parent.parent / "src/main/resources/assets/crystalbound"
 
 
@@ -28,7 +29,7 @@ def write(path, value):
 def main(*names):
     """All of them, or only those with these names."""
     story = [getattr(importlib.import_module("boss_" + name), name) for name in STORY]
-    for make in (solareth, noctyrr, gulgrath, sporeling, *BEASTS.values(), *story, paper_copy):
+    for make in (solareth, noctyrr, gulgrath, sporeling, *BEASTS.values(), *story, paper_copy, fallen_knight, open_grave):
         if names and make.__name__ not in names:
             continue
         boss = make()
