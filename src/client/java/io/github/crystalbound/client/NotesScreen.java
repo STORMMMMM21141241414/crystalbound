@@ -4,7 +4,6 @@ import io.github.crystalbound.Crystalbound;
 import io.github.crystalbound.ModItems;
 import io.github.crystalbound.boss.BossMove;
 import io.github.crystalbound.core.Element;
-import io.github.crystalbound.guild.Guild;
 import io.github.crystalbound.guild.Quarry;
 import io.github.crystalbound.story.StoryBoss;
 import java.util.ArrayList;
@@ -75,16 +74,23 @@ class NotesScreen extends Screen {
 		graphics.text(font, Component.translatable("boss.crystalbound." + boss.id() + ".title"), x, y, INK, false);
 		graphics.text(font, Component.translatable("boss.crystalbound." + boss.id() + ".words"), x, y + 10, FADED, false);
 		graphics.fill(x, y + 21, x + PAGE, y + 22, 0xFF000000 | boss.color);
-		graphics.text(font, Guild.whereabouts(boss), x, y + 26, INK, false);
+		Component level = Component.translatable("screen.crystalbound.level", boss.level);
+		graphics.text(font, level, x + PAGE - font.width(level), y, INK, false);
+		graphics.text(font, Component.translatable("biome.crystalbound." + boss.biome), x, y + 26, INK, false);
 		graphics.item(new ItemStack(ModItems.essence(boss.element)), x - 2, y + 35);
-		graphics.text(font, Component.translatable("element.crystalbound." + boss.element.id()), x + 16, y + 40, INK, false);
+		Component element = Component.translatable("element.crystalbound." + boss.element.id());
+		graphics.text(font, element, x + 16, y + 40, INK, false);
+		// Long names need two lines.
+		int more = 0;
 		for (Element strong : Element.values()) {
 			if (strong.beats(boss.element)) {
 				Component weak = Component.translatable("screen.crystalbound.notes.weak", Component.translatable("element.crystalbound." + strong.id()));
-				graphics.text(font, weak, x + PAGE - font.width(weak), y + 40, 0xFFA0342C, false);
+				boolean narrow = 16 + font.width(element) + 4 + font.width(weak) > PAGE;
+				more = narrow ? 10 : more;
+				graphics.text(font, weak, narrow ? x + 16 : x + PAGE - font.width(weak), y + 40 + more, 0xFFA0342C, false);
 			}
 		}
-		y += 56;
+		y += 56 + more;
 		boolean second = false;
 		for (Note note : notes) {
 			if (!second && y + note.height() > top + HEIGHT - 10) {

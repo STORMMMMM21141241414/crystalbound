@@ -70,7 +70,8 @@ public final class Guild {
 	/** Emeralds for one kind of material and day. */
 	public static final int SALES = 12;
 	private static final double REACH = 8;
-	private static final int TEMPLES_REACH = 12000;
+	/** Far enough for every boss, because the search ends with the nearest one. */
+	private static final int TEMPLES_REACH = 60000;
 	private static final int CAMPS_REACH = 6000;
 	/** Ticks since the last blow. */
 	private static final int CALM = 100;

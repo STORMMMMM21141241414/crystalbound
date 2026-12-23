@@ -405,7 +405,8 @@ public class GuildTest implements FabricClientGameTest {
 		on(game, p -> !p.level().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, p.getBoundingBox().inflate(12), e -> e.getItem().is(item(Good.HUNTERS_CAMPFIRE))).isEmpty()
 				|| p.getInventory().countItem(item(Good.HUNTERS_CAMPFIRE)) > 1, "a broken campfire can be taken along");
 		die(context, game);
-		on(game, p -> p.position().distanceTo(Vec3.atBottomCenterOf(fire)) > 20, "but nobody wakes up where none burns");
+		// The spawn of the world lies on the same platform, so the distance says nothing.
+		on(game, p -> java.util.Objects.equals(p.getRespawnConfig(), before.get()), "but nobody wakes up where none burns");
 		game.getServer().runOnServer(this::forbidden);
 		context.waitTicks(20);
 	}
@@ -415,7 +416,9 @@ public class GuildTest implements FabricClientGameTest {
 		ServerPlayer p = player(s);
 		ServerLevel level = s.overworld();
 		var holder = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE).listElements().filter(h -> h.value() instanceof StoryTempleStructure t && t.boss() == StoryBoss.MORROWICK).findFirst().orElseThrow();
-		BlockPos temple = level.getChunkSource().getGenerator().findNearestMapStructure(level, net.minecraft.core.HolderSet.direct(holder), home, 40, false).getFirst();
+		// Only the chunk where it starts.
+		BlockPos near = level.getChunkSource().getGenerator().findNearestMapStructure(level, net.minecraft.core.HolderSet.direct(holder), home, 40, false).getFirst();
+		BlockPos temple = level.getChunk(near).getStartForStructure(holder.value()).getPieces().getFirst().getLocatorPosition().above(8);
 		level.getChunk(temple);
 		p.teleportTo(level, temple.getX() + 0.5, 200, temple.getZ() + 0.5, Set.of(), 0, 0, true);
 		int y = temple.getY() + 3;
@@ -423,6 +426,7 @@ public class GuildTest implements FabricClientGameTest {
 		level.setBlockAndUpdate(new BlockPos(temple.getX(), y + 1, temple.getZ()), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
 		p.teleportTo(level, temple.getX() + 2.5, y + 1, temple.getZ() + 0.5, Set.of(), 0, 0, true);
 		check(!light(p, new BlockPos(temple.getX(), y, temple.getZ())) && p.getMainHandItem().getCount() == 1, "no campfire in a temple");
+		check(level.structureManager().getStructureWithPieceAt(new BlockPos(temple.getX(), y + 1, temple.getZ()), h -> h.value() instanceof StoryTempleStructure).isValid(), "because it is one: " + temple);
 		p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
 		home(p);
 	}
@@ -468,9 +472,11 @@ public class GuildTest implements FabricClientGameTest {
 			player(s).teleportTo(level, town.get().getX() + 0.5, town.get().getY(), town.get().getZ() + 0.5, Set.of(), 0, 0, true);
 		});
 		context.waitTicks(120);
+		game.getServer().runOnServer(s -> home(player(s)));
+		// Until the chunks are there again, nobody finds the zombie.
+		context.waitTicks(40);
 		game.getServer().runOnServer(s -> {
 			ServerPlayer p = player(s);
-			home(p);
 			p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(item(Good.RETURN_SCROLL), 2));
 			var zombie = EntityType.ZOMBIE.create(p.level(), EntitySpawnReason.COMMAND);
 			zombie.setNoAi(true);

@@ -3,6 +3,7 @@ package io.github.crystalbound.guild;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.github.crystalbound.Crystalbound;
+import io.github.crystalbound.ModAttachments;
 import io.github.crystalbound.story.Cosmos;
 import io.github.crystalbound.story.last.LastTemple;
 import io.github.crystalbound.story.temple.StoryTempleStructure;
@@ -39,7 +40,7 @@ record Campsite(GlobalPos fire, BlockPos spot, Optional<ServerPlayer.RespawnConf
 				died(player);
 			}
 		});
-		ServerPlayerEvents.AFTER_RESPAWN.register((before, player, alive) -> {
+		ServerPlayerEvents.AFTER_RESPAWN.register(ModAttachments.RESPAWNED, (before, player, alive) -> {
 			if (!alive) {
 				awake(player);
 			}

@@ -11,6 +11,8 @@ record TempleSite(StoryBoss boss, int x, int floor, int z, Rotation turn, boolea
 	static final int APRON = 13;
 	/** How deep the foundation may reach. */
 	static final int DEPTH = 24;
+	/** The same for an island in the deepest sea. */
+	static final int SEABED = 64;
 	/** Height of the cavern of a temple below the ground. */
 	static final int CAVERN = 40;
 

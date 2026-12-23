@@ -26,6 +26,12 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.world.item.ItemStack;
 
 public final class ModAttachments {
+	/** For listeners of a respawn: Fabric hands the attachments over in the same event, so everything that reads them has to come later. */
+	public static final net.minecraft.resources.Identifier RESPAWNED = Crystalbound.id("respawned");
+	static {
+		net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents.AFTER_RESPAWN.addPhaseOrdering(net.fabricmc.fabric.api.event.Event.DEFAULT_PHASE, RESPAWNED);
+	}
+
 	private static final Codec<Set<String>> STRINGS = Codec.STRING.listOf().xmap(LinkedHashSet::new, List::copyOf);
 
 	private static final Codec<SkillBook> SKILLS = RecordCodecBuilder.create(i -> i.group(

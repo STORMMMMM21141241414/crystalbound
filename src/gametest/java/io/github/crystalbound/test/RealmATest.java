@@ -426,7 +426,7 @@ public class RealmATest implements FabricClientGameTest {
 			BlockPos best = BlockPos.ZERO;
 			int most = 0;
 			// A tiny corner of it says little.
-			for (int attempt = 0; attempt < 4 && most < 60; attempt++) {
+			for (int attempt = 0; attempt < 4 && most < 100; attempt++) {
 				BlockPos start = attempt == 0 ? BlockPos.ZERO : best.offset(attempt == 1 ? 1200 : attempt == 2 ? -2400 : 0, 0, attempt == 3 ? -2400 : 0);
 				var found = level.findClosestBiome3d(b -> b.is(realm.biome()), start, 6400, 32, 32);
 				check(found != null, realm.id() + " exists");
@@ -486,7 +486,8 @@ public class RealmATest implements FabricClientGameTest {
 			System.out.println("[crystalbound-test] ceiling of " + realm.id() + ": " + ceiling);
 			int all = ground.values().stream().mapToInt(i -> i).sum();
 			int own = ground.getOrDefault(realm.ground().top().substring(10), 0) + ground.getOrDefault(realm.ground().patch().substring(10), 0);
-			check(own > all / 3, "the ground is " + realm.ground().top() + " and " + realm.ground().patch() + ": " + own + " of " + all);
+			// The cavern of a temple may lie in the middle of it.
+			check(own > all / (ceiling.getOrDefault("tuff_bricks", 0) > 1000 ? 6 : 3), "the ground is " + realm.ground().top() + " and " + realm.ground().patch() + ": " + own + " of " + all);
 			// Whatever lies above it keeps its own ground.
 			BlockPos above = level.getHeightmapPos(Heightmap.Types.OCEAN_FLOOR, hall);
 			check(!level.getBiome(above.above(20)).is(realm.biome()), "it is only below the ground");

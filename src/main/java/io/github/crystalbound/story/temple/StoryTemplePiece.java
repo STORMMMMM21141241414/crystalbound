@@ -154,8 +154,9 @@ public final class StoryTemplePiece extends StructurePiece {
 			return;
 		}
 		int ground = level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x, z) - 1 - floor;
-		// Flat beside the steps, then a slope that one can still walk until it meets the landscape.
-		double free = Math.max(0, out - 4) * 0.95;
+		// Flat beside the steps, then a slope that one can still walk until it meets the landscape. Only before the entrance it stays that gentle.
+		boolean front = pz < 0 && Math.abs(px) <= 10;
+		double free = Math.max(0, out - 4) * 0.95 + (front ? 0 : Math.max(0, out - 8) * 2.5);
 		int height = (int) Math.rint(Math.clamp(ground, -free, free));
 		BlockState top = level.getBlockState(pos.set(x, floor + ground, z));
 		if (!top.isSolidRender()) {
@@ -164,7 +165,7 @@ public final class StoryTemplePiece extends StructurePiece {
 		BlockState below = top.is(Blocks.GRASS_BLOCK) || top.is(Blocks.PODZOL) || top.is(Blocks.MYCELIUM) ? Blocks.DIRT.defaultBlockState() : top;
 		// Trees and hills above it
 		int highest = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1 - floor;
-		for (int y = height + 1; y <= (out <= 7 ? Math.max(highest, ground) : ground); y++) {
+		for (int y = height + 1; y <= (out <= 7 || height < ground ? Math.max(highest, ground) : ground); y++) {
 			if (!level.getBlockState(pos.set(x, floor + y, z)).isAir()) {
 				level.setBlock(pos, AIR, Block.UPDATE_CLIENTS);
 			}
@@ -177,7 +178,7 @@ public final class StoryTemplePiece extends StructurePiece {
 	/** One block on top, then what is below it until something firm comes. Null stands for the stones of the temple. */
 	private void fill(WorldGenLevel level, int height, TemplePalette look, BlockState top, BlockState below, BlockPos.MutableBlockPos pos, int x, int z) {
 		level.setBlock(pos.set(x, site.floor() + height, z), top, Block.UPDATE_CLIENTS);
-		for (int y = height - 1; y >= height - TempleSite.DEPTH; y--) {
+		for (int y = height - 1; y >= height - (site.cave() ? TempleSite.DEPTH : TempleSite.SEABED); y--) {
 			BlockState there = level.getBlockState(pos.set(x, site.floor() + y, z));
 			boolean firm = there.isSolidRender() && !there.is(BlockTags.LOGS) && !there.is(BlockTags.LEAVES);
 			if (firm && y < height - 2) {

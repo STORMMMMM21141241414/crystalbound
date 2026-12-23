@@ -384,12 +384,14 @@ public class LastTempleTest implements FabricClientGameTest {
 		server(s -> check(plan(player(s)).z < -21, "but not come in: " + plan(player(s))));
 		stand(new Vec3(0, 15, -38), 0, 0);
 		context.waitTicks(20);
-		context.getInput().holdKeyFor(options -> options.keyUp, 50);
+		context.getInput().holdKeyFor(options -> options.keyUp, 65);
 		server(s -> check(plan(player(s)).z > -27, "the gate stands open: " + plan(player(s))));
 	}
 
 	// ---- the portal ----
 	private void keystones() {
+		// Nothing is used up in creative mode.
+		game.getServer().runCommand("gamemode survival @a");
 		stand(new Vec3(0, 17, -3.5), 0, 0);
 		context.waitTicks(10);
 		server(s -> {

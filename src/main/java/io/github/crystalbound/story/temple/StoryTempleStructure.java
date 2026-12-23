@@ -40,15 +40,23 @@ public final class StoryTempleStructure extends Structure implements StoryPlace.
 
 	private static final ResourceKey<StructureSet> SET = ResourceKey.create(Registries.STRUCTURE_SET, Crystalbound.id("temples"));
 	private static final int SEA_LEVEL = 63;
-	private static final int HIGHEST_FLOOR = 200;
+	private static final int HIGHEST_FLOOR = 250;
+	/** So high above the ground there is never a biome of the caves. */
+	private static final int SKY = 250;
 	/** A building may reach 8 chunks from its start, the temple itself takes two of them. */
 	private static final int SHIFT = 88;
 	/** The biome and the patch are the same this far around the temple. */
 	private static final int AROUND = 26;
-	/** Hills up to this height are cut and filled. */
-	private static final int STEEPEST = 20;
+	/** Hills up to this height are cut and filled. The flattest place of the patch comes first. */
+	private static final int STEEPEST = 44;
+	/** The hall itself never reaches into another biome. */
+	private static final int INNER = 9;
+	/** So many of the corners may lie in another biome. */
+	private static final int CORNERS = 2;
 	/** Between a temple and the start of a village, which reaches about 5 chunks. */
 	private static final int FREE = 150;
+	/** Below the ground the biome counts so far above the floor. */
+	private static final int HALL = 6;
 	/** Trees as large as houses keep this distance to the steps. */
 	private static final double LANDMARKS = 15;
 
@@ -89,12 +97,12 @@ public final class StoryTempleStructure extends Structure implements StoryPlace.
 				double angle = Math.PI / 4 * way + ring * 0.4;
 				int sx = x + (int) Math.rint(Math.cos(angle) * ring * SHIFT / 4);
 				int sz = z + (int) Math.rint(Math.sin(angle) * ring * SHIFT / 4);
-				Spot spot = cave ? below(context, sx, sz) : above(context, sx, sz, ring);
+				Spot spot = cave ? below(context, sx, sz, ring) : above(context, sx, sz, ring);
 				if (spot != null && (best == null || spot.quality < best.quality)) {
 					best = spot;
 				}
 			}
-			if (best != null && best.quality <= 3 + ring * 2) {
+			if (best != null && best.quality <= 6 + ring * 3) {
 				break;
 			}
 		}
@@ -102,27 +110,34 @@ public final class StoryTempleStructure extends Structure implements StoryPlace.
 			return Optional.empty();
 		}
 		TempleSite site = new TempleSite(boss, best.x, best.floor, best.z, best.turn, cave);
-		return Optional.of(new GenerationStub(new BlockPos(best.x, best.floor, best.z), pieces -> pieces.addPiece(new StoryTemplePiece(site))));
+		return Optional.of(new GenerationStub(new BlockPos(best.x, cave ? best.floor + HALL : best.floor, best.z), pieces -> pieces.addPiece(new StoryTemplePiece(site))));
 	}
 
-	/** Whether the whole temple stands in its biome and in one patch, so that two temples never meet. */
-	private static boolean fits(GenerationContext context, int x, int y, int z) {
+	/** How many corners of the temple lie outside of its biome, or -1 if it does not fit here. It always stands in one patch, so that two temples never meet. */
+	private static int outside(GenerationContext context, int x, int y, int z) {
 		WorldBiomes biomes = ((WorldBiomes.Carrier) (Object) context.randomState().sampler()).crystalbound$biomes();
 		long patch = biomes == null ? 0 : biomes.patch(context.chunkPos().getMiddleBlockX(), context.chunkPos().getMiddleBlockZ());
-		for (int i = 0; i < 5; i++) {
-			int px = x + (i == 0 ? 0 : (i & 1) == 0 ? AROUND : -AROUND);
-			int pz = z + (i == 0 ? 0 : i <= 2 ? AROUND : -AROUND);
-			if (!context.validBiome().test(context.biomeSource().getNoiseBiome(QuartPos.fromBlock(px), QuartPos.fromBlock(y), QuartPos.fromBlock(pz), context.randomState().sampler()))
-					|| biomes != null && biomes.patch(px, pz) != patch) {
-				return false;
+		int outside = 0;
+		// The middle, the hall around it, and the corners
+		for (int i = 0; i < 9; i++) {
+			int far = i == 0 ? 0 : i <= 4 ? INNER : AROUND;
+			int px = x + ((i & 1) == 0 ? far : -far);
+			int pz = z + ((i & 3) == 1 || (i & 3) == 2 ? far : -far);
+			if (!biome(context, px, y, pz) && (i <= 4 || ++outside > CORNERS) || biomes != null && biomes.patch(px, pz) != patch) {
+				return -1;
 			}
 		}
-		return true;
+		return outside;
+	}
+
+	private static boolean biome(GenerationContext context, int x, int y, int z) {
+		return context.validBiome().test(context.biomeSource().getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(y), QuartPos.fromBlock(z), context.randomState().sampler()));
 	}
 
 	private static Spot above(GenerationContext context, int x, int z, int ring) {
 		// Measuring the ground is slow, so look at the biome first.
-		if (!fits(context, x, SEA_LEVEL, z)) {
+		int outside = outside(context, x, SKY, z);
+		if (outside < 0) {
 			return null;
 		}
 		IntBinaryOperator ground = (px, pz) -> context.chunkGenerator().getFirstOccupiedHeight(x + px, z + pz, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
@@ -132,8 +147,11 @@ public final class StoryTempleStructure extends Structure implements StoryPlace.
 		}
 		int[] sorted = around.clone();
 		Arrays.sort(sorted);
-		int floor = sorted[4];
-		if (sorted[1] < SEA_LEVEL - 1 || floor > HIGHEST_FLOOR || sorted[8] - sorted[0] > STEEPEST) {
+		// In the sea and in swamps it gets an island of its own, just above the water.
+		int floor = Math.max(sorted[4], SEA_LEVEL);
+		int hills = Math.max(sorted[8], SEA_LEVEL - 1) - Math.max(sorted[0], SEA_LEVEL - 1);
+		int water = Math.max(0, SEA_LEVEL - 1 - sorted[0]);
+		if (floor > HIGHEST_FLOOR || hills > STEEPEST || !biome(context, x, floor, z)) {
 			return null;
 		}
 		// The entrance looks to where the ground goes on as flat as possible, rather down than up.
@@ -141,31 +159,35 @@ public final class StoryTempleStructure extends Structure implements StoryPlace.
 		double least = Double.MAX_VALUE;
 		for (Rotation rotation : Rotation.values()) {
 			BlockPos before = new BlockPos(0, 0, -30).rotate(rotation);
-			int step = ground.applyAsInt(before.getX(), before.getZ()) - floor;
+			int step = Math.max(ground.applyAsInt(before.getX(), before.getZ()), SEA_LEVEL - 1) - floor;
 			double effort = step > 0 ? step * 2 : -step;
 			if (effort < least) {
 				least = effort;
 				turn = rotation;
 			}
 		}
-		return new Spot(x, floor, z, turn, sorted[8] - sorted[0] + least * 0.5 + ring * 0.5);
+		return new Spot(x, floor, z, turn, hills + water * 0.15 + least * 0.5 + outside * 3 + ring * 0.5);
 	}
 
 	/** In the rock, far enough below the surface. */
-	private static Spot below(GenerationContext context, int x, int z) {
+	private static Spot below(GenerationContext context, int x, int z, int ring) {
 		int surface = Integer.MIN_VALUE;
-		for (int floor = context.heightAccessor().getMinY() + 14; floor <= 10; floor += 8) {
-			if (!fits(context, x, floor + 6, z)) {
+		Spot best = null;
+		for (int floor = context.heightAccessor().getMinY() + 14; floor <= 10; floor += 4) {
+			int outside = outside(context, x, floor + HALL, z);
+			// The biomes of the caves also lie above each other.
+			if (outside < 0 || best != null && best.quality <= outside * 3 + ring * 0.5 || !biome(context, x, floor + HALL - 5, z) || !biome(context, x, floor + HALL + 5, z)) {
 				continue;
 			}
 			if (surface == Integer.MIN_VALUE) {
 				surface = context.chunkGenerator().getFirstOccupiedHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
 			}
-			if (floor + TempleSite.CAVERN + 8 < surface) {
-				return new Spot(x, floor, z, Rotation.values()[Math.floorMod(x + z, 4)], 0);
+			if (floor + TempleSite.CAVERN + 8 >= surface) {
+				break;
 			}
+			best = new Spot(x, floor, z, Rotation.values()[Math.floorMod(x + z, 4)], outside * 3 + ring * 0.5);
 		}
-		return null;
+		return best;
 	}
 
 	/** Whether a temple stands so close to a chunk that a village there could reach into it. */

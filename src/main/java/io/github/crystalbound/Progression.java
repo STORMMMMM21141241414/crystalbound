@@ -53,7 +53,7 @@ public final class Progression {
 			applyStats(player);
 			Network.sendPacks(player);
 		});
-		ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> {
+		ServerPlayerEvents.AFTER_RESPAWN.register(ModAttachments.RESPAWNED, (oldPlayer, newPlayer, alive) -> {
 			applyStats(newPlayer);
 			if (!alive) {
 				newPlayer.setHealth(newPlayer.getMaxHealth());

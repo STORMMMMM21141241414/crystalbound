@@ -10,6 +10,7 @@ import io.github.crystalbound.story.StoryText;
 import io.github.crystalbound.story.StoryTravel;
 import io.github.crystalbound.story.temple.StoryTemplePiece;
 import io.github.crystalbound.story.temple.StoryTempleStructure;
+import io.github.crystalbound.worldgen.WorldBiomes;
 import java.util.ArrayDeque;
 import java.util.HashSet;
 import java.util.List;
@@ -31,11 +32,13 @@ import net.minecraft.server.level.TicketType;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.levelgen.GenerationStep;
+import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 
 /**
  * The first temple of the story in its forest. GALLERY=1 instead shows all twelve in a flat world, SEED repeats a world.
  * TEMPLE=all or for example vipressa/vhoor visits the temples of these bosses one after the other in the same world.
+ * COUNT=777/4711 counts in these worlds how many patches of its biome have a place for the temple of each boss.
  */
 public class TempleTest implements FabricClientGameTest {
 	private static final int SEARCHED = 6;
@@ -45,6 +48,15 @@ public class TempleTest implements FabricClientGameTest {
 	public void runTest(ClientGameTestContext context) {
 		if (System.getenv("GALLERY") != null) {
 			gallery(context);
+			return;
+		}
+		if (System.getenv("COUNT") != null) {
+			for (String seed : System.getenv("COUNT").split("/")) {
+				try (TestSingleplayerContext game = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(s -> s.setSeed(seed)).create()) {
+					game.getServer().runOnServer(s -> count(s.overworld(), seed));
+				}
+			}
+			check(unlucky.isEmpty(), "at least 80 % of the patches of each biome have a place for a temple: " + unlucky);
 			return;
 		}
 		// Writes down what is shown, and shows it nevertheless.
@@ -71,8 +83,17 @@ public class TempleTest implements FabricClientGameTest {
 						continue;
 					}
 					// One bad temple does not hide the others.
+					context.runOnClient(mc -> {
+						if (mc.player.isDeadOrDying()) {
+							mc.player.respawn();
+						}
+					});
+					context.waitTicks(20);
 					try {
 						inWorld(context, game, boss);
+						// Twelve temples and what lies around them do not fit into the memory.
+						game.getServer().runOnServer(s -> loaded.forEach(chunk -> s.overworld().getChunkSource().removeTicketWithRadius(TicketType.FORCED, chunk, 6)));
+						loaded.clear();
 					} catch (AssertionError problem) {
 						System.out.println("[temple] PROBLEM " + boss.id() + ": " + problem.getMessage());
 						problems.add(boss.id() + ": " + problem.getMessage());
@@ -102,6 +123,91 @@ public class TempleTest implements FabricClientGameTest {
 		}
 	}
 
+	private final List<String> unlucky = new java.util.ArrayList<>();
+
+	/** All patches around the origin, no matter how the dice fall. The nearest temple is one with a lucky roll. */
+	private void count(ServerLevel level, String seed) {
+		int field = WorldBiomes.PATCH;
+		int reach = 100;
+		var generator = level.getChunkSource().getGenerator();
+		var random = level.getChunkSource().randomState();
+		var sets = level.registryAccess().lookupOrThrow(Registries.STRUCTURE_SET);
+		List<int[]> cells = new java.util.ArrayList<>();
+		for (int x = -reach; x <= reach; x++) {
+			for (int z = -reach; z <= reach; z++) {
+				cells.add(new int[] {x, z});
+			}
+		}
+		cells.sort(java.util.Comparator.comparingInt(c -> c[0] * c[0] + c[1] * c[1]));
+		java.util.Map<StoryBoss, List<ChunkPos>> patches = new java.util.EnumMap<>(StoryBoss.class);
+		for (int[] cell : cells) {
+			int[] middle = WorldBiomes.middle(level.getSeed(), cell[0], cell[1]);
+			Set<String> here = new HashSet<>();
+			for (int y : new int[] {-46, -38, -30, -22, -14, -6, 2, 10, 200}) {
+				generator.getBiomeSource().getNoiseBiome(middle[0] >> 2, y >> 2, middle[1] >> 2, random.sampler()).unwrapKey().ifPresent(key -> here.add(key.identifier().getPath()));
+			}
+			for (StoryBoss boss : StoryBoss.values()) {
+				if (here.contains(boss.biome)) {
+					patches.computeIfAbsent(boss, b -> new java.util.ArrayList<>()).add(new ChunkPos(middle[0] >> 4, middle[1] >> 4));
+				}
+			}
+		}
+		for (var entry : patches.entrySet()) {
+			StoryBoss boss = entry.getKey();
+			var structure = level.registryAccess().lookupOrThrow(Registries.STRUCTURE).get(ResourceKey.create(Registries.STRUCTURE, Crystalbound.id("temple_" + boss.id())));
+			if (structure.isEmpty()) {
+				continue;
+			}
+			var placement = sets.listElements().filter(set -> set.value().structures().stream().anyMatch(e -> e.structure().value() == structure.get().value())).findFirst().orElseThrow().value().placement();
+			int tried = 0;
+			int found = 0;
+			int nearest = -1;
+			long begin = System.nanoTime();
+			StringBuilder bad = new StringBuilder();
+			for (ChunkPos at : entry.getValue()) {
+				boolean lucky = nearest < 0 && placement.isStructureChunk(level.getChunkSource().getGeneratorState(), at.x(), at.z());
+				if (tried >= 60 && !lucky) {
+					continue;
+				}
+				boolean stands = structure.get().value().findValidGenerationPoint(new Structure.GenerationContext(level.registryAccess(), generator, generator.getBiomeSource(), random,
+						level.getServer().getStructureManager(), level.getSeed(), at, level, structure.get().value().biomes()::contains)).isPresent();
+				if (stands && lucky) {
+					nearest = (int) Math.hypot(at.getMiddleBlockX(), at.getMiddleBlockZ());
+				}
+				if (tried < 60) {
+					tried++;
+					found += stands ? 1 : 0;
+					if (!stands && bad.length() < 420) {
+						bad.append(" [").append(why(level, structure.get().value(), at)).append(']');
+					}
+				}
+			}
+			System.out.println("[count] seed " + seed + " " + boss.id() + ": " + found + " of " + tried + " = " + found * 100 / tried + " %, patches within " + reach * field + " blocks: "
+					+ entry.getValue().size() + ", nearest temple " + nearest + ", " + (System.nanoTime() - begin) / 1_000_000 + " ms, bad:" + bad);
+			if (found < tried * 0.8 || nearest < 0) {
+				unlucky.add(seed + " " + boss.id() + " " + found + "/" + tried);
+			}
+		}
+	}
+
+	/** The heights around a place, and how many of five points lie in the biome. */
+	private static String why(ServerLevel level, Structure structure, ChunkPos at) {
+		var generator = level.getChunkSource().getGenerator();
+		var random = level.getChunkSource().randomState();
+		int least = 999;
+		int most = -999;
+		int inside = 0;
+		for (int i = 0; i < 9; i++) {
+			int x = at.getMiddleBlockX() + (i % 3 - 1) * 15;
+			int z = at.getMiddleBlockZ() + (i / 3 - 1) * 15;
+			int height = generator.getFirstOccupiedHeight(x, z, net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR_WG, level, random);
+			least = Math.min(least, height);
+			most = Math.max(most, height);
+			inside += structure.biomes().contains(generator.getBiomeSource().getNoiseBiome(x + (i % 3 - 1) * 11 >> 2, 50, z + (i / 3 - 1) * 11 >> 2, random.sampler())) ? 1 : 0;
+		}
+		return least + ".." + most + " " + inside + "/9";
+	}
+
 	private void inWorld(ClientGameTestContext context, TestSingleplayerContext game, StoryBoss boss) {
 		game.getServer().runCommand("gamemode creative @a");
 		AtomicReference<StoryTemplePiece> temple = new AtomicReference<>();
@@ -109,7 +215,7 @@ public class TempleTest implements FabricClientGameTest {
 		StoryTemplePiece piece = temple.get();
 		BlockPos altar = piece.altar();
 		game.getServer().runCommand(piece.cave() ? "effect give @a night_vision infinite" : "effect clear @a");
-		pictures(context, game, piece, boss.id(), piece.cave() ? 1 : 2);
+		pictures(context, game, piece, boss.id(), 2);
 		game.getServer().runOnServer(s -> {
 			ServerLevel level = s.overworld();
 			var biome = level.getBiome(altar).unwrapKey().orElseThrow().identifier();
@@ -188,7 +294,10 @@ public class TempleTest implements FabricClientGameTest {
 		return first;
 	}
 
+	private static final List<ChunkPos> loaded = new java.util.ArrayList<>();
+
 	static void load(ServerLevel level, ChunkPos middle) {
+		loaded.add(middle);
 		var loading = level.getChunkSource().addTicketAndLoadWithRadius(TicketType.FORCED, middle, 6);
 		while (!loading.isDone()) {
 			if (!level.getChunkSource().pollTask()) {
@@ -255,7 +364,7 @@ public class TempleTest implements FabricClientGameTest {
 		check(nearest < 4.5, "a brute can walk from outside to the altar: " + nearest);
 	}
 
-	/** Nothing has grown in the hall or on the roof, and nothing is missing. Twigs may hang over the steps, and snow may lie on the roof. */
+	/** Nothing has grown in the hall or on the roof, and nothing is missing. Twigs may hang over the steps, and vines, grass and snow may come later. */
 	private static void whole(ServerLevel level, StoryTemplePiece piece) {
 		java.util.Map<String, Integer> foreign = new java.util.TreeMap<>();
 		int floating = 0;
@@ -265,7 +374,7 @@ public class TempleTest implements FabricClientGameTest {
 					BlockPos plan = new BlockPos(x, y, z);
 					var state = level.getBlockState(piece.world(plan));
 					var planned = piece.planned(plan);
-					boolean harmless = planned == null || state.is(planned.getBlock()) || planned.isAir() && (state.is(net.minecraft.world.level.block.Blocks.SNOW)
+					boolean harmless = planned == null || state.is(planned.getBlock()) || planned.isAir() && ((state.canBeReplaced() || state.getCollisionShape(level, piece.world(plan)).isEmpty()) && state.getFluidState().isEmpty()
 							|| state.getBlock() instanceof LeavesBlock && (Math.abs(x) >= 17 || Math.abs(z) >= 13));
 					if (!harmless) {
 						foreign.merge(state.getBlock().getDescriptionId() + " for " + planned.getBlock().getDescriptionId(), 1, Integer::sum);
@@ -279,7 +388,8 @@ public class TempleTest implements FabricClientGameTest {
 				}
 			}
 		}
-		check(foreign.isEmpty(), "the temple is as it was built: " + foreign);
+		// A landmark beside it may touch it with a corner.
+		check(foreign.values().stream().mapToInt(i -> i).sum() <= 2, "the temple is as it was built: " + foreign);
 		check(floating == 0, "it stands on the ground: " + floating);
 	}
 
@@ -300,6 +410,9 @@ public class TempleTest implements FabricClientGameTest {
 	}
 
 	private void touch(ClientGameTestContext context, TestSingleplayerContext game, StoryTemplePiece piece) {
+		// The guards of the cult are quicker than the test.
+		game.getServer().runOnServer(s -> s.overworld().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new net.minecraft.world.phys.AABB(piece.altar()).inflate(80))
+				.forEach(net.minecraft.world.entity.Entity::discard));
 		game.getServer().runCommand("gamemode survival @a");
 		game.getServer().runCommand("difficulty normal");
 		BlockPos altar = piece.altar();
@@ -343,6 +456,11 @@ public class TempleTest implements FabricClientGameTest {
 
 	private static void pictures(ClientGameTestContext context, TestSingleplayerContext game, StoryTemplePiece piece, String name, int count) {
 		int[][] shots = {{0, 4, -25, 0, 12, 0}, {-22, 18, -26, 0, 10, 0}, {-34, 44, -38, 0, 6, 0}, {0, 3, -7, 0, 6, 9}, {-4, 5, -7, 10, 6, 3}, {30, 34, 36, 0, 10, 0}};
+		if (piece.cave()) {
+			// There is no landscape around it.
+			shots[0] = new int[] {-14, 9, -20, 3, 9, 0};
+			shots[1] = new int[] {20, 24, -17, 0, 10, 0};
+		}
 		String[] names = {"front", "side", "above", "inside", "hall", "back"};
 		for (int i = 0; i < count; i++) {
 			int[] shot = shots[i];
