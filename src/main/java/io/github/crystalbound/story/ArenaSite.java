@@ -41,7 +41,7 @@ public record ArenaSite(StoryBoss boss, BlockPos center, BlockPos exit, boolean 
 
 	/** Whether a place is in the hollow. */
 	public boolean contains(Vec3 at) {
-		return Chamber.inside(at.x - center.getX() - 0.5, at.y - center.getY() + 1, at.z - center.getZ() - 0.5, depth(), Chamber.SKY);
+		return Chamber.inside(at.x - center.getX() - 0.5, at.y - center.getY() + 1, at.z - center.getZ() - 0.5, depth(), Chamber.NEAR);
 	}
 
 	/** From the middle of the arena, without the height. */
