@@ -201,7 +201,7 @@ public final class StoryTemplePiece extends StructurePiece {
 	/** Up to the ceiling or, where the roof is torn open, up to the sky. The other one comes from the end of the stairs. */
 	private void beams(WorldGenLevel level) {
 		Vec3 middle = Vec3.atBottomCenterOf(middle());
-		beam(level, middle, site.boss().cosmos ? site.cave() ? 28 : 60 : TemplePlan.CEILING - TemplePlan.MIDDLE.getY(), BEAM);
+		beam(level, middle, Math.min(site.cave() ? 28 : 60, TemplePlan.of(site.boss()).beam), BEAM);
 		if (!site.cave()) {
 			double low = site.arena().center().getY();
 			// In parts, since something as high as the stairs would vanish for whoever stands above it.

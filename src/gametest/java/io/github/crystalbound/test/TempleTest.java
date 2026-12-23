@@ -366,7 +366,7 @@ public class TempleTest implements FabricClientGameTest {
 		int floating = 0;
 		for (int x = -18; x <= 18; x++) {
 			for (int z = -14; z <= 14; z++) {
-				for (int y = 1; y <= 34; y++) {
+				for (int y = 1; y <= 50; y++) {
 					BlockPos plan = new BlockPos(x, y, z);
 					var state = level.getBlockState(piece.world(plan));
 					var planned = piece.planned(plan);
