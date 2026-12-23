@@ -2,7 +2,6 @@ package io.github.crystalbound.story.temple;
 
 import static net.minecraft.world.level.block.Blocks.*;
 
-import io.github.crystalbound.story.temple.Forms.Axle;
 import io.github.crystalbound.worldgen.arena.Shapes;
 import io.github.crystalbound.worldgen.arena.Shapes.Curve;
 import io.github.crystalbound.worldgen.arena.Shapes.Paint;
@@ -11,8 +10,8 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /** Orrevane: an observatory that found its star too late. It hangs in the broken dome and still burns. */
 final class StarTemple implements TempleDesign {
-	private static final Paint DOME = Shapes.blend(WAXED_WEATHERED_CUT_COPPER, WAXED_EXPOSED_CUT_COPPER, WAXED_OXIDIZED_CUT_COPPER);
-	private static final Paint SKY = Shapes.speck(Shapes.blend(BLUE_CONCRETE, BLUE_TERRACOTTA, BLACK_CONCRETE), SEA_LANTERN, 23);
+	private static final Paint DOME = Shapes.blend(WAXED_OXIDIZED_CUT_COPPER, WAXED_WEATHERED_CUT_COPPER);
+	private static final Paint SKY = Shapes.speck(Shapes.blend(BLUE_CONCRETE, BLUE_TERRACOTTA), SEA_LANTERN, 31);
 	private static final Paint CRUST = Shapes.blend(BLACKSTONE, SMOOTH_BASALT, MAGMA_BLOCK);
 	private static final Paint EMBER = Shapes.blend(MAGMA_BLOCK, SHROOMLIGHT, ORANGE_STAINED_GLASS);
 	private static final double OUTER = 13.4;
@@ -77,8 +76,12 @@ final class StarTemple implements TempleDesign {
 			int gx = side * 8;
 			f.box(gx - 1, 0, -19, gx + 1, 0, -17, look.stone());
 			f.box(gx, 1, -18, gx, 3, -18, look.plain());
-			f.wheel(gx, 6, -18, Axle.Z, 3, 1, 1, 0.9, TemplePlan.only(TemplePalette.GOLD), (px, y, z) -> null);
-			f.blob(gx, 6, -18, 1.2, 1.2, 1.2, TemplePlan.only(look.light()));
+			for (int n = 0; n < 60; n++) {
+				double angle = n * Math.PI / 30;
+				ring(f, gx + Math.cos(angle) * 3.4, 7 + Math.sin(angle) * 3.4, -18);
+				ring(f, gx + Math.cos(angle) * 2.6, 7 + Math.sin(angle) * 1.2, -18 + Math.sin(angle) * 2.4);
+			}
+			f.blob(gx, 7, -18, 1.2, 1.2, 1.2, TemplePlan.only(look.light()));
 		}
 	}
 
@@ -91,7 +94,7 @@ final class StarTemple implements TempleDesign {
 			double off = Math.abs(part - Math.rint(part));
 			boolean large = Math.floorMod((int) Math.rint(part), 2) == 0;
 			double reach = large ? 12 : 8.5;
-			return off < 0.5 * (1 - far / reach) + 0.04 && far < reach ? (large ? TemplePalette.GOLD : ORANGE_TERRACOTTA).defaultBlockState() : SKY.at(x, y, z);
+			return off < 0.5 * (1 - far / reach) + 0.04 && far < reach ? (large ? TemplePalette.GOLD : ORANGE_TERRACOTTA).defaultBlockState() : look.inner().at(x, y, z);
 		});
 		// Pilasters, shelves and charts between them
 		for (int i = 0; i < 12; i++) {

@@ -10,8 +10,8 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /** Vipressa: a cobra as large as a hill lies around its nest and rears up over it. One walks in through a mouth. */
 final class SerpentTemple implements TempleDesign {
-	private static final Paint BACK = Shapes.blend(GREEN_TERRACOTTA, MOSS_BLOCK, DARK_PRISMARINE, LIME_TERRACOTTA);
-	private static final Paint STRIPE = Shapes.blend(LIME_TERRACOTTA, YELLOW_TERRACOTTA);
+	private static final Paint BACK = Shapes.blend(GREEN_TERRACOTTA, MOSS_BLOCK, GREEN_CONCRETE);
+	private static final Paint STRIPE = Shapes.blend(LIME_TERRACOTTA, MOSS_BLOCK);
 	private static final Paint BELLY = Shapes.blend(END_STONE_BRICKS, SMOOTH_SANDSTONE, BONE_BLOCK);
 	private static final Paint ROOT = Shapes.blend(MANGROVE_WOOD, MUDDY_MANGROVE_ROOTS);
 	private static final Paint BONE = TemplePlan.only(BONE_BLOCK);
@@ -29,17 +29,17 @@ final class SerpentTemple implements TempleDesign {
 		f.oval(0, 0, 0.78, 1, 1, y -> 17.8, 99, look.stone());
 		f.oval(0, 0, 0.78, 2, 2, y -> 16.6, 99, look.stone());
 		// Venom around the nest
-		f.oval(0, 0, 0.78, 1, 1, y -> 17.8, 1.7, (x, y, z) -> look.light().defaultBlockState());
+		f.oval(0, 0, 0.78, 1, 1, y -> 17.2, 1.2, (x, y, z) -> look.light().defaultBlockState());
 		f.oval(0, 0, 0.78, 2, 2, y -> 17.8, 1.5, (x, y, z) -> LIME_STAINED_GLASS.defaultBlockState());
 		f.oval(0, 0, 0.78, 2, 2, y -> 18.4, 0.8, look.stone());
 		f.box(-18, 1, -14, 18, 2, 14, (x, y, z) -> f.empty(x, y, z) && Shapes.noise(x / 3.0, y, z / 3.0) > 0.35 + y * 0.1 ? look.stone().at(x, y, z) : null);
 
 		// The nest
 		shell(f, 1.8, look.stone());
-		shell(f, 0.9, look.inner());
 		// Its body: every turn is a little smaller.
 		Curve body = SerpentTemple::body;
 		f.tube(body, t -> t < 0.12 ? 0.8 + t * 13 : 2.4 - t * 0.4, 900, SerpentTemple::scales);
+		shell(f, 0.9, look.inner());
 		hollow(f);
 		neck(f, look);
 		trees(f, look);

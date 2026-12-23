@@ -10,7 +10,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /** Rosmarrow: a cathedral with two spires. A rose of glass shines between them, and thorns climb up the stones. */
 final class RoseTemple implements TempleDesign {
-	private static final Paint ROSE = Shapes.blend(RED_WOOL, RED_CONCRETE, RED_NETHER_BRICKS);
+	private static final Paint ROSE = Shapes.blend(RED_NETHER_BRICKS, NETHER_WART_BLOCK);
 	private static final Paint THORN = Shapes.blend(DARK_OAK_WOOD, STRIPPED_DARK_OAK_WOOD);
 	private static final Paint GLASS = Shapes.blend(RED_STAINED_GLASS, PINK_STAINED_GLASS, MAGENTA_STAINED_GLASS);
 	private static final Paint RED = Shapes.blend(RED_NETHER_BRICKS, NETHER_BRICKS);
@@ -44,7 +44,7 @@ final class RoseTemple implements TempleDesign {
 			int y = WALL + 1 + i + i / 4;
 			int x = NAVE + 2 - i;
 			for (int side : new int[] {-1, 1}) {
-				f.box(side * x, y, -10, side * x, y + (i % 4 == 3 ? 1 : 0), BACK + 1, RED);
+				f.box(side * x, y - 1, -10, side * x, y + (i % 4 == 3 ? 1 : 0), BACK + 1, RED);
 			}
 			f.box(-x, y - 1, -9, x, y, BACK, (px, py, pz) -> pz == -9 || pz == BACK || Math.abs(px) >= x - 1 ? stone.at(px, py, pz) : TemplePlan.AIR);
 			if (i == NAVE + 2) {
@@ -165,15 +165,16 @@ final class RoseTemple implements TempleDesign {
 		f.blob(at, size, (x, y, z) -> {
 			double far = Math.sqrt(Math.pow(x - at.x(), 2) + Math.pow(y - at.y(), 2) + Math.pow(z - at.z(), 2));
 			double turn = far * 1.1 - Math.atan2(x - at.x(), y - at.y()) / Math.PI;
-			return far < size * 0.3 ? look.light().defaultBlockState() : Math.floorMod((int) Math.floor(turn), 2) == 0 ? RED_CONCRETE.defaultBlockState() : size > 2 ? RED_WOOL.defaultBlockState() : ROSE.at(x, y, z);
+			return far < size * 0.3 ? look.light().defaultBlockState() : Math.floorMod((int) Math.floor(turn), 2) == 0 ? RED_CONCRETE.defaultBlockState() : ROSE.at(x, y, z);
 		});
 	}
 
 	private static void buttresses(Forms f, TemplePalette look) {
 		for (int side : new int[] {-1, 1}) {
 			for (int z : PILLARS) {
-				f.box(side * 15, 0, z - 1, side * 16, 15, z + 1, look.stone());
-				f.box(side * 14, 0, z, side * 17, 9, z, look.stone());
+				f.box(side * 15, 0, z - 1, side * 16, 4, z + 1, look.stone());
+				f.box(side * 14, 0, z, side * 17, 7, z, look.stone());
+				f.box(side * 15, 5, z, side * 16, 15, z, look.stone());
 				f.box(side * 15, 16, z, side * 16, 17, z, look.stone());
 				f.box(side * 15, 18, z, side * 15, 20, z, look.pillar());
 				f.set(side * 15, 21, z, look.light());

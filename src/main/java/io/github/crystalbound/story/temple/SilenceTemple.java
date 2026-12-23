@@ -10,7 +10,7 @@ import net.minecraft.world.level.block.state.BlockState;
 /** Vhoor: a city of black pillars around one pale face. Its hands cover its mouth, and one walks in below them. */
 final class SilenceTemple implements TempleDesign {
 	private static final Paint PALE = Shapes.blend(CALCITE, POLISHED_DIORITE, SMOOTH_QUARTZ);
-	private static final Paint SHADE = Shapes.blend(LIGHT_GRAY_CONCRETE, LIGHT_GRAY_TERRACOTTA);
+	private static final Paint SHADE = Shapes.blend(LIGHT_GRAY_CONCRETE, POLISHED_ANDESITE);
 	private static final Paint[] TOWERS = {Shapes.blend(POLISHED_BLACKSTONE, BLACKSTONE), Shapes.blend(DEEPSLATE_TILES, POLISHED_DEEPSLATE), Shapes.blend(GRAY_CONCRETE, CYAN_TERRACOTTA), Shapes.blend(POLISHED_DEEPSLATE, DEEPSLATE_BRICKS)};
 	private static final int WALL = 11;
 	private static final int CEILING = 22;
@@ -118,9 +118,10 @@ final class SilenceTemple implements TempleDesign {
 		f.box(-4, 3, -12, 4, 8, -9, TOWERS[0]);
 		f.entry(3, -13, look.edge(), look.floor());
 		f.box(-1, 2, -12, 1, 2, -9, look.floor());
-		f.box(-1, 3, -13, 1, 7, -8, AIR);
+		f.box(-2, 3, -13, 2, 7, -12, AIR);
+		f.box(-1, 3, -11, 1, 7, -8, AIR);
 		for (int side : new int[] {-1, 1}) {
-			f.box(side * 2, 3, -12, side * 2, 7, -12, look.plain());
+			f.box(side * 2, 3, -11, side * 2, 7, -11, look.plain());
 			f.box(side * 4, 3, -13, side * 4, 7, -13, TOWERS[0]);
 			f.set(side * 3, 3, -12, look.light());
 			// Kneeling stones without faces beside the way

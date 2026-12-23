@@ -9,8 +9,8 @@ import io.github.crystalbound.worldgen.arena.Shapes.Vec;
 
 /** Horolith: a clock as high as its cavern. Its works stand beside it, and one walks in below the dial. */
 final class ClockTemple implements TempleDesign {
-	private static final Paint COPPER = Shapes.blend(WAXED_CUT_COPPER, WAXED_EXPOSED_CUT_COPPER, WAXED_EXPOSED_COPPER);
-	private static final Paint OLD = Shapes.blend(WAXED_WEATHERED_CUT_COPPER, WAXED_OXIDIZED_CUT_COPPER, WAXED_EXPOSED_CUT_COPPER);
+	private static final Paint COPPER = Shapes.blend(WAXED_CUT_COPPER, WAXED_COPPER_BLOCK);
+	private static final Paint OLD = Shapes.blend(WAXED_OXIDIZED_CUT_COPPER, WAXED_WEATHERED_CUT_COPPER);
 	private static final Paint FACE = Shapes.blend(SMOOTH_SANDSTONE, CUT_SANDSTONE);
 	/** Half the width of the hall and of the shaft above it. */
 	private static final int HALL = 11;
@@ -31,7 +31,9 @@ final class ClockTemple implements TempleDesign {
 
 		// The hall
 		f.box(-HALL, 2, -9, HALL, LOW, BACK, look.stone());
-		f.box(-HALL + 1, 3, -8, HALL - 1, LOW - 1, BACK - 1, AIR);
+		f.box(-HALL, 3, -9, HALL, LOW - 1, -9, (x, y, z) -> Math.abs(x) > 3 && (x + 30) % 5 == 0 ? look.pillar().defaultBlockState() : look.stone().at(x, y, z));
+		f.box(-HALL + 1, 3, -8, HALL - 1, LOW - 1, BACK - 1, look.inner());
+		f.box(-HALL + 2, 3, -7, HALL - 2, LOW - 1, BACK - 1, AIR);
 		f.box(-HALL, 3, BACK, HALL, LOW - 1, BACK, look.inner());
 		for (int side : new int[] {-1, 1}) {
 			for (int z : new int[] {-10, BACK + 1}) {
@@ -63,7 +65,7 @@ final class ClockTemple implements TempleDesign {
 		f.box(-SHAFT - 1, HIGH + 1, -9, SHAFT + 1, HIGH + 1, 7, look.stone());
 		// The roof, and a cage for the bell below its tip
 		for (int i = 0; i < 3; i++) {
-			plan.ring(-6 + i, -7 + i, 6 - i, 5 - i, HIGH + 2 + i, WAXED_WEATHERED_CUT_COPPER_STAIRS, false);
+			plan.ring(-6 + i, -7 + i, 6 - i, 5 - i, HIGH + 2 + i, WAXED_OXIDIZED_CUT_COPPER_STAIRS, false);
 			f.box(-5 + i, HIGH + 2 + i, -6 + i, 5 - i, HIGH + 2 + i, 4 - i, OLD);
 		}
 		f.box(-2, HIGH + 5, -3, 2, HIGH + 5, 1, OLD);
@@ -75,7 +77,7 @@ final class ClockTemple implements TempleDesign {
 				f.set(x, HIGH + 4, z, look.light());
 			}
 		}
-		dial(f, look, 0, 20, -9, 7, false, 10, 8);
+		dial(f, look, 0, 20, -9, 7, false, 10, 2);
 		dial(f, look, 0, 20, 7, 6, false, 4, 1);
 		dial(f, look, -SHAFT - 1, 20, -1, 5, true, 7, 11);
 		dial(f, look, SHAFT + 1, 20, -1, 5, true, 1, 7);
@@ -195,15 +197,14 @@ final class ClockTemple implements TempleDesign {
 			f.box(side * 6, 3, BACK - 1, side * 6, LOW - 1, BACK - 1, look.pillar());
 			f.wheel(side * 9, 8, BACK - 1, Axle.Z, 2, 1, 8, 0.2, COPPER, OLD);
 			// Wheels turn in the walls.
-			f.wheel(side * 10, 8, -3, Axle.X, 4, 1, 12, 0.3 * side, COPPER, OLD);
-			f.wheel(side * 10, 8, 5, Axle.X, 3, 1, 9, 0.6 * side, OLD, COPPER);
-			f.box(side * 10, 3, 1, side * 10, LOW - 1, 1, look.pillar());
-			f.box(side * 10, 3, -8, side * 10, LOW - 1, -8, look.pillar());
-			f.box(side * 3, 3, -8, side * 3, LOW - 1, -8, look.pillar());
-			f.set(side * 10, 10, 1, look.light());
-			f.set(side * 6, 6, -8, look.light());
-			f.box(side * 5, 7, -8, side * 7, 7, -8, TemplePalette.GOLD);
-			f.box(side * 5, 5, -8, side * 7, 5, -8, TemplePalette.GOLD);
+			f.wheel(side * 9, 8, -2, Axle.X, 4, 1, 12, 0.3 * side, COPPER, OLD);
+			f.wheel(side * 9, 7, 5, Axle.X, 3, 1, 9, 0.6 * side, OLD, COPPER);
+						f.box(side * 9, 3, -7, side * 9, LOW - 1, -7, look.pillar());
+			f.box(side * 3, 3, -7, side * 3, LOW - 1, -7, look.pillar());
+			f.set(side * 9, 12, 2, look.light());
+			f.set(side * 6, 6, -7, look.light());
+			f.box(side * 5, 7, -7, side * 7, 7, -7, TemplePalette.GOLD);
+			f.box(side * 5, 5, -7, side * 7, 5, -7, TemplePalette.GOLD);
 			// Weights hang from the ceiling.
 			f.box(side * 8, 11, -5, side * 8, LOW - 1, -5, IRON_CHAIN);
 			f.box(side * 8, 9, -5, side * 8, 10, -5, look.pillar());

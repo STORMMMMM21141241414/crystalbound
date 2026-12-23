@@ -83,8 +83,9 @@ final class SoulTemple implements TempleDesign {
 				// What hangs down: long outside, short above the hall
 				double chance = Shapes.chance(x, 7, z);
 				boolean front = Math.abs(x) < 5 && z < 0;
+				boolean figure = Math.abs(Math.abs(x) - 11) < 5 && z < -5;
 				if (far > 0.72 && chance < 0.42 || hole > 7 && chance < 0.1) {
-					int end = (int) (front ? 12 + chance * 9 : far > 0.72 ? 4 + chance * 26 : 13 + chance * 40);
+					int end = (int) (front || figure ? 13 + chance * 9 : far > 0.72 ? 4 + chance * 26 : 13 + chance * 40);
 					for (int y = (int) low; y >= end && (f.empty(x, y, z) || y == (int) low); y--) {
 						f.set(x, y, z, y == end ? look.light().defaultBlockState() : y < end + 3 ? LIGHT_BLUE_STAINED_GLASS.defaultBlockState() : leaf(x, y, z));
 					}
