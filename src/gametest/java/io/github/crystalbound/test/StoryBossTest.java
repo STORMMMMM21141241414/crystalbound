@@ -495,10 +495,13 @@ public class StoryBossTest extends BeastTest {
 					stand(player(s), pad.add(0, 0.1, 0));
 					player(s).setHealth(1024);
 				});
-				context.waitTicks(130);
+				// The last attack may still land.
+				context.waitTicks(50);
+				server(s -> player(s).setHealth(1024));
+				context.waitTicks(80);
 				context.takeScreenshot("lethewyn_leaf");
 				server(s -> {
-					check(!player(s).isInWater() && player(s).getHealth() == 1024 && player(s).getY() > Cosmos.FLOOR + 1.9, "a leaf stays dry: " + player(s).position());
+					check(!player(s).isInWater() && player(s).getHealth() == 1024 && player(s).getY() > Cosmos.FLOOR + 1.9, "a leaf stays dry: " + player(s).position() + ", " + player(s).getHealth());
 					stand(player(s), new Vec3(0, 1, 21));
 				});
 				context.waitTicks(110);

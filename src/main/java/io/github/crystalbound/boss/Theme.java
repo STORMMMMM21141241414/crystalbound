@@ -85,7 +85,7 @@ record Theme(SoundEvent warning, SoundEvent strike, SoundEvent splash, SoundEven
 			case VHOOR -> new Theme(SoundEvents.EMPTY, SoundEvents.EMPTY, SoundEvents.EMPTY, SoundEvents.EMPTY, ParticleTypes.WHITE_ASH, bits(Blocks.TUFF),
 					List.of(Blocks.DEEPSLATE_TILES, Blocks.TUFF_BRICKS, Blocks.POLISHED_TUFF, Blocks.DEEPSLATE_BRICKS, Blocks.TUFF_BRICKS), Blocks.PEARLESCENT_FROGLIGHT, false);
 			case ORREVANE -> new Theme(ModSounds.STAR_WARNING, ModSounds.STAR_STRIKE, ModSounds.STAR_STRIKE, ModSounds.STAR_STRIKE, ParticleTypes.FLAME, bits(Blocks.BLACKSTONE),
-					List.of(Blocks.BLACKSTONE, Blocks.MAGMA_BLOCK, Blocks.BASALT, Blocks.BLACKSTONE, Blocks.SMOOTH_BASALT), Blocks.SHROOMLIGHT, false);
+					List.of(Blocks.BLACKSTONE, Blocks.GILDED_BLACKSTONE, Blocks.BASALT, Blocks.BLACKSTONE, Blocks.SMOOTH_BASALT), Blocks.SHROOMLIGHT, false);
 			case SAINT -> new Theme(ModSounds.COSMOS_WARNING, ModSounds.COSMOS_STRIKE, ModSounds.COSMOS_STRIKE, ModSounds.COSMOS_STRIKE, ParticleTypes.END_ROD, ParticleTypes.REVERSE_PORTAL,
 					List.of(Blocks.POLISHED_ANDESITE, Blocks.STONE_BRICKS, Blocks.ANDESITE, Blocks.POLISHED_ANDESITE, Blocks.STONE_BRICKS), Blocks.SEA_LANTERN, false);
 			case HERALD -> new Theme(ModSounds.COSMOS_WARNING, ModSounds.COSMOS_STRIKE, ModSounds.COSMOS_STRIKE, ModSounds.COSMOS_STRIKE, ParticleTypes.END_ROD, bits(Blocks.SMOOTH_QUARTZ),

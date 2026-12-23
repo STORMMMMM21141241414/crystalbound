@@ -194,7 +194,7 @@ public final class OrrevaneFight extends StoryFight {
 			if (age == dive[0]) {
 				from = boss.position();
 				to = inside(spot(), WALK_RADIUS);
-				BossEffect.circle(boss, ground(to), 6.5F, dive[1] - dive[0], heavy());
+				BossEffect.circle(boss, ground(to), 6.5F, dive[1] - dive[0], heavy() * 0.85F);
 				BossEffect.ring(boss, waveGround(to), 0.55F, 32, dive[1] - dive[0], light());
 				boss.sound(ModSounds.COMET, 1);
 			}

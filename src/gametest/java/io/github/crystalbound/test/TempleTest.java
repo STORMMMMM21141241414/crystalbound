@@ -161,7 +161,7 @@ public class TempleTest implements FabricClientGameTest {
 	}
 
 	/** Some temples from different places: none may touch another building. Returns the first. */
-	private static StoryTemplePiece find(ServerLevel level, StoryBoss boss, int searched) {
+	static StoryTemplePiece find(ServerLevel level, StoryBoss boss, int searched) {
 		var structure = level.registryAccess().lookupOrThrow(Registries.STRUCTURE).getOrThrow(ResourceKey.create(Registries.STRUCTURE, Crystalbound.id("temple_" + boss.id())));
 		check(structure.value() instanceof StoryTempleStructure, "the temple is registered");
 		StoryTemplePiece first = null;
@@ -188,7 +188,7 @@ public class TempleTest implements FabricClientGameTest {
 		return first;
 	}
 
-	private static void load(ServerLevel level, ChunkPos middle) {
+	static void load(ServerLevel level, ChunkPos middle) {
 		var loading = level.getChunkSource().addTicketAndLoadWithRadius(TicketType.FORCED, middle, 6);
 		while (!loading.isDone()) {
 			if (!level.getChunkSource().pollTask()) {

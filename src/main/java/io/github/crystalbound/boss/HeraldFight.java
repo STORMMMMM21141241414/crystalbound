@@ -235,6 +235,11 @@ public final class HeraldFight extends BeastFight {
 	@Override
 	protected void always(ServerLevel level) {
 		boss.setSilent(boss.move() == Move.SILENT);
+		// Whoever is helpless does not attack, so the fall has to be here.
+		if (boss.move() == Move.FALL) {
+			double t = Math.min(1, boss.moveTime(0) / 16);
+			altitude = HeraldInside.HIGH * (1 - t * t);
+		}
 		if (!staged(level)) {
 			return;
 		}
@@ -315,7 +320,7 @@ public final class HeraldFight extends BeastFight {
 	protected float weight(BossMove move, int age) {
 		return switch ((Move) move) {
 			case COMBO -> age == 52 ? 0.7F : 0;
-			case KNEEL -> age == 26 ? 0.6F : age == UP ? 2.4F : 0;
+			case KNEEL -> age == 26 ? 0.6F : age == UP && phase < PHASES ? 2.4F : 0;
 			case HANDS -> age == 18 ? 0.9F : 0;
 			case ANNOUNCE -> age == 128 ? 2 : 0;
 			case FALL -> age == 16 ? 2 : 0;
@@ -340,7 +345,6 @@ public final class HeraldFight extends BeastFight {
 			case NIGHT -> night(level, age);
 			case FORGET -> forget(level, age);
 			case HANG -> hang(level, age);
-			case FALL -> altitude = age < 16 ? HeraldInside.HIGH * (1 - age * age / 256.0) : 0;
 			case DEVOUR -> devour(level, age);
 			default -> { }
 		}
@@ -552,8 +556,11 @@ public final class HeraldFight extends BeastFight {
 		if (age == UP) {
 			boss.setHealth(boss.getMaxHealth());
 			boss.setEnraged(true);
-			boss.roar(phase == PHASES ? 0.7F : 0.9F);
-			shove(level, 14, 1.8);
+			// Inside of him it is still black and silent.
+			if (phase < PHASES) {
+				boss.roar(0.9F);
+				shove(level, 14, 1.8);
+			}
 		}
 	}
 
