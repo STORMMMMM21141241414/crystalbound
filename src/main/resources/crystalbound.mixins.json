@@ -11,6 +11,7 @@
     "BowItemMixin",
     "ChunkBiomesMixin",
     "ChunkGeneratorMixin",
+    "CityCarverMixin",
     "ClimateSamplerMixin",
     "CrafterBlockMixin",
     "CraftingContainerMixin",

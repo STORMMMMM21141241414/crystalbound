@@ -106,6 +106,11 @@ public class Bolt extends ThrowableItemProjectile {
 		player.level().playSound(null, player, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.2F, charged ? 0.6F : 1.3F);
 	}
 
+	/** A single shot of a staff that hurts only whom it hits. */
+	public boolean isPlainShot() {
+		return effect == null && !charged;
+	}
+
 	/** Of an ability. */
 	public static void spell(ServerPlayer player, Element element, double damage, float speed, Consumer<LivingEntity> effect) {
 		Bolt bolt = create(player, element, damage);

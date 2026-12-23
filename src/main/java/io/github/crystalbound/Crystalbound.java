@@ -51,6 +51,7 @@ public class Crystalbound implements ModInitializer {
 		Guild.register();
 		CompanionSpawner.register();
 		MobScaling.register();
+		io.github.crystalbound.city.CityMod.register();
 		ModCommands.register();
 	}
 }

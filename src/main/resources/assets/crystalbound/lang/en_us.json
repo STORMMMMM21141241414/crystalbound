@@ -2852,5 +2852,9 @@
   "screen.crystalbound.waypoints.this": "Here",
   "message.crystalbound.arena.peaceful": "Nothing awakens while the world is peaceful",
   "message.crystalbound.arena.rests": "%s is beaten and returns in %s days",
-  "block.crystalbound.night_stone": "Night Stone"
+  "block.crystalbound.night_stone": "Night Stone",
+  "biome.crystalbound.thornwall": "Thornwall",
+  "city.crystalbound.cairnhold": "Cairnhold",
+  "city.crystalbound.thornwall": "Thornwall",
+  "city.crystalbound.bellmere": "Bellmere"
 }

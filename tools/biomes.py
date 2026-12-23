@@ -175,7 +175,7 @@ def main():
         write(DATA / f"worldgen/placed_feature/{name}.json", {"feature": "crystalbound:" + name, "placement": [
             often, {"type": "minecraft:in_square"}, *where, {"type": "minecraft:biome"}]})
     for tag, names in TAGS.items():
-        write(RES / f"data/minecraft/tags/worldgen/biome/{tag}.json", {"values": ["crystalbound:" + n for n in names + [r.id for r in realms.REALMS if tag == "is_overworld" or tag in r.tags.split()]]})
+        write(RES / f"data/minecraft/tags/worldgen/biome/{tag}.json", {"values": ["crystalbound:" + n for n in names + [r.id for r in realms.REALMS if tag == "is_overworld" or tag in r.tags.split()] + ["thornwall"] * (tag == "is_overworld")]})
     for kind, names in VILLAGES.items():
         write(RES / f"data/minecraft/tags/worldgen/biome/has_structure/village_{kind}.json", {"values": mc(names)})
     write(DATA / "biome_danger/rare.json", {"crystalbound:" + n: b[2] for n, b in (BIOMES | realms.BIOMES).items()})

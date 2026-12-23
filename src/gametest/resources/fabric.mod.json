@@ -43,7 +43,8 @@
 			"io.github.crystalbound.test.CultTest",
 			"io.github.crystalbound.test.GuildTest",
 			"io.github.crystalbound.test.PackTest",
-			"io.github.crystalbound.test.WaypointTest"
+			"io.github.crystalbound.test.WaypointTest",
+			"io.github.crystalbound.test.CityTest"
     ]
   },
   "depends": { "crystalbound": "*" }

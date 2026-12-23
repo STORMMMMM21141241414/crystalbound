@@ -2,6 +2,7 @@ package io.github.crystalbound.worldgen;
 
 import com.mojang.logging.LogUtils;
 import io.github.crystalbound.Crystalbound;
+import io.github.crystalbound.city.City;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
@@ -18,6 +19,7 @@ import net.minecraft.world.level.biome.Biome;
 public final class BiomeHolders {
 	public final BiomeLevels table;
 	private final Map<RareBiome, Holder<Biome>> rare = new EnumMap<>(RareBiome.class);
+	private final Map<City, Holder<Biome>> cities = new EnumMap<>(City.class);
 	private final Map<BiomeLevels.Entry, Holder<Biome>> byEntry = new IdentityHashMap<>();
 	private final Map<Holder<Biome>, Normal> normal = new HashMap<>();
 
@@ -35,6 +37,9 @@ public final class BiomeHolders {
 		for (RareBiome biome : RareBiome.values()) {
 			rare.put(biome, biomes.getOrThrow(biome.key));
 		}
+		for (City city : City.values()) {
+			cities.put(city, biomes.getOrThrow(city.biome));
+		}
 		for (BiomeLevels.Entry entry : table.all()) {
 			biomes.get(ResourceKey.create(Registries.BIOME, Identifier.parse(entry.id()))).ifPresentOrElse(h -> byEntry.put(entry, h),
 					() -> LogUtils.getLogger().error("{}: unknown biome {} in biome_level", Crystalbound.MOD_ID, entry.id()));
@@ -47,7 +52,12 @@ public final class BiomeHolders {
 
 	/** Everything that can appear besides Minecraft's own list. */
 	public Stream<Holder<Biome>> added() {
-		return Stream.concat(rare.values().stream(), byEntry.values().stream());
+		return Stream.of(rare.values().stream(), cities.values().stream(), byEntry.values().stream()).flatMap(s -> s);
+	}
+
+	/** The land of a city has the same colors and the same weather everywhere. */
+	public Holder<Biome> city(City city) {
+		return cities.get(city);
 	}
 
 	/** @param found what Minecraft has chosen for a cell of this column */
