@@ -38,7 +38,7 @@ public class LastTemplePlaceTest implements FabricClientGameTest {
 					BlockPos spawn = level.getRespawnData().pos();
 					double centre = Math.hypot(at.getX(), at.getZ());
 					double far = Math.hypot(at.getX() - spawn.getX(), at.getZ() - spawn.getZ());
-					check(centre >= 10_500 && centre <= 12_000 && far >= 10_000, "seed " + seed + ": " + at + " is far enough away: " + centre + " and " + far + " from the start");
+					check(far >= 10_100 && far <= 20_000, "seed " + seed + ": " + at + " is far enough away: " + centre + " and " + far + " from the start");
 					check(Story.world(s).temple().orElseThrow().equals(at), "and saved");
 					var generator = level.getChunkSource().getGenerator();
 					var random = level.getChunkSource().randomState();

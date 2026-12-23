@@ -1,7 +1,7 @@
 # Crystalbound (Arbeitstitel)
 
 Fabric-Mod für Minecraft Java 26.1.2 nach dem Dokument „Entwicklungsfaden: Minecraft-Mod mit eigenen Pals“.
-Im Spiel ist alles auf Englisch, die Kreaturen heißen dort „Companions“.
+Im Spiel ist alles auf Englisch, die Kreaturen heißen dort „Monsters“.
 
 ## Mit dem Prism Launcher testen
 
@@ -50,19 +50,19 @@ Weitere Befehle: `/crystalbound reset` (Fortschritt löschen), `/crystalbound re
 
 ## Was neu ist seit 0.8.1
 
-- **Companions sind Gegner.** Man fängt sie nicht mehr. Jede der 263 Arten hat eine von acht Rollen und kämpft entsprechend. Bis Level 4 greifen sie nur an, wenn man sie angreift.
+- **Monsters sind Gegner.** Man fängt sie nicht mehr. Jede der 263 Arten hat eine von acht Rollen und kämpft entsprechend. Bis Level 4 greifen sie nur an, wenn man sie angreift.
 - **Neuer Kampf** mit Schlagfolgen, schweren Schlägen, Haltung und Fokus.
 - **Fünf Skill-Bäume** mit 50 Skills.
 - **Reinforcing Forge** statt Verzaubern.
 - **Welt nach Level:** Am Start ist es leicht, weiter draußen steigt und fällt die Gefahr in Wellen.
 - **Elf neue Außenansichten** für die Arenen und **neun neue Bosse**.
 - **Dörfer** mit acht eigenen Gebäuden, Auftragsbrett und sechs Berufen.
-- **Die ersten drei neuen Biome** mit 15 neuen Companions, eigenen Sets, Waffen und Accessoires.
+- **Die ersten drei neuen Biome** mit 15 neuen Monsters, eigenen Sets, Waffen und Accessoires.
 - **Boss-Sets, Boss-Waffen, Relikte und Boss-Schilde** und zwei Plätze für Accessoires.
 
 ### Alte Spielstände
 
-Ausgegebene Punkte fürs Fangen kommen zurück. Companions im Team werden zu Material. Companions, die in Kristallen lagen, sind verloren.
+Ausgegebene Punkte fürs Fangen kommen zurück. Monsters im Team werden zu Material. Monsters, die in Kristallen lagen, sind verloren.
 Bereits verzauberte Gegenstände behalten ihre Verzauberungen.
 
 ## Kampf
@@ -111,7 +111,7 @@ Zwölf neue Bosse warten zwischen den Sternen. Wer alle besiegt hat, bekommt ein
 | Vhoor, the Voiceless | 46 | Silent Deep | völlig lautlos, nur Staub verrät die Angriffe |
 | Orrevane, the Fallen Star | 50 | Starfall Crater | stürzt als Komet herab und zieht alle an sich, später ist die Arena dunkel |
 
-**Der letzte Tempel** steht mindestens 10.000 Blöcke vom Spawn entfernt. Ein Wächter bewacht das Tor. Zwölf Keystones öffnen das Portal, einer von jedem Boss. Andere Wege ins End gibt es nicht mehr.
+**Der letzte Tempel** steht 10.000 bis 20.000 Blöcke vom Spawn entfernt. Ein Wächter bewacht das Tor. Zwölf Keystones öffnen das Portal, einer von jedem Boss. Andere Wege ins End gibt es nicht mehr.
 
 **Der Kult** lagert in der Wildnis, ab Danger Level 5: Schreine, kleine und große Lager und seltene Festungen. In den Dörfern verkauft die **Hunter Guild** den Hunter's Compass, der zu den Tempeln führt.
 
@@ -128,7 +128,7 @@ Die Häufigkeit der Tempel steht in `data/crystalbound/worldgen/structure_set/te
 
 ## Beute und Skills
 
-- Companions geben immer **Essenz** ihres Elements, oft ein Nebenmaterial (Hide, Claw, Shell, Feather, Silk, Bone, Sap, Core Dust) und ab Level 15 selten einen **Memory Shard**.
+- Monsters geben immer **Essenz** ihres Elements, oft ein Nebenmaterial (Hide, Claw, Shell, Feather, Silk, Bone, Sap, Core Dust) und ab Level 15 selten einen **Memory Shard**.
 - Der erste Sieg über eine Art bringt zusätzliche Erfahrung und das Rezept für ihr eigenes Gericht oder ihren eigenen Trank.
 - Pro Level gibt es 1 Skillpunkt, 2 Rezeptpunkte und 2 Statpunkte.
 - Ein höheres Level allein macht dich nicht stärker: Der Schaden kommt von der Waffe in der Hand, auch bei Skills. Jeder Statpunkt in Attack gibt 4 % mehr Schaden, höchstens 120 % mit 30 Punkten.
@@ -193,7 +193,7 @@ Ein Mist Marsh liegt immer in der Nähe des Starts. Die Kampffläche ist überal
 
 ## Neue Biome
 
-| Biom | Level | Wo | Companions | Alpha |
+| Biom | Level | Wo | Monsters | Alpha |
 |---|---|---|---|---|
 | Whisperfield | 1–4 | zwischen Ebenen und Wäldern | Pufflet, Gossipeep, Hushhare, Loamling | **Windmother** |
 | Lanternwood | 2–6 | zwischen Ebenen und Wäldern | Wickwing, Barkmask, Glimmerimp, Mossknight | **Lampbearer** |
@@ -248,19 +248,19 @@ Ein Mist Marsh liegt immer in der Nähe des Starts. Die Kampffläche ist überal
 | Chime Hollows | **Resonance**: Schall stößt dich nicht zurück | **Resonant Edge**: bricht die Haltung eines Gegners, sind alle um ihn herum auch betäubt. **Flutebow**: Pfeile gehen durch zwei Gegner. Dazu der Schild **Gong Buckler**: ein perfekter Block verletzt alle um dich herum | **Echo Bell**: perfektes Ausweichen gibt 5 Fokus mehr |
 | Moonsnow Fields | **Moonsnow**: Du erfrierst nie | **Crescent Saber**: nachts 10 % mehr Schaden. **Lunar Rod**: Kugeln wachsen im Flug, bis zu 50 % mehr Schaden aus der Ferne | **Moon Locket**: 8 % mehr Schaden gegen verlangsamte Gegner |
 | Paper Isles | **Origami**: 30 % weniger Fallschaden | **Foldblade**: ein schwerer Treffer klappt es um, lang reicht es 1,5 Blöcke weiter, kurz schlägt es 25 % schneller. **Calligraph Staff**: Kugeln ziehen eine Tintenlinie, die alle darauf verletzt | **Folded Compass**: zeigt beim Schleichen den Weg zur nächsten passenden Arena |
-| Witchroot Mire | **Hexbound**: Gift wirkt nur halb so lange | **Brewstaff**: jede Kugel hat ein zufälliges Element. **Grasping Spear**: ein schwerer Stich zieht Gegner heran | **Hex Charm**: vergiftete Companions geben 50 % mehr Essenz |
-| Antler Forest | **Antlerguard**: 15 % mehr Haltung | **Tine Longspear**: ein schwerer Stich lässt bluten. **Velvet Bow**: wer dich noch nicht bemerkt hat, weiß 2 Sekunden lang nicht, wer geschossen hat | **Hunt Horn**: Companions, die 5 Level unter dir sind, greifen nicht mehr von selbst an |
+| Witchroot Mire | **Hexbound**: Gift wirkt nur halb so lange | **Brewstaff**: jede Kugel hat ein zufälliges Element. **Grasping Spear**: ein schwerer Stich zieht Gegner heran | **Hex Charm**: vergiftete Monsters geben 50 % mehr Essenz |
+| Antler Forest | **Antlerguard**: 15 % mehr Haltung | **Tine Longspear**: ein schwerer Stich lässt bluten. **Velvet Bow**: wer dich noch nicht bemerkt hat, weiß 2 Sekunden lang nicht, wer geschossen hat | **Hunt Horn**: Monsters, die 5 Level unter dir sind, greifen nicht mehr von selbst an |
 | Kiln Barrens | **Terracotta**: heißer Boden und Feuer, in dem du stehst, verbrennen dich nicht (Lava schon) | **Kilnfire Sword**: ein schwerer Treffer hinterlässt 3 Sekunden lang Glut. **Bellows Staff**: bläst beim Aufladen einen Feuerstrahl. Dazu der Schild **Glazed Shield**: halber Feuerschaden beim Blocken | **Potter's Ring**: Verstärken kostet eine Essenz weniger |
 | Mirage Sea | **Mirage**: nach dem Ausweichen 1,5 Sekunden unsichtbar | **Dunebreaker**: beim schweren Ausfallschritt duckst du dich unter Angriffen weg. **Mirage Bow**: neben jedem Pfeil fliegt ein zweiter mit 40 % Schaden | **Oasis Eye**: Second Wind heilt 25 % mehr |
 | Kite Highlands | **Skybound**: halber Fallschaden | **Tether Spear**: ein schwerer Stich wirft ihn 14 Blöcke weit, dann kommt er zurück und trifft noch einmal. **Galebow**: Pfeile fallen nicht | **Wind Knot**: Double Jump 40 % höher |
 | Rootlight Caverns | **Rootlight**: Sicht im Dunkeln | **Rootpiercer**: jeder dritte Stich hält den Gegner eine Sekunde fest. **Gleamrod**: Kugeln teilen sich beim Einschlag in drei kleine | **Glowvein Pin**: Heilung wirkt 12 % stärker |
 | Dream Meadow | **Dreamer**: Langsamkeit, Übelkeit, Blindheit und Dunkelheit wirken nicht | **Slumber Staff**: jeder fünfte Treffer schläfert 3 Sekunden ein, nur Bosse nicht. **Stitchblade**: jeder Sieg heilt 8 % des Lebens | **Dreamcatcher**: alle 2 Sekunden 1 Fokus |
 | Gravewood | **Gravewood**: Schleichen ist viel schneller | **Threshold Blade**: Treffer von hinten machen 30 % mehr Schaden. **Raven Bow**: ein schwerer Schuss markiert 10 Sekunden lang, Pfeile fliegen von selbst zu markierten Gegnern | **Raven Eye**: zeigt Gegner bis 20 Blöcke weit durch Wände |
-| Idol Jungle | **Jade**: 10 % weniger Schaden von Fähigkeiten der Companions und von Bossen | **Totem Staff**: drei Kugeln verschiedener Elemente auf einmal. **Plumed Spear**: der Sturmstoß geht in der Luft dorthin, wohin man schaut | **Idol Bead**: taumelnde Gegner taumeln eine Sekunde länger |
+| Idol Jungle | **Jade**: 10 % weniger Schaden von Fähigkeiten der Monsters und von Bossen | **Totem Staff**: drei Kugeln verschiedener Elemente auf einmal. **Plumed Spear**: der Sturmstoß geht in der Luft dorthin, wohin man schaut | **Idol Bead**: taumelnde Gegner taumeln eine Sekunde länger |
 | Bubble Marsh | **Bubbleguard**: eine Blase fängt alle 20 Sekunden einen Treffer ab | **Bubble Wand**: Kugeln schließen Gegner 1,5 Sekunden lang ein, denselben höchstens alle 6 Sekunden. **Popping Bow**: Pfeile platzen und verletzen alle daneben. Dazu der Schild **Castle Gate** (Tower Shield): schützt Mitspieler bis 5 Blöcke dahinter | **Bubble Ring**: Skills kosten 5 % weniger Fokus |
 | Mirror Lakes | **Reflection**: jedes zehnte Geschoss prallt ab | **Mirrorblade**: ein Spiegelbild wiederholt den letzten Schlag der Combo mit halber Kraft. **Prism Bow**: ein voll gespannter Schuss trifft zwei weitere Gegner | **Hand Mirror**: ein Treffer mit einem anderen Element als dem letzten gibt 10 Fokus, höchstens alle 2 Sekunden |
 | Clockwork Caves | **Clockwork**: du baust 20 % schneller ab | **Second Hand** (Speer): jeder zwölfte Treffer macht dreifachen Schaden. **Clockbow**: der erste Schuss in den 3 Sekunden nach dem Ausweichen ist sofort voll gespannt | **Pocket Hour**: Skills sind 8 % schneller wieder bereit |
-| Aurora Shelf | **Aurora**: jedes zehnte Geschoss eines Companions fliegt zurück | **Aurora Staff**: die Geschosse wechseln im Flug ihr Element. **Valkyr Lance**: ein schwerer Stich friert ein, der nächste Treffer lässt das Eis zerspringen | **Northern Tiara**: Eis aus deinen Skills hält 2 Sekunden länger. Dazu der Schild **Runeblock**: wer ihn trifft, wird langsamer |
+| Aurora Shelf | **Aurora**: jedes zehnte Geschoss eines Monsters fliegt zurück | **Aurora Staff**: die Geschosse wechseln im Flug ihr Element. **Valkyr Lance**: ein schwerer Stich friert ein, der nächste Treffer lässt das Eis zerspringen | **Northern Tiara**: Eis aus deinen Skills hält 2 Sekunden länger. Dazu der Schild **Runeblock**: wer ihn trifft, wird langsamer |
 | Saffron Mesas | **Saffron**: je weniger Leben du hast, desto weniger Schaden nimmst du, bis zu 20 % | **Dervish Sword**: die Combo endet in einer Drehung, die alle um dich herum trifft. **Vulture Bow**: 20 % mehr Schaden an Gegnern unter halbem Leben | **Gilded Coin**: Dörfer zahlen 15 % mehr Smaragde |
 | Giant's Garden | **Garden**: Blocken kostet 20 % weniger Haltung | **Needle Spear**: ein Stich geht durch und trifft zwei weitere Gegner in der Reihe. **Tyrant Sword**: ein Sieg gibt 8 Sekunden lang 15 % mehr Schaden | **Giant's Thimble**: 4 Herzen mehr |
 | Cloudstep Peaks | **Cloudstep**: Wall Run hält 2 Sekunden länger | **Nimbus Pole**: wächst beim schweren Stich und reicht 3 Blöcke weiter. **Skybow**: je weiter der Schuss, desto mehr Schaden, bis zu 40 % ab 40 Blöcken | **Summit Medal**: 10 % mehr Schaden an Gegnern, die tiefer stehen |
@@ -272,7 +272,7 @@ Ein Mist Marsh liegt immer in der Nähe des Starts. Die Kampffläche ist überal
 | Twilight Reach | **Twilight**: beim Ausweichen kommst du durch Gegner hindurch und verlangsamst sie | **Duskbow**: ein Pfeil, der neben einem Gegner im Boden landet, trifft seinen Schatten und damit auch ihn. **Sunset Staff**: tagsüber Feuer, nachts neutral mit 20 % mehr Schaden | **Twilight Thread**: der erste Skill nach Blink kostet keinen Fokus |
 | Frostglass Spires | **Frostglass**: wer 2 Sekunden stillsteht, bekommt einen Eisschild, der den nächsten Treffer halbiert, höchstens alle 8 Sekunden | **Frostglass Spear**: ein schwerer Stich lässt eine Reihe Eiszacken wachsen. **Hussar Sabre**: 25 % mehr Schaden aus dem Sprint | **Royal Snowflake**: Gegner ohne Haltung frieren ein und brauchen 1,5 Sekunden länger |
 | Soulwillow Valley | **Soulwillow**: 6 Sekunden nach einem Sieg zählt jede Heilung doppelt | **Ferry Staff**: besiegte Gegner kämpfen 8 Sekunden lang als Geister für dich, höchstens drei zugleich. **Willowbow**: Treffer heilen dich um 1 % und Mitspieler und Haustiere in der Nähe um 5 % | **Spirit Bell**: Execution wirkt schon unter 30 % Leben |
-| Silent Deep | **Silent**: deine Schritte machen kein Geräusch | **Hushblade**: der erste Treffer auf einen Gegner macht dreifachen Schaden, wenn du schleichst. **Null Staff**: getroffene Companions können 3 Sekunden lang keine Fähigkeiten einsetzen | **Quiet Collar**: Smoke Bomb versteckt dich 3 Sekunden länger |
+| Silent Deep | **Silent**: deine Schritte machen kein Geräusch | **Hushblade**: der erste Treffer auf einen Gegner macht dreifachen Schaden, wenn du schleichst. **Null Staff**: getroffene Monsters können 3 Sekunden lang keine Fähigkeiten einsetzen | **Quiet Collar**: Smoke Bomb versteckt dich 3 Sekunden länger |
 | Thunder Steps | **Thunderstep**: in der Luft kannst du zweimal hintereinander ausweichen | **Thunderspear**: ein schwerer Stich aus der Luft macht doppelten Schaden. **Stormstring Bow**: Treffer springen auf drei weitere Gegner über. **Basalt Buckler** (Schild): ein perfekter Block ruft einen Blitz auf den Angreifer | **Cloud Feather**: jedes Gleiten steigt am Anfang auf |
 | Shattered Moor | **Shattered**: der erste Treffer alle 20 Sekunden geht daneben | **Riftsword**: ein schwerer Hieb trifft nach einer Sekunde noch einmal. **Gravity Staff**: Geschosse ziehen Gegner am Einschlag zusammen | **Gravity Bead**: schwere Treffer ziehen Gegner zusammen |
 | Starfall Crater | **Starfall**: wer aus der Welt fällt, steht wieder auf festem Boden, höchstens alle 5 Minuten | **Comet Spear**: ein schwerer Stich macht je nach Entfernung bis zu 60 % mehr Schaden. **Zodiac Bow**: fünf Treffer verbinden sich zu einem Sternbild, das alle darin trifft | **Orbit Ring**: zwei Sterne kreisen um dich und treffen Gegner |
@@ -282,7 +282,7 @@ Ein Mist Marsh liegt immer in der Nähe des Starts. Die Kampffläche ist überal
 In den Ribbon Rivers fliegen Flüsse in Bögen durch die Luft. Man kann in ihnen hinaufschwimmen.
 
 - Jede Art hat ein eigenes Teil. Selten ist es **makellos** (Pristine): Das braucht die Forge, um Ausrüstung dieses Bioms ab +6 zu verstärken.
-- Die **Recipe Scroll** eines Bioms lehrt alle seine Rezepte. Companions dort lassen sie selten fallen, ihr Alpha viel öfter. Man kann die Rezepte auch im Buch für 2 Punkte lernen.
+- Die **Recipe Scroll** eines Bioms lehrt alle seine Rezepte. Monsters dort lassen sie selten fallen, ihr Alpha viel öfter. Man kann die Rezepte auch im Buch für 2 Punkte lernen.
 - Neue Rezepte brauchen **ganze Stapel**: Alle Teile einer Zutat liegen in einem Feld. Das Rezeptbuch legt sie von selbst richtig hin.
 - Die **Alpha Trail** verkauft der Hunter im Dorf für 6 Smaragde. In einem neuen Biom führt sie zum Alpha, sonst zeigt sie den Weg zum nächsten neuen Biom.
 - Das **Bog Sigil** für Gulgrath besteht jetzt aus Teilen der fünf Arten im Candlefen, das **Canyon Sigil** für Vespergong aus denen der Chime Hollows, das **Ash Sigil** für Cindrak aus denen der Kiln Barrens, das **Spore Sigil** für Mycelia aus denen der Dream Meadow, das **Crystal Sigil** für Prismara aus denen der Mirror Lakes, das **Titan Sigil** für Ossuron aus denen von Giant's Garden, das **Abyss Sigil** für Karkathel aus denen der Sunken Library, das **Glacier Sigil** für Hrimgard aus denen der Frostglass Spires, das **Void Sigil** für Nihilex aus denen des Shattered Moor, das **Sun Sigil** für Solareth aus denen der Worldroot und das **Storm Sigil** für Noctyrr aus denen der Tempest Crown.
@@ -293,13 +293,13 @@ In jedem normalen Dorf steht in der Mitte ein eigener Platz, und an den Straßen
 
 | Gebäude | Was man dort tut |
 |---|---|
-| Village Square | Brunnen und **Quest Board** mit drei Aufgaben pro Tag: Companions eines Elements besiegen, Materialien bringen, Monster besiegen. Lohn: XP, Smaragde und Essenz, ab Level 15 für alle drei ein Memory Shard |
+| Village Square | Brunnen und **Quest Board** mit drei Aufgaben pro Tag: Monsters eines Elements besiegen, Materialien bringen, feindliche Mobs besiegen. Lohn: XP, Smaragde und Essenz, ab Level 15 für alle drei ein Memory Shard |
 | Reinforcing Smithy | Reinforcing Forge für alle |
-| Hunter's Lodge | tauscht 5 Teile von Companions gegen 1 Smaragd |
+| Hunter's Lodge | tauscht 5 Teile von Monsters gegen 1 Smaragd |
 | Essence Trader | tauscht 3 Essenzen gegen 1 eines anderen Elements |
 | Training Yard | drei Puppen zeigen Schaden, Schaden pro Sekunde und Haltung. Der Trainer setzt für 20 Essenzen alle Skillpunkte zurück |
 | Healing House | heilt vollständig, danach 5 Minuten Pause |
-| Watchtower | zwei Wächter gegen Monster und angreifende Companions |
+| Watchtower | zwei Wächter gegen Monster und angreifende Monsters |
 | Map House | verkauft für 8 Smaragde eine Karte zur nächsten Arena, die zum eigenen Level passt |
 
 Zum Ausprobieren: `/locate structure minecraft:village_plains` und in einem **neuen** Gebiet hingehen. Dörfer in schon besuchten Gegenden bleiben, wie sie sind.
@@ -365,7 +365,7 @@ Nach dem großen Angriff ist jeder von ihnen erschöpft und nimmt mehr Schaden. 
 | Schwanzschlag im Kreis | mindestens 12 Blöcke Abstand |
 | **Overload** auf dem Altar, fünf Schläge in einem Gewittersturm mit 300 Blitzen | den kleinen Kreisen am Boden ausweichen und abwechselnd dicht bei ihm und weit weg stehen, zuerst dicht bei ihm, danach ist er betäubt |
 
-## Welche Companions wo leben
+## Welche Monsters wo leben
 
 | Biom | Arten |
 |---|---|
@@ -419,7 +419,7 @@ Nach dem großen Angriff ist jeder von ihnen erschöpft und nimmt mehr Schaden. 
 
 ## Abweichungen vom Dokument
 
-- **Modelle:** Die Companions sind Quader-Modelle aus `tools/pal_models.py`, nicht aus Blender. BlendLib ist noch nicht eingebaut. Die Verbindung steckt nur in `PalRenderers`, dort lassen sich Blender-Modelle später einsetzen.
+- **Modelle:** Die Monsters sind Quader-Modelle aus `tools/pal_models.py`, nicht aus Blender. BlendLib ist noch nicht eingebaut. Die Verbindung steckt nur in `PalRenderers`, dort lassen sich Blender-Modelle später einsetzen.
 - **Zusätzliche Pakete:** „Everyday Crafting“ (Level 5) enthält alle übrigen Minecraft-Rezepte.
 - **Reihenfolge:** Umgesetzt ist jetzt der Umbauplan mit allen 40 neuen Biomen.
 - **Neue Biome:** Eigene Weltgenerierung statt der Bibliothek Biolith, damit die Arena immer genau in der Biommitte liegt.
@@ -428,10 +428,10 @@ Nach dem großen Angriff ist jeder von ihnen erschöpft und nimmt mehr Schaden. 
 
 Alles liegt als JSON unter `src/main/resources/data/crystalbound/`: `pal_species`, `recipe_packs`, `biome_danger` und `recipe`.
 
-Die Dateien der Companions erzeugt `tools/pals.py`. Dort stehen Werte, Fähigkeiten und Biome aller Arten an einer Stelle, die Modelle in `tools/pal_models.py`.
+Die Dateien der Monsters erzeugt `tools/pals.py`. Dort stehen Werte, Fähigkeiten und Biome aller Arten an einer Stelle, die Modelle in `tools/pal_models.py`.
 Farben, Pflanzen und Landmarken der seltenen Biome stehen in `tools/biomes.py`, Boden und Arenen in `RareBiome.java`.
 Die Klänge der Drachen berechnet `tools/make_sounds.py` (braucht numpy und ffmpeg), samt `sounds.json`, Untertiteln und `ModSounds.java`.
-Alles über die neuen Biome steht in `tools/realms.py`, die Modelle ihrer Companions in `tools/realm_models.py`.
+Alles über die neuen Biome steht in `tools/realms.py`, die Modelle ihrer Monsters in `tools/realm_models.py`.
 Rüstung, Waffen und Relikte der Bosse stehen in `tools/gear.py`, die Forge in `tools/forge.py`, die Skills in `tools/skills.py`.
 Nach einer Änderung das Skript laufen lassen und neu bauen. Direkt geänderte Dateien überschreibt es.
 
@@ -446,5 +446,5 @@ Braucht Java 25.
 python3 tools/make_textures.py # Texturen neu zeichnen
 python3 tools/biomes.py        # Dateien der seltenen Biome und Arenen neu erzeugen
 python3 tools/make_sounds.py   # Klänge der Drachen neu berechnen
-python3 tools/pals.py         # alle Dateien der Companions neu erzeugen
+python3 tools/pals.py         # alle Dateien der Monsters neu erzeugen
 ```

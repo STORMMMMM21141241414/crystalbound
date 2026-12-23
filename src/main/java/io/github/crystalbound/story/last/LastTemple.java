@@ -39,9 +39,9 @@ import org.slf4j.LoggerFactory;
 
 /** The one temple at the end of the story. Where it stands is worked out when a world is opened for the first time and then saved. */
 public final class LastTemple {
-	private static final int NEAREST = 10_500;
-	private static final int FARTHEST = 12_000;
-	private static final int FROM_SPAWN = 10_000;
+	/** From the spawn to the middle of the temple. */
+	private static final int NEAREST = 10_200;
+	private static final int FARTHEST = 19_900;
 	private static final int SEA_LEVEL = 63;
 	private static final int HIGHEST = 170;
 	/** The building reaches so far from its middle, see {@link LastTemplePlan}. */
@@ -118,9 +118,9 @@ public final class LastTemple {
 		for (int i = 0; i < TRIES; i++) {
 			double angle = random.nextDouble() * Math.PI * 2;
 			double radius = NEAREST + random.nextDouble() * (FARTHEST - NEAREST);
-			int x = (int) (Math.cos(angle) * radius);
-			int z = (int) (Math.sin(angle) * radius);
-			if (Math.hypot(x - spawn.getX(), z - spawn.getZ()) < FROM_SPAWN + REACH || !dry(level, x, z) || explored(level, x, z)
+			int x = spawn.getX() + (int) (Math.cos(angle) * radius);
+			int z = spawn.getZ() + (int) (Math.sin(angle) * radius);
+			if (!dry(level, x, z) || explored(level, x, z)
 					|| ArenaStructure.near(level.getChunkSource().getGenerator(), level.registryAccess(), level.getChunkSource().randomState(), level.getSeed(), new ChunkPos(x >> 4, z >> 4))) {
 				continue;
 			}
@@ -138,7 +138,7 @@ public final class LastTemple {
 		if (last == null) {
 			// Only water at this distance. Then it stands on its own ground in the sea.
 			double angle = random.nextDouble() * Math.PI * 2;
-			last = new BlockPos((int) (Math.cos(angle) * FARTHEST), SEA_LEVEL + 1, (int) (Math.sin(angle) * FARTHEST));
+			last = new BlockPos(spawn.getX() + (int) (Math.cos(angle) * NEAREST), SEA_LEVEL + 1, spawn.getZ() + (int) (Math.sin(angle) * NEAREST));
 		}
 		LoggerFactory.getLogger("crystalbound").info("No flat ground for the last temple, it stands at {}", last);
 		return last;

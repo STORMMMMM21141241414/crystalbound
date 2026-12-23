@@ -797,9 +797,9 @@ def menu():
 
 TEXTS = {
     "block.crystalbound.quest_board": "Quest Board",
-    "screen.crystalbound.quests.hunt": "Defeat %s %s companions",
+    "screen.crystalbound.quests.hunt": "Defeat %s %s monsters",
     "screen.crystalbound.quests.bring": "Bring %s × %s",
-    "screen.crystalbound.quests.slay": "Defeat %s monsters",
+    "screen.crystalbound.quests.slay": "Defeat %s hostile mobs",
     "screen.crystalbound.quests.claim": "Claim",
     "screen.crystalbound.quests.done": "Done!",
     "screen.crystalbound.quests.next": "Each gives %2$s XP. New tasks in %1$s min",

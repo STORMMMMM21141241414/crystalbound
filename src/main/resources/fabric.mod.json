@@ -3,7 +3,7 @@
   "id": "crystalbound",
   "version": "${version}",
   "name": "Crystalbound",
-  "description": "Hunt companions for materials, defeat huge bosses and earn every recipe yourself.",
+  "description": "Hunt monsters for materials, defeat huge bosses and earn every recipe yourself.",
   "authors": ["Storm"],
   "license": "All-Rights-Reserved",
   "environment": "*",

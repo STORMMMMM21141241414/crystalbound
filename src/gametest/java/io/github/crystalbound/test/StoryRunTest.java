@@ -138,7 +138,8 @@ public class StoryRunTest implements FabricClientGameTest {
 	private void temple() {
 		server(s -> {
 			BlockPos middle = LastTemple.at(BlockPos.ZERO);
-			check(Math.hypot(middle.getX(), middle.getZ()) >= 10_000, "far away: " + middle.toShortString());
+			BlockPos spawn = s.overworld().getRespawnData().pos();
+			check(Math.hypot(middle.getX() - spawn.getX(), middle.getZ() - spawn.getZ()) >= 10_000, "far away: " + middle.toShortString());
 			TempleTest.load(s.overworld(), ChunkPos.containing(LastTemple.place()));
 			go(s, s.overworld(), Vec3.atBottomCenterOf(LastTemple.at(new BlockPos(0, 15, -30))));
 		});
