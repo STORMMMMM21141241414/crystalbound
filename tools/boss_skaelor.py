@@ -161,3 +161,7 @@ add(B, "sunder", 90, ("0", {}), ("20", HIGH), ("38", plus(HIGH, RISE(3))), ("46!
 SOAR = plus(RISE(24), BEND(-0.1), OPEN, FAN(0.45), {"arm_*": "-.5 0 1.25", "arm_*_fore": "-.2 0 0", "head": ".35 0 0", "scale:wheel": "1.4 1.4 1"}, TAILS(.6))
 add(B, "ascend", 210, ("0", {}), ("24", plus(SOAR, SPIN(0.6))), ("150", plus(SOAR, SPIN(12.57))), ("164", plus(HIGH, RISE(12), SPIN(12.57))), ("176!", plus(CRUSH, SPIN(12.57))), ("194", plus(CRUSH, SPIN(12.57))), ("210", SPIN(12.566)),
     glow="0 1 | 24 5 | 150 6 | 176 9 | 194 2 | 210 1", ground=None)
+_up = plus(RISE(14), BEND(-0.25), OPEN, FAN(0.45), {"arm_*": "-2.4 0 .6", "arm_*_fore": "-.1 0 0", "head": "-.3 0 0"}, TAILS(.4))
+add(B, "updraft", 230, ("0", {}), ("18!", plus(_up, SPIN(0.6))), ("100", plus(_up, SPIN(4))), ("112!", plus(CLAP, RISE(10), SPIN(4.4))), ("132", plus(_up, SPIN(5))), ("170", plus(_up, SPIN(6.5))), ("178!", plus(CLAP, RISE(10), SPIN(6.9))), ("200", plus(_up, SPIN(8))), ("230", SPIN(12.566)), glow="0 1 | 18 5 | 100 3 | 112 8 | 132 3 | 178 8 | 200 2 | 230 1", ground=None)
+_bead = lambda s: plus(RISE(5), BEND(0.2, 0.4 * s), OPEN, {"head": "0 0 0", ("arm_r" if s > 0 else "arm_l"): "-1.6 0 0", ("arm_l" if s > 0 else "arm_r"): "-.7 0 .8"})
+add(B, "beads", 170, ("0", {}), ("16", plus(HOLD, RISE(6))), *[q for n, t in enumerate((28, 48, 68, 88, 104)) for q in ((str(t - 6), plus(READY, RISE(1))), (f"{t}!", _bead(1 if n % 2 else -1)))], ("120", plus(HOLD, RISE(6))), ("150", plus(HOLD, RISE(5))), ("170", {}), glow="0 1 | 28 4 | 104 4 | 120 2 | 170 1", ground=None)

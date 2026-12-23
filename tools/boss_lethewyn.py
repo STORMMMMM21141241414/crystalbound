@@ -146,3 +146,5 @@ add(B, "grasp", 88, ("0", {}), ("16", RAISED), ("24!", DOWN), *shake(DOWN, 26, 5
 EMPTY = plus(HIGH(-9), BEND(-0.4), BOTH(-0.5, 0, 1.25, -0.05), {"head": "-.6 0 0"}, SWING(-0.3), SPREAD(2.0), FOLDS(-0.35))
 add(B, "remember", 216, ("0", {}), ("20", plus(SHY, HIGH(2))), ("44", EMPTY), ("160", plus(EMPTY, {"gallery": "0 9.4248 0"})), ("170", plus(EMPTY, HIGH(-3), {"gallery": "0 9.4248 0"})), ("178!", plus(DOWN, SPREAD(0.4), {"gallery": "0 9.4248 0"})), ("194", plus(DOWN, SPREAD(0.6), {"gallery": "0 9.4248 0"})), ("216", {"gallery": "0 9.4248 0"}),
     glow="0 1 | 44 6 | 160 6 | 170 8 | 178 9 | 216 1", ground=None)
+add(B, "screen", 84, ("0", {}), ("18", RAISED), ("34", REACH), ("40!", TAKE), ("60", plus(TAKE, SPREAD(1.6))), ("84", {}), glow="0 1 | 34 5 | 40 .2 | 60 2 | 84 1", ground=None)
+add(B, "portraits", 150, ("0", {}), ("22!", plus(GAZE, SPREAD(1.2))), ("60", plus(GAZE, {"gallery": "0 1.2 0", "head": ".1 .4 0"})), ("100", plus(GAZE, {"gallery": "0 2.2 0", "head": ".1 -.4 0"})), ("136", plus(GAZE, {"gallery": "0 3.1416 0"})), ("150", {"gallery": "0 3.1416 0"}), glow="0 1 | 22 6 | 60 3 | 136 4 | 150 1", ground=None)

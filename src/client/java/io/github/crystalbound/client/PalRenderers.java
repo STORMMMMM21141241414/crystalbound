@@ -159,11 +159,21 @@ final class PalRenderers {
 		public void extractRenderState(T mob, PalRenderState state, float partialTick) {
 			super.extractRenderState(mob, state, partialTick);
 			state.attack = mob.getAttackAnim(partialTick);
+			state.breathes = mob instanceof io.github.crystalbound.boss.ShedSkin skin && skin.real();
+		}
+
+		@Override
+		protected float getShadowRadius(PalRenderState state) {
+			return state.breathes ? 3 : super.getShadowRadius(state);
 		}
 
 		@Override
 		protected void scale(PalRenderState state, PoseStack pose) {
 			float t = Math.min(1, state.ageInTicks / 6);
+			if (state.breathes) {
+				float breath = (float) Math.sin(state.ageInTicks * 0.16F);
+				pose.scale(1 + 0.035F * breath, 1 + 0.02F * breath, 1 + 0.035F * breath);
+			}
 			pose.scale(size, climb == 0 ? size * t : size, size);
 			if (state.ageInTicks < climb) {
 				// Comes up slowly at first.

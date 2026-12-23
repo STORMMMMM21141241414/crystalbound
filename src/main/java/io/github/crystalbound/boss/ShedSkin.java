@@ -3,6 +3,9 @@ package io.github.crystalbound.boss;
 import io.github.crystalbound.ModSounds;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
@@ -23,6 +26,10 @@ public final class ShedSkin extends Monster {
 	private static final int EVERY = 90;
 	private static final int BURST = 24;
 
+	private static final EntityDataAccessor<Boolean> REAL = SynchedEntityData.defineId(ShedSkin.class, EntityDataSerializers.BOOLEAN);
+
+	/** One of five that all look like the queen. */
+	private boolean disguise;
 	private Boss queen;
 	private int first;
 	private boolean moves;
@@ -43,6 +50,27 @@ public final class ShedSkin extends Monster {
 		this.queen = queen;
 		this.moves = moves;
 		this.first = first;
+	}
+
+	/** One of the five. The real one breathes and has a shadow. */
+	void pretend(Boss queen, boolean real) {
+		this.queen = queen;
+		disguise = true;
+		entityData.set(REAL, real);
+	}
+
+	public boolean real() {
+		return entityData.get(REAL);
+	}
+
+	public boolean disguised() {
+		return disguise;
+	}
+
+	@Override
+	protected void defineSynchedData(SynchedEntityData.Builder data) {
+		super.defineSynchedData(data);
+		data.define(REAL, false);
 	}
 
 	boolean isSkinOf(Boss boss) {
@@ -70,6 +98,14 @@ public final class ShedSkin extends Monster {
 		}
 		if (queen == null || queen.isRemoved() || queen.isDeadOrDying() || queen.move() == VipressaFight.Move.NEST || tickCount > LIFE) {
 			crumble(level);
+			return;
+		}
+		if (disguise) {
+			if (queen.move() != VipressaFight.Move.FIVE) {
+				crumble(level);
+			} else if (queen.fight().target != null) {
+				turn(BossFight.yaw(queen.fight().target.position().subtract(position())));
+			}
 			return;
 		}
 		LivingEntity victim = queen.fight().target;
@@ -101,6 +137,10 @@ public final class ShedSkin extends Monster {
 			return false;
 		}
 		broken = true;
+		if (real()) {
+			((VipressaFight) queen.fight()).found();
+			return true;
+		}
 		((VipressaFight) queen.fight()).burst(this, BURST);
 		crumble(level);
 		return true;

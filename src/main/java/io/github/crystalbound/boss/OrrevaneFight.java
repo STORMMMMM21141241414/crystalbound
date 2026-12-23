@@ -5,6 +5,11 @@ import io.github.crystalbound.boss.AttackChoice.Attack;
 import java.util.List;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
@@ -27,6 +32,10 @@ public final class OrrevaneFight extends StoryFight {
 		STARS(112),
 		/** Pulls everybody in, and then it bursts. */
 		PULL(122),
+		/** Broken pieces circle around it, higher and higher up to its core. */
+		ORBIT(260),
+		/** Pulls everything in. Only behind a cooled star somebody survives the burst. */
+		COLLAPSE(170),
 		/** Every star there is, and then its own fire. */
 		ZENITH(250),
 		DAZED(DAZED_TICKS);
@@ -48,7 +57,7 @@ public final class OrrevaneFight extends StoryFight {
 		}
 	}
 
-	private static final List<Attack> ATTACKS = List.of(close(Move.SMASH, 6, 14), close(Move.WHEEL, 4, 18), from(Move.LANCES, 5, 8), everywhere(Move.DIVE, 5), everywhere(Move.STARS, 4), everywhere(Move.PULL, 4));
+	private static final List<Attack> ATTACKS = List.of(close(Move.SMASH, 6, 14), close(Move.WHEEL, 4, 18), from(Move.LANCES, 5, 8), everywhere(Move.DIVE, 5), everywhere(Move.STARS, 4), everywhere(Move.PULL, 4), everywhere(Move.ORBIT, 4), everywhere(Move.COLLAPSE, 4));
 	private static final List<String> LIMBS = List.of("core", "head", "head_fore", "root", "root_fore", "root_foot",
 			"ray0_r", "ray1_r", "ray2_r", "ray0_r_fore", "ray1_r_fore", "ray2_r_fore", "ray0_l", "ray1_l", "ray2_l", "ray0_l_fore", "ray1_l_fore", "ray2_l_fore");
 
@@ -56,6 +65,9 @@ public final class OrrevaneFight extends StoryFight {
 	private static final int[][] DIVES = {{16, 50}, {60, 94}};
 	private static final int BURST = 84;
 	private static final double HEIGHT = 16;
+	private static final int[] QUAKES = {70, 122, 174, 226};
+	private static final int PIECES = 10;
+	private static final int CRUSHED = 142;
 
 	private Vec3 from = Vec3.ZERO;
 	private Vec3 to = Vec3.ZERO;
@@ -181,8 +193,147 @@ public final class OrrevaneFight extends StoryFight {
 				}
 			}
 			case PULL -> pull(level, age);
+			case ORBIT -> orbit(level, age);
+			case COLLAPSE -> collapse(level, age);
 			case ZENITH -> zenith(level, age);
 			default -> { }
+		}
+	}
+
+	// ---- gravity ----
+	/** Whoever fights from above hits harder. */
+	@Override
+	protected double damageFactor(DamageSource source) {
+		return source.getEntity() instanceof ServerPlayer player && player.getY() > boss.getY() + 4 ? 1.5 : 1;
+	}
+
+	private void orbit(ServerLevel level, int age) {
+		if (age == 18) {
+			hint(level, "orrevane.orbit");
+			boss.sound(ModSounds.STAR_PULL, 1.4F);
+			clear(level, ArenaThing.Look.SHARD);
+			double angle = Math.toRadians(yawTo(spot())) + 0.8;
+			for (int i = 0; i < PIECES; i++) {
+				double far = 14.5 - i * 1.0;
+				double high = 0.15 + i * 0.95;
+				double start = angle;
+				angle += 4.1 / far;
+				thing(ArenaThing.Look.SHARD, boss.position().add(-Math.sin(start) * far, -1.5, Math.cos(start) * far), 0, 236).numbered(i, 0).onTick(shard -> {
+					double turn = start + Math.max(0, shard.tickCount - 24) * (boss.enraged() ? 0.022 : 0.014);
+					double up = Math.min(1, shard.tickCount / 24.0);
+					Vec3 middle = ground(boss.position());
+					shard.go(middle.add(-Math.sin(turn) * far, high * up - 0.9 * (1 - up), Math.cos(turn) * far));
+					if (shard.number == PIECES - 1 && boss.move() == Move.ORBIT && victims(level).stream().anyMatch(shard::holds)) {
+						Vec3 core = part("core", 0, 0, 0);
+						puff(level, ParticleTypes.END_ROD, core, 120, 1, 0.4);
+						hint(level, "orrevane.core");
+						for (LivingEntity victim : victims(level)) {
+							victim.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 80, 0, false, false));
+						}
+						clear(level, ArenaThing.Look.SHARD);
+						chip(0.06);
+						overwhelm();
+					}
+				});
+			}
+		}
+		// The ground is no place to stay.
+		for (int quake : QUAKES) {
+			if (age > quake - 24 && age < quake && age % 2 == 0) {
+				for (int i = 0; i < 12; i++) {
+					Vec3 at = around(boss.position(), 4, 30);
+					level.sendParticles(ParticleTypes.END_ROD, true, true, at.x, at.y + 0.2, at.z, 0, 0, 1, 0, 0.12);
+				}
+			}
+			if (age == quake) {
+				boss.sound(ModSounds.STAR_BURST, 1.5F);
+				for (LivingEntity victim : victims(level)) {
+					if (victim.onGround() && things(ArenaThing.Look.SHARD).stream().noneMatch(shard -> shard.holds(victim)) && victim.getY() < boss.getY() + 0.9) {
+						boss.strike(level, victim, light(), 0);
+						if (boss.canHit(victim)) {
+							victim.setDeltaMovement(0, 0.75, 0);
+							victim.hurtMarked = true;
+						}
+					}
+				}
+			}
+		}
+		if (age == 252) {
+			for (LivingEntity victim : victims(level)) {
+				victim.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 60, 0, false, false));
+			}
+		}
+	}
+
+	private void collapse(ServerLevel level, int age) {
+		face(2);
+		if (age == 10) {
+			hint(level, "orrevane.collapse");
+			int stars = boss.enraged() ? 1 : 2;
+			double first = Math.toRadians(yawTo(spot())) + (random().nextBoolean() ? 0.9 : -0.9);
+			for (int i = 0; i < stars; i++) {
+				double angle = first + i * Math.PI;
+				Vec3 at = ground(inside(boss.position().add(-Math.sin(angle) * 13, 0, Math.cos(angle) * 13), CHARGE_RADIUS));
+				// Falls, burns, and is only a stone in the end.
+				thing(ArenaThing.Look.STAR, at.add(0, 34, 0), random().nextInt(360), 150).onTick(star -> {
+					if (star.getY() > at.y) {
+						star.go(new Vec3(at.x, Math.max(at.y, star.getY() - 1.5), at.z));
+						puff(level, ParticleTypes.FLAME, star.position().add(0, 2, 0), 8, 1, 0.05);
+						if (star.getY() <= at.y) {
+							star.sound(ModSounds.STAR_BURST, 1.6F, 1.4F);
+							puff(level, ParticleTypes.LAVA, at.add(0, 1, 0), 40, 1.6, 0.2);
+							for (LivingEntity victim : victims(level)) {
+								if (flat(victim.position().subtract(at)) < 3.4) {
+									boss.strike(level, victim, light(), 1.6);
+								}
+							}
+						}
+					} else if (star.tickCount == 56) {
+						star.mood(1);
+						star.sound(SoundEvents.FIRE_EXTINGUISH, 1.6F, 0.7F);
+						puff(level, ParticleTypes.LARGE_SMOKE, at.add(0, 2.4, 0), 60, 1.6, 0.03);
+					}
+				});
+			}
+		}
+		if (age == 40) {
+			boss.sound(ModSounds.STAR_PULL, 0.7F);
+		}
+		if (age > 44 && age < CRUSHED) {
+			for (LivingEntity victim : victims(level)) {
+				Vec3 way = boss.position().subtract(victim.position()).multiply(1, 0, 1);
+				if (boss.canHit(victim) && way.length() > 5 && !behindThing(ArenaThing.Look.STAR, boss.position(), victim)) {
+					Vec3 pull = way.normalize().scale(0.045);
+					victim.push(pull.x, 0, pull.z);
+					victim.hurtMarked = true;
+				}
+			}
+			// What was built comes along.
+			double reach = 34 * (age - 44) / (CRUSHED - 44.0);
+			placed(level).smash(block -> flat(block.subtract(boss.position())) < reach);
+			if (age % 2 == 0) {
+				for (int i = 0; i < 12; i++) {
+					Vec3 at = around(boss.position(), 8, 26).add(0, random().nextDouble() * 4, 0);
+					Vec3 way = boss.position().add(0, 4, 0).subtract(at).normalize();
+					level.sendParticles(ParticleTypes.END_ROD, true, true, at.x, at.y, at.z, 0, way.x, way.y, way.z, 0.8);
+				}
+			}
+		}
+		if (age == CRUSHED) {
+			boss.sound(ModSounds.STAR_BURST, 0.6F);
+			puff(level, ParticleTypes.EXPLOSION_EMITTER, part("core", 0, 0, 0), 6, 3, 0);
+			boolean caught = false;
+			for (LivingEntity victim : victims(level)) {
+				if (!behindThing(ArenaThing.Look.STAR, boss.position(), victim)) {
+					caught |= boss.strike(level, victim, heavy() * 1.2F, 1.6, true);
+				}
+			}
+			things(ArenaThing.Look.STAR).forEach(star -> star.vanish(level, true));
+			if (!caught && boss.canHit(target)) {
+				hint(level, "orrevane.spent");
+				chip(0.03);
+				overwhelm();
+			}
 		}
 	}
 
@@ -282,6 +433,7 @@ public final class OrrevaneFight extends StoryFight {
 			case DIVE -> age == 50 || age == 94 ? 2.4F : 0;
 			case STARS -> age >= 42 && age <= 102 && (age - 42) % 20 == 0 ? 0.7F : 0;
 			case PULL -> age == BURST ? 2.4F : age > 30 && age < 72 && age % 8 == 0 ? 0.3F : 0;
+			case COLLAPSE -> age == CRUSHED ? 2.6F : 0;
 			case ZENITH -> age == 206 ? 3.4F : age > 50 && age < 175 && age % 12 == 4 ? 0.5F : 0;
 			default -> 0;
 		};

@@ -100,6 +100,9 @@ public final class Movement {
 	}
 
 	static void tick(ServerPlayer player, Fighter fighter) {
+		if (player.hasAttached(ModAttachments.LOST_SCREEN) && player.tickCount >= Combat.fighter(player).screenUntil) {
+			player.removeAttached(ModAttachments.LOST_SCREEN);
+		}
 		if (player.onGround() && player.hasAttached(ModAttachments.GROUNDED)) {
 			player.removeAttached(ModAttachments.GROUNDED);
 		}

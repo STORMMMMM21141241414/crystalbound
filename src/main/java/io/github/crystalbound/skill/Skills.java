@@ -161,6 +161,17 @@ public final class Skills {
 		return skill;
 	}
 
+	/** Gives back whatever {@link #forget} has taken. */
+	public static void remember(ServerPlayer player) {
+		Fighter fighter = Combat.fighter(player);
+		Skill skill = fighter.forgotten(player.tickCount);
+		if (skill != null) {
+			fighter.forgottenUntil = 0;
+			Network.send(player, new Network.CooldownPayload(skill.ordinal(), 1, true));
+		}
+		player.removeAttached(io.github.crystalbound.ModAttachments.LOST_SCREEN);
+	}
+
 	/** Makes the skill ready that would have to rest longest. */
 	public static void refresh(ServerPlayer player) {
 		Map<Skill, Integer> ready = Combat.fighter(player).ready;

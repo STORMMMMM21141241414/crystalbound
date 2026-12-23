@@ -143,3 +143,5 @@ HIGH = plus(LOW(-14), ARMS(0.15, 0.3, -0.1), SIZE(1.2))
 SMALL = plus(LOW(-14), ARMS(-1.0, 0, 0.9), {"head": "-.9 0 0", "head_fore": "-.7 0 0"}, SIZE(0.3))
 add(B, "zenith", 250, ("0", {}), ("24", HIGH), *shake(HIGH, 30, 150, step=6, parts=("hips",)), ("172", SMALL), *shake(SMALL, 176, 200, step=4, parts=("hips",)), ("206!", plus(WIDE, SIZE(1.8))), ("226", plus(WIDE, SIZE(1.5))), ("250", {}),
     glow="0 1 | 24 3 | 150 5 | 172 .3 | 200 .1 | 206 10 | 226 5 | 250 1", ground=None)
+add(B, "orbit", 260, ("0", {}), ("18!", plus(WIDE, LOW(-4))), *[(str(t), plus(CALL, LOW(-4 if n % 2 else -7), LEAN(0, 0, 0.08 if n % 2 else -0.08))) for n, t in enumerate((44, 96, 148, 200))], *[(f"{t}!", plus(STRUCK, LOW(-4))) for t in ()], ("240", plus(CALL, LOW(-4))), ("260", {}), glow="0 1 | 18 6 | 44 3 | 70 6 | 96 3 | 122 6 | 148 3 | 174 6 | 200 3 | 226 6 | 260 1", ground=None)
+add(B, "collapse", 170, ("0", {}), ("10!", CALL), ("40", TIGHT), *shake(TIGHT, 44, 134, step=6, parts=("hips",)), ("138", SMALL), ("142!", plus(WIDE, SIZE(1.7))), ("152", plus(WIDE, SIZE(1.3))), ("170", {}), glow="0 1 | 10 4 | 40 1 | 134 9 | 142 14 | 170 1", ground=None)

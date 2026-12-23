@@ -188,3 +188,7 @@ STRIKES = [(f"{20 + 14 * n}!", plus(HIGH, HANDS(0.98 + n * 0.5236 / 12, n * 0.52
 END = plus(RISE(-12), SWING(-0.75), TILT(0.1), ARMS(-0.9, 0.8, 0.3), HANDS(0.98, 5.56), HOOPS(4.2))
 add(B, "twelve", 236, ("0", {}), *STRIKES, ("198", plus(HIGH, RISE(3), HANDS(0.98, 5.76), HOOPS(3.9))), ("210!", END), ("222", END), ("236", plus(HANDS(0, 6.283), HOOPS(6.283))),
     glow="0 1 | 20 5 | 26 2 | 34 5 | 40 2 | 48 5 | 54 2 | 62 5 | 68 2 | 76 5 | 82 2 | 90 5 | 96 2 | 104 5 | 110 2 | 118 5 | 124 2 | 132 5 | 138 2 | 146 5 | 152 2 | 160 5 | 166 2 | 174 5 | 198 3 | 210 8 | 236 1", ground=None)
+_still = plus(RISE(5), TILT(-0.08), ARMS(-1.5, 0.9, -0.2), HANDS(0.98, 5.56))
+add(B, "frozen", 150, ("0", {}), ("14", plus(RISE(3), HANDS(0.4, 2.8))), ("20!", _still), ("60", _still), ("98", _still), ("104!", plus(RING, HANDS(1.6, 9.6), HOOPS(1.4))), ("124", plus(RING, HANDS(3.1, 12.0), HOOPS(3.0))), ("150", plus(HANDS(6.283, 12.566), HOOPS(6.283))), glow="0 1 | 20 7 | 26 .5 | 98 .5 | 104 7 | 150 1", ground=None)
+_stand = plus(RISE(8), TILT(0.1), ARMS(-0.6, 1.2, -0.2))
+add(B, "longhand", 236, ("0", {}), ("20!", plus(RING, ARMS(-0.4, 1.2))), ("50", plus(_stand, HANDS(0, 0), HOOPS(0))), ("220", plus(_stand, HANDS(-0.52, -6.283), HOOPS(-6.283))), ("236", plus(HANDS(0, -6.283), HOOPS(-6.283))), glow="0 1 | 20 6 | 50 3 | 220 3 | 236 1", ground=None)

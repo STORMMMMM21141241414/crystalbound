@@ -196,3 +196,5 @@ add(B, "shed", 100, ("0", {}), ("14", plus(SHOUT, {"scale:body": "1.06 1.06 1.06
 SWAY = lambda a: plus(RISE(7), BEND(-0.2, a), HOOD(1.35), ALL(-0.3 + a * 0.2, -0.25, a * 0.3, 0.5), JAWS(0.8), {"head": "-.15 0 0", "arm_*": "-.7 0 1.1", "arm_*_fore": ".1 0 0"})
 add(B, "nest", 214, ("0", {}), ("20!", SWAY(0)), *((str(20 + 20 * i), SWAY(0.6 * (-1) ** i)) for i in range(1, 7)), ("150", plus(WOUND, HOOD(1.2))), ("170", plus(WOUND, RISE(8))), ("178!", plus(LASH, ALL(*LUNGE))), ("194", plus(LASH, ALL(*LUNGE))), ("214", TURNED),
     glow="0 1 | 20 5 | 140 5 | 170 3 | 178 9 | 196 2 | 214 1", ground=None)
+add(B, "five", 190, ("0", {}), ("14", SHOUT), ("30", CURLED), ("150", CURLED), ("164!", plus(SHOUT, RISE(3))), ("176", SHOUT), ("190", {}), glow="0 1 | 14 4 | 30 2 | 164 6 | 190 1", ground=None)
+add(B, "coil", 170, ("0", {}), ("20!", plus(WOUND, HOOD(1.1))), ("60", SWAY(0.4)), ("100", SWAY(-0.4)), ("130", plus(WOUND, RISE(8))), ("150!", plus(CURLED, HOOD(1.3), JAWS(0.6))), ("158", CURLED), ("170", {}), glow="0 1 | 20 3 | 130 4 | 150 6 | 170 1", ground=None)

@@ -46,6 +46,8 @@ public final class Fighter {
 	/** An ability the player cannot remember, and until when. */
 	public Skill forgotten;
 	public int forgottenUntil;
+	/** Tick at which the screen is whole again. */
+	public int screenUntil;
 
 	/** Set while somebody who fights for the player hits, like the ghosts of the Ferry Staff. */
 	public boolean ghost;

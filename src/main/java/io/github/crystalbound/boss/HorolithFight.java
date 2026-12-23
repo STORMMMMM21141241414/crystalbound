@@ -3,7 +3,10 @@ package io.github.crystalbound.boss;
 import io.github.crystalbound.ModSounds;
 import io.github.crystalbound.boss.AttackChoice.Attack;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
@@ -29,6 +32,10 @@ public final class HorolithFight extends StoryFight {
 		SKIP(70),
 		/** Turns its hands back: the last three attacks come again. */
 		REWIND(64),
+		/** Time stands still: darts hang in the air, and all of them fly when it goes on. */
+		FROZEN(150),
+		/** The long hand sweeps the arena. Whoever climbs it reaches the works. */
+		LONGHAND(236),
 		/** Strikes twelve. */
 		TWELVE(236),
 		DAZED(DAZED_TICKS);
@@ -50,7 +57,7 @@ public final class HorolithFight extends StoryFight {
 		}
 	}
 
-	static final List<Attack> ATTACKS = List.of(close(Move.SWEEP, 6, 16), close(Move.TOLL, 5, 16), from(Move.HANDS, 4, 0), from(Move.COGS, 4, 6), from(Move.CHIME, 4, 0), from(Move.SKIP, 4, 9));
+	static final List<Attack> ATTACKS = List.of(close(Move.SWEEP, 6, 16), close(Move.TOLL, 5, 16), from(Move.HANDS, 4, 0), from(Move.COGS, 4, 6), from(Move.CHIME, 4, 0), from(Move.SKIP, 4, 9), everywhere(Move.FROZEN, 4), everywhere(Move.LONGHAND, 3));
 	/** So many attacks come again. */
 	public static final int REPEATED = 3;
 
@@ -63,6 +70,12 @@ public final class HorolithFight extends StoryFight {
 	private static final int[] THROWS = {22, 40, 58};
 	private static final int[] CHIMES = {26, 46, 66};
 	private static final float[] SPEEDS = {0.45F, 0.5F, 0.55F};
+
+	/** When time goes on. */
+	private static final int GOES_ON = 104;
+	private static final double DARTS = 2.2;
+	private static final int HAND_PIECES = 11;
+	private final Map<LivingEntity, Integer> climbed = new HashMap<>();
 
 	/** What it has done since it turned its hands back. */
 	private final List<BossMove> past = new ArrayList<>();
@@ -234,6 +247,8 @@ public final class HorolithFight extends StoryFight {
 				}
 			}
 			case SKIP -> skip(age);
+			case FROZEN -> frozen(level, age);
+			case LONGHAND -> longHand(level, age);
 			case REWIND -> {
 				face(3);
 				if (age == 6) {
@@ -264,6 +279,116 @@ public final class HorolithFight extends StoryFight {
 			BossEffect.line(boss, ground(boss.position()), first + step * TURN + hand * 180, hand == 0 ? 44 : 30, 3, 26, medium());
 		}
 		boss.sound(ModSounds.CLOCK_TICK, step % 2 == 0 ? 1 : 0.8F);
+	}
+
+	private void frozen(ServerLevel level, int age) {
+		face(3);
+		if (age == 20) {
+			boss.sound(ModSounds.CLOCK_STRIKE, 0.5F);
+			hint(level, "horolith.frozen");
+			volley(level, yawTo(spot()));
+		}
+		if (age == 44 && boss.enraged()) {
+			boss.sound(ModSounds.CLOCK_STRIKE, 0.6F);
+			volley(level, yawTo(spot()) + 90);
+		}
+		// Every tick of the clock is a little louder, until it runs again.
+		if (age > 30 && age < GOES_ON && age % 12 == 0) {
+			boss.sound(ModSounds.CLOCK_TICK, 0.6F + age / 130F);
+		}
+		if (age == GOES_ON) {
+			boss.sound(ModSounds.CLOCK_CHIME, 1.4F);
+			things(ArenaThing.Look.DART).forEach(dart -> dart.numbered(1, 0));
+		}
+	}
+
+	/** A wall of darts with one gap that is not where anybody stands. */
+	private void volley(ServerLevel level, float yaw) {
+		Vec3 way = forward(yaw);
+		Vec3 side = new Vec3(-way.z, 0, way.x);
+		Vec3 middle = spot();
+		int gap = (random().nextBoolean() ? 1 : -1) * (4 + random().nextInt(3));
+		for (int i = -10; i <= 10; i++) {
+			if (Math.abs(i - gap) <= 1) {
+				continue;
+			}
+			Vec3 at = ground(middle).add(side.scale(i * DARTS)).subtract(way.scale(12 + random().nextInt(3))).add(0, 0.8, 0);
+			java.util.Set<LivingEntity> hit = new java.util.HashSet<>();
+			thing(ArenaThing.Look.DART, at, yaw, 200).size(1.4F).onTick(dart -> {
+				if (dart.number == 0) {
+					return;
+				}
+				dart.hits++;
+				for (int part = 0; part < 2; part++) {
+					dart.go(dart.position().add(way.scale(0.7)));
+					for (LivingEntity victim : victims(level)) {
+						if (dart.getBoundingBox().inflate(0.55).intersects(victim.getBoundingBox()) && hit.add(victim)) {
+							boss.strike(level, victim, medium(), 0.5);
+						}
+					}
+				}
+				if (dart.hits > 26) {
+					dart.vanish(level, false);
+				}
+			});
+		}
+	}
+
+	private void longHand(ServerLevel level, int age) {
+		if (age < 18) {
+			// It is the middle of its own dial.
+			step(home.subtract(boss.position()), Math.max(0.3, flat(home.subtract(boss.position())) / 14));
+		}
+		if (age == 0) {
+			climbed.clear();
+		}
+		if (age != 20) {
+			return;
+		}
+		hint(level, "horolith.hand");
+		boss.sound(ModSounds.CLOCK_CHIME, 0.5F);
+		float start = yawTo(spot()) + 140;
+		float speed = boss.enraged() ? -2.3F : -1.7F;
+		java.util.Map<LivingEntity, Integer> swept = new HashMap<>();
+		for (int i = 0; i < HAND_PIECES; i++) {
+			double far = 4.6 + i * 3.05;
+			Vec3 middle = boss.position();
+			ArenaThing piece = thing(ArenaThing.Look.CLOCKHAND, ground(middle.add(forward(start).scale(far))), start, 210).numbered(i, 0);
+			piece.onTick(self -> {
+				// Moves off slowly, so that everybody sees which way it goes.
+				double turned = self.tickCount < 30 ? 0 : speed * (self.tickCount - 30);
+				float yaw = (float) (start + turned);
+				Vec3 at = middle.add(forward(yaw).scale(far));
+				self.go(new Vec3(at.x, self.getY(), at.z));
+				self.face(yaw);
+				if (self.number == 5 && self.tickCount % 12 == 0) {
+					self.sound(ModSounds.CLOCK_TICK, 1.5F, 0.8F);
+				}
+				for (LivingEntity victim : victims(level)) {
+					if (self.holds(victim)) {
+						// Up the hand, from the outside to the works.
+						if (self.number >= 3) {
+							climbed.put(victim, self.number);
+						} else if (self.number == 0 && climbed.containsKey(victim) && boss.move() == Move.LONGHAND) {
+							puff(level, ParticleTypes.ELECTRIC_SPARK, part("dial", 0, 0, -4), 120, 1.4, 0.5);
+							hint(level, "horolith.works");
+							clear(level, ArenaThing.Look.CLOCKHAND);
+							chip(0.06);
+							overwhelm();
+							return;
+						}
+					} else if (self.tickCount > 30 && self.touches(victim) && victim.getY() < self.getBoundingBox().maxY - 0.35 && boss.tickCount - swept.getOrDefault(victim, -100) > 25) {
+						swept.put(victim, boss.tickCount);
+						boss.strike(level, victim, medium(), 0);
+						if (boss.canHit(victim)) {
+							Vec3 along = forward(yaw + (speed < 0 ? -90 : 90)).scale(0.9);
+							victim.setDeltaMovement(along.x, 0.62, along.z);
+							victim.hurtMarked = true;
+						}
+					}
+				}
+			});
+		}
 	}
 
 	private void cogs(ServerLevel level, int n) {

@@ -2,6 +2,7 @@ package io.github.crystalbound.boss;
 
 import io.github.crystalbound.ModSounds;
 import io.github.crystalbound.boss.AttackChoice.Attack;
+import io.github.crystalbound.combat.Combat;
 import io.github.crystalbound.story.arena.SkyArena;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -10,6 +11,9 @@ import java.util.Map;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
@@ -32,6 +36,10 @@ public final class SkaelorFight extends StoryFight {
 		BELL(84),
 		/** Breaks platforms. */
 		SUNDER(90),
+		/** Wind carries everybody to the next floor, and lightning strikes the one below. */
+		UPDRAFT(230),
+		/** Prayer beads follow somebody. A heavy hit sends them back. */
+		BEADS(170),
 		/** Rises above the storm, and falls. */
 		ASCEND(210),
 		DAZED(DAZED_TICKS);
@@ -53,7 +61,7 @@ public final class SkaelorFight extends StoryFight {
 		}
 	}
 
-	private static final List<Attack> CALM = List.of(close(Move.PALM, 5, 13), close(Move.SLEEVE, 5, 11), everywhere(Move.GALE, 3), everywhere(Move.BREATH, 3), from(Move.STRIPS, 4, 6), everywhere(Move.BELL, 3));
+	private static final List<Attack> CALM = List.of(close(Move.PALM, 5, 13), close(Move.SLEEVE, 5, 11), everywhere(Move.GALE, 3), everywhere(Move.BREATH, 3), from(Move.STRIPS, 4, 6), everywhere(Move.BELL, 3), everywhere(Move.UPDRAFT, 4), everywhere(Move.BEADS, 4));
 	private static final List<Attack> ANGRY = with(CALM, everywhere(Move.SUNDER, 5));
 
 	/** The blow of {@link Move#SUNDER}. */
@@ -65,6 +73,14 @@ public final class SkaelorFight extends StoryFight {
 	private static final double WIND = 0.055;
 
 	private static final List<String> LIMBS = List.of("robe_foot", "skirt", "waist", "chest", "head", "roof", "arm_r", "arm_r_fore", "hand_r", "arm_l", "arm_l_fore", "hand_l");
+
+	private static final int[] STORMS = {112, 178};
+	/** From one floor to the next. */
+	private static final double FLOOR = 7.5;
+	private static final int DRAFTS = 4;
+	private static final int[] THROWN = {28, 48, 68, 88, 104};
+	private final List<Vec3> drafts = new ArrayList<>();
+	private int returned;
 
 	private final List<Integer> cracked = new ArrayList<>();
 	/** Broken platforms, and when they come back. */
@@ -180,6 +196,8 @@ public final class SkaelorFight extends StoryFight {
 				}
 			}
 			case SUNDER -> sunder(level, age);
+			case UPDRAFT -> updraft(level, age);
+			case BEADS -> beads(level, age);
 			case ASCEND -> ascend(level, age);
 			default -> { }
 		}
@@ -276,6 +294,148 @@ public final class SkaelorFight extends StoryFight {
 				level.sendParticles(ParticleTypes.CLOUD, true, true, at.x, at.y + 6 + i * 2, at.z, 0, -out.z, 0, out.x, 0.7);
 			}
 		}
+	}
+
+	// ---- the fight goes up ----
+	private void updraft(ServerLevel level, int age) {
+		face(3);
+		int floors = boss.enraged() ? 2 : 1;
+		if (age == 18) {
+			hint(level, "skaelor.updraft");
+			boss.sound(ModSounds.GALE, 1.3F);
+			clear(level, ArenaThing.Look.CLOUD);
+			drafts.clear();
+			double first = random().nextDouble() * Math.PI;
+			for (int i = 0; i < DRAFTS; i++) {
+				double angle = first + i * Math.PI * 2 / DRAFTS;
+				Vec3 out = new Vec3(Math.cos(angle), 0, Math.sin(angle));
+				Vec3 at = ground(home.add(out.scale(16)));
+				drafts.add(at);
+				for (int floor = 1; floor <= floors; floor++) {
+					// Beside the wind and around it, so that one can step off.
+					for (int side = 0; side < 3; side++) {
+						double turn = angle + Math.PI * 2 / 3 * side + floor;
+						cloud(at.add(Math.cos(turn) * 4.6, FLOOR * floor - 0.7, Math.sin(turn) * 4.6), floor);
+					}
+				}
+			}
+		}
+		if (age > 24 && age < 200) {
+			for (Vec3 draft : drafts) {
+				double top = FLOOR * (floors == 2 && age > STORMS[0] ? 2 : 1) + 1.6;
+				if (age % 2 == 0) {
+					for (int i = 0; i < 5; i++) {
+						double angle = age * 0.4 + i * 1.3;
+						level.sendParticles(ParticleTypes.CLOUD, true, true, draft.x + Math.cos(angle) * 1.8, draft.y + random().nextDouble() * top, draft.z + Math.sin(angle) * 1.8, 0, 0, 1, 0, 0.5);
+					}
+				}
+				for (LivingEntity victim : victims(level)) {
+					Vec3 off = victim.position().subtract(draft);
+					if (flat(off) < 2.4 && off.y > -1 && off.y < top) {
+						victim.setDeltaMovement(victim.getDeltaMovement().x, Math.min(0.62, victim.getDeltaMovement().y + 0.22), victim.getDeltaMovement().z);
+						victim.resetFallDistance();
+						victim.hurtMarked = true;
+					}
+				}
+			}
+		}
+		for (int n = 0; n < floors; n++) {
+			int storm = STORMS[n];
+			int floor = n;
+			double low = home.y + FLOOR * n;
+			if (age > storm - 40 && age < storm && age % 3 == 0) {
+				// The floor below crackles more and more.
+				for (int i = 0; i < 4 + (age - storm + 40) / 4; i++) {
+					Vec3 at = around(home, 2, 30);
+					level.sendParticles(ParticleTypes.ELECTRIC_SPARK, true, true, at.x, low + 0.3, at.z, 3, 0.4, 0.2, 0.4, 0.1);
+				}
+			}
+			if (age == storm) {
+				boss.sound(SoundEvents.LIGHTNING_BOLT_THUNDER, 1.2F);
+				for (int i = 0; i < 26; i++) {
+					Vec3 at = around(home, 2, 32);
+					level.sendParticles(ParticleTypes.ELECTRIC_SPARK, true, true, at.x, low + 1.5, at.z, 30, 0.2, 1.6, 0.2, 0.2);
+				}
+				for (LivingEntity victim : victims(level)) {
+					if (victim.getY() < low + FLOOR - 3) {
+						boss.strike(level, victim, heavy(), 0.6, true);
+					}
+				}
+				if (n > 0) {
+					things(ArenaThing.Look.CLOUD).stream().filter(cloud -> cloud.number == floor).forEach(cloud -> cloud.vanish(level, true));
+				}
+			}
+		}
+		if (age == 206) {
+			// Down again, but gently.
+			for (LivingEntity victim : victims(level)) {
+				victim.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 90, 0, false, false));
+			}
+			clear(level, ArenaThing.Look.CLOUD);
+		}
+	}
+
+	private void cloud(Vec3 at, int floor) {
+		thing(ArenaThing.Look.CLOUD, at, 0, 215).numbered(floor, 0);
+	}
+
+	private void beads(ServerLevel level, int age) {
+		face(4);
+		if (age == 0) {
+			returned = 0;
+		}
+		if (age == 10) {
+			hint(level, "skaelor.beads");
+		}
+		int count = boss.enraged() ? 5 : 4;
+		for (int i = 0; i < count; i++) {
+			if (age == THROWN[i]) {
+				List<LivingEntity> victims = victims(level);
+				if (!victims.isEmpty()) {
+					bead(level, victims.get(i % victims.size()), i);
+				}
+			}
+		}
+	}
+
+	private void bead(ServerLevel level, LivingEntity victim, int n) {
+		boss.sound(ModSounds.SKY_BELL, 1.3F + 0.08F * n);
+		ArenaThing bead = thing(ArenaThing.Look.BEAD, ahead(3, n % 2 == 0 ? 3 : -3).add(0, 5, 0), 0, 170);
+		// number: 1 on its way back. hits: ticks it still hangs in the air after a light hit.
+		bead.onHit((player, source, damage) -> {
+			if (Combat.heavy(player, source)) {
+				bead.numbered(1, 0);
+				bead.sound(SoundEvents.SHIELD_BLOCK.value(), 1.5F, 0.8F);
+			} else {
+				bead.hits = 14;
+				bead.sound(SoundEvents.WOOD_HIT, 1.5F, 1.2F);
+			}
+			return true;
+		});
+		bead.onTick(self -> {
+			boolean back = self.number == 1;
+			if (!back && self.hits > 0) {
+				self.hits--;
+				return;
+			}
+			Vec3 way = (back ? boss.position().add(0, 6, 0) : victim.position().add(0, 0.4, 0)).subtract(self.position());
+			level.sendParticles(back ? ParticleTypes.CRIT : ParticleTypes.CLOUD, true, true, self.getX(), self.getY() + 0.7, self.getZ(), 2, 0.2, 0.2, 0.2, 0.01);
+			double speed = back ? 1.2 : boss.enraged() ? 0.4 : 0.32;
+			self.go(self.position().add(way.normalize().scale(Math.min(speed, way.length()))));
+			if (back && way.length() < 3.4) {
+				self.vanish(level, true);
+				boss.sound(ModSounds.SKY_BELL, 0.6F);
+				chip(0.025);
+				if (++returned >= 3) {
+					hint(level, "skaelor.returned");
+					overwhelm();
+				}
+			} else if (!back && self.touches(victim)) {
+				self.sound(ModSounds.SHOCKWAVE, 1.2F, 1.5F);
+				self.vanish(level, true);
+				boss.strike(level, victim, medium() * 0.8F, 1.2);
+			}
+		});
 	}
 
 	// ---- platforms ----

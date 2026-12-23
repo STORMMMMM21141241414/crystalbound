@@ -1,7 +1,9 @@
 package io.github.crystalbound.boss;
 
+import io.github.crystalbound.ModAttachments;
 import io.github.crystalbound.ModSounds;
 import io.github.crystalbound.boss.AttackChoice.Attack;
+import io.github.crystalbound.combat.Combat;
 import io.github.crystalbound.skill.Skills;
 import io.github.crystalbound.story.arena.SoulArena;
 import java.util.HashMap;
@@ -33,6 +35,10 @@ public final class LethewynFight extends StoryFight {
 		GAZE(100),
 		/** Hands out of the water. */
 		GRASP(88),
+		/** Takes a part of the screen, and hangs up her portraits. */
+		SCREEN(84),
+		/** Only one portrait shows what she will do next. */
+		PORTRAITS(150),
 		/** Everything comes back at once. */
 		REMEMBER(216),
 		DAZED(DAZED_TICKS);
@@ -54,7 +60,7 @@ public final class LethewynFight extends StoryFight {
 		}
 	}
 
-	private static final List<Attack> DRY = List.of(close(Move.WILLOW, 6, 14), everywhere(Move.FORGET, 5), everywhere(Move.WAVES, 4), from(Move.GAZE, 4, 0), from(Move.GRASP, 4, 0));
+	private static final List<Attack> DRY = List.of(close(Move.WILLOW, 6, 14), everywhere(Move.FORGET, 5), everywhere(Move.WAVES, 4), from(Move.GAZE, 4, 0), from(Move.GRASP, 4, 0), everywhere(Move.SCREEN, 4), everywhere(Move.PORTRAITS, 4));
 	private static final Attack TIDE = everywhere(Move.TIDE, 6);
 
 	/** Ticks one layer of water needs, and how long it stays. */
@@ -66,6 +72,11 @@ public final class LethewynFight extends StoryFight {
 	private static final int FORGOTTEN = 140;
 
 	private static final List<String> LIMBS = List.of("gown", "gown_foot", "chest", "head", "crown", "arm_r", "arm_r_fore", "arm_l", "arm_l_fore", "branch0_2", "branch1_2", "branch2_2", "branch5_2", "branch6_2", "branch7_2");
+
+	private static final int LOST = 360;
+	/** What the portraits can show, in the order of their looks. */
+	private static final List<Move> SHOWN = List.of(Move.WAVES, Move.GAZE, Move.GRASP, Move.WILLOW);
+	private Move next;
 
 	/** Tick since which each layer rises or sinks, 0 if it does neither. */
 	private final int[] rising = new int[2];
@@ -86,6 +97,11 @@ public final class LethewynFight extends StoryFight {
 
 	@Override
 	protected List<Attack> attacks() {
+		if (next != null) {
+			Move shown = next;
+			next = null;
+			return List.of(everywhere(shown, 1));
+		}
 		return varied(staged() && !flooded() ? java.util.stream.Stream.concat(DRY.stream(), java.util.stream.Stream.of(TIDE)).toList() : DRY);
 	}
 
@@ -195,6 +211,83 @@ public final class LethewynFight extends StoryFight {
 		}
 	}
 
+	// ---- what you know ----
+	private void screen(ServerLevel level, int age) {
+		face(4);
+		if (age != 40) {
+			return;
+		}
+		boss.sound(ModSounds.FORGET, 0.6F);
+		hint(level, "lethewyn.screen");
+		for (LivingEntity victim : victims(level)) {
+			if (victim instanceof ServerPlayer player && boss.canHit(player)) {
+				player.setAttached(ModAttachments.LOST_SCREEN, boss.enraged() ? 3 : 1 + random().nextInt(2));
+				Combat.fighter(player).screenUntil = player.tickCount + LOST;
+				puff(level, ParticleTypes.SCULK_SOUL, player.position().add(0, 1.4, 0), 40, 0.5, 0.05);
+			}
+		}
+		gallery(level, 3, 0, 260);
+	}
+
+	/** Portraits around somebody. The false ones change all the time, the true one always shows the same. */
+	private void gallery(ServerLevel level, int count, int shown, int life) {
+		clear(level, ArenaThing.Look.PORTRAIT);
+		int real = random().nextInt(count);
+		int picture = shown > 0 ? shown : 1 + random().nextInt(4);
+		double first = random().nextDouble() * Math.PI * 2;
+		Vec3 middle = inside(spot(), WALK_RADIUS - 6);
+		for (int i = 0; i < count; i++) {
+			double angle = first + i * Math.PI * 2 / count;
+			Vec3 at = ground(middle.add(Math.cos(angle) * 10, 0, Math.sin(angle) * 10)).add(0, surface(), 0);
+			boolean honest = i == real;
+			int offset = i;
+			thing(ArenaThing.Look.PORTRAIT, at, yaw(middle.subtract(at)), life).numbered(honest ? 1 : 0, 0).mood(honest ? picture : 1 + i % 4).onTick(self -> {
+				if (!honest && self.tickCount % 26 == 0) {
+					self.mood(1 + (offset + self.tickCount / 26) % 4);
+				}
+			}).onHit((player, source, damage) -> {
+				if (honest) {
+					restore(level, player);
+				} else {
+					puff(level, ParticleTypes.SCULK_SOUL, player.position().add(0, 1, 0), 40, 0.5, 0.1);
+					things(ArenaThing.Look.PORTRAIT).stream().filter(thing -> thing.number == 0 && thing.distanceTo(player) < 7).findFirst().ifPresent(thing -> thing.vanish(level, true));
+					boss.strike(level, player, light(), 0, true);
+					forget(level, player);
+				}
+				return true;
+			});
+		}
+	}
+
+	private void restore(ServerLevel level, ServerPlayer player) {
+		clear(level, ArenaThing.Look.PORTRAIT);
+		level.getPlayers(this::near).forEach(Skills::remember);
+		boss.sound(ModSounds.FORGET, 1.6F);
+		puff(level, ParticleTypes.GLOW, player.position().add(0, 1, 0), 60, 0.8, 0.1);
+		hint(level, "lethewyn.restored");
+		next = null;
+		chip(0.04);
+		overwhelm();
+	}
+
+	private void portraits(ServerLevel level, int age) {
+		face(3);
+		if (age == 22) {
+			hint(level, "lethewyn.portraits");
+			boss.sound(ModSounds.FORGET, 1);
+			int shown = random().nextInt(SHOWN.size());
+			next = SHOWN.get(shown);
+			gallery(level, boss.enraged() ? 6 : 4, shown + 1, 126);
+		}
+		if (age == 146 && !things(ArenaThing.Look.PORTRAIT).isEmpty()) {
+			// Nobody has found it, so what it showed becomes stronger.
+			for (LivingEntity victim : victims(level)) {
+				boss.strike(level, victim, light(), 0, true);
+				forget(level, victim);
+			}
+		}
+	}
+
 	@Override
 	protected void afterHit(LivingEntity victim) {
 		if (boss.level() instanceof ServerLevel level && boss.move() == Move.FORGET) {
@@ -264,6 +357,8 @@ public final class LethewynFight extends StoryFight {
 					}
 				}
 			}
+			case SCREEN -> screen(level, age);
+			case PORTRAITS -> portraits(level, age);
 			case GRASP -> {
 				if (age < 20) {
 					face(4);

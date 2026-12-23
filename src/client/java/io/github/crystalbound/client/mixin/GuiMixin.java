@@ -18,6 +18,15 @@ abstract class GuiMixin {
 		return hidden || StoryHud.alone();
 	}
 
+	/** Lethewyn can take it away. */
+	@Inject(method = "extractPlayerHealth", at = @At("HEAD"), cancellable = true)
+	private void crystalbound$forgotten(GuiGraphicsExtractor graphics, CallbackInfo info) {
+		net.minecraft.client.player.LocalPlayer player = net.minecraft.client.Minecraft.getInstance().player;
+		if (player != null && (player.getAttachedOrElse(io.github.crystalbound.ModAttachments.LOST_SCREEN, 0) & 1) != 0) {
+			info.cancel();
+		}
+	}
+
 	/** Also if the player has hidden the rest. */
 	@Inject(method = "extractRenderState", at = @At("TAIL"))
 	private void crystalbound$story(GuiGraphicsExtractor graphics, DeltaTracker delta, CallbackInfo info) {

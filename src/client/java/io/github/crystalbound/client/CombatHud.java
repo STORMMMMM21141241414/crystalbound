@@ -61,7 +61,8 @@ public final class CombatHud implements HudElement {
 			// Under the focus, so that it does not need a place of its own.
 			graphics.fill(x - 1, bottom + 2, x + Math.round((width + 2) * (1 - Moving.dodgePause())) - 1, bottom + 3, Moving.dodgePause() > 0 ? GUARD : 0xFFB8F0B0);
 		}
-		for (int i = 0; i < SkillBook.SLOTS && slotX + SLOT <= graphics.guiWidth(); i++) {
+		boolean lost = (client.player.getAttachedOrElse(ModAttachments.LOST_SCREEN, 0) & 2) != 0;
+		for (int i = 0; !lost && i < SkillBook.SLOTS && slotX + SLOT <= graphics.guiWidth(); i++) {
 			Skill skill = book.at(i);
 			if (skill != null) {
 				slot(graphics, client, slotX, bottom - 13 - SLOT, i, skill);

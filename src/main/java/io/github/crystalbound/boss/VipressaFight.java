@@ -8,6 +8,8 @@ import java.util.stream.Stream;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.Blocks;
@@ -34,6 +36,10 @@ public final class VipressaFight extends StoryFight {
 				return true;
 			}
 		},
+		/** Four skins stand beside her, and only one of the five breathes. */
+		FIVE(190),
+		/** Her body closes around somebody like a wall. */
+		COIL(170),
 		/** Poison everywhere, and all snakes at once. */
 		NEST(214),
 		DAZED(DAZED_TICKS);
@@ -55,7 +61,7 @@ public final class VipressaFight extends StoryFight {
 		}
 	}
 
-	private static final List<Attack> ATTACKS = List.of(close(Move.BITE, 6, 16), everywhere(Move.SNAP, 4), new Attack(Move.LASH, 5, 0, 10, true), from(Move.SPIT, 4, 6), from(Move.SPRAY, 4, 0));
+	private static final List<Attack> ATTACKS = List.of(close(Move.BITE, 6, 16), everywhere(Move.SNAP, 4), new Attack(Move.LASH, 5, 0, 10, true), from(Move.SPIT, 4, 6), from(Move.SPRAY, 4, 0), everywhere(Move.FIVE, 4), everywhere(Move.COIL, 4));
 	private static final Attack SHED = everywhere(Move.SHED, 5);
 
 	/** She is below the ground between these ticks. */
@@ -66,6 +72,8 @@ public final class VipressaFight extends StoryFight {
 
 	private static final List<String> LIMBS = List.of("coil0_0", "coil0_2", "coil0_4", "coil0_6", "coil1_0", "coil1_2", "coil1_4", "coil1_6", "neck0", "neck1", "chest", "head", "hood", "arm_r", "arm_l", "snake1_r", "snake3_r", "jaw_r", "snake1_l", "snake3_l", "jaw_l");
 
+	private static final int SHOWN = 34;
+	private static final int SPITS = 164;
 	private Vec3 way = Vec3.ZERO;
 
 	VipressaFight(Beast boss) {
@@ -125,12 +133,12 @@ public final class VipressaFight extends StoryFight {
 
 	@Override
 	boolean untouchable() {
-		return boss.move() == Move.SHED && boss.moveTime(0) > UNDER && boss.moveTime(0) < OUT;
+		return boss.form() == Boss.UNSEEN || boss.move() == Move.SHED && boss.moveTime(0) > UNDER && boss.moveTime(0) < OUT;
 	}
 
 	// ---- skins ----
 	List<ShedSkin> skins() {
-		return boss.level().getEntitiesOfClass(ShedSkin.class, boss.getBoundingBox().inflate(80), skin -> skin.isAlive() && skin.isSkinOf(boss));
+		return boss.level().getEntitiesOfClass(ShedSkin.class, boss.getBoundingBox().inflate(80), skin -> skin.isAlive() && !skin.disguised() && skin.isSkinOf(boss));
 	}
 
 	private void leaveSkin(ServerLevel level) {
@@ -224,8 +232,121 @@ public final class VipressaFight extends StoryFight {
 				}
 			}
 			case SHED -> shed(level, age);
+			case FIVE -> five(level, age);
+			case COIL -> coil(level, age);
 			case NEST -> nest(level, age);
 			default -> { }
+		}
+	}
+
+	// ---- only one of her is real ----
+	@Override
+	protected void always(ServerLevel level) {
+		if (boss.move() != Move.FIVE && boss.form() == Boss.UNSEEN) {
+			boss.setForm(0);
+		}
+	}
+
+	private void five(ServerLevel level, int age) {
+		if (age == 14) {
+			boss.sound(ModSounds.HISS, 0.6F);
+			hint(level, "vipressa.five");
+		}
+		if (age == SHOWN) {
+			puff(level, ParticleTypes.ITEM_SLIME, boss.position().add(0, 4, 0), 160, 2, 0.1);
+			boss.setForm(Boss.UNSEEN);
+			Vec3 middle = inside(spot(), WALK_RADIUS - 8);
+			int real = random().nextInt(5);
+			double first = random().nextDouble() * Math.PI * 2;
+			for (int i = 0; i < 5; i++) {
+				double angle = first + i * Math.PI * 2 / 5;
+				Vec3 at = ground(middle.add(Math.cos(angle) * 13, 0, Math.sin(angle) * 13));
+				ShedSkin queen = ModEntities.SHED_SKIN.create(level, EntitySpawnReason.MOB_SUMMONED);
+				queen.snapTo(at.x, at.y, at.z, yaw(middle.subtract(at)), 0);
+				queen.pretend(boss, i == real);
+				level.addFreshEntity(queen);
+				if (i == real) {
+					boss.setPos(at.x, boss.getY(), at.z);
+				}
+			}
+			boss.sound(ModSounds.SKIN_BREAK, 0.6F);
+		}
+		// All of them hiss, one after the other. Only her own hiss is deep.
+		if (age > SHOWN && age < SPITS && age % 22 == 0) {
+			boss.sound(ModSounds.HISS, 0.75F);
+		}
+		if (age == SPITS && boss.form() == Boss.UNSEEN) {
+			boss.setForm(0);
+			boss.sound(ModSounds.VENOM, 0.7F);
+			for (LivingEntity victim : victims(level)) {
+				puff(level, ParticleTypes.ITEM_SLIME, victim.position().add(0, 1, 0), 80, 0.8, 0.2);
+				boss.strike(level, victim, heavy(), 0.4, true);
+				if (boss.canHit(victim)) {
+					victim.addEffect(new MobEffectInstance(MobEffects.POISON, 100, 0));
+				}
+			}
+			disguises().forEach(skin -> skin.discard());
+		}
+	}
+
+	private List<ShedSkin> disguises() {
+		return boss.level().getEntitiesOfClass(ShedSkin.class, boss.getBoundingBox().inflate(90), skin -> skin.isAlive() && skin.disguised() && skin.isSkinOf(boss));
+	}
+
+	/** Somebody has struck the one that breathes. */
+	void found() {
+		if (boss.move() != Move.FIVE || !(boss.level() instanceof ServerLevel level)) {
+			return;
+		}
+		boss.setForm(0);
+		disguises().stream().filter(ShedSkin::real).forEach(skin -> skin.discard());
+		hint(level, "vipressa.found");
+		chip(0.05);
+		overwhelm();
+	}
+
+	private void coil(ServerLevel level, int age) {
+		face(3);
+		if (age == 10) {
+			boss.sound(ModSounds.BURROW, 0.8F);
+			hint(level, "vipressa.coil");
+		}
+		if (age != 20) {
+			return;
+		}
+		Vec3 middle = ground(inside(spot(), WALK_RADIUS - 6));
+		way = middle;
+		double wide = 16;
+		int closes = boss.enraged() ? 84 : 108;
+		int pieces = 30;
+		java.util.Set<LivingEntity> caught = new java.util.HashSet<>();
+		for (int i = 0; i < pieces; i++) {
+			double first = i * Math.PI * 2 / pieces;
+			boolean every = i % 2 == 0;
+			thing(ArenaThing.Look.COIL, middle.add(Math.cos(first) * wide, 0, Math.sin(first) * wide), (float) Math.toDegrees(first), closes + 24).numbered(i, 0).onTick(self -> {
+				double t = Math.clamp((self.tickCount - 24) / (double) closes, 0, 1);
+				double radius = wide + (3.2 - wide) * t;
+				double angle = first + self.tickCount * 0.012;
+				if (radius < 8 && !every) {
+					// There is no room for all of her any more.
+					self.vanish(level, false);
+					return;
+				}
+				self.go(middle.add(Math.cos(angle) * radius, 0, Math.sin(angle) * radius));
+				self.face((float) Math.toDegrees(angle));
+				if (self.number == 0 && self.tickCount % 10 == 0) {
+					self.sound(ModSounds.BURROW, 1.5F, 0.7F + (float) t * 0.5F);
+				}
+				if (t >= 1 && self.number == 0) {
+					boss.sound(ModSounds.SHOCKWAVE, 0.7F);
+					for (LivingEntity victim : victims(level)) {
+						if (flat(victim.position().subtract(middle)) < 4.6 && victim.getY() < middle.y + 2.4 && caught.add(victim)) {
+							boss.strike(level, victim, heavy(), 0, true);
+						}
+					}
+					clear(level, ArenaThing.Look.COIL);
+				}
+			});
 		}
 	}
 

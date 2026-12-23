@@ -7,4 +7,6 @@ class PalRenderState extends LivingEntityRenderState {
 	boolean swimming;
 	/** Casts no shadow. */
 	public boolean dream;
+	/** The real one of Vipressa's five. */
+	public boolean breathes;
 }

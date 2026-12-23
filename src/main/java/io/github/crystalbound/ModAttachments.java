@@ -102,6 +102,10 @@ public final class ModAttachments {
 	public static final AttachmentType<Boolean> GROUNDED = AttachmentRegistry.create(Crystalbound.id("grounded"), b -> b
 			.syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.targetOnly()));
 
+	/** What Lethewyn has taken from the screen of a player: 1 the health, 2 the skills. */
+	public static final AttachmentType<Integer> LOST_SCREEN = AttachmentRegistry.create(Crystalbound.id("lost_screen"), b -> b
+			.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.targetOnly()));
+
 	/** Where an arrow or another shot began its way. */
 	public static final AttachmentType<net.minecraft.world.phys.Vec3> SHOT_FROM = AttachmentRegistry.create(Crystalbound.id("shot_from"));
 

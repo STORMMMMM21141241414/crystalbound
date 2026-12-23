@@ -149,3 +149,6 @@ add(B, "cry", 96, ("0", {}), ("14", HOLD), ("20!", CRY), ("30", HOLD), ("38!", C
 PRAY = plus(LOW(1), BEND(-0.2), *(ARM(n, side, -0.1, math.radians(168 - ARMS[n][0]) * 0.8, 0) for n in ALL for side in "rl"), {"head": "-.3 0 0"}, OPEN(0.6))
 add(B, "silence", 220, ("0", {}), ("18", PRAY), ("28!", BOWED), *shake(BOWED, 30, 150, step=6, parts=("chest",)), ("164", plus(PRAY, OPEN(1))), ("174", plus(PRAY, OPEN(1.2), BEND(-0.1))), ("180!", BOWED), ("198", BOWED), ("220", {}),
     glow="0 1 | 28 4 | 150 4 | 174 9 | 180 7 | 220 1", ground=None)
+_hear = lambda s: plus(LOW(3), BEND(0.2, 0.3 * s), BOTH(0.05, 0.1), {"head": f".1 {0.6 * s:g} {0.35 * s:g}"})
+add(B, "loud", 196, ("0", {}), ("14", UP), *[q for n, t in enumerate((74, 124, 174)) for q in ((str(t - 40), _hear(1 if n % 2 else -1)), (str(t - 14), plus(UP, _hear(0))), (f"{t}!", BOWED), (str(t + 8), BOWED))], ("196", {}), glow="0 1 | 34 .4 | 74 5 | 84 .4 | 124 5 | 134 .4 | 174 6 | 196 1", ground=None)
+add(B, "breath", 200, ("0", {}), ("14!", BOWED), ("50", plus(BOWED, BEND(0, 0.3))), ("100", plus(BOWED, BEND(0, -0.3))), ("150", plus(BOWED, BEND(0, 0.3))), ("180", BOWED), ("200", {}), glow="0 1 | 14 3 | 30 .4 | 180 .4 | 200 1", ground=None)
