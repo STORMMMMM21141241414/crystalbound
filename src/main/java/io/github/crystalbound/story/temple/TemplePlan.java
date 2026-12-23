@@ -56,6 +56,12 @@ final class TemplePlan {
 	/** One building. It has to keep to the rules of {@link TempleDesign}. */
 	private static TempleDesign design(StoryBoss boss) {
 		return switch (boss) {
+			case MORROWICK -> new LanternTemple();
+			case CALLIGRAVE -> new PaperTemple();
+			case CERVANE -> new StagTemple();
+			case MOURNHILD -> new GraveTemple();
+			case TZAKURU -> new JadeTemple();
+			case SKAELOR -> new CloudTemple();
 			default -> (plan, look) -> plan.classic(boss);
 		};
 	}

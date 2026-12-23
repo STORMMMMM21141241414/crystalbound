@@ -165,6 +165,10 @@ public final class StoryTemplePiece extends StructurePiece {
 		// Flat beside the steps, then a slope that one can still walk until it meets the landscape. Only before the entrance it stays that gentle.
 		boolean front = pz < 0 && Math.abs(px) <= 10;
 		double free = Math.max(0, out - 4) * 0.95 + (front ? 0 : Math.max(0, out - 8) * 2.5);
+		if (TemplePlan.of(site.boss()).get(px, 0, pz) != null) {
+			// What stands beside the temple needs firm ground as well.
+			free = 0;
+		}
 		int height = (int) Math.rint(Math.clamp(ground, -free, free));
 		BlockState top = level.getBlockState(pos.set(x, floor + ground, z));
 		if (!top.isSolidRender()) {
