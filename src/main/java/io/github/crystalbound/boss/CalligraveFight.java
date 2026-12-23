@@ -61,7 +61,7 @@ public final class CalligraveFight extends StoryFight {
 	}
 
 	static final List<Attack> ATTACKS = List.of(close(Move.CLAMP, 5, 13), close(Move.CUT, 5, 17), from(Move.DIVE, 4, 8), from(Move.SCUTTLE, 4, 6),
-			from(Move.GALE, 3, 9), from(Move.INK, 3, 0), everywhere(Move.PLUNGE, 3));
+			from(Move.GALE, 4, 7), from(Move.INK, 3, 0), everywhere(Move.PLUNGE, 3));
 	private static final Attack COPIES = from(Move.COPIES, 6, 0);
 
 	private static final List<String> LIMBS = List.of("core", "step0", "step2", "step4", "shaft", "head", "arm_r", "arm_r_fore", "hand_r", "arm_l", "arm_l_fore", "hand_l",
@@ -117,7 +117,7 @@ public final class CalligraveFight extends StoryFight {
 
 	@Override
 	protected List<Attack> attacks() {
-		return boss.enraged() && copies() == 0 ? Stream.concat(ATTACKS.stream(), Stream.of(COPIES)).toList() : ATTACKS;
+		return varied(boss.enraged() && copies() == 0 ? Stream.concat(ATTACKS.stream(), Stream.of(COPIES)).toList() : ATTACKS);
 	}
 
 	@Override

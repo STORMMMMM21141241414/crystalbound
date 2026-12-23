@@ -29,6 +29,8 @@ final class BossModel extends EntityModel<BossRenderState> {
 	private final List<ModelPart> calmParts = new ArrayList<>();
 	/** Only there once it is enraged. */
 	private final List<ModelPart> rageParts = new ArrayList<>();
+	/** Those in the halo of the Saint. */
+	private final List<ModelPart> stones = new ArrayList<>();
 	private final Map<String, BossAnimation> animations;
 	private final float hip;
 
@@ -47,7 +49,7 @@ final class BossModel extends EntityModel<BossRenderState> {
 			case SOLARETH, NOCTYRR -> HIP;
 			case MORROWICK -> 12;
 			case CERVANE -> 24;
-			case HERALD -> 10;
+			case SAINT, HERALD -> 10;
 		};
 		for (JsonElement element : json.getAsJsonArray("parts")) {
 			JsonObject part = element.getAsJsonObject();
@@ -56,6 +58,9 @@ final class BossModel extends EntityModel<BossRenderState> {
 			parts.put(name, model);
 			if (name.startsWith("calm_")) {
 				calmParts.add(model);
+			}
+			if (kind == BossKind.SAINT && name.startsWith("stone")) {
+				stones.add(model);
 			}
 			if (name.startsWith("rage_")) {
 				rageParts.add(model);
@@ -78,6 +83,10 @@ final class BossModel extends EntityModel<BossRenderState> {
 		boolean calm = !state.enraged || state.move.ordinal() == BossMove.ROAR && state.moveTime < 26;
 		calmParts.forEach(part -> part.visible = calm);
 		rageParts.forEach(part -> part.visible = !calm);
+		for (int i = 0; i < stones.size(); i++) {
+			// They go out one after another as he loses his health.
+			stones.get(i).visible = i < Math.ceil(state.health * stones.size());
+		}
 		float blend = blend(state);
 		// The keyframes are made for a boss that otherwise stands still, or beams and blows would miss their aim.
 		float idle = Mth.lerp(blend, animation(state.previousMove) == null ? 1 : 0, animation(state.move) == null ? 1 : 0);

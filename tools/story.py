@@ -45,6 +45,14 @@ TEXTS = {
     "entity.crystalbound.herald": "The Herald of the Cosmos",
     "boss.crystalbound.herald.title": "The Herald",
     "boss.crystalbound.herald.words": "of the Cosmos",
+    "item.crystalbound.saint_spawn_egg": "Saint Spawn Egg",
+    "entity.crystalbound.saint": "The Saint of “???”",
+    "boss.crystalbound.saint.title": "The Saint",
+    "boss.crystalbound.saint.words": "of “???”",
+    "boss.crystalbound.saint.warning": "“You may not enter.”",
+    "boss.crystalbound.saint.death": "“But... I was chosen.”",
+    "block.crystalbound.saint_halo": "Halo of the Saint",
+    "item.crystalbound.saint_halo.info": "He made it himself",
     "block.crystalbound.keystone_frame": "Keystone Frame",
     "block.crystalbound.star_door": "Star Curtain",
     "block.crystalbound.star_gate": "Gate of Stars",
@@ -367,6 +375,53 @@ def heart(assets):
     item(assets, "heart_of_the_herald")
 
 
+def halo(assets, data):
+    """A golden ring with rays and a stone for each of the twelve. The same colours as on his back, see boss_saint.py."""
+    size = 64
+    img = Image.new("RGBA", (size, size))
+    middle = size / 2 - 0.5
+    for y in range(size):
+        for x in range(size):
+            dx, dy = x - middle, y - middle
+            radius, angle = math.hypot(dx, dy), math.atan2(dx, -dy) % math.tau
+            light = 1.15 - (x + y) / (size * 4)
+            ray = abs((angle / math.tau * 12) % 1 - 0.5) * math.tau / 12 * radius
+            if 20 <= radius < 23.4:
+                pixel = shade((255, 217, 120) if 21 <= radius < 22.4 else (217, 166, 60), light)
+            elif 23.4 <= radius < (30 if radius < 27 else 29.5) and ray < 1.1:
+                pixel = shade((217, 166, 60), light * (0.9 if ray > 0.6 else 1.1))
+            else:
+                continue
+            img.putpixel((x, y), pixel)
+    for n, (_, _, _, color, _, _) in enumerate(BOSSES):
+        a = n * math.tau / 12
+        cx, cy = middle + math.sin(a) * 21.7, middle - math.cos(a) * 21.7
+        tone = (color >> 16 & 255, color >> 8 & 255, color & 255)
+        for y in range(size):
+            for x in range(size):
+                far = abs(x - cx) + abs(y - cy)
+                if far < 4.6:
+                    img.putpixel((x, y), shade(tone, 0.55) if far > 3.4 else (255, 255, 255, 255) if x - cx < -0.4 and y - cy < -0.4 and far < 2 else shade(tone, 1.1))
+    save(img, "block/saint_halo.png")
+    small = Image.new("RGBA", (16, 16))
+    for y in range(16):
+        for x in range(16):
+            radius, angle = math.hypot(x - 7.5, y - 7.5), math.atan2(x - 7.5, 7.5 - y) % math.tau
+            if 4.6 <= radius < 6.1:
+                color = BOSSES[round(angle / math.tau * 12) % 12][3]
+                stone = abs(angle / math.tau * 12 - round(angle / math.tau * 12)) < 0.22
+                small.putpixel((x, y), (color >> 16 & 255, color >> 8 & 255, color & 255, 255) if stone else shade((236, 190, 84), 1.2 - (x + y) / 60))
+            elif 6.1 <= radius < 8 and abs((angle / math.tau * 8) % 1 - 0.5) > 0.4:
+                small.putpixel((x, y), shade((190, 140, 46), 1))
+    save(small, "item/saint_halo.png")
+    face = {"uv": [0, 0, 16, 16], "texture": "#halo"}
+    write(assets / "models/block/saint_halo.json", {"parent": "minecraft:block/block", "ambientocclusion": False, "textures": {"particle": "minecraft:block/gold_block", "halo": "crystalbound:block/saint_halo"},
+          "elements": [{"from": [-8, -8, 14.5], "to": [24, 24, 14.5], "shade": False, "light_emission": 12, "faces": {"north": face, "south": face | {"uv": [16, 0, 0, 16]}}}]})
+    write(assets / "blockstates/saint_halo.json", {"variants": {f"facing={side}": {"model": "crystalbound:block/saint_halo"} | ({"y": turn} if turn else {}) for side, turn in (("north", 0), ("east", 90), ("south", 180), ("west", 270))}})
+    item(assets, "saint_halo")
+    write(data / "loot_table/blocks/saint_halo.json", {"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": "crystalbound:saint_halo"}], "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
+
+
 def eyes():
     """All eyes in the sky share this picture: an open eye without its pupil, the pupil, and a white spot for everything that only has a colour."""
     rng = random.Random(13)
@@ -417,11 +472,12 @@ def main():
     temple(assets)
     compass(assets)
     heart(assets)
+    halo(assets, data)
     eyes()
     base = (58, 42, 40)
     sprite("item/morrowick_spawn_egg.png", EGG, dict(o=shade(base, .5)[:3], b=base, h=shade(base, 1.35)[:3], d=shade(base, .75)[:3], s=(255, 182, 72)))
     item(assets, "morrowick_spawn_egg")
-    for boss, base, spots in (("calligrave", (206, 202, 190), (38, 37, 44)), ("cervane", (107, 74, 52), (111, 200, 255))):
+    for boss, base, spots in (("saint", (232, 227, 217), (36, 52, 110)), ("calligrave", (206, 202, 190), (38, 37, 44)), ("cervane", (107, 74, 52), (111, 200, 255))):
         sprite(f"item/{boss}_spawn_egg.png", EGG, dict(o=shade(base, .5)[:3], b=base, h=shade(base, 1.2)[:3], d=shade(base, .75)[:3], s=spots))
         item(assets, boss + "_spawn_egg")
         write(data / f"loot_table/entities/{boss}.json", {"type": "minecraft:entity", "random_sequence": f"crystalbound:entities/{boss}", "pools": []})

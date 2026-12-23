@@ -125,6 +125,9 @@ public final class ModSounds {
 	public static final SoundEvent ANTLER_STRIKE = sound("antler_strike");
 	public static final SoundEvent HERD = sound("herd");
 	public static final SoundEvent WISP = sound("wisp");
+	public static final SoundEvent SAINT_ROAR = sound("saint_roar");
+	public static final SoundEvent SAINT_HURT = sound("saint_hurt");
+	public static final SoundEvent SAINT_DEATH = sound("saint_death");
 
 	private ModSounds() {
 	}

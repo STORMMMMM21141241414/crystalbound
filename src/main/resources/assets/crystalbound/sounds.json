@@ -828,5 +828,26 @@
       "crystalbound:boss/wisp1",
       "crystalbound:boss/wisp2"
     ]
+  },
+  "boss.saint_roar": {
+    "subtitle": "subtitles.crystalbound.boss.saint_roar",
+    "sounds": [
+      "crystalbound:boss/saint_roar1",
+      "crystalbound:boss/saint_roar2"
+    ]
+  },
+  "boss.saint_hurt": {
+    "subtitle": "subtitles.crystalbound.boss.saint_hurt",
+    "sounds": [
+      "crystalbound:boss/saint_hurt1",
+      "crystalbound:boss/saint_hurt2",
+      "crystalbound:boss/saint_hurt3"
+    ]
+  },
+  "boss.saint_death": {
+    "subtitle": "subtitles.crystalbound.boss.saint_death",
+    "sounds": [
+      "crystalbound:boss/saint_death"
+    ]
   }
 }

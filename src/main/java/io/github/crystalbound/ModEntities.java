@@ -81,6 +81,7 @@ public final class ModEntities {
 		beast(BossKind.MORROWICK, 4, 9);
 		beast(BossKind.CALLIGRAVE, 5, 11);
 		beast(BossKind.CERVANE, 5, 12);
+		beast(BossKind.SAINT, 0.7F, 1.95F);
 		beast(BossKind.HERALD, 0.8F, 2.1F);
 	}
 

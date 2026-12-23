@@ -602,6 +602,8 @@ VOICES = {
     "morrowick": ("Morrowick groans", "Morrowick hurts", "Morrowick goes out", 50, 15, 340, 980, 0.5, lambda rng, n: mix((0, 1, crackle(rng, n, 45, 900)), (0, 0.7, creak(rng, n)))),
     # A horn, and somebody who speaks through it.
     "herald": ("The Herald calls", "The Herald hurts", "The Herald falls silent", 146, 6, 520, 1240, 0.12, lambda rng, n: sum(np.sin(2 * np.pi * 146.8 * k * time(n) + 0.3 * np.sin(2 * np.pi * 5 * time(n))) / k for k in (1, 2, 3, 4, 6)) * 0.5),
+    # A human voice, and somebody else who sings along.
+    "saint": ("The Saint cries out", "The Saint hurts", "The Saint falls silent", 128, 4, 640, 1180, 0.1, lambda rng, n: sum(np.sin(2 * np.pi * f * time(n) + 0.4 * np.sin(2 * np.pi * 4.4 * time(n))) for f in (256, 384, 515)) * 0.3),
     # Sheets that flutter in a draught.
     "calligrave": ("Calligrave rustles", "Calligrave hurts", "Calligrave tears", 82, 24, 700, 2300, 0.85, lambda rng, n: rustle(rng, n)),
     # The bellow of a stag, with a cold breath of those who run behind it.
@@ -644,7 +646,7 @@ def beast_sounds(name):
 
 
 # The seeds of a sound come from its place in the list, so whatever is new comes last.
-STORY = ("morrowick", "herald", "calligrave", "cervane")
+STORY = ("morrowick", "herald", "calligrave", "cervane", "saint")
 for beast_name in VOICES:
     if beast_name not in STORY:
         beast_sounds(beast_name)
@@ -806,6 +808,11 @@ def wisp(rng):
 
 
 # ---------------------------------------------------------------- output
+
+
+beast_sounds("saint")
+
+
 JAVA = '''package io.github.crystalbound;
 
 import net.minecraft.core.Registry;

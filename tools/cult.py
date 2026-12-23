@@ -177,7 +177,8 @@ TEXTS |= {
     "structure.crystalbound.camp_fortress": "Fortress of the Cosmos",
 }
 # About one per 500, 700, 1500 and 4000 blocks
-CAMPS = {"shrine": (31, 14, 408811230), "small": (44, 20, 92113347), "large": (94, 45, 615920118), "fortress": (250, 120, 337701562)}
+# Closer than the plan says, because two of three places are in the sea, too steep or too close to something else.
+CAMPS = {"shrine": (22, 10, 408811230), "small": (31, 14, 92113347), "large": (66, 32, 615920118), "fortress": (180, 90, 337701562)}
 
 
 def entry(item, weight, low, high, **more):

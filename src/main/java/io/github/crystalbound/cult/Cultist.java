@@ -49,6 +49,7 @@ public final class Cultist extends PalEntity {
 	}
 
 	private static final EntityDataAccessor<Integer> RANK = SynchedEntityData.defineId(Cultist.class, EntityDataSerializers.INT);
+	private static final EntityDataAccessor<Boolean> KNEELING = SynchedEntityData.defineId(Cultist.class, EntityDataSerializers.BOOLEAN);
 	private static final Identifier SIZE = Crystalbound.id("rank");
 	private static final double SIGHT = 20;
 	/** Nobody of the cult is as tough as a boss of the same level. */
@@ -72,6 +73,7 @@ public final class Cultist extends PalEntity {
 	protected void defineSynchedData(SynchedEntityData.Builder data) {
 		super.defineSynchedData(data);
 		data.define(RANK, 0);
+		data.define(KNEELING, false);
 	}
 
 	@Override
@@ -83,7 +85,7 @@ public final class Cultist extends PalEntity {
 		targetSelector.addGoal(1, new HurtByTargetGoal(this, Cultist.class) {
 			@Override
 			protected void alertOther(Mob other, net.minecraft.world.entity.LivingEntity attacker) {
-				if (other.distanceToSqr(mob) < 16 * 16) {
+				if (other.distanceToSqr(mob) < 16 * 16 && !(other instanceof Cultist cultist && cultist.kneeling())) {
 					super.alertOther(other, attacker);
 				}
 			}
@@ -116,7 +118,7 @@ public final class Cultist extends PalEntity {
 		}
 		float share = getHealth() / getMaxHealth();
 		var health = getAttribute(Attributes.MAX_HEALTH);
-		health.setBaseValue(Math.min(health.getBaseValue() * rank.health, BossKind.health(level) * MOST));
+		health.setBaseValue(Math.min(health.getBaseValue() * rank.health, most(level, MOST)));
 		var attack = getAttribute(Attributes.ATTACK_DAMAGE);
 		attack.setBaseValue(attack.getBaseValue() * rank.attack);
 		getAttribute(Attributes.SCALE).addOrReplacePermanentModifier(new AttributeModifier(SIZE, rank.size - 1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
@@ -132,6 +134,34 @@ public final class Cultist extends PalEntity {
 	@Override
 	protected Component getTypeName() {
 		return rank() == Rank.MEMBER ? super.getTypeName() : Component.translatable(getType().getDescriptionId() + "." + (rank() == Rank.LEADER ? "leader" : "master"));
+	}
+
+	// ---- those who kneel ----
+
+	/** Does not care about anything around until somebody attacks. */
+	public void kneel(float yaw) {
+		entityData.set(KNEELING, true);
+		snapTo(getX(), getY(), getZ(), yaw, 25);
+		setYHeadRot(yaw);
+		setYBodyRot(yaw);
+	}
+
+	public boolean kneeling() {
+		return entityData.get(KNEELING);
+	}
+
+	@Override
+	protected boolean isImmobile() {
+		return kneeling() || super.isImmobile();
+	}
+
+	@Override
+	public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
+		boolean hurt = super.hurtServer(level, source, damage);
+		if (hurt) {
+			entityData.set(KNEELING, false);
+		}
+		return hurt;
 	}
 
 	// ---- camps ----

@@ -28,18 +28,28 @@ final class CultRenderer extends MobRenderer<Cultist, CultRenderer.State, PalMod
 
 	static final class State extends PalRenderState {
 		boolean leads;
+		boolean kneels;
 	}
 
 	private static final class Model extends PalModel {
 		private final ModelPart mask;
 		private final ModelPart crown;
+		private final ModelPart body;
+		private final ModelPart head;
 
 		Model(ModelPart root, JsonObject json) {
 			super(root, json);
-			ModelPart body = root.getChild("body");
-			ModelPart head = body.hasChild("chest") ? body.getChild("chest").getChild("head") : body.getChild("head");
+			body = root.getChild("body");
+			head = body.hasChild("chest") ? body.getChild("chest").getChild("head") : body.getChild("head");
 			mask = head.hasChild("leader") ? head.getChild("mask") : null;
 			crown = head.hasChild("leader") ? head.getChild("leader") : null;
+		}
+
+		private void turn(String part, float x, float y) {
+			if (body.hasChild(part)) {
+				body.getChild(part).xRot = x;
+				body.getChild(part).yRot = y;
+			}
 		}
 
 		@Override
@@ -48,6 +58,16 @@ final class CultRenderer extends MobRenderer<Cultist, CultRenderer.State, PalMod
 			if (crown != null) {
 				crown.visible = ((State) state).leads;
 				mask.visible = !crown.visible;
+			}
+			if (((State) state).kneels) {
+				// Lower legs in the ground behind, the hands together and the head bowed
+				body.y += 6;
+				body.xRot += 0.25F;
+				turn("leg_r", 1.45F, 0);
+				turn("leg_l", 1.45F, 0);
+				turn("arm_r", -1.15F, -0.4F);
+				turn("arm_l", -1.15F, 0.4F);
+				head.xRot += 0.5F;
 			}
 		}
 	}
@@ -83,6 +103,7 @@ final class CultRenderer extends MobRenderer<Cultist, CultRenderer.State, PalMod
 	public void extractRenderState(Cultist cultist, State state, float partialTick) {
 		super.extractRenderState(cultist, state, partialTick);
 		state.attack = cultist.attackProgress(partialTick);
+		state.kneels = cultist.kneeling();
 		state.leads = cultist.rank() != Cultist.Rank.MEMBER;
 	}
 

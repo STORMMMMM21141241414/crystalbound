@@ -2434,5 +2434,16 @@
   "item.crystalbound.cervane_spawn_egg": "Cervane Spawn Egg",
   "entity.crystalbound.cervane": "Cervane, the Crownless Stag",
   "boss.crystalbound.cervane.title": "Cervane",
-  "boss.crystalbound.cervane.words": "the Crownless Stag"
+  "boss.crystalbound.cervane.words": "the Crownless Stag",
+  "subtitles.crystalbound.boss.saint_roar": "The Saint cries out",
+  "subtitles.crystalbound.boss.saint_hurt": "The Saint hurts",
+  "subtitles.crystalbound.boss.saint_death": "The Saint falls silent",
+  "item.crystalbound.saint_spawn_egg": "Saint Spawn Egg",
+  "entity.crystalbound.saint": "The Saint of “???”",
+  "boss.crystalbound.saint.title": "The Saint",
+  "boss.crystalbound.saint.words": "of “???”",
+  "boss.crystalbound.saint.warning": "“You may not enter.”",
+  "boss.crystalbound.saint.death": "“But... I was chosen.”",
+  "block.crystalbound.saint_halo": "Halo of the Saint",
+  "item.crystalbound.saint_halo.info": "He made it himself"
 }

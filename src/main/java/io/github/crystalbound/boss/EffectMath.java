@@ -34,7 +34,7 @@ public final class EffectMath {
 			case KARKATHEL -> 2.3;
 			case MORROWICK, CALLIGRAVE -> 10;
 			case CERVANE -> 15;
-			case HERALD -> 24;
+			case SAINT, HERALD -> 24;
 			default -> SPIT_UP;
 		};
 	}

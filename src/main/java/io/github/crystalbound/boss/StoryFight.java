@@ -2,7 +2,9 @@ package io.github.crystalbound.boss;
 
 import io.github.crystalbound.story.Cosmos;
 import io.github.crystalbound.story.StoryBoss;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.phys.Vec3;
 
@@ -13,6 +15,12 @@ import net.minecraft.world.phys.Vec3;
 public abstract class StoryFight extends BeastFight {
 	/** So long the boss only stands there, dark and still. */
 	public static final int STILL = 60;
+
+	/** Ticks after which an attack is due again. */
+	private static final int RARE = 700;
+
+	/** When each move was played the last time. */
+	private final Map<BossMove, Integer> used = new HashMap<>();
 
 	protected StoryFight(Beast boss) {
 		super(boss);
@@ -26,6 +34,13 @@ public abstract class StoryFight extends BeastFight {
 	/** All its attackers can reach. Without names of parts, nobody could hit it at all. */
 	@Override
 	protected abstract List<String> limbs();
+
+	/** What it has not done yet or not for a while becomes much more likely, so that a fight shows everything. Call it from {@link #attacks}. */
+	protected final List<AttackChoice.Attack> varied(List<AttackChoice.Attack> attacks) {
+		used.put(boss.previousMove(), boss.tickCount);
+		return attacks.stream().map(attack -> boss.tickCount - used.getOrDefault(attack.move(), -RARE) < RARE ? attack
+				: new AttackChoice.Attack(attack.move(), attack.weight() * 4, attack.min(), attack.max(), attack.close())).toList();
+	}
 
 	/** The arenas of the story are flat. */
 	@Override

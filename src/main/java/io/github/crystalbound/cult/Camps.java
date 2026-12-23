@@ -27,7 +27,6 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
-import net.minecraft.world.phys.AABB;
 
 /** Fills the camps and the temples of the bosses when somebody comes near, and remembers who has fallen. */
 public final class Camps {
@@ -133,7 +132,7 @@ public final class Camps {
 		int around = Math.max(1, PlaceLevel.at(level, camp.middle()));
 		List<Cultist> people = new ArrayList<>();
 		for (CampPlan.Spot spot : camp.plan().people) {
-			Cultist cultist = appear(level, spot.type(), camp.world(spot.pos()), around, spot.rank());
+			Cultist cultist = appear(level, spot.type(), free(level, spot.type(), camp.world(spot.pos())), around, spot.rank());
 			cultist.join(key, camp.middle(), camp.kind().reach + 14);
 			people.add(cultist);
 		}
@@ -141,6 +140,14 @@ public final class Camps {
 		put(level, key, new CampState(people.stream().map(Cultist::getUUID).toList(), -1));
 		people.forEach(level::addFreshEntity);
 		return people;
+	}
+
+	/** Somebody who is never saved, at the nearest free place. */
+	public static Cultist guard(ServerLevel level, EntityType<Cultist> type, BlockPos at, int around, Cultist.Rank rank, int radius) {
+		Cultist guard = appear(level, type, free(level, type, at), around, rank);
+		guard.guard(at, radius);
+		level.addFreshEntity(guard);
+		return guard;
 	}
 
 	private static Cultist appear(ServerLevel level, EntityType<Cultist> type, BlockPos at, int around, Cultist.Rank rank) {
@@ -190,9 +197,8 @@ public final class Camps {
 		int count = 6 + Math.min(4, boss.ordinal() / 2);
 		for (int i = 0; i < count; i++) {
 			EntityType<Cultist> type = i == 8 || i == 4 ? ModEntities.CULT_BRUTE : i < 2 || i == 7 ? ModEntities.CULT_ARCHER : ModEntities.CULTIST;
-			Cultist guard = appear(level, type, free(level, temple.world(places[i])), around, Cultist.Rank.MEMBER);
+			Cultist guard = guard(level, type, temple.world(places[i]), around, Cultist.Rank.MEMBER, 30);
 			guard.guard(altar, 30);
-			level.addFreshEntity(guard);
 			guards.add(guard);
 		}
 		TEMPLES.put(key, new Guarded(altar, guards));
@@ -203,14 +209,14 @@ public final class Camps {
 		return level.players().stream().filter(player -> !player.isSpectator() && player.blockPosition().closerThan(altar, TEMPLE_FAR)).allMatch(player -> Story.progress(player).hasBeaten(boss));
 	}
 
-	/** The nearest place with a floor and enough room for a Brute, because trees may have grown around the temple. */
-	private static BlockPos free(ServerLevel level, BlockPos wanted) {
+	/** The nearest place with a floor and enough room, because trees may have grown there. */
+	private static BlockPos free(ServerLevel level, EntityType<Cultist> type, BlockPos wanted) {
 		BlockPos best = wanted;
 		double least = Double.MAX_VALUE;
 		for (BlockPos at : BlockPos.betweenClosed(wanted.offset(-4, -4, -4), wanted.offset(4, 4, 4))) {
 			double far = at.distSqr(wanted);
 			if (far < least && level.getBlockState(at.below()).isFaceSturdy(level, at.below(), Direction.UP)
-					&& level.noCollision(new AABB(at).inflate(0.25, 0, 0.25).expandTowards(0, 1.8, 0))) {
+					&& level.noCollision(type.getSpawnAABB(at.getX() + 0.5, at.getY(), at.getZ() + 0.5))) {
 				least = far;
 				best = at.immutable();
 			}

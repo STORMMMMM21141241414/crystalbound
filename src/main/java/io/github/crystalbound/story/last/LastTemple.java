@@ -49,8 +49,6 @@ public final class LastTemple {
 	/** Villages and other temples stay further away than this. */
 	private static final int FREE = 230;
 	private static final int TRIES = 600;
-	/** Whether the gate waits until the Saint is beaten. There is no Saint yet. */
-	private static final boolean GUARDED = false;
 	/** The ground of the temple in the world that is open right now, or null. World generation asks from many threads. */
 	private static volatile BlockPos place;
 
@@ -61,7 +59,10 @@ public final class LastTemple {
 		// With it the portal shows the stars of the End.
 		BlockEntityType.END_PORTAL.addValidBlock(ModBlocks.COSMOS_PORTAL);
 		ServerLifecycleEvents.SERVER_STARTED.register(LastTemple::settle);
-		ServerLifecycleEvents.SERVER_STOPPED.register(server -> place = null);
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+			place = null;
+			Faithful.forget();
+		});
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			if (place != null && server.getTickCount() % 4 == 0) {
 				ServerLevel level = server.overworld();
@@ -70,7 +71,10 @@ public final class LastTemple {
 					walk(level, near);
 					if (server.getTickCount() % 20 == 0) {
 						refresh(level);
+						Faithful.tick(level, near);
 					}
+				} else if (server.getTickCount() % 20 == 0) {
+					Faithful.leave(level);
 				}
 			}
 		});
@@ -248,9 +252,8 @@ public final class LastTemple {
 		for (BlockPos plan : LastTemplePlan.door()) {
 			change(level, at(plan), ModBlocks.STAR_DOOR, state -> state.setValue(StarDoorBlock.OPEN, world.lit()));
 		}
-		boolean open = !GUARDED || world.saint();
 		for (BlockPos plan : LastTemplePlan.gate()) {
-			change(level, at(plan), ModBlocks.STAR_GATE, state -> state.setValue(StarGateBlock.OPEN, open));
+			change(level, at(plan), ModBlocks.STAR_GATE, state -> state.setValue(StarGateBlock.OPEN, world.saint()));
 		}
 	}
 

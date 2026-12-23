@@ -275,13 +275,13 @@ public abstract class BossFight {
 		}
 		face(5);
 		double distance = flat(target.position().subtract(boss.position()));
-		boolean outside = flat(boss.position().subtract(home)) > WALK_RADIUS;
+		boolean outside = inside(boss.position(), WALK_RADIUS) != boss.position();
 		if (outside) {
 			step(home.subtract(boss.position()), 0.35);
 		} else if (distance > wantedDistance()) {
 			Vec3 before = boss.position();
 			step(target.position().subtract(before), walkSpeed());
-			if (flat(boss.position().subtract(home)) > WALK_RADIUS) {
+			if (inside(boss.position(), WALK_RADIUS) != boss.position()) {
 				boss.setPos(before);
 			}
 		}
@@ -415,7 +415,8 @@ public abstract class BossFight {
 		}
 	}
 
-	protected final Vec3 inside(Vec3 spot, double radius) {
+	/** The nearest place in the arena, or the same place if it is in there already. */
+	protected Vec3 inside(Vec3 spot, double radius) {
 		Vec3 out = spot.subtract(home).multiply(1, 0, 1);
 		return out.length() <= radius ? spot : home.add(out.normalize().scale(radius));
 	}
@@ -437,8 +438,8 @@ public abstract class BossFight {
 
 	/** Head, height above the ground and the edge of the arena, after everything else has moved. */
 	private void settle() {
-		if (flat(boss.position().subtract(home)) > CHARGE_RADIUS + 2) {
-			Vec3 edge = inside(boss.position(), CHARGE_RADIUS + 2);
+		Vec3 edge = inside(boss.position(), CHARGE_RADIUS + 2);
+		if (edge != boss.position()) {
 			boss.setPos(edge.x, boss.getY(), edge.z);
 		}
 		boolean air = boss.move().airborne();

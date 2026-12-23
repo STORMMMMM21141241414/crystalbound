@@ -1,6 +1,7 @@
 package io.github.crystalbound.entity;
 
 import io.github.crystalbound.boss.BossKind;
+import io.github.crystalbound.core.DangerMath;
 import io.github.crystalbound.Loot;
 import io.github.crystalbound.MobScaling;
 import io.github.crystalbound.ModData;
@@ -195,13 +196,18 @@ public class PalEntity extends PathfinderMob implements Enemy {
 		return palLevel() >= AGGRESSIVE_LEVEL;
 	}
 
+	/** Base health with which a creature has this share of the health of a boss of its level, after the danger of the place is added. */
+	protected static double most(int level, double share) {
+		return BossKind.health(level) * share / DangerMath.health(level);
+	}
+
 	public void setPalLevel(int level) {
 		float share = getHealth() / getMaxHealth();
 		entityData.set(LEVEL, level);
 		PalSpecies species = species();
 		double scale = Leveling.companionScale(level);
 		double health = species.health() * scale;
-		getAttribute(Attributes.MAX_HEALTH).setBaseValue(species.alpha() ? Math.min(health * ALPHA_HEALTH, BossKind.health(level) * ALPHA_MOST) : health);
+		getAttribute(Attributes.MAX_HEALTH).setBaseValue(species.alpha() ? Math.min(health * ALPHA_HEALTH, most(level, ALPHA_MOST)) : health);
 		getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(species.attack() * DAMAGE * scale);
 		getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(species.speed());
 		setHealth(getMaxHealth() * share);

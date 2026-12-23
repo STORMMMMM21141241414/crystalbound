@@ -161,7 +161,7 @@ public class BeastTest implements FabricClientGameTest {
 			}
 			boolean big = move == attackMoves().getLast();
 			// Children do the damage of their mother's call.
-			check(worst > 0 || move.id().equals("children"), kind.id() + " " + move.id() + " hits somebody who stands still " + tried);
+			check(worst > 0 || move.id().equals("children") || move.id().equals("call"), kind.id() + " " + move.id() + " hits somebody who stands still " + tried);
 			check(worst < most * (big ? 2 : 1), kind.id() + " " + move.id() + " does not kill at once " + tried + " of " + most);
 		}
 	}

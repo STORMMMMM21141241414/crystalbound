@@ -8,6 +8,7 @@ import io.github.crystalbound.story.ArenaLanternBlock;
 import io.github.crystalbound.story.CosmosLightBlock;
 import io.github.crystalbound.story.StoryAltarBlock;
 import io.github.crystalbound.story.last.CosmosPortalBlock;
+import io.github.crystalbound.story.last.HaloBlock;
 import io.github.crystalbound.story.last.KeystoneFrameBlock;
 import io.github.crystalbound.story.last.RestStoneBlock;
 import io.github.crystalbound.story.last.StarDoorBlock;
@@ -55,6 +56,9 @@ public final class ModBlocks {
 			.mapColor(MapColor.COLOR_BLACK).strength(-1, 3600000).noLootTable().noOcclusion().lightLevel(state -> 7).pushReaction(PushReaction.BLOCK));
 	public static final Block STORY_LAMP = block("story_lamp", StoryLampBlock::new, BlockBehaviour.Properties.of()
 			.mapColor(MapColor.DIAMOND).strength(-1, 3600000).noLootTable().noOcclusion().sound(SoundType.LANTERN).lightLevel(state -> state.getValue(StoryLampBlock.LIT) ? 14 : 0).pushReaction(PushReaction.BLOCK));
+	/** What the Saint made for himself. Hangs on a wall and does nothing. */
+	public static final Block SAINT_HALO = block("saint_halo", HaloBlock::new, BlockBehaviour.Properties.of()
+			.mapColor(MapColor.GOLD).strength(1, 6).sound(SoundType.AMETHYST_CLUSTER).noOcclusion().noCollision().lightLevel(state -> 9).pushReaction(PushReaction.DESTROY));
 	public static final Block COSMOS_LIGHT = block("cosmos_light", CosmosLightBlock::new, BlockBehaviour.Properties.of()
 			.mapColor(MapColor.NONE).strength(-1, 3600000).noLootTable().noCollision().noOcclusion().lightLevel(state -> 15).pushReaction(PushReaction.BLOCK));
 	public static final MenuType<ForgeMenu> FORGE_MENU = Registry.register(BuiltInRegistries.MENU, Crystalbound.id("reinforcing_forge"),

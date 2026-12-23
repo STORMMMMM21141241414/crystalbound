@@ -92,7 +92,10 @@ public final class HeartItem extends Item {
 			boolean asked = !AGREED.isEmpty();
 			forget();
 			if (asked) {
-				server.getPlayerList().getPlayers().forEach(p -> p.sendOverlayMessage(Component.translatable("message.crystalbound.heart.no", player.getDisplayName())));
+				server.getPlayerList().getPlayers().forEach(p -> {
+					Network.send(p, new HeartPayload(0, 0));
+					p.sendOverlayMessage(Component.translatable("message.crystalbound.heart.no", player.getDisplayName()));
+				});
 			}
 			return;
 		}
@@ -103,7 +106,7 @@ public final class HeartItem extends Item {
 			black = 0;
 			all.forEach(p -> Network.send(p, new BlackoutPayload(BLACK)));
 		} else {
-			all.stream().filter(p -> !AGREED.contains(p.getUUID())).forEach(p -> Network.send(p, new HeartPayload(AGREED.size(), all.size())));
+			all.forEach(p -> Network.send(p, new HeartPayload(AGREED.size(), all.size())));
 		}
 	}
 

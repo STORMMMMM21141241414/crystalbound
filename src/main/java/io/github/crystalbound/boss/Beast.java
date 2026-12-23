@@ -1,9 +1,13 @@
 package io.github.crystalbound.boss;
 
+import io.github.crystalbound.ModBlocks;
+import io.github.crystalbound.ModItems;
 import io.github.crystalbound.ModSounds;
 import io.github.crystalbound.story.Cosmos;
 import io.github.crystalbound.story.Story;
 import io.github.crystalbound.story.StoryBoss;
+import io.github.crystalbound.story.StoryText;
+import io.github.crystalbound.story.last.Faithful;
 import io.github.crystalbound.story.end.Ending;
 import java.util.List;
 import net.minecraft.core.particles.ParticleOptions;
@@ -17,6 +21,8 @@ import net.minecraft.world.level.Level;
 
 /** The bosses between Gulgrath and the dragons, and those of the story. All that differs between them is in their {@link BeastFight}. */
 public final class Beast extends Boss {
+	private static final int SAINT_COLOR = 0x9FD4FF;
+
 	private final BossBody body;
 
 	public Beast(EntityType<? extends Beast> type, Level level, BossKind kind) {
@@ -58,6 +64,10 @@ public final class Beast extends Boss {
 		if (bossKind() == BossKind.HERALD && level() instanceof ServerLevel level && level.dimension() == Level.END) {
 			Ending.won(level);
 		}
+		if (bossKind() == BossKind.SAINT && level() instanceof ServerLevel level) {
+			Faithful.won(level, this);
+			StoryText.show(fighters, StoryText.Kind.LINE, SAINT_COLOR, "boss.crystalbound.saint.death");
+		}
 		StoryBoss story = StoryBoss.of(bossKind());
 		if (story != null) {
 			Story.win(story, fighters);
@@ -68,6 +78,14 @@ public final class Beast extends Boss {
 	protected void dropLoot(ServerLevel level, DamageSource source, List<ServerPlayer> fighters) {
 		if (bossKind() == BossKind.HERALD) {
 			// His Heart, see Reveal.
+			return;
+		}
+		if (bossKind() == BossKind.SAINT) {
+			for (ServerPlayer player : fighters) {
+				give(level, player, ModItems.CULT_MEDALLION, 10 + random.nextInt(5));
+				give(level, player, ModItems.MEMORY_SHARD, 5 + random.nextInt(4));
+				give(level, player, ModBlocks.SAINT_HALO.asItem(), 1);
+			}
 			return;
 		}
 		StoryBoss story = StoryBoss.of(bossKind());
@@ -98,6 +116,7 @@ public final class Beast extends Boss {
 			case MORROWICK -> new MorrowickFight(this);
 			case CALLIGRAVE -> new CalligraveFight(this);
 			case CERVANE -> new CervaneFight(this);
+			case SAINT -> new SaintFight(this);
 			case HERALD -> new HeraldFight(this);
 			case SOLARETH, NOCTYRR, GULGRATH -> throw new IllegalArgumentException("No beast: " + bossKind());
 		};
@@ -118,6 +137,7 @@ public final class Beast extends Boss {
 			case MORROWICK -> new Voice(ModSounds.MORROWICK_ROAR, ModSounds.MORROWICK_HURT, ModSounds.MORROWICK_DEATH);
 			case CALLIGRAVE -> new Voice(ModSounds.CALLIGRAVE_ROAR, ModSounds.CALLIGRAVE_HURT, ModSounds.CALLIGRAVE_DEATH);
 			case CERVANE -> new Voice(ModSounds.CERVANE_ROAR, ModSounds.CERVANE_HURT, ModSounds.CERVANE_DEATH);
+			case SAINT -> new Voice(ModSounds.SAINT_ROAR, ModSounds.SAINT_HURT, ModSounds.SAINT_DEATH);
 			case HERALD -> new Voice(ModSounds.HERALD_ROAR, ModSounds.HERALD_HURT, ModSounds.HERALD_DEATH);
 			default -> new Voice(ModSounds.CINDRAK_ROAR, ModSounds.CINDRAK_HURT, ModSounds.CINDRAK_DEATH);
 		};
@@ -125,13 +145,13 @@ public final class Beast extends Boss {
 
 	@Override
 	protected int fallTick() {
-		// He only kneels down.
-		return bossKind() == BossKind.HERALD ? -1 : BeastFight.FALL;
+		// They only kneel down.
+		return bossKind().human() ? -1 : BeastFight.FALL;
 	}
 
 	@Override
 	protected void vanish(ServerLevel level) {
-		if (bossKind() == BossKind.HERALD) {
+		if (bossKind().human()) {
 			level.sendParticles(ParticleTypes.END_ROD, true, true, getX(), getY() + 0.8, getZ(), 60, 0.3, 0.5, 0.3, 0.03);
 			return;
 		}

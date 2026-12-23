@@ -38,6 +38,8 @@ public final class Wreckage {
 	private final Vec3 home;
 	private final boolean arena;
 	private final boolean sun;
+	/** The forecourt of the last temple stays whole. */
+	private final boolean careful;
 	private final BattleScars saved;
 	private final Map<BlockPos, BlockState> before;
 	private final List<Block> scorched;
@@ -53,6 +55,7 @@ public final class Wreckage {
 		this.home = home;
 		this.arena = arena;
 		sun = kind == BossKind.SOLARETH;
+		careful = kind == BossKind.SAINT;
 		saved = arena ? BattleScars.of(level) : null;
 		before = arena ? saved.before : new HashMap<>();
 		scorched = Theme.of(kind).scorched();
@@ -60,7 +63,7 @@ public final class Wreckage {
 	}
 
 	private boolean allowed() {
-		return level.getGameRules().get(GameRules.MOB_GRIEFING);
+		return !careful && level.getGameRules().get(GameRules.MOB_GRIEFING);
 	}
 
 	// ---- ground ----

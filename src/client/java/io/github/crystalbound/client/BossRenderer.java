@@ -73,6 +73,7 @@ final class BossRenderer extends MobRenderer<Boss, BossRenderState, BossModel> {
 		state.previousMirrored = boss.previousMirrored();
 		state.previousMoveTime = boss.previousMoveTime(partialTick);
 		state.enraged = boss.enraged();
+		state.health = boss.getHealth() / boss.getMaxHealth();
 		state.lit = boss.bossKind().story() && state.move.ordinal() == BossMove.AWAKEN ? BossIntro.during(state.moveTime, StoryFight.STILL, LIGHTING) : 1;
 		// It dies in its own animation, without tipping over and without turning red.
 		state.hasRedOverlay = boss.hurtTime > 0 && boss.deathTime == 0 && state.move.ordinal() != BossMove.DEATH;

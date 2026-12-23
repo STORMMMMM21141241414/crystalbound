@@ -22,6 +22,8 @@ public enum BossKind {
 	MORROWICK(6, MorrowickFight.Move.values(), 3.3F, BossBarColor.YELLOW, false),
 	CALLIGRAVE(12, CalligraveFight.Move.values(), 3.3F, BossBarColor.WHITE, false),
 	CERVANE(16, CervaneFight.Move.values(), 3.3F, BossBarColor.BLUE, false),
+	/** Guards the last temple. A human, as large as a player. */
+	SAINT(50, SaintFight.Move.values(), 1, BossBarColor.BLUE, false),
 	/** Waits in the End. As large as a player, and always the last one here. */
 	HERALD(50, HeraldFight.Move.values(), 1, BossBarColor.WHITE, false);
 
@@ -42,7 +44,12 @@ public enum BossKind {
 
 	/** One of the twelve bosses of the story: no sigil and no gear, but a Keystone. */
 	public boolean story() {
-		return ordinal() > NIHILEX.ordinal() && this != HERALD;
+		return ordinal() > NIHILEX.ordinal() && ordinal() < SAINT.ordinal();
+	}
+
+	/** As small as the player. */
+	public boolean human() {
+		return this == SAINT || this == HERALD;
 	}
 
 	public String id() {
@@ -59,7 +66,7 @@ public enum BossKind {
 	}
 
 	public double health() {
-		return health(level);
+		return this == SAINT ? 700 : health(level);
 	}
 
 	/** Of any boss of this level. */

@@ -76,8 +76,11 @@ public class LastTempleTest implements FabricClientGameTest {
 			game = world;
 			save = world.getWorldSave();
 			prepare();
-			server(this::building);
 			if (!pictures) {
+				server(this::building);
+				if ("building".equals(System.getenv("PART"))) {
+					return;
+				}
 				title();
 				restStone();
 				lamps();
@@ -93,7 +96,7 @@ public class LastTempleTest implements FabricClientGameTest {
 				strongholds();
 			}
 		}
-		if (pictures) {
+		if (pictures || "building".equals(System.getenv("PART"))) {
 			return;
 		}
 		try (TestSingleplayerContext world = save.open()) {
@@ -119,7 +122,13 @@ public class LastTempleTest implements FabricClientGameTest {
 			mc.options.broadcastOptions();
 			mc.options.hideGui = true;
 		});
-		server(s -> load(s.overworld(), ChunkPos.containing(LastTemple.place()), 9));
+		// The Saint has a test of his own.
+		server(s -> Story.setWorld(s, Story.world(s).withSaint(true)));
+		server(s -> {
+			// As if the Saint was beaten: the gate is open and nobody of the cult is there.
+			Story.setWorld(s, Story.world(s).withSaint(true));
+			load(s.overworld(), ChunkPos.containing(LastTemple.place()), 9);
+		});
 	}
 
 	// ---- the building ----
@@ -151,7 +160,7 @@ public class LastTempleTest implements FabricClientGameTest {
 					for (int y = 1; y <= 106; y++) {
 						var state = state(server, new BlockPos(x, y, z));
 						if (state.is(BlockTags.LOGS) && !state.is(Blocks.STRIPPED_DARK_OAK_LOG) || state.is(BlockTags.DIRT) || !state.getFluidState().isEmpty() || state.getBlock() instanceof LeavesBlock && (y < 8 || Math.abs(x) < 30)) {
-							foreign.merge(state.getBlock().getDescriptionId(), 1, Integer::sum);
+							foreign.merge(state.getBlock().getDescriptionId() + (state.is(BlockTags.LOGS) ? " " + x + " " + y + " " + z : ""), 1, Integer::sum);
 						}
 					}
 				}

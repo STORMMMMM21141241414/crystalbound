@@ -61,6 +61,7 @@ public final class BossIntro implements HudElement {
 			case MORROWICK -> new Style(0xFFB040, 0xFFF0C0, 0x1C0E06, 0.15F, -0.45F, 1, true);
 			case CALLIGRAVE -> new Style(0xE8E2D0, 0xFFFFFF, 0x14131A, -0.5F, 0.35F, 3, false);
 			case CERVANE -> new Style(0x6FC8FF, 0xE8FBFF, 0x06140F, 0.25F, -0.2F, 2, true);
+			case SAINT -> new Style(0x9FD4FF, 0xFFE8A8, 0x0A1026, 0.2F, -0.4F, 1, true);
 			case HERALD -> new Style(0xF0D890, 0xFFFFFF, 0x141008, 0, -0.35F, 1, false);
 		};
 	}
@@ -79,6 +80,8 @@ public final class BossIntro implements HudElement {
 				StoryBoss story = StoryBoss.of(last.bossKind());
 				if (story != null && story.hint) {
 					StoryHud.say(story.color, Component.translatable("boss.crystalbound." + story.id() + ".hint"));
+				} else if (last.bossKind() == BossKind.SAINT) {
+					StoryHud.say(style(BossKind.SAINT).main, Component.translatable("boss.crystalbound.saint.warning"));
 				}
 			}
 			last = boss;
@@ -184,7 +187,7 @@ public final class BossIntro implements HudElement {
 	/** Its sigil or its Keystone rises out of the upper line. */
 	private static void emblem(GuiGraphicsExtractor graphics, BossKind kind, int middle, float risen) {
 		int y = Math.round(TOP - 17 * risen);
-		Item item = kind.story() ? ModItems.byName(StoryBoss.of(kind).keystone()) : kind == BossKind.HERALD ? ModItems.HEART
+		Item item = kind.story() ? ModItems.byName(StoryBoss.of(kind).keystone()) : kind == BossKind.SAINT ? ModItems.CULT_MEDALLION : kind == BossKind.HERALD ? ModItems.HEART
 				: BuiltInRegistries.ITEM.stream().filter(i -> i instanceof SigilItem sigil && sigil.kind == kind).findFirst().orElse(Items.AIR);
 		graphics.enableScissor(middle - 10, 0, middle + 10, TOP);
 		graphics.item(new ItemStack(item), middle - 8, y);

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "crystalbound:block/saint_halo"
+    },
+    "facing=east": {
+      "model": "crystalbound:block/saint_halo",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "crystalbound:block/saint_halo",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "crystalbound:block/saint_halo",
+      "y": 270
+    }
+  }
+}

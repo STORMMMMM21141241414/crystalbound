@@ -58,6 +58,10 @@ final class Marks {
 			return;
 		}
 		int left = effect.delay() - effect.tickCount;
+		if (effect.effectKind() == BossEffect.Kind.HERD) {
+			// Its lane stays until the last one is through.
+			left += (int) effect.extra();
+		}
 		if (left <= 0) {
 			return;
 		}
@@ -108,6 +112,7 @@ final class Marks {
 			case MORROWICK -> LANTERN;
 			case CALLIGRAVE -> PAPER;
 			case CERVANE -> SPIRIT;
+			case SAINT -> SPIRIT;
 			case HERALD -> HERALD;
 		};
 	}

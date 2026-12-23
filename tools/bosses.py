@@ -16,7 +16,7 @@ from boss_anims import ANIMS, finish
 from boss_calligrave import paper_copy
 from boss_models import gulgrath, noctyrr, solareth
 
-STORY = ("morrowick", "calligrave", "cervane", "herald")
+STORY = ("morrowick", "calligrave", "cervane", "saint", "herald")
 ASSETS = Path(__file__).parent.parent / "src/main/resources/assets/crystalbound"
 
 
