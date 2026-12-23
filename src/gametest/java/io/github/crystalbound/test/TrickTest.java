@@ -90,7 +90,8 @@ public class TrickTest extends BeastTest {
 			player(s).setHealth(1024);
 			player(s).setDeltaMovement(Vec3.ZERO);
 		});
-		context.waitTicks(2);
+		// Longer than the pause between two hits of the same player.
+		context.waitTicks(12);
 	}
 
 	private boolean place(MinecraftServer s, BlockPos on, net.minecraft.world.item.Item item) {

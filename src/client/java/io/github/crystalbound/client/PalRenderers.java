@@ -41,6 +41,7 @@ final class PalRenderers {
 		ModelLayerLocation paper = new ModelLayerLocation(Crystalbound.id("paper_copy"), "main");
 		ModelLayerRegistry.registerModelLayer(paper, () -> PalModel.layer(copy));
 		EntityRendererRegistry.register(ModEntities.PAPER_COPY, context -> new CopyRenderer(context, paper, copy));
+		EntityRendererRegistry.register(ModEntities.ARENA_THING, ArenaThingRenderer::new);
 		grave(ModEntities.SHED_SKIN, 3.3F, 0, false);
 		grave(ModEntities.FLESH_STRAND, 1.05F, 0, false);
 		grave(ModEntities.OPEN_GRAVE, 1.05F, 0, false);

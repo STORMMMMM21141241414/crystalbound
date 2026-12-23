@@ -2,6 +2,7 @@ package io.github.crystalbound;
 
 import com.google.gson.Gson;
 import com.google.gson.annotations.SerializedName;
+import io.github.crystalbound.boss.ArenaThing;
 import io.github.crystalbound.boss.Beast;
 import io.github.crystalbound.boss.Boss;
 import io.github.crystalbound.boss.BossEffect;
@@ -120,7 +121,12 @@ public final class ModEntities {
 	public static final EntityType<FleshStrand> FLESH_STRAND = register("flesh_strand",
 			EntityType.Builder.<FleshStrand>of(FleshStrand::new, MobCategory.MONSTER).noLootTable().noSave().sized(2.2F, 3).clientTrackingRange(10));
 
+	/** What belongs to the rules of the bosses: gongs, mirrors, stars. */
+	public static final EntityType<ArenaThing> ARENA_THING = register("arena_thing",
+			EntityType.Builder.<ArenaThing>of(ArenaThing::new, MobCategory.MISC).noLootTable().noSave().noSummon().fireImmune().sized(1, 1).clientTrackingRange(16).updateInterval(1));
+
 	static {
+		FabricDefaultAttributeRegistry.register(ARENA_THING, ArenaThing.createAttributes());
 		FabricDefaultAttributeRegistry.register(FLESH_STRAND, FleshStrand.createAttributes());
 		FabricDefaultAttributeRegistry.register(SHED_SKIN, ShedSkin.createAttributes());
 		FabricDefaultAttributeRegistry.register(OPEN_GRAVE, OpenGrave.createAttributes());
