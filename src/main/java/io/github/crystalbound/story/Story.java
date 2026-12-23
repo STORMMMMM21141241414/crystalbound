@@ -74,6 +74,10 @@ public final class Story {
 		if (now != saved || !player.hasAttached(ModAttachments.STORY)) {
 			setProgress(player, now);
 		}
+		if (now.cycle() != saved.cycle()) {
+			// The twelfth win of the new cycle gives another one.
+			player.getInventory().clearOrCountMatchingItems(stack -> stack.is(ModItems.UNKNOWN_COMPASS), -1, player.inventoryMenu.getCraftSlots());
+		}
 		return now;
 	}
 
