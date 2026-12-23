@@ -337,7 +337,8 @@ def waypoint_stone():
     save(img, "block/waypoint_stone.png")
 
 
-def waypoint_model(name):
+def waypoint_model():
+    """The shape. Each colour only adds its crystal."""
     def box(low, high, uv, texture="#stone", top=None, turned=0, glow=False):
         faces = {}
         for side in ("north", "south", "east", "west", "up", "down"):
@@ -365,7 +366,7 @@ def waypoint_model(name):
     for b in boxes:
         for face in b["faces"].values():
             face["uv"] = [round(max(0, min(16, x)), 3) for x in face["uv"]]
-    return {"parent": "minecraft:block/block", "textures": {"particle": "crystalbound:block/waypoint_stone", "stone": "crystalbound:block/waypoint_stone", "crystal": f"crystalbound:block/waypoint_{name}"},
+    return {"parent": "minecraft:block/block", "textures": {"particle": "crystalbound:block/waypoint_stone", "stone": "crystalbound:block/waypoint_stone"},
             "display": {"gui": {"rotation": [30, 225, 0], "translation": [0, -0.9, 0], "scale": [0.6, 0.6, 0.6]}, "fixed": {"scale": [0.5, 0.5, 0.5]},
                         "ground": {"translation": [0, 3, 0], "scale": [0.3, 0.3, 0.3]},
                         "firstperson_righthand": {"rotation": [0, 45, 0], "translation": [0, 1, 0], "scale": [0.3, 0.3, 0.3]},
@@ -388,9 +389,10 @@ def waypoint_marker():
 def waypoints(assets, data):
     waypoint_stone()
     waypoint_marker()
+    write(assets / "models/block/waypoint.json", waypoint_model())
     for name, (title, color) in COLORS.items():
         crystal(name, color)
-        write(assets / f"models/block/waypoint_{name}.json", waypoint_model(name))
+        write(assets / f"models/block/waypoint_{name}.json", {"parent": "crystalbound:block/waypoint", "textures": {"crystal": f"crystalbound:block/waypoint_{name}"}})
         TEXTS[f"color.crystalbound.{name}"] = title
     write(assets / "blockstates/waypoint.json", {"variants": {f"color={name}": {"model": f"crystalbound:block/waypoint_{name}"} for name in COLORS}})
     models = {name: {"type": "minecraft:model", "model": f"crystalbound:block/waypoint_{name}"} for name in COLORS}
