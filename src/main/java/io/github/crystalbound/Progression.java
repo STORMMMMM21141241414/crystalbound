@@ -51,6 +51,7 @@ public final class Progression {
 				onKill(source.getEntity() != null ? source.getEntity() : victim.getKillCredit(), victim));
 		ServerPlayerEvents.JOIN.register(player -> {
 			applyStats(player);
+			learnFree(player);
 			Network.sendPacks(player);
 		});
 		ServerPlayerEvents.AFTER_RESPAWN.register(ModAttachments.RESPAWNED, (oldPlayer, newPlayer, alive) -> {
@@ -100,6 +101,11 @@ public final class Progression {
 					(after.level() - before.level()) * PlayerProgress.POINTS_PER_LEVEL));
 			player.level().playSound(null, player.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.7F, 1.2F);
 		}
+	}
+
+	/** What costs nothing at level 1 is known from the start. */
+	static void learnFree(ServerPlayer player) {
+		ModData.packs().stream().filter(pack -> pack.cost() == 0 && pack.level() <= 1).forEach(pack -> learn(player, pack.id()));
 	}
 
 	/** From a Recipe Scroll, at any level and without points. Returns whether it was new. */

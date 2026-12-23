@@ -2,6 +2,8 @@ package io.github.crystalbound.mixin;
 
 import io.github.crystalbound.gear.Accessories;
 import io.github.crystalbound.gear.AccessoryItem;
+import io.github.crystalbound.pack.BackpackItem;
+import io.github.crystalbound.pack.Backpacks;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -25,13 +27,23 @@ abstract class InventoryMenuMixin extends AbstractContainerMenu {
 		for (int i = 0; i < Accessories.SLOTS; i++) {
 			addSlot(new Accessories.AccessorySlot(owner, i));
 		}
+		addSlot(new Backpacks.BackpackSlot(owner));
 	}
 
-	/** Shift puts an accessory on. Taking it off works like for everything else. */
+	/** Shift puts an accessory or a backpack on. Taking it off works like for everything else. */
 	@Inject(method = "quickMoveStack", at = @At("HEAD"), cancellable = true)
 	private void crystalbound$wear(Player player, int index, CallbackInfoReturnable<ItemStack> info) {
 		Slot slot = slots.get(index);
-		if (index < 9 || index >= Accessories.FIRST_SLOT || !(slot.getItem().getItem() instanceof AccessoryItem)) {
+		if (index < 9 || index >= Accessories.FIRST_SLOT) {
+			return;
+		}
+		if (slot.getItem().getItem() instanceof BackpackItem && !slots.get(Backpacks.SLOT).hasItem()) {
+			slots.get(Backpacks.SLOT).setByPlayer(slot.getItem());
+			slot.setByPlayer(ItemStack.EMPTY);
+			info.setReturnValue(ItemStack.EMPTY);
+			return;
+		}
+		if (!(slot.getItem().getItem() instanceof AccessoryItem)) {
 			return;
 		}
 		for (int i = 0; i < Accessories.open(player); i++) {

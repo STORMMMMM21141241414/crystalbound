@@ -26,7 +26,7 @@ final class InventoryButton {
 			int dx;
 			int dy;
 			if (screen instanceof InventoryScreen) {
-				dx = 126;
+				dx = 126 + BackpackSlots.ASIDE;
 				dy = 61;
 			} else if (screen instanceof CreativeModeInventoryScreen) {
 				dx = -WIDTH - 2;

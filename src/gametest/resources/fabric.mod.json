@@ -40,7 +40,8 @@
 			"io.github.crystalbound.test.SaintTest",
 			"io.github.crystalbound.test.StoryEndTest",
 			"io.github.crystalbound.test.CultTest",
-			"io.github.crystalbound.test.GuildTest"
+			"io.github.crystalbound.test.GuildTest",
+			"io.github.crystalbound.test.PackTest"
     ]
   },
   "depends": { "crystalbound": "*" }

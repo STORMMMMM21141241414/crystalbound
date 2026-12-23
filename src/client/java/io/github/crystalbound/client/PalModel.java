@@ -50,7 +50,11 @@ class PalModel extends EntityModel<PalRenderState> {
 	}
 
 	static JsonObject read(String species) {
-		String path = "/assets/crystalbound/pal_models/" + species + ".json";
+		return read("pal_models", species);
+	}
+
+	static JsonObject read(String folder, String name) {
+		String path = "/assets/crystalbound/" + folder + "/" + name + ".json";
 		try (Reader reader = new InputStreamReader(PalModel.class.getResourceAsStream(path), StandardCharsets.UTF_8)) {
 			return JsonParser.parseReader(reader).getAsJsonObject();
 		} catch (IOException e) {

@@ -113,7 +113,7 @@ public class PlayTest implements FabricClientGameTest {
 			}
 			check(Progression.get(p).level() == 2, "20 logs reach level 2");
 			Progression.buy(p, "furnace");
-			check(Progression.get(p).packs().isEmpty(), "packs above the player level cannot be bought");
+			check(!Progression.get(p).packs().contains("furnace"), "packs above the player level cannot be bought");
 		});
 		context.waitTicks(5);
 		context.runOnClient(c -> CrystalboundClient.send(io.github.crystalbound.Network.Action.BUY, "wood"));
