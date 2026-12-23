@@ -410,7 +410,7 @@ public final class HeraldFight extends BeastFight {
 	private void night(ServerLevel level, int age) {
 		int beat = age - 30;
 		if (beat >= 0 && beat < 105) {
-			behind(level, beat % 35);
+			behind(level, beat % 35, light());
 		}
 	}
 
@@ -469,11 +469,11 @@ public final class HeraldFight extends BeastFight {
 	}
 
 	private void blink(ServerLevel level, int age) {
-		behind(level, age);
+		behind(level, age, medium());
 	}
 
 	/** Vanishes and strikes from behind. */
-	private void behind(ServerLevel level, int age) {
+	private void behind(ServerLevel level, int age, float damage) {
 		if (age == 12) {
 			glimmer(level);
 			Vec3 way = target == null ? forward(boss.getYRot()) : forward(target.getYRot());
@@ -483,7 +483,7 @@ public final class HeraldFight extends BeastFight {
 		}
 		if (age == 18) {
 			glimmer(level);
-			BossEffect.blow(boss, ground(ahead(2.2, 0)), 2.5F, 13, medium());
+			BossEffect.blow(boss, ground(ahead(2.2, 0)), 2.5F, 13, damage);
 		}
 		if (age > 12 && age < 24) {
 			face(12);

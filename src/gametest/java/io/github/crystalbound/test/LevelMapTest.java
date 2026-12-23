@@ -33,6 +33,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 
@@ -147,6 +148,11 @@ public class LevelMapTest implements FabricClientGameTest {
 			fly(player(s), level, new BlockPos(x, y + 40, z), 45, 28);
 		});
 		BiomeTest.picture(context, "place_" + name);
+		// On a busy machine the entities of a chunk come later than its blocks, and a zombie would not count as loaded.
+		for (int i = 0; i < 400 && !game.getServer().computeOnServer(s -> s.overworld().areEntitiesLoaded(ChunkPos.pack(x >> 4, z >> 4))); i++) {
+			context.waitTick();
+		}
+		context.waitTicks(5);
 		game.getServer().runOnServer(s -> {
 			ServerLevel level = s.overworld();
 			int expected = PlaceLevel.of(level).surface(x, z);
