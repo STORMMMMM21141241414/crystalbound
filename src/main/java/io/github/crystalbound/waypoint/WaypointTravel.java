@@ -1,6 +1,7 @@
 package io.github.crystalbound.waypoint;
 
 import io.github.crystalbound.Network;
+import io.github.crystalbound.guild.Guild;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -99,6 +100,10 @@ final class WaypointTravel {
 		if (problem == null && !level.getBlockState(pos).is(Waypoints.BLOCK)) {
 			Waypoints.remove(level.getServer(), goal.at());
 			problem = "gone";
+		}
+		// Only now the chunk is surely there, and only a loaded one knows its arena.
+		if (problem == null && Guild.isStoryPlace(level, pos)) {
+			problem = "silent";
 		}
 		Vec3 spot = problem == null ? spot() : null;
 		if (spot == null) {
