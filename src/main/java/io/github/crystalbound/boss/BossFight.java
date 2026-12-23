@@ -495,7 +495,12 @@ public abstract class BossFight {
 
 	/** Where effects are drawn. In the arena the ground is flat. */
 	protected final Vec3 ground(Vec3 spot) {
-		return new Vec3(spot.x, arena ? home.y : floorAt(spot), spot.z);
+		return new Vec3(spot.x, arena ? home.y + surface() : floorAt(spot), spot.z);
+	}
+
+	/** How far above the ground of its arena the marks lie. */
+	protected double surface() {
+		return 0;
 	}
 
 	/** Without an arena the boss may stand in its own crater, but a wave has to run over the ground around it. */

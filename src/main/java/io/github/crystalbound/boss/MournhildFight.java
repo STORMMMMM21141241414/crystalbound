@@ -57,7 +57,7 @@ public final class MournhildFight extends StoryFight {
 	static final List<Attack> ATTACKS = List.of(close(Move.SPADE, 5, 14), close(Move.SWEEP, 5, 11), from(Move.GRAVES, 5, 0), from(Move.STONES, 4, 6), from(Move.COFFIN, 4, 5));
 	private static final Attack RAISE = everywhere(Move.RAISE, 6);
 
-	private static final List<String> LIMBS = List.of("robe_foot", "robe", "torso", "head", "fan", "coffin", "arm_r", "arm_r_fore", "hand_r", "arm_l", "arm_l_fore", "hand_l", "stone3", "stone4", "stone5");
+	private static final List<String> LIMBS = List.of("robe_foot", "robe", "torso", "head", "coffin", "arm_r", "arm_r_fore", "hand_r", "arm_l", "arm_l_fore", "hand_l", "stone3", "stone4", "stone5");
 
 	private static final int MOST_KNIGHTS = 3;
 	private static final int MOST_GRAVES = 6;

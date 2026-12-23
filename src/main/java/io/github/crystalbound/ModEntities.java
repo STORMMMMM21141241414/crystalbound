@@ -90,6 +90,7 @@ public final class ModEntities {
 		beast(BossKind.HOROLITH, 5, 11);
 		beast(BossKind.VIPRESSA, 6, 10);
 		beast(BossKind.ROSMARROW, 5, 11);
+		beast(BossKind.LETHEWYN, 6, 12);
 		beast(BossKind.SAINT, 0.7F, 1.95F);
 		beast(BossKind.HERALD, 0.8F, 2.1F);
 	}

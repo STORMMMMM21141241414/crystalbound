@@ -138,12 +138,35 @@ public final class Skills {
 		}
 	}
 
+	/** For a while the player does not know one of the abilities on the keys any more. Returns which one, or null if there is none or one is already forgotten. */
+	public static Skill forget(ServerPlayer player, int ticks) {
+		Fighter fighter = Combat.fighter(player);
+		SkillBook book = Progression.get(player).skills();
+		List<Skill> known = new ArrayList<>();
+		for (int i = 0; i < SkillBook.SLOTS; i++) {
+			if (book.open(i) && book.at(i) != null && book.has(book.at(i))) {
+				known.add(book.at(i));
+			}
+		}
+		if (known.isEmpty() || fighter.forgotten(player.tickCount) != null) {
+			return null;
+		}
+		// Something that could be used right now, if there is such a thing.
+		List<Skill> able = known.stream().filter(skill -> fighter.ready.getOrDefault(skill, 0) <= player.tickCount).toList();
+		List<Skill> from = able.isEmpty() ? known : able;
+		Skill skill = from.get(player.getRandom().nextInt(from.size()));
+		fighter.forgotten = skill;
+		fighter.forgottenUntil = player.tickCount + ticks;
+		Network.send(player, new Network.CooldownPayload(skill.ordinal(), ticks, true));
+		return skill;
+	}
+
 	/** Makes the skill ready that would have to rest longest. */
 	public static void refresh(ServerPlayer player) {
 		Map<Skill, Integer> ready = Combat.fighter(player).ready;
 		ready.entrySet().stream().filter(e -> e.getValue() > player.tickCount).max(Map.Entry.comparingByValue()).ifPresent(e -> {
 			e.setValue(player.tickCount);
-			Network.send(player, new Network.CooldownPayload(e.getKey().ordinal(), 1));
+			Network.send(player, new Network.CooldownPayload(e.getKey().ordinal(), 1, false));
 		});
 	}
 
@@ -159,6 +182,10 @@ public final class Skills {
 		}
 		Fighter fighter = Combat.fighter(player);
 		if (player.tickCount < fighter.ready.getOrDefault(skill, 0)) {
+			return;
+		}
+		if (skill == fighter.forgotten(player.tickCount)) {
+			player.level().playSound(null, player, SoundEvents.SOUL_ESCAPE.value(), SoundSource.PLAYERS, 0.8F, 0.7F);
 			return;
 		}
 		if (!player.hasInfiniteMaterials() && Combat.focus(player) < RealmEffectsF.cost(player, skill)) {
@@ -177,6 +204,6 @@ public final class Skills {
 		RealmEffectsF.used(player, skill);
 		int rest = GearEffects.cooldown(player, skill.cooldown);
 		fighter.ready.put(skill, player.tickCount + rest);
-		Network.send(player, new Network.CooldownPayload(skill.ordinal(), rest));
+		Network.send(player, new Network.CooldownPayload(skill.ordinal(), rest, false));
 	}
 }

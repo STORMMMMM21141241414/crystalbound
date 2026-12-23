@@ -83,6 +83,13 @@ public final class CombatHud implements HudElement {
 		if (pause > 0 || poor) {
 			graphics.fill(x + 1, y + SLOT - 1 - Math.round((SLOT - 2) * (poor ? 1 : pause)), x + SLOT - 1, y + SLOT - 1, 0xA0101018);
 		}
+		float forgotten = SkillKeys.forgotten(skill);
+		if (forgotten > 0) {
+			// Nothing is left of it but a question, and the water runs out of the slot.
+			graphics.fill(x + 1, y + 1, x + SLOT - 1, y + SLOT - 1, 0xFF0C2A30);
+			graphics.fill(x + 1, y + SLOT - 1 - Math.round((SLOT - 2) * forgotten), x + SLOT - 1, y + SLOT - 1, 0xFF1E6A70);
+			graphics.centeredText(client.font, "?", x + SLOT / 2, y + (SLOT - 8) / 2, 0xFFC8FFF8);
+		}
 		graphics.pose().pushMatrix();
 		graphics.pose().translate(x + SLOT / 2F, y - 5);
 		graphics.pose().scale(0.6F, 0.6F);

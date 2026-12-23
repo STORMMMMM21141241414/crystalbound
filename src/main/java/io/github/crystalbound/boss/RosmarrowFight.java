@@ -64,7 +64,9 @@ public final class RosmarrowFight extends StoryFight {
 	private static final int[] CUTS = {22, 38, 56};
 	private static final int[] DUELS = {20, 34, 48, 62, 104};
 	private static final int[] DANCE = {120, 136, 152};
-	private static final int WARNING = 13;
+	private static final int WARNING = 14;
+	/** The marks appear so long before a stroke: enough for a step back, or for the shield. */
+	private static final int MARK = 13;
 	/** What a hit gives back, as a part of the damage. */
 	private static final float THIRST = 1.4F;
 	private static final int PARRIES = 5;
@@ -150,19 +152,19 @@ public final class RosmarrowFight extends StoryFight {
 
 	/** One stroke, announced shortly before it falls. The player has to look at the sword. */
 	private void stroke(ServerLevel level, int age, int[] strokes, float last) {
+		if (age < strokes[strokes.length - 1] - 4) {
+			face(7);
+			if (distance() > SWORD + 1.5) {
+				step(spot().subtract(boss.position()), 0.36);
+			}
+		}
 		for (int i = 0; i < strokes.length; i++) {
 			boolean final_ = i == strokes.length - 1;
 			if (age == strokes[i] - WARNING) {
 				boss.sound(ModSounds.STEEL, 0.75F);
 			}
-			if (age > strokes[i] - WARNING && age <= strokes[i] - 6) {
-				face(9);
-				if (distance() > SWORD) {
-					step(spot().subtract(boss.position()), 0.42);
-				}
-			}
-			if (age == strokes[i] - 6) {
-				BossEffect.blow(boss, ground(ahead(SWORD, 0)), final_ ? 5.4F : 5, 5, final_ ? last : light());
+			if (age == strokes[i] - MARK) {
+				BossEffect.circle(boss, ground(ahead(Math.min(SWORD, distance()), 0)), final_ ? 4.8F : 4.2F, MARK - 1, final_ ? last : light());
 			}
 			if (age == strokes[i] - 2) {
 				boss.sound(ModSounds.SWIPE, final_ ? 0.6F : 0.8F);

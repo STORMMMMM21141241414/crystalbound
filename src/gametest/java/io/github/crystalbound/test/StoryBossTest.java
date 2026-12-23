@@ -20,6 +20,7 @@ import io.github.crystalbound.story.StoryBoss;
 import io.github.crystalbound.story.StoryTravel;
 import io.github.crystalbound.story.arena.LanternArena;
 import io.github.crystalbound.story.arena.SkyArena;
+import io.github.crystalbound.story.arena.SoulArena;
 import java.util.List;
 import java.util.UUID;
 import com.mojang.authlib.GameProfile;
@@ -88,6 +89,9 @@ public class StoryBossTest extends BeastTest {
 			}
 			if (kind == io.github.crystalbound.boss.BossKind.ROSMARROW) {
 				duel();
+			}
+			if (kind == io.github.crystalbound.boss.BossKind.LETHEWYN) {
+				water();
 			}
 			views();
 			leave();
@@ -425,6 +429,74 @@ public class StoryBossTest extends BeastTest {
 			server(s -> check(player(s).getHealth() < 1024 && player(s).hasEffect(net.minecraft.world.effect.MobEffects.POISON), "and poisons whoever stays there: " + player(s).getHealth()));
 		}
 		server(s -> player(s).removeAllEffects());
+	}
+
+	/** How many of the places around the middle are under water in a layer. */
+	private int wet(ServerLevel level, int layer) {
+		int wet = 0;
+		for (int i = 0; i < 40; i++) {
+			Vec3 at = Cosmos.center(story).add(Math.cos(i * 2.4) * (4 + i), layer + 0.5, Math.sin(i * 2.4) * (4 + i));
+			wet += level.getFluidState(BlockPos.containing(at)).isEmpty() ? 0 : 1;
+		}
+		return wet;
+	}
+
+	/** Only for Lethewyn. */
+	private void water() {
+		server(s -> {
+			var book = io.github.crystalbound.core.SkillBook.EMPTY.learn(io.github.crystalbound.core.Skill.FIRE_BOLT).assign(0, io.github.crystalbound.core.Skill.FIRE_BOLT);
+			io.github.crystalbound.Progression.set(player(s), io.github.crystalbound.Progression.get(player(s)).withSkills(book));
+			boss.snapTo(Cosmos.center(story), 0, 0);
+			boss.setHealth(boss.getMaxHealth());
+			player(s).setHealth(1024);
+			stand(player(s), new Vec3(0, 0, 14));
+			boss.fight().order(named("forget"));
+		});
+		context.waitTicks(62);
+		server(s -> check(Combat.fighter(player(s)).forgotten(player(s).tickCount) == io.github.crystalbound.core.Skill.FIRE_BOLT, "whoever she reaches forgets an ability"));
+		context.waitTicks(3);
+		context.takeScreenshot("lethewyn_forgotten");
+		context.waitTicks(150);
+		server(s -> check(Combat.fighter(player(s)).forgotten(player(s).tickCount) == null, "and remembers it after a while"));
+		for (boolean enraged : new boolean[] {false, true}) {
+			server(s -> {
+				check(wet(cosmos(s), 0) == 0, "dry at first");
+				boss.setHealth(boss.getMaxHealth() * (enraged ? 0.45F : 1));
+				player(s).setHealth(1024);
+				boss.fight().order(named("tide"));
+			});
+			context.waitTicks(52);
+			context.takeScreenshot("lethewyn_rising" + (enraged ? "_deep" : ""));
+			context.waitTicks(38);
+			server(s -> {
+				check(wet(cosmos(s), 0) == 40 && (wet(cosmos(s), 1) > 25) == enraged && wet(cosmos(s), 2) == 0, "the water has risen: " + wet(cosmos(s), 0) + ", " + wet(cosmos(s), 1));
+				boss.fight().order(named("gaze"));
+			});
+			context.waitTicks(30);
+			context.takeScreenshot("lethewyn_water" + (enraged ? "_deep" : ""));
+			if (enraged) {
+				server(s -> {
+					Vec3 pad = SoulArena.pad(Cosmos.center(story), 0).subtract(Cosmos.center(story));
+					boss.fight().order(kind.move(BossMove.IDLE));
+					stand(player(s), pad.add(0, 0.1, 0));
+					player(s).setHealth(1024);
+				});
+				context.waitTicks(130);
+				context.takeScreenshot("lethewyn_leaf");
+				server(s -> {
+					check(!player(s).isInWater() && player(s).getHealth() == 1024 && player(s).getY() > Cosmos.FLOOR + 1.9, "a leaf stays dry: " + player(s).position());
+					stand(player(s), new Vec3(0, 1, 21));
+				});
+				context.waitTicks(110);
+				server(s -> check(player(s).getHealth() < 1024 && Combat.fighter(player(s)).forgotten(player(s).tickCount) != null, "whoever swims too long forgets: " + player(s).getHealth()));
+			}
+			server(s -> {
+				boss.fight().order(kind.move(BossMove.IDLE));
+				stand(player(s), new Vec3(0, 0, 14));
+			});
+			context.waitTicks(enraged ? 200 : 320);
+			server(s -> check(wet(cosmos(s), 0) == 0 && wet(cosmos(s), 1) == 0 && cosmos(s).getBlockState(BlockPos.containing(SoulArena.pad(Cosmos.center(story), 4).add(0, -0.5, 0))).isAir(), "and it runs off again"));
+		}
 	}
 
 	/** Only for Rosmarrow. */

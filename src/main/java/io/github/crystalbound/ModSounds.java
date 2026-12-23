@@ -176,6 +176,13 @@ public final class ModSounds {
 	public static final SoundEvent STEEL = sound("steel");
 	public static final SoundEvent PETALS = sound("petals");
 	public static final SoundEvent THORNS = sound("thorns");
+	public static final SoundEvent LETHEWYN_ROAR = sound("lethewyn_roar");
+	public static final SoundEvent LETHEWYN_HURT = sound("lethewyn_hurt");
+	public static final SoundEvent LETHEWYN_DEATH = sound("lethewyn_death");
+	public static final SoundEvent SOUL_WARNING = sound("soul_warning");
+	public static final SoundEvent SOUL_STRIKE = sound("soul_strike");
+	public static final SoundEvent SOUL_TIDE = sound("soul_tide");
+	public static final SoundEvent FORGET = sound("forget");
 
 	private ModSounds() {
 	}

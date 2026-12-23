@@ -612,6 +612,8 @@ VOICES = {
     "vipressa": ("Vipressa hisses", "Vipressa hurts", "Vipressa falls", 96, 27, 620, 1500, 0.6, lambda rng, n: mix((0, 0.9, high(noise(rng, n), 2200) * fade(time(n), n * 0.25, n * 0.4)), (0, 0.5, crackle(rng, n, 34, 3200)))),
     # A voice inside a helmet, with ringing steel.
     "rosmarrow": ("Rosmarrow roars", "Rosmarrow hurts", "Rosmarrow falls", 74, 31, 480, 1250, 0.45, lambda rng, n: mix((0, 0.5, bell(time(n), 196, 2.2)), (0, 0.3, bell(time(n), 415, 3)), (0, 0.5, low(noise(rng, n), (0, 700)) * fade(time(n), n * 0.2, n * 0.4)))),
+    # A song below the water, sung by more than one.
+    "lethewyn": ("Lethewyn wails", "Lethewyn hurts", "Lethewyn falls", 132, 46, 540, 1300, 0.35, lambda rng, n: mix((0, 0.9, choir(rng, n, (196, 233, 294))), (0, 0.5, bubbles(rng, n, int(n * 14), 260)))),
     # Hollow stone that sings when it is rubbed.
     "tzakuru": ("Tzakuru judges", "Tzakuru cracks", "Tzakuru falls apart", 74, 3, 420, 980, 0.2, lambda rng, n: mix((0, 0.7, sum(np.sin(2 * np.pi * f * time(n) + 0.8 * np.sin(2 * np.pi * 2.3 * time(n) + f)) for f in (196, 293.7, 392, 466)) * 0.3), (0, 0.6, rubble(rng, n, int(9 * n), 640)))),
     # Clockwork, and a low bell inside.
@@ -670,7 +672,7 @@ def beast_sounds(name):
 
 
 # The seeds of a sound come from its place in the list, so whatever is new comes last.
-STORY = ("morrowick", "herald", "calligrave", "cervane", "saint", "mournhild", "tzakuru", "skaelor", "horolith", "vipressa", "rosmarrow")
+STORY = ("morrowick", "herald", "calligrave", "cervane", "saint", "mournhild", "tzakuru", "skaelor", "horolith", "vipressa", "rosmarrow", "lethewyn")
 for beast_name in VOICES:
     if beast_name not in STORY:
         beast_sounds(beast_name)
@@ -983,6 +985,25 @@ def petals(rng):
 @sound("thorns", "Thorns break out of the ground", 1, 2)
 def thorns(rng):
     return hall(mix((0, 1, creak(rng, 1.6)), (0, 0.9, rubble(rng, 1.6, 50, 500)), (0, 0.9, boom(rng, 0.9, 90, 28, 1400)), (0.1, 0.6, crackle(rng, 1.4, 50, 1600))), rng, 1.4, 0.35, 3000)
+
+
+beast_sounds("lethewyn")
+warning("soul_warning", "Somebody hums below the water", lambda rng, t: 0.8 * choir(rng, 0.9, (294, 440)) * np.interp(t, [0, 0.7, 0.9], [0, 1, 0]) + 0.3 * low(noise(rng, 0.9), (0, 500)))
+strike("soul_strike", "Dark water breaks", lambda rng: mix((0, 1, boom(rng, 0.7, 110, 32, 1300)), (0.01, 0.9, splash(rng, 0.8, 3000)), (0.05, 0.5, bubbles(rng, 0.7, 20, 340))), 92, 2600)
+
+
+@sound("soul_tide", "The water rises", 1, 2)
+def soul_tide(rng):
+    length = 3.2
+    t = time(length)
+    return hall(mix((0, 1, band(noise(rng, length), 0.7, (0, 180), (1.6, 900), (length, 240)) * fade(t, 1.2, 1.4)), (0.3, 0.6, splash(rng, 1.6, 2200)), (0.4, 0.4, choir(rng, 2.6, (147, 220))), (0.5, 0.4, bubbles(rng, 2.2, 50, 240))), rng, 1.6, 0.45, 2600)
+
+
+@sound("forget", "A memory fades", 1, 2)
+def forget(rng):
+    length = 1.8
+    t = time(length)
+    return hall(mix((0, 1, bell(t, 660, 1.6)[::-1] * fade(t, 0.9, 0.4)), (0, 0.8, choir(rng, length, (330, 311, 494)) * fade(t, 0.6, 0.9)), (0.9, 0.4, high(noise(rng, 0.8), 2600) * fade(time(0.8), 0.1, 0.6))), rng, 1.7, 0.5, 4200)
 
 
 JAVA = '''package io.github.crystalbound;

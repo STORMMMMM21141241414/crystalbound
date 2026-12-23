@@ -36,6 +36,10 @@
     {
       "structure": "crystalbound:temple_rosmarrow",
       "weight": 1
+    },
+    {
+      "structure": "crystalbound:temple_lethewyn",
+      "weight": 1
     }
   ]
 }

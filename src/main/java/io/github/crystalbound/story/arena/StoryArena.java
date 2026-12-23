@@ -34,6 +34,7 @@ public abstract class StoryArena {
 			case HOROLITH -> new ClockArena();
 			case VIPRESSA -> new SerpentArena();
 			case ROSMARROW -> new RoseArena();
+			case LETHEWYN -> new SoulArena();
 			default -> new StoryArena() {
 				@Override
 				public void build(Land land) {

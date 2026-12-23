@@ -50,8 +50,8 @@ public final class BossBody {
 		for (int i = 0; i < bones.length; i++) {
 			String name = limbs.get(i);
 			bones[i] = skeleton.bones.stream().map(Bone::name).toList().indexOf(name);
-			if (bones[i] < 0) {
-				throw new IllegalArgumentException(boss.bossKind() + " has no part " + name);
+			if (bones[i] < 0 || skeleton.bones.get(bones[i]).boxes.isEmpty()) {
+				throw new IllegalArgumentException(boss.bossKind() + " has no part with boxes called " + name);
 			}
 			parts.add(new BossPart(boss, name));
 		}

@@ -90,6 +90,7 @@ public final class BossEffectRenderer extends EntityRenderer<BossEffect, BossEff
 			case HOROLITH -> new Palette(0xFFFFFF, 0xFFD070, 0x7C4420);
 			case VIPRESSA -> new Palette(0xF0FFC0, 0x9CE04C, 0x2B652C);
 			case ROSMARROW -> new Palette(0xFFD8D8, 0xFF4058, 0x6C1020);
+			case LETHEWYN -> new Palette(0xE8FFFC, 0x40E0D8, 0x12444C);
 			case SAINT -> new Palette(0xFFFFFF, 0x9FD4FF, 0x24346E);
 			case HERALD -> new Palette(0xFFFFFF, 0xFFE49A, 0x2C2A60);
 		};

@@ -1190,5 +1190,55 @@
       "crystalbound:boss/thorns1",
       "crystalbound:boss/thorns2"
     ]
+  },
+  "boss.lethewyn_roar": {
+    "subtitle": "subtitles.crystalbound.boss.lethewyn_roar",
+    "sounds": [
+      "crystalbound:boss/lethewyn_roar1",
+      "crystalbound:boss/lethewyn_roar2"
+    ]
+  },
+  "boss.lethewyn_hurt": {
+    "subtitle": "subtitles.crystalbound.boss.lethewyn_hurt",
+    "sounds": [
+      "crystalbound:boss/lethewyn_hurt1",
+      "crystalbound:boss/lethewyn_hurt2",
+      "crystalbound:boss/lethewyn_hurt3"
+    ]
+  },
+  "boss.lethewyn_death": {
+    "subtitle": "subtitles.crystalbound.boss.lethewyn_death",
+    "sounds": [
+      "crystalbound:boss/lethewyn_death"
+    ]
+  },
+  "boss.soul_warning": {
+    "subtitle": "subtitles.crystalbound.boss.soul_warning",
+    "sounds": [
+      "crystalbound:boss/soul_warning1",
+      "crystalbound:boss/soul_warning2"
+    ]
+  },
+  "boss.soul_strike": {
+    "subtitle": "subtitles.crystalbound.boss.soul_strike",
+    "sounds": [
+      "crystalbound:boss/soul_strike1",
+      "crystalbound:boss/soul_strike2",
+      "crystalbound:boss/soul_strike3"
+    ]
+  },
+  "boss.soul_tide": {
+    "subtitle": "subtitles.crystalbound.boss.soul_tide",
+    "sounds": [
+      "crystalbound:boss/soul_tide1",
+      "crystalbound:boss/soul_tide2"
+    ]
+  },
+  "boss.forget": {
+    "subtitle": "subtitles.crystalbound.boss.forget",
+    "sounds": [
+      "crystalbound:boss/forget1",
+      "crystalbound:boss/forget2"
+    ]
   }
 }

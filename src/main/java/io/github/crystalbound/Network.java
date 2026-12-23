@@ -59,11 +59,11 @@ public final class Network {
 		}
 	}
 
-	/** An ability was used and is not ready again before this many ticks. */
-	public record CooldownPayload(int skill, int ticks) implements CustomPacketPayload {
+	/** An ability was used and is not ready again before this many ticks. {@code forgotten}: it was not used, the player cannot remember it. */
+	public record CooldownPayload(int skill, int ticks, boolean forgotten) implements CustomPacketPayload {
 		public static final Type<CooldownPayload> TYPE = new Type<>(Crystalbound.id("cooldown"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, CooldownPayload> CODEC = StreamCodec.composite(
-				ByteBufCodecs.VAR_INT, CooldownPayload::skill, ByteBufCodecs.VAR_INT, CooldownPayload::ticks, CooldownPayload::new);
+				ByteBufCodecs.VAR_INT, CooldownPayload::skill, ByteBufCodecs.VAR_INT, CooldownPayload::ticks, ByteBufCodecs.BOOL, CooldownPayload::forgotten, CooldownPayload::new);
 
 		@Override
 		public Type<CooldownPayload> type() {

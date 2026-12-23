@@ -43,6 +43,9 @@ public final class Fighter {
 	public final Map<Skill, Integer> ready = new EnumMap<>(Skill.class);
 	/** The last skill that hurts enemies. */
 	public Skill lastSkill;
+	/** An ability the player cannot remember, and until when. */
+	public Skill forgotten;
+	public int forgottenUntil;
 
 	/** Damage kept in the Slag Bulwark, and when the Ivory Wall and the Temple Gate were used last. */
 	public double slag;
@@ -73,4 +76,8 @@ public final class Fighter {
 	public int loweredAt = -1000;
 	/** Whether raising the shield this time can be perfect. */
 	public boolean fresh;
+
+	public Skill forgotten(int now) {
+		return now < forgottenUntil ? forgotten : null;
+	}
 }

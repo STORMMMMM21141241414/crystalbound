@@ -64,7 +64,7 @@ public final class VipressaFight extends StoryFight {
 	private static final int SKINS = 2;
 	private static final int POOL = 130;
 
-	private static final List<String> LIMBS = List.of("coil0_0", "coil0_2", "coil0_4", "coil0_6", "coil1", "neck0", "neck1", "chest", "head", "hood", "arm_r", "arm_l", "snake1_r", "snake3_r", "jaw_r", "snake1_l", "snake3_l", "jaw_l");
+	private static final List<String> LIMBS = List.of("coil0_0", "coil0_2", "coil0_4", "coil0_6", "coil1_0", "coil1_2", "coil1_4", "coil1_6", "neck0", "neck1", "chest", "head", "hood", "arm_r", "arm_l", "snake1_r", "snake3_r", "jaw_r", "snake1_l", "snake3_l", "jaw_l");
 
 	private Vec3 way = Vec3.ZERO;
 
@@ -261,13 +261,13 @@ public final class VipressaFight extends StoryFight {
 			boss.sound(ModSounds.VENOM, 0.7F);
 		}
 		// Pools that come closer from the edge, with gaps between them.
-		if (age >= 20 && age <= 120 && (age - 20) % 20 == 0) {
+		if (age >= 20 && age <= 100 && (age - 20) % 20 == 0) {
 			int beat = (age - 20) / 20;
 			int count = boss.enraged() ? 9 : 7;
 			double radius = 34 - beat * 4.5;
 			for (int i = 0; i < count; i++) {
 				double angle = i * Math.PI * 2 / count + beat * 0.42;
-				lob(boss.position(), boss.position().add(Math.cos(angle) * radius, 0, Math.sin(angle) * radius), 3.6F, 34, 90, light());
+				lob(boss.position(), boss.position().add(Math.cos(angle) * radius, 0, Math.sin(angle) * radius), 3.6F, 34, 50, light());
 			}
 			for (LivingEntity victim : victims(level)) {
 				BossEffect.circle(boss, ground(inside(victim.position(), CHARGE_RADIUS)), 3.4F, 26, medium());
