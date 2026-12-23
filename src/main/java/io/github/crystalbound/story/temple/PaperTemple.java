@@ -127,6 +127,8 @@ final class PaperTemple implements TempleDesign {
 				int row = z;
 				mason.form(3, 14, (x, y, k) -> x * s >= 9 && depth(x, y) >= 3.6 && (k == row || k == row + 1 && y < 11), (x, y, k) -> y % 4 == 2 ? BIRCH_PLANKS.defaultBlockState() : x * s == 9 ? STRIPPED_BIRCH_LOG.defaultBlockState() : BOOKSHELF.defaultBlockState());
 				mason.set(side * 9, 15, z, look.light());
+				mason.set(side * 9, 7, z, look.light());
+				mason.set(side * 12, 3, z + 3, look.light());
 			}
 			mason.set(side * 8, 3, -8, LECTERN.defaultBlockState());
 			// Written scrolls that hang from above
@@ -144,7 +146,7 @@ final class PaperTemple implements TempleDesign {
 		for (int z = -4; z <= 8; z += 6) {
 			for (int side = -1; side <= 1; side += 2) {
 				int x = side * 2;
-				int low = 15 + (z + 4) / 3;
+				int low = 12 + (z + 4) / 3;
 				mason.box(x, low + 3, z, x, 26, z, IRON_CHAIN);
 				mason.box(x, low, z, x, low + 2, z, look.light());
 				mason.set(x, low + 3, z, BIRCH_SLAB);

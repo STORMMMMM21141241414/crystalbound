@@ -101,6 +101,7 @@ final class StagTemple implements TempleDesign {
 				mason.box(side * 10, 3, z, side * 10, 6, z, look.stone());
 				mason.set(side * 10, 5, z, look.light());
 				mason.set(side * 10, 7, z, look.slab());
+				mason.set(side * 9, 3, z + 4, look.light());
 			}
 		}
 		// Antlers full of lights hang from the crown.

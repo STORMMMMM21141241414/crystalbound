@@ -155,7 +155,7 @@ final class LanternTemple implements TempleDesign {
 			}
 		}
 		// Lanterns at the ends of long chains
-		int[][] lights = {{3, 0, 20}, {-3, 1, 17}, {2, 5, 13}, {-2, 5, 21}, {0, -2, 15}, {-4, 4, 9}, {4, 3, 9}};
+		int[][] lights = {{3, 0, 20}, {-3, 1, 17}, {2, 5, 13}, {-2, 5, 21}, {0, -2, 15}, {-4, 4, 9}, {4, 3, 9}, {-6, -1, 19}, {6, 5, 18}, {6, -1, 20}, {-6, 5, 21}};
 		for (int[] at : lights) {
 			mason.hang(at[0], GALLERY - 1, at[1], at[2], LANTERN);
 		}
