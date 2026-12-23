@@ -18,6 +18,7 @@ Im Spiel ist alles auf Englisch, die Kreaturen heißen dort „Monsters“.
 | Linksklick | Schlagfolge, der dritte Treffer ist stärker |
 | Linksklick halten | schwerer Schlag, bricht die Haltung des Gegners |
 | Rechtsklick halten | mit Schild blocken, nur mit Schwert oder Speer |
+| B | den getragenen Rucksack öffnen und schließen |
 | Linke Alt-Taste | ausweichen, ab dem Skill **Dash** |
 | R, V, G, X | vier Fähigkeiten, X erst mit dem **Bog Core** von Gulgrath |
 | K | Buch mit Rezepten, Statpunkten und Skills |
@@ -169,6 +170,30 @@ Drei Bosse geben auch einen Schild her (6 Boss-Material und 1 Crown Fragment):
 | Ivory Wall | Tower Shield | Hrimgard | blockt alle 30 Sekunden sogar einen roten Angriff |
 
 Relikte kommen in die zwei neuen Plätze neben der Spielfigur im Inventar, oder man zieht sie mit Rechtsklick an.
+
+## Rucksäcke
+
+Fünf Größen, jede mit eigenem Aussehen auf dem Rücken. Getragen wird genau einer, im eigenen Platz rechts neben dem Schild. Nur dieser lässt sich öffnen: mit **B** oder per Rechtsklick auf den Platz im Inventar.
+
+| Rucksack | Plätze | Rezept ab | Zutaten |
+|---|---|---|---|
+| Satchel | 9 | Start (kostenlos, ohne Werkbank) | 2 Faden, 2 Leder |
+| Wanderer's Pack | 18 | Level 3, 1 Punkt | Satchel, 4 Faden, 3 Leder, 1 Wolle |
+| Explorer's Pack | 27 | Level 6, 1 Punkt | Wanderer's Pack, 5 Leder, 1 Truhe, 2 Eisen |
+| Expedition Pack | 36 | Level 10, 1 Punkt | Explorer's Pack, 4 Hide, 2 Wolle, 2 Eisen |
+| Behemoth Pack | 54 | Level 15, 1 Punkt | Expedition Pack, 4 Hide, 2 Wild Bone, 1 Essenz, 1 Truhe |
+
+- Der Inhalt bleibt im Gegenstand, auch beim Aufrüsten. Rucksäcke und Shulkerkisten passen nicht hinein.
+- Beim Tod fällt der Rucksack samt Inhalt zu Boden, mit `keepInventory` bleibt er an.
+
+## Wegpunkte
+
+Der **Waypoint** (Rezept ab Level 3, 1 Punkt; 2 Essenzen und 5 Bruchsteine ergeben zwei) bekommt beim Setzen einen Namen und eine von acht Farben. Ein Rechtsklick öffnet das Buch mit allen Wegpunkten:
+
+- **Travel** bringt dich nach zwei Sekunden zu jedem anderen, auch in andere Dimensionen. Ein Treffer oder Weggehen bricht ab.
+- **Marker** zeigt Kristall, Name und Entfernung im Bild, am Rand mit Pfeil, wenn der Wegpunkt nicht im Blick ist. Für jeden einzeln abschaltbar.
+- Kein Reisen im Bosskampf. In Arenen, Tempeln, im Kosmos und auf der Hauptinsel des Endes lässt sich keiner setzen.
+- Abbauen entfernt den Wegpunkt, der Block fällt heraus.
 
 ## Welt nach Level
 
@@ -433,6 +458,7 @@ Farben, Pflanzen und Landmarken der seltenen Biome stehen in `tools/biomes.py`, 
 Die Klänge der Drachen berechnet `tools/make_sounds.py` (braucht numpy und ffmpeg), samt `sounds.json`, Untertiteln und `ModSounds.java`.
 Alles über die neuen Biome steht in `tools/realms.py`, die Modelle ihrer Monsters in `tools/realm_models.py`.
 Rüstung, Waffen und Relikte der Bosse stehen in `tools/gear.py`, die Forge in `tools/forge.py`, die Skills in `tools/skills.py`.
+Rucksäcke und Wegpunkte stehen in `tools/packs.py` (`python3 tools/packs.py preview` malt die fünf Modelle).
 Nach einer Änderung das Skript laufen lassen und neu bauen. Direkt geänderte Dateien überschreibt es.
 
 ## Bauen
