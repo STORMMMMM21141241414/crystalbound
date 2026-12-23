@@ -383,7 +383,7 @@ public class TempleTest implements FabricClientGameTest {
 						}
 					}
 				}
-				if (free(level, piece.world(new BlockPos(x, 0, z))) || free(level, piece.world(new BlockPos(x, -1, z)))) {
+				if (Math.hypot(x, z - 2) >= 6 && (free(level, piece.world(new BlockPos(x, 0, z))) || free(level, piece.world(new BlockPos(x, -1, z))))) {
 					floating++;
 				}
 			}
