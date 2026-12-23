@@ -18,7 +18,7 @@ Work in progress on `claude/umbau`, version 0.14.0. Phases as in the story guide
 - Crystalbound is a single player mod. Several players are not a goal.
 - A temple has a place in 86 to 100 % of the patches of its biome (`TempleTest` with `COUNT=<seeds>`), and the nearest one of a boss is 1,900 to 17,000 blocks from the origin.
 - Temple chance 30 % per biome area: `chance` in `data/crystalbound/worldgen/structure_set/temples.json`.
-- An altar calls its boss by touch. Everybody collects their own Keystones, one full set lights the portal for all.
+- The arena lies below its temple: stairs or a passage lead there, and the boss awakens when somebody comes in. Everybody collects their own Keystones, one full set lights the portal for all.
 - The next cycle resets only the story. The portal goes dark, old Keystones crumble, and the question of the Heart warns about it.
 - Narrator: “whos” is “whose”, every other line exactly as in the guide.
 - Alphas have at most 60 % of the health of a boss of their level.
