@@ -58,13 +58,23 @@ public abstract class BossFight {
 	protected double altitude;
 	protected LivingEntity target;
 	private boolean chooseAgain;
+	private boolean calm;
 	private BossMove last;
 	/** How often the current attack is repeated. */
 	protected int repeats;
 	private Wreckage wreckage;
+	private PlacedBlocks placed;
+	private final Vigil vigil;
+	private final Announcer announcer;
+	/** What it has already shown in this fight. The first time everything comes more slowly. */
+	private final Set<BossMove> shown = new HashSet<>();
+	/** Who died in this fight. They wait outside until it is over. */
+	private final Set<UUID> fallen = new HashSet<>();
 
 	protected BossFight(Boss boss) {
 		this.boss = boss;
+		vigil = new Vigil(this, boss);
+		announcer = new Announcer(boss);
 	}
 
 	// ---- What every boss has to say about itself ----
@@ -98,9 +108,18 @@ public abstract class BossFight {
 		return false;
 	}
 
+	/** How an attack announces itself. */
+	protected Tell tell(BossMove move) {
+		return move.tell();
+	}
+
+	final void announce(ServerLevel level, BossEffect effect) {
+		announcer.tick(level, effect);
+	}
+
 	/** Called right before an attack is chosen. */
 	protected void prepare() {
-		repeats = boss.enraged() ? 1 : 0;
+		repeats = 0;
 	}
 
 	/** After somebody was hurt by the boss or one of its effects. */
@@ -151,6 +170,112 @@ public abstract class BossFight {
 	/** Nothing can hurt it right now. */
 	boolean untouchable() {
 		return false;
+	}
+
+	/** A small blow of a boss of this level. */
+	final float small() {
+		return 3 + 0.3F * boss.bossKind().level;
+	}
+
+	// ---- No easy tricks ----
+	/** Whether the arena itself holds somebody up right now, so that being in the air is no trick. */
+	protected boolean carries(ServerPlayer player) {
+		return false;
+	}
+
+	/** So high above the ground somebody may stand. */
+	protected double reachable() {
+		return 4.6;
+	}
+
+	/** It never leaves its place, so it does not jump next to anybody. */
+	protected boolean rooted() {
+		return false;
+	}
+
+	/** The edge of the fight. Stairs, gates and stands lie outside. */
+	protected double edge() {
+		return 47;
+	}
+
+	/** Whether a place counts as part of the fight. */
+	public boolean within(Vec3 at) {
+		if (home == null) {
+			return false;
+		}
+		double far = Math.hypot(at.x - home.x, at.z - home.z);
+		return arena && !boss.bossKind().human() ? far <= edge() && at.y > home.y - 30 && at.y < home.y + 60 : far < FIGHT_RADIUS && Math.abs(at.y - home.y) < 60;
+	}
+
+	/** The middle of the fighting ground. */
+	public final Vec3 home() {
+		return home != null ? home : boss.position();
+	}
+
+	/** Whether players may build here against it. */
+	boolean building(BlockPos pos) {
+		return arena && !boss.isRemoved() && !boss.isDeadOrDying() && within(Vec3.atCenterOf(pos)) && pos.getY() >= home.y - 3;
+	}
+
+	public PlacedBlocks placed(ServerLevel level) {
+		if (placed == null) {
+			placed = new PlacedBlocks(level, boss);
+		}
+		return placed;
+	}
+
+	/** One hit never goes past this share of the health: the next part of the fight begins there. */
+	protected float stop(float share) {
+		return share > 0.5F ? 0.5F : share > 0.25F ? 0.25F : 0;
+	}
+
+	/** Lands next to its target. */
+	protected void leapTo(ServerLevel level) {
+		if (target == null) {
+			return;
+		}
+		Vec3 way = boss.position().subtract(target.position()).multiply(1, 0, 1);
+		Vec3 spot = inside(target.position().add((way.length() < 0.5 ? new Vec3(0, 0, 1) : way.normalize()).scale(wantedDistance())), WALK_RADIUS);
+		Theme theme = Theme.of(look());
+		for (int i = 0; i < 10; i++) {
+			Vec3 at = boss.position().lerp(spot, i / 9.0);
+			level.sendParticles(theme.spark(), true, true, at.x, home.y + 1.5, at.z, 10, 0.8, 1.2, 0.8, 0.05);
+		}
+		boss.setPos(spot.x, boss.getY(), spot.z);
+		turn(yawTo(target.position()), 360);
+		shove(level, 5, 0.6);
+	}
+
+	/** Whoever died in this fight is led out again, and nobody else leaves an arena without a gate. */
+	private void guard(ServerLevel level) {
+		if (!arena || boss.bossKind().human()) {
+			return;
+		}
+		for (ServerPlayer player : level.getPlayers(p -> p.isAlive() && !p.isSpectator() && !p.isCreative())) {
+			boolean out = fallen.contains(player.getUUID());
+			if (out && within(player.position())) {
+				Vec3 spot = outside();
+				player.teleportTo(spot.x, spot.y, spot.z);
+				player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.crystalbound.arena.fallen"));
+			} else if (!out && participants.contains(player.getUUID()) && !boss.bossKind().story() && near(player) && flat(player.position().subtract(home)) > edge()) {
+				Vec3 spot = inside(player.position(), 43);
+				player.teleportTo(spot.x, home.y + 0.1, spot.z);
+				player.resetFallDistance();
+				player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.crystalbound.arena.closed"));
+				level.sendParticles(Theme.of(look()).spark(), true, true, spot.x, home.y + 1, spot.z, 40, 0.5, 1, 0.5, 0.05);
+			}
+		}
+	}
+
+	/** Where somebody waits who may not come in. */
+	private Vec3 outside() {
+		io.github.crystalbound.story.ArenaSite site = io.github.crystalbound.story.Cosmos.at(boss.level(), home);
+		if (site != null) {
+			return Vec3.atBottomCenterOf(site.exit());
+		}
+		int x = (int) Math.floor(home.x);
+		int z = (int) Math.floor(home.z) + 58;
+		return new Vec3(x + 0.5, boss.level().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, x, z) + 0.1, z + 0.5);
 	}
 
 	// ---- Beginning and end ----
@@ -260,12 +385,27 @@ public abstract class BossFight {
 			finish(move);
 		}
 		always(level);
+		guard(level);
+		if (!manual) {
+			vigil.tick(level, level.getPlayers(p -> boss.canHit(p) && within(p.position())));
+		}
+		if (boss.tickCount % 2 == 0) {
+			// Nothing that players have built stops its body.
+			double body = boss.getBbWidth() / 2 + 0.8;
+			Vec3 at = boss.position();
+			placed(level).smash(block -> Math.hypot(block.x - at.x, block.z - at.z) < body && block.y > at.y - 0.6 && block.y < at.y + headHeight());
+		}
 		settle();
 	}
 
 	/** False if the boss has left. */
 	private boolean someoneThere(ServerLevel level) {
-		List<ServerPlayer> here = level.getPlayers(p -> p.isAlive() && !p.isSpectator() && near(p));
+		for (ServerPlayer player : level.players()) {
+			if (arena && player.isDeadOrDying() && participants.contains(player.getUUID())) {
+				fallen.add(player.getUUID());
+			}
+		}
+		List<ServerPlayer> here = level.getPlayers(p -> p.isAlive() && !p.isSpectator() && within(p.position()) && !fallen.contains(p.getUUID()));
 		here.stream().filter(boss::canHit).forEach(p -> participants.add(p.getUUID()));
 		players = (int) Math.max(1, here.stream().filter(boss::canHit).count());
 		alone = here.isEmpty() ? alone + 1 : 0;
@@ -343,12 +483,20 @@ public abstract class BossFight {
 		}
 	}
 
-	protected final void start(BossMove move) {
-		rushed.clear();
-		boss.play(move, mirrors(move) && random().nextBoolean(), quick(move));
+	/** For fights that choose on their own what comes next: whether this was already shown. */
+	protected final boolean known(BossMove move) {
+		return shown.contains(move);
 	}
 
-	/** An enraged boss does some attacks twice. */
+	protected final void start(BossMove move) {
+		rushed.clear();
+		boolean attack = move.ordinal() > BossMove.DEATH && !move.helpless();
+		boolean slow = attack && !manual && shown.add(move) && !quick(move);
+		boss.play(move, mirrors(move) && random().nextBoolean(), quick(move), slow);
+		calm = slow;
+	}
+
+	/** Some bosses may do an attack twice, if that is their style. */
 	protected final void again(BossMove move) {
 		if (repeats > 0 && !manual) {
 			repeats--;
@@ -361,7 +509,8 @@ public abstract class BossFight {
 	protected final void rest() {
 		// Between two attacks it may choose somebody else, but never during one.
 		chooseAgain = true;
-		pause = AttackChoice.pause(boss.enraged(), random().nextDouble());
+		// Something new comes alone.
+		pause = AttackChoice.pause(boss.enraged(), random().nextDouble()) + (calm ? 20 : 0);
 		start(boss.bossKind().move(BossMove.IDLE));
 	}
 

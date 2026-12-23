@@ -47,6 +47,9 @@ public final class Fighter {
 	public Skill forgotten;
 	public int forgottenUntil;
 
+	/** Set while somebody who fights for the player hits, like the ghosts of the Ferry Staff. */
+	public boolean ghost;
+
 	/** Damage kept in the Slag Bulwark, and when the Ivory Wall and the Temple Gate were used last. */
 	public double slag;
 	public int ivory = -10000;

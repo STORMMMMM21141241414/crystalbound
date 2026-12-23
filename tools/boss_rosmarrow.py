@@ -176,3 +176,15 @@ add(B, "leap", 86, ("0", {}), ("14", CROUCH), ("20!", FLY), ("38", FLY), ("44!",
 PLANT = plus(LOW(8), BEND(0.6), R(-0.85, -0.3, 0, -0.2, 1.35), L(-0.85, 0.3, 0, -0.2), {"head": ".1 0 0", "scale:wheel": "1.3 1.3 1"})
 add(B, "garden", 222, ("0", {}), ("16", plus(RAISE, {"sword": "1.6 0 0"})), ("24!", PLANT), *shake(PLANT, 27, 100, parts=("head", "chest")), ("112", RAISE_R), ("120!", CUT_R), ("128", RAISE_L), ("136!", CUT_L), ("144", RAISE_R), ("152!", CUT_R), ("166", plus(RAISE, {"scale:wheel": "1.3 1.3 1"})), ("182", plus(RAISE, BEND(-0.12), {"scale:wheel": "1.4 1.4 1"})), ("188!", CUT), ("202", CUT), ("222", {}),
     glow="0 1 | 24 6 | 100 5 | 120 3 | 136 3 | 152 3 | 182 7 | 188 9 | 222 1", ground=None)
+# The three stances. Each is held long enough to be read, and the blade never lies.
+HIGH = plus(LOW(1), BEND(-0.35), R(-2.9, -0.2, 0.1, -0.15, 0.15), L(-2.8, 0.3, -0.1, -0.2), {"head": "-.1 0 0"}, STEP(-0.3))
+add(B, "high", 56, ("0", {}), ("11", HIGH), ("22", plus(HIGH, BEND(-0.45))), ("28!", CUT), ("40", CUT), ("56", {}), glow="0 1 | 11 2 | 22 5 | 28 3 | 56 1", ground=None)
+LOWER = plus(LOW(9), BEND(0.35, 0.85), R(0.35, 0.3, 0.75, -0.1, 0.2), L(-0.6, 0, -0.5, -0.7), {"head": "-.3 -.6 0"}, STEP(-0.5))
+SWEEP = plus(LOW(10), BEND(0.45, -0.85), R(-0.55, -0.9, 0.1, 0.0, 0.55), L(0.2, 0, -0.9, -0.2), {"head": "-.3 .6 0"}, STEP(0.8), CAPE(0.8))
+add(B, "low", 54, ("0", {}), ("11", LOWER), ("21", plus(LOWER, BEND(0.35, 0.97))), ("26!", SWEEP), ("38", SWEEP), ("54", {}), glow="0 1 | 11 2 | 21 5 | 26 3 | 54 1", ground=None)
+FLANK = plus(LOW(4), BEND(0.05, 0.95), R(-0.15, 0.3, 1.35, -0.1, 1.2), L(-0.9, 0, -0.2, -0.9), {"head": "0 -.75 0"}, STEP(-0.6))
+add(B, "side", 54, ("0", {}), ("11", FLANK), ("21", plus(FLANK, BEND(0.05, 1.1))), ("26!", plus(CUT_R, BEND(-0.15, -0.2))), ("38", CUT_R), ("54", {}), glow="0 1 | 11 2 | 21 5 | 26 3 | 54 1", ground=None)
+HALT = plus(LOW(3), BEND(0.1), R(-2.2, -0.3, 0.1, -0.35, -0.7), L(-2.1, 0.3, -0.1, -0.4), {"head": "-.2 0 0"})
+add(B, "feint", 96, ("0", {}), ("14", HIGH), ("22", plus(HIGH, BEND(-0.12))), ("27!", HALT), ("48", HALT), ("56", plus(HIGH, BEND(-0.15))), ("62!", CUT), ("78", CUT), ("96", {}), glow="0 1 | 22 5 | 27 1 | 50 1 | 57 6 | 62 4 | 96 1", ground=None)
+BOWED = plus(LOW(2), BEND(1.05), R(-0.15, 0.2, 0.7, -0.15, 0.3), L(-0.5, 0.5, -0.1, -1.5), {"head": ".45 0 0"}, CAPE(-0.5))
+add(B, "salute", 104, ("0", {}), ("12", SALUTE), ("24", BOWED), ("76", BOWED), ("90", SALUTE), ("104", {}), glow="0 1 | 24 .3 | 76 .3 | 90 1.5 | 104 1", ground=None)

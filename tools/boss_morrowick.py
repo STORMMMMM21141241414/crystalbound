@@ -142,3 +142,7 @@ HUG = plus(FAN(-1.1), {"body": ".2 0 0", "head": ".35 0 0", "arm_*": "-1.15 -.6 
 BURST = plus(SHOUT, {"scale:flame": "1.18 1.15 1.18"})
 add(B, "steal", 130, ("0", {}), ("18", CALL), *shake(CALL, 21, 50, parts=("head", "branch_*0", "branch_*2")), ("60", HUG), ("64", HUG), ("68!", BURST), ("78", HUG), ("86!", BURST), ("96", HUG), ("104!", BURST), ("114", BURST), ("130", {}),
     glow="0 1 | 18 .3 | 50 1.5 | 64 3 | 68 6 | 78 3 | 86 6 | 96 3 | 104 6 | 130 1.5")
+OPEN = plus(FAN(1), {"body": "-.25 0 0", "head": "-.45 0 0", "arm_*": "-.7 0 1.3", "arm_*_fore": "-.9 0 .2", "scale:flame": ".6 .7 .6"})
+add(B, "moths", 76, ("0", {}), ("16", GATHER), ("26!", OPEN), *shake(OPEN, 29, 50, parts=("head", "branch_*1", "branch_*2")), ("60", OPEN), ("76", {}), glow="0 1 | 16 .4 | 26 4 | 50 2 | 76 1")
+# Folds up into one lantern among others, and unfolds again.
+add(B, "blackout", 270, ("0", {}), ("14", SHOUT), ("28", CURLED), ("230", CURLED), ("244!", BURST), ("256", BURST), ("270", {}), glow="0 1 | 14 5 | 28 0 | 230 1 | 244 6 | 270 1.5")

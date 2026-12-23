@@ -575,6 +575,10 @@ public final class BossEffectRenderer extends EntityRenderer<BossEffect, BossEff
 			b.ribbon(0.75F, s.age * 0.35F, 2.6F, 0.3F, c.main, 0.8F * in);
 			return;
 		}
+		if (s.reachBack >= 2) {
+			lamp(s, b, c, in);
+			return;
+		}
 		float y = 1.9F + 0.15F * Mth.sin(s.age * 0.12F);
 		float turn = s.seed + s.age * 0.05F;
 		float wx = Mth.cos(turn);
@@ -587,6 +591,21 @@ public final class BossEffectRenderer extends EntityRenderer<BossEffect, BossEff
 		b.quad(-wx * 0.12F, y + 1.6F * in, -wz * 0.12F, c.core, 0.8F * in, wx * 0.3F, y + 0.5F, wz * 0.3F, c.core, 0.7F * in, wx * 0.1F, y - 1.6F * in, wz * 0.1F, c.core, 0.1F, -wx * 0.35F, y - 0.4F, -wz * 0.35F, c.core, 0.4F * in);
 		b.band(0.8F, 1.1F, FLOOR + 0.03F, c.main, 0.2F * in, 0.8F * in);
 		b.star(1.5F, FLOOR + 0.05F, 6, -turn, c.edge, 0.7F * in);
+	}
+
+	/** One of Morrowick's five lights. 2 burns steadily, all others flicker, each in its own time. */
+	private static void lamp(State s, Brush b, Palette c, float in) {
+		float beat = (s.age + s.reachBack * 11) % (26 + s.reachBack * 3);
+		float on = s.reachBack > 2 && (beat < 3 || beat > 6 && beat < 8) ? 0.12F : 1;
+		float bob = 2.2F + 0.1F * Mth.sin(s.age * 0.1F + s.reachBack);
+		b.sphere(0, bob, 0, 0.55F, c.core, 0.95F * in * on, 10);
+		b.sphere(0, bob, 0, 0.95F, c.main, 0.45F * in * on, 10);
+		b.sphere(0, bob, 0, 1.7F, c.main, 0.16F * in * on, 10);
+		for (int i = 0; i < 4; i++) {
+			float a = TAU * (i + 0.5F) / 4;
+			b.tube(Mth.cos(a) * 1.0F, bob - 1.2F, Mth.sin(a) * 1.0F, 0.09F, Mth.cos(a) * 1.0F, bob + 1.2F, Mth.sin(a) * 1.0F, 0.09F, BLACK, 0.95F * in, 0.95F * in);
+		}
+		b.band(0, 4.5F, FLOOR + 0.03F, c.main, 0.35F * in * on, 0);
 	}
 
 	/** Mud that shoots up, spreads and falls back in heavy drops. */

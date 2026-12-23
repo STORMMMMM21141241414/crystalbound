@@ -538,6 +538,9 @@ public class BossTest implements FabricClientGameTest {
 
 	private boolean hit(MinecraftServer server, float damage) {
 		dragon.invulnerableTime = 0;
+		if (damage >= 100_000) {
+			dragon.setHealth(1);
+		}
 		return dragon.hurtServer(player(server).level(), dragon.damageSources().playerAttack(player(server)), damage);
 	}
 

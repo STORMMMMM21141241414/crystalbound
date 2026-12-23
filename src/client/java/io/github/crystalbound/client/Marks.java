@@ -4,6 +4,7 @@ import io.github.crystalbound.ModParticles;
 import io.github.crystalbound.boss.BossEffect;
 import io.github.crystalbound.boss.BossKind;
 import io.github.crystalbound.boss.EffectMath;
+import io.github.crystalbound.boss.Tell;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.particles.ParticleTypes;
@@ -55,6 +56,9 @@ final class Marks {
 	}
 
 	private static void tick(BossEffect effect) {
+		if (effect.tell() != Tell.MARK) {
+			return;
+		}
 		int[] colors = colors(effect);
 		Vec3 at = effect.position();
 		if (effect.effectKind() == BossEffect.Kind.TEMPEST) {

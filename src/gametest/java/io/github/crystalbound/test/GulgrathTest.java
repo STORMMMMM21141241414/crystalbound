@@ -563,6 +563,9 @@ public class GulgrathTest implements FabricClientGameTest {
 
 	private boolean hit(MinecraftServer server, float damage) {
 		boss.invulnerableTime = 0;
+		if (damage >= 100_000) {
+			boss.setHealth(1);
+		}
 		return boss.hurtServer(player(server).level(), boss.damageSources().playerAttack(player(server)), damage);
 	}
 

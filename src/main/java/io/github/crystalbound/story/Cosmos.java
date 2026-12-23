@@ -70,7 +70,7 @@ public final class Cosmos {
 	}
 
 	static void register() {
-		PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, entity) -> player.isCreative() || !isProtected(level, pos) && !LastTemple.isProtected(level, pos));
+		PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, entity) -> player.isCreative() || level instanceof ServerLevel server && io.github.crystalbound.boss.PlacedBlocks.isBuilt(server, pos) || !isProtected(level, pos) && !LastTemple.isProtected(level, pos));
 		ServerTickEvents.END_SERVER_TICK.register(server -> List.copyOf(server.overworld().players()).forEach(player -> tick(server.overworld(), player)));
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			TOLD.clear();

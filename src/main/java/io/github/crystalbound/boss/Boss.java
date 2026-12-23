@@ -54,6 +54,9 @@ public abstract class Boss extends Monster {
 	/** Set in a move that is played {@link #PACE} times as fast. Above the counter. */
 	private static final int QUICK = 1 << 24;
 	static final float PACE = 1.35F;
+	/** Set in a move that is played {@link #CALM} times as fast, because nobody has seen it yet. */
+	private static final int SLOW = 1 << 25;
+	static final float CALM = 0.8F;
 	/** Number of the move, then one bit for mirrored, then a counter, so that a repeated move starts again. */
 	/** World time at which the move began. Has to come before {@link #MOVE}, so that it is there when the move arrives. */
 	private static final EntityDataAccessor<Integer> MOVE_START = SynchedEntityData.defineId(Boss.class, EntityDataSerializers.INT);
@@ -166,7 +169,7 @@ public abstract class Boss extends Monster {
 	}
 
 	private static float pace(int data) {
-		return (data & QUICK) != 0 ? PACE : 1;
+		return (data & QUICK) != 0 ? PACE : (data & SLOW) != 0 ? CALM : 1;
 	}
 
 	/** How much of the current move passes in a tick. */
@@ -175,13 +178,13 @@ public abstract class Boss extends Monster {
 	}
 
 	void play(BossMove move, boolean mirrored) {
-		play(move, mirrored, false);
+		play(move, mirrored, false, false);
 	}
 
-	void play(BossMove move, boolean mirrored, boolean quick) {
+	void play(BossMove move, boolean mirrored, boolean quick, boolean slow) {
 		int counter = (entityData.get(MOVE) >> MOVE_BITS + 1) + 1 & 0xFFFF;
 		entityData.set(MOVE_START, (int) level().getGameTime());
-		entityData.set(MOVE, (quick ? QUICK : 0) | counter << MOVE_BITS + 1 | (mirrored ? 1 << MOVE_BITS : 0) | move.ordinal());
+		entityData.set(MOVE, (quick ? QUICK : slow ? SLOW : 0) | counter << MOVE_BITS + 1 | (mirrored ? 1 << MOVE_BITS : 0) | move.ordinal());
 	}
 
 	@Override
@@ -250,9 +253,60 @@ public abstract class Boss extends Monster {
 
 	private final Map<UUID, Hit> hits = new HashMap<>();
 
+	/** No more than this share of its health is taken by one hit. */
+	private static final float MOST = 0.1F;
+	/** What golems, wolves and ghosts do to it. */
+	private static final float HELPERS = 0.3F;
+
+	/** Hits from outside the arena, blasts of things and everything nobody has done themselves. */
+	private boolean refuses(DamageSource source) {
+		Entity attacker = source.getEntity();
+		Entity direct = source.getDirectEntity();
+		if (direct instanceof net.minecraft.world.entity.item.PrimedTnt || direct instanceof net.minecraft.world.entity.vehicle.minecart.MinecartTNT || direct instanceof net.minecraft.world.entity.boss.enderdragon.EndCrystal) {
+			return true;
+		}
+		if (attacker instanceof Player && (!fight.within(attacker.position()) || direct != null && direct.hasAttached(io.github.crystalbound.ModAttachments.SHOT_FROM)
+				&& !fight.within(direct.getAttached(io.github.crystalbound.ModAttachments.SHOT_FROM)))) {
+			if (attacker instanceof ServerPlayer player) {
+				player.sendOverlayMessage(Component.translatable("message.crystalbound.arena.outside"));
+			}
+			return true;
+		}
+		return false;
+	}
+
+	/** Those who fight for a player, but not the companions. */
+	private static boolean helper(DamageSource source) {
+		return source.getEntity() instanceof LivingEntity attacker && !(attacker instanceof Player) && !(attacker instanceof io.github.crystalbound.entity.PalEntity)
+				|| source.getEntity() instanceof ServerPlayer player && Combat.fighter(player).ghost;
+	}
+
+	/** What is left of a hit after the armor. */
+	@Override
+	protected float getDamageAfterMagicAbsorb(DamageSource source, float damage) {
+		float left = super.getDamageAfterMagicAbsorb(source, damage);
+		if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+			return left;
+		}
+		float most = Math.min(getMaxHealth() * MOST, getHealth() - getMaxHealth() * fight.stop(getHealth() / getMaxHealth()));
+		return Math.min(left, helper(source) ? Math.min(most, getHealth() - 1) : most);
+	}
+
+	@Override
+	public void remove(RemovalReason reason) {
+		if (reason.shouldDestroy() && level() instanceof ServerLevel level) {
+			fight.placed(level).clear();
+		}
+		super.remove(reason);
+	}
+
 	@Override
 	public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
 		if (!source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+			if (refuses(source)) {
+				return false;
+			}
+			damage *= helper(source) ? HELPERS : 1;
 			damage *= AttackChoice.damageFactor(move().helpless(), fight.playerCount()) * fight.damageFactor(source);
 		}
 		if (source.is(DamageTypeTags.BYPASSES_COOLDOWN) || source.getEntity() == null) {

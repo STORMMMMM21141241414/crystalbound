@@ -183,11 +183,6 @@ public final class HorolithFight extends StoryFight {
 		boss.setForm(past.isEmpty() ? echo.size() + (echoing ? 1 : 0) : past.size());
 	}
 
-	/** Ticks of the current move in ticks of the world. */
-	private int in(int ticks) {
-		return Math.round(ticks / boss.pace());
-	}
-
 	// ---- attacks ----
 	@Override
 	protected void attack(ServerLevel level, BossMove move, int age) {
@@ -200,7 +195,7 @@ public final class HorolithFight extends StoryFight {
 					face(10);
 				}
 				if (age == 8) {
-					arc(level, 7.8, 66, 6, 3.6F, in(20), boss.mirrored() ? 1 : -1, medium());
+					arc(level, 7.8, 66, 6, 3.6F, 20, boss.mirrored() ? 1 : -1, medium());
 				}
 				if (age == 25) {
 					boss.sound(ModSounds.SWIPE, 0.6F);
@@ -211,8 +206,8 @@ public final class HorolithFight extends StoryFight {
 					face(9);
 				}
 				if (age == 8) {
-					BossEffect.circle(boss, ground(ahead(6.4, 0)), 5.2F, in(22), medium());
-					BossEffect.ring(boss, waveGround(ahead(6.4, 0)), 0.5F, 28, in(26), light());
+					BossEffect.circle(boss, ground(ahead(6.4, 0)), 5.2F, 22, medium());
+					BossEffect.ring(boss, waveGround(ahead(6.4, 0)), 0.5F, 28, 26, light());
 				}
 				if (age == 30) {
 					boss.sound(ModSounds.CLOCK_CHIME, 0.7F);
@@ -231,7 +226,7 @@ public final class HorolithFight extends StoryFight {
 				face(3);
 				for (int n = 0; n < CHIMES.length; n++) {
 					if (age == CHIMES[n] - 20) {
-						BossEffect.ring(boss, waveGround(boss.position()), SPEEDS[n], 44, in(20), n == 2 ? light() : medium());
+						BossEffect.ring(boss, waveGround(boss.position()), SPEEDS[n], 44, 20, n == 2 ? light() : medium());
 					}
 					if (age == CHIMES[n]) {
 						boss.sound(ModSounds.CLOCK_CHIME, 1 + 0.12F * n);
@@ -266,7 +261,7 @@ public final class HorolithFight extends StoryFight {
 			return;
 		}
 		for (int hand = 0; hand < 2; hand++) {
-			BossEffect.line(boss, ground(boss.position()), first + step * TURN + hand * 180, hand == 0 ? 44 : 30, 3, in(26), medium());
+			BossEffect.line(boss, ground(boss.position()), first + step * TURN + hand * 180, hand == 0 ? 44 : 30, 3, 26, medium());
 		}
 		boss.sound(ModSounds.CLOCK_TICK, step % 2 == 0 ? 1 : 0.8F);
 	}
@@ -274,12 +269,12 @@ public final class HorolithFight extends StoryFight {
 	private void cogs(ServerLevel level, int n) {
 		boss.sound(ModSounds.CLOCK_STRIKE, 1.3F);
 		for (LivingEntity victim : victims(level)) {
-			lob(ahead(2, 0), victim.position(), 2.8F, in(28), 16, light());
+			lob(ahead(2, 0), victim.position(), 2.8F, 28, 16, light());
 			int others = 3 + n;
 			double from = random().nextDouble() * Math.PI * 2;
 			for (int i = 0; i < others; i++) {
 				double angle = from + i * Math.PI * 2 / others;
-				lob(ahead(2, 0), victim.position().add(Math.cos(angle) * 7.5, 0, Math.sin(angle) * 7.5), 2.4F, in(30), 16, light());
+				lob(ahead(2, 0), victim.position().add(Math.cos(angle) * 7.5, 0, Math.sin(angle) * 7.5), 2.4F, 30, 16, light());
 			}
 		}
 	}
@@ -291,8 +286,8 @@ public final class HorolithFight extends StoryFight {
 		if (age == 4) {
 			from = boss.position();
 			to = inside(spot(), WALK_RADIUS);
-			BossEffect.circle(boss, ground(to), 5.4F, in(34), medium());
-			BossEffect.ring(boss, waveGround(to), 0.5F, 24, in(36), light());
+			BossEffect.circle(boss, ground(to), 5.4F, 34, medium());
+			BossEffect.ring(boss, waveGround(to), 0.5F, 24, 36, light());
 		}
 		if (age == 20) {
 			boss.sound(ModSounds.REWIND, 1.5F);

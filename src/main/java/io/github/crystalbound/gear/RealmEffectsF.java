@@ -121,7 +121,9 @@ public final class RealmEffectsF {
 				ghost.at = ghost.at.add(way.normalize().scale(0.35));
 			} else if (player.tickCount - ghost.struck >= 20) {
 				ghost.struck = player.tickCount;
+				Combat.fighter(player).ghost = true;
 				Abilities.hurt(player, enemy, Element.NEUTRAL, 0.35, 6);
+				Combat.fighter(player).ghost = false;
 				burst(player, enemy.getBoundingBox().getCenter(), ParticleTypes.SOUL, 6, 0.3);
 				player.level().playSound(null, enemy, SoundEvents.SOUL_ESCAPE.value(), SoundSource.PLAYERS, 1.5F, 1.2F);
 			}

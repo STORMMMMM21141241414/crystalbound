@@ -7,6 +7,7 @@ import io.github.crystalbound.core.Skill;
 import io.github.crystalbound.core.SkillBook;
 import io.github.crystalbound.skill.Movement;
 import io.github.crystalbound.gear.RealmEffectsD;
+import io.github.crystalbound.ModAttachments;
 import io.github.crystalbound.combat.Combat;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
@@ -105,7 +106,7 @@ public final class Moving {
 			return;
 		}
 		boolean rising = lifted > 0 && lifted < RealmEffectsG.LIFT;
-		if (keys.jump() && airTicks > 4 && (rising || player.getDeltaMovement().y < -0.1) && book.has(Skill.GLIDE)) {
+		if (keys.jump() && airTicks > 4 && (rising || player.getDeltaMovement().y < -0.1) && book.has(Skill.GLIDE) && !player.hasAttached(ModAttachments.GROUNDED)) {
 			boolean up = lifted < RealmEffectsG.LIFT && RealmEffectsG.lifts(player);
 			lifted += up ? 1 : 0;
 			Vec3 speed = player.getDeltaMovement();

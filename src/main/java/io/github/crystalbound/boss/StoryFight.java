@@ -47,6 +47,13 @@ public abstract class StoryFight extends BeastFight {
 		return last == null ? 12 : boss.tickCount - last < RARE ? 1 : 4;
 	}
 
+	/** The element that beats its own hurts it more. */
+	@Override
+	public double elementFactor(io.github.crystalbound.core.Element element, double strong) {
+		StoryBoss story = StoryBoss.of(boss.bossKind());
+		return story != null && element.beats(story.element) ? strong : 1;
+	}
+
 	/** The arenas of the story are flat. */
 	@Override
 	protected double steps(double radius) {

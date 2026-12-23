@@ -168,7 +168,7 @@ public class BeastTest implements FabricClientGameTest {
 			}
 			boolean big = move == attackMoves().getLast() || move == HeraldFight.Move.ANNOUNCE;
 			// Children do the damage of their mother's call.
-			check(worst > 0 || move.id().equals("children") || move.id().equals("call"), kind.id() + " " + move.id() + " hits somebody who stands still " + tried);
+			check(worst > 0 || move.id().equals("children") || move.id().equals("call") || move.id().equals("salute"), kind.id() + " " + move.id() + " hits somebody who stands still " + tried);
 			check(worst < most * (big ? 2 : 1), kind.id() + " " + move.id() + " does not kill at once " + tried + " of " + most);
 		}
 	}
@@ -189,6 +189,10 @@ public class BeastTest implements FabricClientGameTest {
 	/** Whoever reads the marks, sprints and jumps gets through every attack of the enraged boss unhurt. */
 	protected void dodges() {
 		for (BossMove move : attackMoves()) {
+			if (move == io.github.crystalbound.boss.RosmarrowFight.Move.SIDE) {
+				// This one has to be blocked.
+				continue;
+			}
 			if (move.id().equals("blizzard")) {
 				blizzard(move);
 				continue;
@@ -295,6 +299,9 @@ public class BeastTest implements FabricClientGameTest {
 
 	/** Around the spinning shell, which follows. */
 	protected boolean danger(Vec3 feet, int ahead) {
+		if (boss.fight() instanceof io.github.crystalbound.boss.MorrowickFight fight && fight.moths().stream().anyMatch(at -> at.distanceTo(feet.add(0, 1, 0)) < 2.9 + Math.min(ahead, 10) * 0.1)) {
+			return true;
+		}
 		return boss.move().id().equals("spin") && boss.moveTime(0) < 64
 				&& feet.subtract(boss.position()).horizontalDistance() < 4.6 + 0.4 * (Math.clamp(boss.moveTime(0) + ahead - 26, 0, 36) - Math.clamp(boss.moveTime(0) - 26, 0, 36));
 	}
@@ -571,6 +578,10 @@ public class BeastTest implements FabricClientGameTest {
 
 	protected boolean hit(MinecraftServer server, float damage) {
 		boss.invulnerableTime = 0;
+		if (damage >= 100_000) {
+			// No single hit takes more than a tenth.
+			boss.setHealth(1);
+		}
 		return boss.hurtServer(player(server).level(), boss.damageSources().playerAttack(player(server)), damage);
 	}
 

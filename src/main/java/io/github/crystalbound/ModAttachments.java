@@ -98,6 +98,13 @@ public final class ModAttachments {
 	public static final AttachmentType<Boolean> SLIDING = AttachmentRegistry.create(Crystalbound.id("sliding"), b -> b
 			.syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.all()));
 
+	/** Pulled down by a boss: cannot glide until it has touched the ground. */
+	public static final AttachmentType<Boolean> GROUNDED = AttachmentRegistry.create(Crystalbound.id("grounded"), b -> b
+			.syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.targetOnly()));
+
+	/** Where an arrow or another shot began its way. */
+	public static final AttachmentType<net.minecraft.world.phys.Vec3> SHOT_FROM = AttachmentRegistry.create(Crystalbound.id("shot_from"));
+
 	/** Game time from which Last Tide saves the player again. */
 	public static final AttachmentType<Long> LAST_TIDE = AttachmentRegistry.create(Crystalbound.id("last_tide"), b -> b.persistent(Codec.LONG).copyOnDeath());
 

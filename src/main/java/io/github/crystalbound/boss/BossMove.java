@@ -39,6 +39,11 @@ public interface BossMove {
 		return false;
 	}
 
+	/** How it is announced. */
+	default Tell tell() {
+		return Tells.of(this);
+	}
+
 	/** Moves above or below the ground. In all others the boss stands on it. */
 	default boolean airborne() {
 		return false;

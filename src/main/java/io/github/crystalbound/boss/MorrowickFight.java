@@ -10,6 +10,7 @@ import java.util.stream.IntStream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -33,6 +34,10 @@ public final class MorrowickFight extends StoryFight {
 		/** Shakes burning lanterns out of its branches. */
 		EMBERS(80),
 		STOMP(48),
+		/** Opens its cage, and moths fly out that follow the brightest light. */
+		MOTHS(76),
+		/** Every light goes out, and it hides among five of its own. Only the real one never flickers. From half health on. */
+		BLACKOUT(270),
 		/** All light flies into its chest. */
 		STEAL(130),
 		DAZED(DAZED_TICKS);
@@ -55,7 +60,8 @@ public final class MorrowickFight extends StoryFight {
 	}
 
 	static final List<Attack> ATTACKS = List.of(close(Move.SLAM, 4, 13), close(Move.SWIPE, 5, 11), new Attack(Move.STOMP, 4, 0, 8, true), from(Move.EMBERS, 3, 6),
-			from(Move.SNUFF, 5, 0), new Attack(Move.EMBERS, 1, 0, 6, false));
+			from(Move.SNUFF, 5, 0), new Attack(Move.EMBERS, 1, 0, 6, false), everywhere(Move.MOTHS, 4));
+	private static final List<Attack> RAGE = java.util.stream.Stream.concat(ATTACKS.stream(), java.util.stream.Stream.of(everywhere(Move.BLACKOUT, 4))).toList();
 
 	private static final List<String> LIMBS = List.of("leg_r", "leg_r_shin", "leg_r_foot", "leg_l", "leg_l_shin", "leg_l_foot", "cage", "head",
 			"arm_r", "arm_r_fore", "hand_r", "arm_l", "arm_l_fore", "hand_l");
@@ -64,9 +70,41 @@ public final class MorrowickFight extends StoryFight {
 	public static final double LIGHT = 12;
 	/** What is left of a hit in the dark. */
 	public static final double DARK = 0.35;
+	/** For whoever carries a light. */
+	private static final double BLAZING = 1.25;
 	private static final int CARRY = 260;
 	private static final double CARRYING = 1.25;
 
+	/** Form in which it cannot be seen. */
+	public static final int HIDDEN = 1;
+	private static final int LIGHTS = 5;
+	private static final double SPREAD = 15;
+	/** While these ticks of the blackout pass, the lights stand there. */
+	private static final int DARKEN = 30;
+	private static final int REVEAL = 230;
+	/** So long the moths live, and so close they bite. */
+	private static final int MOTH_LIFE = 420;
+	private static final double BITE = 2.3;
+	/** What moths burning in its own flame cost it. */
+	private static final float BURNT = 0.04F;
+	/** So long somebody has to crouch to put out the light in their hand. */
+	private static final int PUT_OUT = 12;
+
+	private static final class Swarm {
+		private Vec3 at;
+		private int left = MOTH_LIFE;
+
+		private Swarm(Vec3 at) {
+			this.at = at;
+		}
+	}
+
+	private final List<Swarm> swarms = new java.util.ArrayList<>();
+	/** Who carries a light in their hand. */
+	private ServerPlayer bearer;
+	private int crouched;
+	private final List<Vec3> lights = new java.util.ArrayList<>();
+	private int nextBlackout;
 	/** Lantern that is being put out, or -1. */
 	private int aimed = -1;
 	/** Ticks for which it still carries the light. */
@@ -113,7 +151,7 @@ public final class MorrowickFight extends StoryFight {
 
 	@Override
 	protected List<Attack> attacks() {
-		return ATTACKS;
+		return varied(boss.enraged() && carries == 0 && boss.tickCount > nextBlackout ? RAGE : ATTACKS);
 	}
 
 	@Override
@@ -123,7 +161,184 @@ public final class MorrowickFight extends StoryFight {
 
 	@Override
 	protected boolean twice(BossMove move) {
-		return move == Move.SWIPE || move == Move.STOMP;
+		return false;
+	}
+
+	@Override
+	boolean untouchable() {
+		return boss.move() == Move.BLACKOUT && (boss.moveTime(0) < DARKEN || boss.form() != HIDDEN);
+	}
+
+	@Override
+	protected void struck(io.github.crystalbound.core.Element element) {
+		if (boss.form() == HIDDEN && boss.level() instanceof ServerLevel level) {
+			// Found: the false lights go out, and it stands there without strength.
+			appear(level);
+			start(Move.DAZED);
+		}
+	}
+
+	// ---- the light in the hand ----
+	/** Somebody touches a burning lantern. */
+	public boolean take(ServerPlayer player, BlockPos lantern) {
+		if (!staged() || boss.isDeadOrDying() || bearer != null || boss.move() == Move.BLACKOUT) {
+			return false;
+		}
+		int near = lit().boxed().min(Comparator.comparingDouble(i -> lantern(i).distanceToSqr(Vec3.atCenterOf(lantern)))).orElse(-1);
+		if (near < 0) {
+			return false;
+		}
+		ArenaLanternBlock.set(player.level(), BlockPos.containing(lantern(near)), false);
+		bearer = player;
+		crouched = 0;
+		player.level().playSound(null, player, SoundEvents.FIRECHARGE_USE, boss.getSoundSource(), 1, 1.5F);
+		player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.crystalbound.light.taken"));
+		return true;
+	}
+
+	/** Whether a dark lantern may be lit. Uses up the light in the hand, if there is one. */
+	public boolean kindle(net.minecraft.world.entity.player.Player player) {
+		if (boss.move() == Move.BLACKOUT) {
+			return false;
+		}
+		if (player == bearer) {
+			bearer = null;
+		}
+		return true;
+	}
+
+	private void carry(ServerLevel level) {
+		if (bearer == null) {
+			return;
+		}
+		if (!bearer.isAlive() || bearer.level() != level || !within(bearer.position())) {
+			bearer = null;
+			return;
+		}
+		crouched = bearer.isCrouching() ? crouched + 1 : 0;
+		Vec3 hand = bearer.position().add(forward(bearer.getYRot() + 50).scale(0.55)).add(0, 1.1, 0);
+		if (crouched >= PUT_OUT || boss.move() == Move.BLACKOUT) {
+			level.sendParticles(ParticleTypes.LARGE_SMOKE, hand.x, hand.y, hand.z, 14, 0.15, 0.2, 0.15, 0.02);
+			level.playSound(null, bearer, SoundEvents.FIRE_EXTINGUISH, boss.getSoundSource(), 1, 1.3F);
+			bearer.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.crystalbound.light.out"));
+			bearer = null;
+			return;
+		}
+		level.sendParticles(ParticleTypes.FLAME, true, false, hand.x, hand.y, hand.z, 3, 0.08, 0.1, 0.08, 0.005);
+		if (boss.tickCount % 2 == 0) {
+			level.sendParticles(ParticleTypes.END_ROD, true, false, hand.x, hand.y, hand.z, 1, 0.12, 0.12, 0.12, 0.01);
+		}
+	}
+
+	// ---- moths ----
+	/** Where they are right now. */
+	public List<Vec3> moths() {
+		return swarms.stream().map(swarm -> swarm.at).toList();
+	}
+
+	private void swarms(ServerLevel level) {
+		swarms.removeIf(swarm -> !flutter(level, swarm));
+	}
+
+	/** To a light in a hand first, then to the lantern next to its prey, and without any light back into the flame. */
+	private boolean flutter(ServerLevel level, Swarm swarm) {
+		if (--swarm.left <= 0) {
+			return false;
+		}
+		Vec3 flame = boss.form() == HIDDEN ? null : part("cage", 0, -14, 0);
+		boolean led = bearer != null;
+		Vec3 goal = !staged() && !led ? spot().add(0, 1.2, 0) : led ? bearer.position().add(0, 1.2, 0)
+				: lit().mapToObj(this::lantern).min(Comparator.comparingDouble(at -> at.distanceToSqr(spot()))).orElse(flame);
+		if (goal != null) {
+			Vec3 way = goal.subtract(swarm.at);
+			swarm.at = swarm.at.add(way.length() < 0.6 ? Vec3.ZERO : way.normalize().scale(boss.enraged() ? 0.24 : 0.2));
+		}
+		if (flame != null && swarm.left < MOTH_LIFE - 80 && flat(swarm.at.subtract(boss.position())) < 4.5) {
+			// Its own flame is the brightest of all once they are that close.
+			level.sendParticles(ParticleTypes.LAVA, true, true, flame.x, flame.y, flame.z, 24, 1.2, 1.2, 1.2, 0);
+			level.sendParticles(ParticleTypes.FLAME, true, true, flame.x, flame.y, flame.z, 60, 1.5, 1.5, 1.5, 0.1);
+			boss.sound(SoundEvents.GENERIC_BURN, 0.6F);
+			if (led) {
+				boss.setHealth(Math.max(boss.getMaxHealth() * stop(boss.getHealth() / boss.getMaxHealth()) + 1, boss.getHealth() - boss.getMaxHealth() * BURNT));
+			}
+			return false;
+		}
+		for (int i = 0; i < 9; i++) {
+			double turn = boss.tickCount * 0.35 + i * 0.7;
+			double far = 0.5 + 1.3 * Math.abs(Math.sin(turn * 0.37 + i));
+			level.sendParticles(i % 3 == 0 ? ParticleTypes.FIREFLY : ParticleTypes.WHITE_ASH, true, true, swarm.at.x + Math.cos(turn) * far, swarm.at.y + Math.sin(turn * 1.3) * 0.8, swarm.at.z + Math.sin(turn) * far, 1, 0.05, 0.05, 0.05, 0);
+		}
+		if (boss.tickCount % 12 == 0) {
+			level.playSound(null, swarm.at.x, swarm.at.y, swarm.at.z, SoundEvents.BAT_LOOP, boss.getSoundSource(), 0.5F, 1.8F);
+			for (LivingEntity victim : victims(level)) {
+				if (victim.position().add(0, 1, 0).distanceTo(swarm.at) < BITE) {
+					boss.strike(level, victim, stronger(light()) * 0.45F, 0.1);
+				}
+			}
+		}
+		return true;
+	}
+
+	// ---- blackout ----
+	private void blackout(ServerLevel level, int age) {
+		if (age == 12) {
+			boss.sound(ModSounds.BREATH_CHARGE, 0.6F);
+		}
+		if (age == DARKEN) {
+			if (staged()) {
+				lit().boxed().toList().forEach(i -> putOut(level, i));
+			}
+			nextBlackout = boss.tickCount + 1200;
+			lights.clear();
+			double turn = random().nextDouble() * Math.PI * 2;
+			int real = random().nextInt(LIGHTS);
+			for (int i = 0; i < LIGHTS; i++) {
+				double angle = turn + i * Math.PI * 2 / LIGHTS;
+				Vec3 at = ground(home.add(Math.cos(angle) * SPREAD, 0, Math.sin(angle) * SPREAD));
+				if (i == real) {
+					boss.setPos(at.x, boss.getY(), at.z);
+				} else {
+					lights.add(at);
+				}
+				BossEffect.prop(boss, at, i == real ? 2 : 3 + i, REVEAL - DARKEN);
+			}
+			boss.setForm(HIDDEN);
+			swarms.clear();
+			for (LivingEntity victim : victims(level)) {
+				victim.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DARKNESS, 120, 0, false, false));
+			}
+		}
+		if (age > DARKEN + 20 && age < REVEAL) {
+			// Whoever trusts a false light gets burnt.
+			lights.removeIf(at -> {
+				boolean near = victims(level).stream().anyMatch(e -> flat(e.position().subtract(at)) < 2.6);
+				if (near) {
+					BossEffect.circle(boss, at, 4.2F, 12, medium()).tell(Tell.SOUND);
+				}
+				return near;
+			});
+			if (age % 40 == 0) {
+				level.playSound(null, boss.blockPosition(), SoundEvents.LANTERN_HIT, boss.getSoundSource(), 1.4F, 0.6F);
+			}
+		}
+		if (age == REVEAL) {
+			lights.forEach(at -> BossEffect.circle(boss, at, 5, 20, heavy()).tell(Tell.LIGHT));
+			appear(level);
+			BossEffect.ring(boss, waveGround(boss.position()), 0.55F, 38, 14, medium()).tell(Tell.SOUND);
+		}
+	}
+
+	private void appear(ServerLevel level) {
+		boss.setForm(0);
+		lights.clear();
+		level.sendParticles(ParticleTypes.FLAME, true, true, boss.getX(), boss.getY() + 4, boss.getZ(), 90, 2, 3, 2, 0.1);
+		boss.sound(ModSounds.LANTERN_STRIKE, 0.7F);
+	}
+
+	@Override
+	protected void ended(ServerLevel level) {
+		swarms.clear();
+		bearer = null;
 	}
 
 	// ---- light ----
@@ -149,7 +364,11 @@ public final class MorrowickFight extends StoryFight {
 	@Override
 	protected double damageFactor(DamageSource source) {
 		Entity attacker = source.getEntity();
-		if (!staged() || carries > 0 || boss.move().helpless() || bright(boss.position()) || attacker != null && bright(attacker.position())) {
+		if (attacker != null && attacker == bearer) {
+			// Light is a weapon for both sides.
+			return BLAZING;
+		}
+		if (!staged() || boss.form() == HIDDEN || carries > 0 || boss.move().helpless() || bright(boss.position()) || attacker != null && bright(attacker.position())) {
 			return 1;
 		}
 		if (attacker != null && boss.level() instanceof ServerLevel level) {
@@ -165,6 +384,11 @@ public final class MorrowickFight extends StoryFight {
 
 	@Override
 	protected void always(ServerLevel level) {
+		if (boss.form() == HIDDEN && boss.move() != Move.BLACKOUT) {
+			appear(level);
+		}
+		carry(level);
+		swarms(level);
 		if (!staged()) {
 			return;
 		}
@@ -223,6 +447,13 @@ public final class MorrowickFight extends StoryFight {
 				}
 			}
 			case STEAL -> steal(level, age);
+			case MOTHS -> {
+				if (age == 26 || age == 40 && boss.enraged()) {
+					swarms.add(new Swarm(part("cage", 0, -14, -8)));
+					boss.sound(SoundEvents.BAT_TAKEOFF, 0.6F);
+				}
+			}
+			case BLACKOUT -> blackout(level, age);
 			default -> { }
 		}
 	}

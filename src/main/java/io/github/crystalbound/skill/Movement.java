@@ -29,6 +29,11 @@ public final class Movement {
 	}
 
 	static void register() {
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
+			if (entity instanceof net.minecraft.world.entity.projectile.Projectile && !entity.hasAttached(ModAttachments.SHOT_FROM)) {
+				entity.setAttached(ModAttachments.SHOT_FROM, entity.position());
+			}
+		});
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> !(entity instanceof ServerPlayer player) || !avoids(player, source) && !GearEffects.ignores(player, source, amount));
 	}
 
@@ -95,6 +100,9 @@ public final class Movement {
 	}
 
 	static void tick(ServerPlayer player, Fighter fighter) {
+		if (player.onGround() && player.hasAttached(ModAttachments.GROUNDED)) {
+			player.removeAttached(ModAttachments.GROUNDED);
+		}
 		if (player.hasAttached(ModAttachments.SLIDING) && player.tickCount - fighter.slidAt > SLIDE_TICKS) {
 			player.removeAttached(ModAttachments.SLIDING);
 		}

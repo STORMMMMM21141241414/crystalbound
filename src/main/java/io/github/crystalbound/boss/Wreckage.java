@@ -180,7 +180,8 @@ public final class Wreckage {
 	}
 
 	private void change(BlockPos pos, BlockState state) {
-		if (before.putIfAbsent(pos.immutable(), level.getBlockState(pos)) == null && saved != null) {
+		// What a player has built there does not belong to the arena.
+		if (before.putIfAbsent(pos.immutable(), BattleScars.placed(level).before.getOrDefault(pos, level.getBlockState(pos))) == null && saved != null) {
 			saved.setDirty();
 		}
 		level.setBlock(pos, state, SILENT);

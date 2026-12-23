@@ -24,6 +24,9 @@ public final class BattleScars extends SavedData {
 			scars -> scars.before.entrySet().stream().map(e -> new Entry(e.getKey(), e.getValue())).toList());
 	private static final SavedDataType<BattleScars> TYPE = new SavedDataType<>(Crystalbound.id("battle_scars"), BattleScars::new, CODEC, DataFixTypes.SAVED_DATA_COMMAND_STORAGE);
 
+	/** What was there before players built something in an arena, see {@link PlacedBlocks}. */
+	private static final SavedDataType<BattleScars> PLACED = new SavedDataType<>(Crystalbound.id("placed_blocks"), BattleScars::new, CODEC, DataFixTypes.SAVED_DATA_COMMAND_STORAGE);
+
 	final Map<BlockPos, BlockState> before = new LinkedHashMap<>();
 
 	private BattleScars() {
@@ -35,5 +38,9 @@ public final class BattleScars extends SavedData {
 
 	static BattleScars of(ServerLevel level) {
 		return level.getDataStorage().computeIfAbsent(TYPE);
+	}
+
+	static BattleScars placed(ServerLevel level) {
+		return level.getDataStorage().computeIfAbsent(PLACED);
 	}
 }

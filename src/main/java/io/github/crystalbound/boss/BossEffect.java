@@ -103,6 +103,7 @@ public class BossEffect extends Entity {
 	/** Age at which a feather hit something, or -1. */
 	private static final EntityDataAccessor<Integer> BURST = SynchedEntityData.defineId(BossEffect.class, EntityDataSerializers.INT);
 
+	private static final EntityDataAccessor<Integer> TELL = SynchedEntityData.defineId(BossEffect.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Integer> START = SynchedEntityData.defineId(BossEffect.class, EntityDataSerializers.INT);
 
 	private Boss owner;
@@ -205,9 +206,11 @@ public class BossEffect extends Entity {
 		SynchedEntityData data = effect.entityData;
 		data.set(KIND, kind.ordinal());
 		data.set(STYLE, owner.fight().look().ordinal());
-		data.set(DELAY, delay);
+		// The warning belongs to the animation, also if that is played faster or slower.
+		data.set(DELAY, Math.round(delay / owner.pace()));
+		data.set(TELL, owner.fight().tell(owner.move()).ordinal());
 		data.set(SIZE, size);
-		data.set(LENGTH, length);
+		data.set(LENGTH, kind == Kind.BEAM || kind == Kind.JET ? length / owner.pace() : length);
 		data.set(YAW, yaw);
 		data.set(EXTRA, extra);
 		data.set(HARMLESS, damage <= 0);
@@ -231,6 +234,7 @@ public class BossEffect extends Entity {
 		data.define(UNBLOCKABLE, false);
 		data.define(BURST, -1);
 		data.define(START, 0);
+		data.define(TELL, 0);
 	}
 
 	// ---- numbers for hitting and drawing ----
@@ -269,6 +273,16 @@ public class BossEffect extends Entity {
 
 	public boolean unblockable() {
 		return entityData.get(UNBLOCKABLE);
+	}
+
+	public Tell tell() {
+		return Tell.values()[Math.floorMod(entityData.get(TELL), Tell.values().length)];
+	}
+
+	/** Announces itself in another way than the rest of the move. */
+	public BossEffect tell(Tell tell) {
+		entityData.set(TELL, tell.ordinal());
+		return this;
 	}
 
 	public int burst() {
@@ -331,6 +345,46 @@ public class BossEffect extends Entity {
 				yield false;
 			}
 			default -> false;
+		};
+	}
+
+	/** Some place that will be hit. */
+	Vec3 sample(net.minecraft.util.RandomSource random) {
+		double angle = random.nextDouble() * Math.PI * 2;
+		double far = Math.sqrt(random.nextDouble());
+		return switch (effectKind()) {
+			case CIRCLE, SPIT, PILLAR, NOVA -> position().add(Math.cos(angle) * far * size(), 0, Math.sin(angle) * far * size());
+			case DONUT -> {
+				double radius = Math.sqrt(size() * size() + random.nextDouble() * (length() * length() - size() * size()));
+				yield position().add(Math.cos(angle) * radius, 0, Math.sin(angle) * radius);
+			}
+			case LINE, HERD -> along(yaw(), random.nextDouble() * length(), (random.nextDouble() - 0.5) * size());
+			case JET -> {
+				EffectMath.Jet jet = EffectMath.jet(style());
+				yield along(Mth.lerp(random.nextFloat(), yaw(), extra()), Mth.lerp(random.nextDouble(), jet.near(), jet.reach()), 0);
+			}
+			case BEAM -> along(yaw(), 6 + random.nextDouble() * 20, 0);
+			case TEMPEST -> bolt(random.nextInt(EffectMath.TEMPEST_BOLTS));
+			case RING -> position().add(Math.cos(angle) * 3, 0, Math.sin(angle) * 3);
+			case FEATHER, PROP -> position();
+		};
+	}
+
+	private Vec3 along(float yaw, double along, double across) {
+		double x = EffectMath.directionX(yaw);
+		double z = EffectMath.directionZ(yaw);
+		return position().add(x * along + z * across, 0, z * along - x * across);
+	}
+
+	/** Whether something that players have built is hit right now. */
+	private boolean crushes(Vec3 block) {
+		return switch (effectKind()) {
+			case NOVA -> tickCount == Math.max(1, delay()) && block.distanceTo(position()) < size();
+			case BEAM -> tickCount >= delay() && EffectMath.breath(block.x - getX(), Math.min(1, block.y - getY()), block.z - getZ(), 0.5, beamYaw(tickCount), beamMiddle(), EffectMath.BREATH_LENGTH);
+			case FEATHER -> block.distanceTo(position().add(flown(tickCount))) < 1 + size();
+			// A tower falls with its lowest block.
+			case RING -> tickCount >= delay() && waveRadius(tickCount) <= length() + size() && block.y - getY() < 4 && Math.abs(Math.hypot(block.x - getX(), block.z - getZ()) - waveRadius(tickCount)) < 1.3;
+			default -> threatens(block.subtract(0, 0.5, 0), 0.5, 0);
 		};
 	}
 
@@ -415,8 +469,14 @@ public class BossEffect extends Entity {
 			if (tickCount == 1) {
 				warn(level);
 			}
+			if (tickCount < delay()) {
+				owner.fight().announce(level, this);
+			}
 			hit(level);
 			destroy(level);
+			if (!harmless()) {
+				owner.fight().placed(level).smash(this::crushes);
+			}
 		} else {
 			clientMark.accept(this);
 			sparkle();

@@ -90,6 +90,12 @@ public final class SkaelorFight extends StoryFight {
 		return varied(boss.enraged() ? ANGRY : CALM);
 	}
 
+	/** The platforms are part of the way. */
+	@Override
+	protected double reachable() {
+		return 60;
+	}
+
 	@Override
 	protected BossMove big() {
 		return Move.ASCEND;

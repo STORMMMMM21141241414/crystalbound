@@ -2,6 +2,7 @@ package io.github.crystalbound.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import io.github.crystalbound.boss.BossPart;
+import io.github.crystalbound.boss.PlacedBlocks;
 import io.github.crystalbound.story.ArenaTouch;
 import io.github.crystalbound.story.last.LastTemple;
 import io.github.crystalbound.story.Cosmos;
@@ -24,6 +25,9 @@ abstract class ServerLevelMixin {
 	@ModifyReturnValue(method = "mayInteract", at = @At("RETURN"))
 	private boolean crystalbound$protect(boolean may, Entity entity, BlockPos pos) {
 		ServerLevel level = (ServerLevel) (Object) this;
+		if (may && entity instanceof Player builder && PlacedBlocks.allows(level, builder, pos)) {
+			return true;
+		}
 		return may && (!LastTemple.isProtected(level, pos) || entity instanceof Player builder && builder.isCreative() || level.getBlockState(pos).getBlock() instanceof ArenaTouch) && (!Cosmos.isProtected(level, pos) || entity instanceof Player player && player.isCreative() || level.getBlockState(pos).getBlock() instanceof ArenaTouch);
 	}
 }
