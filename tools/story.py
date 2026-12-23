@@ -509,7 +509,7 @@ def temples(data):
     entries = lambda caves: {"structures": [{"structure": f"crystalbound:temple_{boss}", "weight": 1} for boss in TEMPLES if (boss in CAVES) == caves]}
     above = json.loads(file.read_text())
     write(file, above | entries(False))
-    write(data / "worldgen/structure_set/temples_below.json", {"placement": above["placement"] | {"salt": 731904417}} | entries(True))
+    write(data / "worldgen/structure_set/temples_below.json", {"placement": above["placement"] | {"from": 0.3}} | entries(True))
     write(data / "tags/worldgen/structure/titled.json", {"values": [f"crystalbound:temple_{boss}" for boss in TEMPLES] + ["crystalbound:last_temple"]})
 
 

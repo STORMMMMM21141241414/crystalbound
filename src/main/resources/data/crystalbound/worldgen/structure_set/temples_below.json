@@ -2,7 +2,8 @@
   "placement": {
     "type": "crystalbound:patch",
     "chance": 0.3,
-    "salt": 731904417
+    "from": 0.3,
+    "salt": 503118846
   },
   "structures": [
     {

@@ -12,6 +12,8 @@ import net.minecraft.core.Vec3i;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
+import net.minecraft.world.level.levelgen.LegacyRandomSource;
+import net.minecraft.world.level.levelgen.WorldgenRandom;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadType;
 import net.minecraft.world.level.levelgen.structure.placement.StructurePlacementType;
@@ -23,12 +25,25 @@ import net.minecraft.world.level.levelgen.structure.placement.StructurePlacement
 public final class PatchPlacement extends RandomSpreadStructurePlacement {
 	public static final MapCodec<PatchPlacement> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
 			Codec.floatRange(0, 1).fieldOf("chance").forGetter(PatchPlacement::frequency),
+			Codec.floatRange(0, 1).optionalFieldOf("from", 0F).forGetter(p -> p.from),
 			ExtraCodecs.NON_NEGATIVE_INT.fieldOf("salt").forGetter(PatchPlacement::salt))
 			.apply(i, PatchPlacement::new));
 	private static final int FIELD = WorldBiomes.PATCH / 16;
 
-	private PatchPlacement(float chance, int salt) {
+	/** The lucky rolls start here. With the same salt another placement can so take only patches that this one leaves free. */
+	private final float from;
+
+	private PatchPlacement(float chance, float from, int salt) {
 		super(Vec3i.ZERO, FrequencyReductionMethod.DEFAULT, chance, salt, Optional.empty(), FIELD, 0, RandomSpreadType.LINEAR);
+		this.from = from;
+	}
+
+	@Override
+	public boolean applyAdditionalChunkRestrictions(int x, int z, long seed) {
+		WorldgenRandom random = new WorldgenRandom(new LegacyRandomSource(0));
+		random.setLargeFeatureWithSalt(seed, salt(), x, z);
+		float roll = random.nextFloat();
+		return roll >= from && roll < from + frequency();
 	}
 
 	@Override

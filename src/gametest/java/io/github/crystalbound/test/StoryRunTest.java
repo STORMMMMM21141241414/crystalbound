@@ -195,7 +195,11 @@ public class StoryRunTest implements FabricClientGameTest {
 		});
 		context.waitTicks(5);
 		context.takeScreenshot("run_end_road");
-		context.getInput().holdKeyFor(options -> options.keyUp, 280);
+		for (int i = 0; i < 14; i++) {
+			context.getInput().holdKeyFor(options -> options.keyUp, 20);
+			server(s -> System.out.println("[road] " + player(s).position() + " " + player(s).getHealth()));
+		}
+		context.takeScreenshot("run_end_road_end");
 		server(s -> check(player(s).position().horizontalDistance() < 36 && player(s).getY() > 62, "and the road to the stage: " + player(s).position() + ", hurt by " + player(s).getLastDamageSource() + ", " + player(s).getHealth()));
 		server(s -> go(s, player(s).level(), new Vec3(0.5, 63, 14.5)));
 		context.waitTicks(100);
