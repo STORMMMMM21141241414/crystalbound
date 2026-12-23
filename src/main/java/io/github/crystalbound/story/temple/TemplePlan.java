@@ -62,6 +62,12 @@ final class TemplePlan {
 			case MOURNHILD -> new GraveTemple();
 			case TZAKURU -> new JadeTemple();
 			case SKAELOR -> new CloudTemple();
+			case HOROLITH -> new ClockTemple();
+			case VIPRESSA -> new SerpentTemple();
+			case ROSMARROW -> new RoseTemple();
+			case LETHEWYN -> new SoulTemple();
+			case VHOOR -> new SilenceTemple();
+			case ORREVANE -> new StarTemple();
 			default -> (plan, look) -> plan.classic(boss);
 		};
 	}

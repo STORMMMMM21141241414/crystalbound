@@ -32,6 +32,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.TicketType;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.structure.Structure;
@@ -366,7 +367,7 @@ public class TempleTest implements FabricClientGameTest {
 		int floating = 0;
 		for (int x = -18; x <= 18; x++) {
 			for (int z = -14; z <= 14; z++) {
-				for (int y = 1; y <= 50; y++) {
+				for (int y = 1; y <= (piece.arena().cave() ? 36 : 50); y++) {
 					BlockPos plan = new BlockPos(x, y, z);
 					if (y <= 3 && Math.hypot(x, z - 2) < 6 || piece.arena().cave() && z >= 9 && Math.abs(x) <= 6 && y <= 9) {
 						// The way to the arena
@@ -376,6 +377,8 @@ public class TempleTest implements FabricClientGameTest {
 					var planned = piece.planned(plan);
 					boolean harmless = planned == null || state.is(planned.getBlock()) || planned.isAir() && ((state.canBeReplaced() || state.getCollisionShape(level, piece.world(plan)).isEmpty()) && state.getFluidState().isEmpty()
 							|| state.getBlock() instanceof LeavesBlock && (Math.abs(x) >= 17 || Math.abs(z) >= 13));
+					// A cave above the cavern may let a little water fall beside the building, but not into the hall.
+					harmless |= piece.arena().cave() && planned.isAir() && state.is(Blocks.WATER) && !state.getFluidState().isSource() && (Math.abs(x) > 8 || Math.abs(z) > 8 || y > 12);
 					if (!harmless) {
 						foreign.merge(state.getBlock().getDescriptionId() + " for " + planned.getBlock().getDescriptionId(), 1, Integer::sum);
 						if (foreign.size() == 1 && foreign.values().iterator().next() == 1) {

@@ -66,6 +66,11 @@ public final class StoryTemplePiece extends StructurePiece {
 		return world(TemplePlan.MIDDLE);
 	}
 
+	/** See {@link TempleSite#space}. */
+	BoundingBox space() {
+		return site.space();
+	}
+
 	public ArenaSite arena() {
 		return site.arena();
 	}
