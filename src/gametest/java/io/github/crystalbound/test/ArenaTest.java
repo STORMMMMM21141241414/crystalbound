@@ -23,7 +23,8 @@ public class ArenaTest implements FabricClientGameTest {
 			game.getServer().runCommand("gamemode creative @a");
 			game.getServer().runCommand("time set 4000");
 			context.runOnClient(mc -> {
-				mc.options.renderDistance().set(9);
+				mc.options.renderDistance().set(12);
+				mc.options.broadcastOptions();
 				mc.options.hideGui = true;
 			});
 			for (StoryBoss boss : StoryBoss.values()) {
@@ -41,6 +42,8 @@ public class ArenaTest implements FabricClientGameTest {
 				context.takeScreenshot("arena_" + boss.id() + "_above");
 				look(context, game, middle.add(0, 2, 24), middle.add(0, 3, 60));
 				context.takeScreenshot("arena_" + boss.id() + "_gate");
+				look(context, game, middle.add(0, 1, 26), middle.add(0, 44, -4));
+				context.takeScreenshot("arena_" + boss.id() + "_eye");
 				if (wanted.size() <= 2) {
 					Vec3 stairs = site.cave() ? middle.add(0, 0, 65) : middle.add(0, 3, ArenaSite.STAIRS + 3);
 					look(context, game, stairs, site.cave() ? middle.add(0, 2, 0) : middle.add(0, 20, ArenaSite.STAIRS));

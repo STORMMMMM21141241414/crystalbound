@@ -81,6 +81,10 @@ public final class PaperArena extends StoryArena {
 		boolean low = Math.sin(angle) < -0.8;
 		int layers = low ? 2 + i % 2 : 3 + Shapes.hash(i, 5, 7) % 6;
 		Vec at = Vec.polar(44.6 + Shapes.chance(i, 6, 7) * 3, angle, 0);
+		if (at.z() > 0 && Math.abs(at.x()) < 9) {
+			// The way in
+			return;
+		}
 		int y = 1;
 		for (int n = 0; n < layers; n++) {
 			double x = at.x() + (Shapes.chance(i, n, 8) - 0.5) * 2.6;

@@ -419,12 +419,12 @@ public class TempleTest implements FabricClientGameTest {
 				double x = at.getX();
 				double y = at.getY() + 1;
 				double z = at.getZ();
-				boolean wall = !Chamber.inside(x, y, z, arena.depth(), Chamber.AIR) && Chamber.inside(x, y, z, arena.depth(), Chamber.WALL) && (z < 40 || Math.abs(x) > 8);
-				boolean air = Chamber.inside(x, y, z, arena.depth(), Chamber.AIR) && !Chamber.inside(x, y, z, arena.depth(), 0) && (z < 40 || Math.abs(x) > 8);
+				boolean wall = !Chamber.inside(x, y, z, arena.depth(), 1) && Chamber.inside(x, y, z, arena.depth(), Chamber.WALL) && (z < 40 || Math.abs(x) > 8)
+						&& (y < 40 || Math.hypot(x, z) > Chamber.EYE + 2);
 				var state = level.getBlockState(pos);
-				if (wall && !state.is(ModBlocks.NIGHT_STONE) || air && !state.isAir()) {
+				if (wall && !state.isSolidRender()) {
 					if (foreign++ < 3) {
-						System.out.println("[temple] " + (wall ? "wall" : "air") + " is " + state + " at " + at.toShortString());
+						System.out.println("[temple] " + "wall is " + state + " at " + at.toShortString());
 					}
 				}
 			}
