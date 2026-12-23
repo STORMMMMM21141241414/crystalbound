@@ -74,7 +74,7 @@ class GuildScreen extends Screen {
 			int i = good.ordinal();
 			if (good.emeralds > 0 && good.medallions > 0) {
 				// First, because it lies on the other button.
-				addRenderableWidget(new PaintedButton(cellX(i) + CELL - 35, cellY(i) + 11, 33, 12, Component.translatable("screen.crystalbound.guild.medallions", good.medallions),
+				addRenderableWidget(new PaintedButton(cellX(i) + CELL - 35, cellY(i) + 12, 33, 11, Component.translatable("screen.crystalbound.guild.medallions", good.medallions),
 						() -> deal(good.id(), true), (graphics, self, x, y) -> {
 							// Drawn by the good itself, which comes later.
 						}));
@@ -126,6 +126,11 @@ class GuildScreen extends Screen {
 		return good == Good.HUNTERS_COMPASS && Guild.owns(minecraft.player, boss(good)) ? "owned" : null;
 	}
 
+	/** A click leaves the focus on a button, which only counts for whoever uses the keyboard. */
+	private boolean on(PaintedButton button) {
+		return minecraft.getLastInputType().isKeyboard() ? button.isFocused() : button.isHovered();
+	}
+
 	private void cell(GuiGraphicsExtractor graphics, PaintedButton self, ItemStack icon, boolean open, boolean hot) {
 		int x = self.getX();
 		int y = self.getY();
@@ -152,18 +157,18 @@ class GuildScreen extends Screen {
 		int y = self.getY();
 		String problem = problem(good);
 		boolean both = good.emeralds > 0 && good.medallions > 0;
-		boolean onSecond = both && mouseX >= x + CELL - 35 && mouseX < x + CELL - 2 && mouseY >= y + 11 && mouseY < y + 23;
+		boolean onSecond = both && mouseX >= x + CELL - 35 && mouseX < x + CELL - 2 && mouseY >= y + 12 && mouseY < y + 23;
 		boolean first = good.emeralds > 0;
 		boolean payable = enough(good, !first);
-		boolean hot = self.isHoveredOrFocused();
+		boolean hot = on(self);
 		if (hot) {
 			shown = good.id();
 		}
 		cell(graphics, self, new ItemStack(ModItems.byName(good.id()), good.count), problem == null, hot && !onSecond);
 		price(graphics, first ? EMERALD : MEDALLION, good.price(!first), x + 24, y + 14, problem != null ? DIM : payable ? 0xFF8CE07C : RED);
 		if (both) {
-			graphics.fill(x + CELL - 35, y + 11, x + CELL - 2, y + 23, onSecond ? 0xFFF0CC78 : 0xFF8A6A3C);
-			graphics.fill(x + CELL - 34, y + 12, x + CELL - 3, y + 22, onSecond ? 0xFF5A4830 : 0xFF2A1E12);
+			graphics.fill(x + CELL - 35, y + 12, x + CELL - 2, y + 23, onSecond ? 0xFFF0CC78 : 0xFF8A6A3C);
+			graphics.fill(x + CELL - 34, y + 13, x + CELL - 3, y + 22, onSecond ? 0xFF5A4830 : 0xFF2A1E12);
 			price(graphics, MEDALLION, good.medallions, x + CELL - 28, y + 14, problem != null ? DIM : enough(good, true) ? 0xFF8CE07C : RED);
 			centered(graphics, Component.translatable("screen.crystalbound.guild.or"), x + 65, y + 14, DIM);
 		} else if (good.limit > 0) {
@@ -175,7 +180,7 @@ class GuildScreen extends Screen {
 		Item item = ModItems.byName(material);
 		int done = today(material);
 		boolean open = done < Guild.SALES;
-		boolean hot = self.isHoveredOrFocused();
+		boolean hot = on(self);
 		if (hot) {
 			shown = material;
 		}

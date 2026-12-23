@@ -104,7 +104,8 @@ def lethewyn():
 # ---- animations ----
 B = "lethewyn"
 R = lambda x, y, z, fore=0.0: {"arm_r": f"{x:g} {y:g} {z:g}", "arm_r_fore": f"{fore:g} 0 0"}
-L = lambda x, y, z, fore=0.0: {"arm_l": f"{x:g} {y:g} {z:g}", "arm_l_fore": f"{fore:g} 0 0"}
+# Parts of the left side are mirrored when they are written, so that this one gets the direction as it is seen.
+L = lambda x, y, z, fore=0.0: {"arm_l": f"{x:g} {-y:g} {-z:g}", "arm_l_fore": f"{fore:g} 0 0"}
 BOTH = lambda x, y, z, fore=0.0: {**R(x, y, z, fore), **L(x, -y, -z, fore)}
 BEND = lambda x, y=0.0, z=0.0: {"gown": f"{x * 0.35:g} {y * 0.5:g} {z * 0.4:g}", "chest": f"{x * 0.65:g} {y * 0.5:g} {z * 0.6:g}", "crown": f"{-x * 0.8:g} 0 {-z * 0.8:g}"}
 HIGH = lambda y: {"pos:body": f"0 {y:g} 0"}

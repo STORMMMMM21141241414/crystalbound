@@ -159,6 +159,7 @@ public class GuildTest implements FabricClientGameTest {
 			}
 			context.waitTicks(5);
 		}
+		System.out.println("[guild] inventory: " + game.getServer().computeOnServer(s -> player(s).getInventory().getNonEquipmentItems().toString()));
 		check(false, what);
 	}
 

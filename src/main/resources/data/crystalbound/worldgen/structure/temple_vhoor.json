@@ -1,0 +1,12 @@
+{
+  "type": "crystalbound:story_temple",
+  "boss": "vhoor",
+  "biomes": "#crystalbound:has_temple_vhoor",
+  "step": "surface_structures",
+  "spawn_overrides": {
+    "monster": {
+      "bounding_box": "full",
+      "spawns": []
+    }
+  }
+}

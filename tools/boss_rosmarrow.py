@@ -136,7 +136,8 @@ STEP = lambda k: {"leg_r": f"{-0.5 * k:g} 0 0", "leg_l": f"{0.45 * k:g} 0 0", "l
 BEND = lambda x, y=0.0, z=0.0: {"waist": f"{x * 0.5:g} {y * 0.5:g} {z * 0.5:g}", "chest": f"{x * 0.5:g} {y * 0.5:g} {z * 0.5:g}"}
 CAPE = lambda x: {**{f"cape{i}": f"{x:g} 0 0" for i in range(3)}, **{f"cape{i}_low": f"{x * 0.6:g} 0 0" for i in range(3)}}
 R = lambda x, y, z, fore=0.0, wrist=0.0: {"arm_r": f"{x:g} {y:g} {z:g}", "arm_r_fore": f"{fore:g} 0 0", "sword": f"{wrist:g} 0 0"}
-L = lambda x, y, z, fore=0.0: {"arm_l": f"{x:g} {y:g} {z:g}", "arm_l_fore": f"{fore:g} 0 0"}
+# Parts of the left side are mirrored when they are written, so that this one gets the direction as it is seen.
+L = lambda x, y, z, fore=0.0: {"arm_l": f"{x:g} {-y:g} {-z:g}", "arm_l_fore": f"{fore:g} 0 0"}
 # The sword stands upright before the face.
 SALUTE = plus(R(-0.75, -0.5, 0.1, -0.95, -1.0), L(-0.75, 0.5, -0.1, -0.95), {"head": ".12 0 0"})
 HOLD = plus(LOW(1), SALUTE)

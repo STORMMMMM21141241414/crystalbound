@@ -93,6 +93,9 @@ public class StoryBossTest extends BeastTest {
 			if (kind == io.github.crystalbound.boss.BossKind.LETHEWYN) {
 				water();
 			}
+			if (kind == io.github.crystalbound.boss.BossKind.VHOOR) {
+				silence();
+			}
 			views();
 			leave();
 			travel();
@@ -497,6 +500,38 @@ public class StoryBossTest extends BeastTest {
 			context.waitTicks(enraged ? 200 : 320);
 			server(s -> check(wet(cosmos(s), 0) == 0 && wet(cosmos(s), 1) == 0 && cosmos(s).getBlockState(BlockPos.containing(SoulArena.pad(Cosmos.center(story), 4).add(0, -0.5, 0))).isAir(), "and it runs off again"));
 		}
+	}
+
+	/** Only for Vhoor. What it does itself makes no sound, and it hides only when it is enraged and between its attacks. */
+	private void silence() {
+		for (boolean enraged : new boolean[] {false, true}) {
+			server(s -> {
+				boss.snapTo(Cosmos.center(story), 0, 0);
+				boss.setHealth(boss.getMaxHealth() * (enraged ? 0.45F : 1));
+				player(s).setHealth(1024);
+				stand(player(s), new Vec3(0, 0, 14));
+				boss.fight().order(kind.move(BossMove.IDLE));
+			});
+			context.waitTicks(20);
+			context.takeScreenshot("vhoor_between" + (enraged ? "_enraged" : ""));
+			server(s -> {
+				check((boss.form() == io.github.crystalbound.boss.VhoorFight.HIDDEN) == enraged, "hidden between its attacks only when it is enraged: " + boss.form());
+				check(boss.isSilent(), "it makes no sound");
+				boss.fight().order(named("cage"));
+			});
+			context.waitTicks(24);
+			context.takeScreenshot("vhoor_dust" + (enraged ? "_enraged" : ""));
+			check(game.getServer().computeOnServer(s -> boss.form()) == 0, "it can be seen while it attacks");
+		}
+		server(s -> {
+			stand(player(s), new Vec3(0, 0, 14));
+			boss.fight().order(named("vanish"));
+		});
+		context.waitTicks(40);
+		check(game.getServer().computeOnServer(s -> boss.form()) == io.github.crystalbound.boss.VhoorFight.HIDDEN, "it is gone");
+		context.waitTicks(18);
+		server(s -> check(boss.form() == 0 && boss.position().subtract(Cosmos.center(story)).z > 16, "and stands behind the player: " + boss.position().subtract(Cosmos.center(story))));
+		context.waitTicks(40);
 	}
 
 	/** Only for Rosmarrow. */

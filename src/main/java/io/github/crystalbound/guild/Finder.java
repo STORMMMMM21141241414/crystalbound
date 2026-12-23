@@ -33,11 +33,11 @@ final class Finder {
 	record Goal(String set, Predicate<Structure> which) {
 	}
 
-	record Found(BlockPos pos, ChunkPos start, Structure structure) {
+	record Found(String set, BlockPos pos, ChunkPos start, Structure structure) {
 	}
 
 	/** One possible place. */
-	private record Place(RandomSpreadStructurePlacement placement, List<Structure> structures, ChunkPos chunk, double distance) {
+	private record Place(String set, RandomSpreadStructurePlacement placement, List<Structure> structures, ChunkPos chunk, double distance) {
 	}
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(Finder.class);
@@ -68,8 +68,13 @@ final class Finder {
 		return look(level, goals, from, reach, good, new HashMap<>(), TRIES);
 	}
 
-	private static CompletableFuture<Optional<Found>> look(ServerLevel level, List<Goal> goals, BlockPos from, int reach, Predicate<Found> good, Map<Long, Optional<Found>> known, int tries) {
-		return CompletableFuture.supplyAsync(() -> search(level, goals, from, reach, known), THREAD).exceptionally(problem -> {
+	private static CompletableFuture<Optional<Found>> look(ServerLevel level, List<Goal> goals, BlockPos from, int reach, Predicate<Found> good, Map<String, Optional<Found>> known, int tries) {
+		return CompletableFuture.supplyAsync(() -> {
+			long begin = System.nanoTime();
+			Found found = search(level, goals, from, reach, known);
+			LOGGER.info("{} from {}: {} after {} ms, {} places", goals.getFirst().set, from, found == null ? null : found.pos, (System.nanoTime() - begin) / 1_000_000, known.size());
+			return found;
+		}, THREAD).exceptionally(problem -> {
 			LOGGER.warn("The search for {} failed", goals, problem);
 			return null;
 		}).thenComposeAsync(found -> {
@@ -79,7 +84,7 @@ final class Finder {
 			if (stands(level, goals, found) && good.test(found)) {
 				return CompletableFuture.completedFuture(Optional.of(found));
 			}
-			known.put(found.start.pack(), Optional.empty());
+			known.put(found.set + found.start, Optional.empty());
 			return look(level, goals, from, reach, good, known, tries - 1);
 		}, level.getServer());
 	}
@@ -95,7 +100,7 @@ final class Finder {
 	}
 
 	/** In rings of fields around the start. */
-	private static Found search(ServerLevel level, List<Goal> goals, BlockPos from, int reach, Map<Long, Optional<Found>> known) {
+	private static Found search(ServerLevel level, List<Goal> goals, BlockPos from, int reach, Map<String, Optional<Found>> known) {
 		Found best = null;
 		double least = reach;
 		for (Goal goal : goals) {
@@ -105,14 +110,14 @@ final class Finder {
 			}
 			int size = placement.spacing() * 16;
 			for (int ring = 0; (ring - 1) * size - SLACK < least; ring++) {
-				for (Place place : ring(level, placement, structures, from, ring)) {
+				for (Place place : ring(level, goal.set, placement, structures, from, ring)) {
 					if (place.distance - SLACK > least) {
 						break;
 					}
 					if (!level.getServer().isRunning()) {
 						return null;
 					}
-					Found found = known.computeIfAbsent(place.chunk.pack(), chunk -> at(level, place)).orElse(null);
+					Found found = known.computeIfAbsent(place.set + place.chunk, key -> at(level, place)).orElse(null);
 					if (found != null && distance(found.pos, from) < least) {
 						least = distance(found.pos, from);
 						best = found;
@@ -124,7 +129,7 @@ final class Finder {
 	}
 
 	/** The nearest first. */
-	private static List<Place> ring(ServerLevel level, RandomSpreadStructurePlacement placement, List<Structure> structures, BlockPos from, int ring) {
+	private static List<Place> ring(ServerLevel level, String set, RandomSpreadStructurePlacement placement, List<Structure> structures, BlockPos from, int ring) {
 		int spacing = placement.spacing();
 		int fieldX = Math.floorDiv(from.getX() >> 4, spacing);
 		int fieldZ = Math.floorDiv(from.getZ() >> 4, spacing);
@@ -133,7 +138,7 @@ final class Finder {
 			for (int z = -ring; z <= ring; z += Math.abs(x) == ring || ring == 0 ? 1 : ring * 2) {
 				ChunkPos chunk = placement.getPotentialStructureChunk(level.getSeed(), (fieldX + x) * spacing, (fieldZ + z) * spacing);
 				if (placement.isStructureChunk(level.getChunkSource().getGeneratorState(), chunk.x(), chunk.z())) {
-					places.add(new Place(placement, structures, chunk, Math.hypot(chunk.getMiddleBlockX() - from.getX(), chunk.getMiddleBlockZ() - from.getZ())));
+					places.add(new Place(set, placement, structures, chunk, Math.hypot(chunk.getMiddleBlockX() - from.getX(), chunk.getMiddleBlockZ() - from.getZ())));
 				}
 			}
 		}
@@ -147,7 +152,7 @@ final class Finder {
 			var point = structure.findValidGenerationPoint(new Structure.GenerationContext(level.registryAccess(), generator, generator.getBiomeSource(), level.getChunkSource().randomState(),
 					level.getServer().getStructureManager(), level.getSeed(), place.chunk, level, structure.biomes()::contains));
 			if (point.isPresent()) {
-				return Optional.of(new Found(point.get().position(), place.chunk, structure));
+				return Optional.of(new Found(place.set, point.get().position(), place.chunk, structure));
 			}
 		}
 		return Optional.empty();

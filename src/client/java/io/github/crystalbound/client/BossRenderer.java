@@ -8,6 +8,7 @@ import io.github.crystalbound.boss.Boss;
 import io.github.crystalbound.boss.BossKind;
 import io.github.crystalbound.boss.BossMove;
 import io.github.crystalbound.boss.StoryFight;
+import io.github.crystalbound.boss.VhoorFight;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
 import net.minecraft.client.model.geom.ModelLayerLocation;
@@ -79,6 +80,10 @@ final class BossRenderer extends MobRenderer<Boss, BossRenderState, BossModel> {
 		// It dies in its own animation, without tipping over and without turning red.
 		state.hasRedOverlay = boss.hurtTime > 0 && boss.deathTime == 0 && state.move.ordinal() != BossMove.DEATH;
 		state.deathTime = 0;
+		if (boss.bossKind() == BossKind.VHOOR && state.form == VhoorFight.HIDDEN) {
+			state.isInvisible = true;
+			state.isInvisibleToPlayer = true;
+		}
 		// Whoever comes out of the ground is only there once it has been put below it.
 		if (state.move.ordinal() == BossMove.AWAKEN && state.move.airborne() && boss.tickCount < 6) {
 			state.isInvisible = true;

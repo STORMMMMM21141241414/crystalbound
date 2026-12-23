@@ -18,7 +18,7 @@ from boss_vipressa import shed_skin
 from boss_mournhild import fallen_knight, open_grave
 from boss_models import gulgrath, noctyrr, solareth
 
-STORY = ("morrowick", "calligrave", "cervane", "mournhild", "tzakuru", "skaelor", "horolith", "vipressa", "rosmarrow", "lethewyn", "saint", "herald")
+STORY = ("morrowick", "calligrave", "cervane", "mournhild", "tzakuru", "skaelor", "horolith", "vipressa", "rosmarrow", "lethewyn", "vhoor", "saint", "herald")
 ASSETS = Path(__file__).parent.parent / "src/main/resources/assets/crystalbound"
 
 

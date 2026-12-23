@@ -787,7 +787,10 @@ public class BossEffect extends Entity {
 		}
 	}
 
-	private static void sound(ServerLevel level, Vec3 at, SoundEvent sound, float volume, float pitch) {
+	private void sound(ServerLevel level, Vec3 at, SoundEvent sound, float volume, float pitch) {
+		if (owner != null && owner.isSilent()) {
+			return;
+		}
 		level.playSound(null, at.x, at.y, at.z, sound, SoundSource.HOSTILE, volume, pitch);
 	}
 

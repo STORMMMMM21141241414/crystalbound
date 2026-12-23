@@ -225,7 +225,7 @@ public class BeastTest implements FabricClientGameTest {
 					at[0] = real;
 				}
 				// Those who are called have to be fought, not dodged.
-				player.level().getEntitiesOfClass(Entity.class, new AABB(middle).inflate(60), e -> e instanceof Sporeling || e instanceof FallenKnight).forEach(Entity::discard);
+				player.level().getEntitiesOfClass(Entity.class, new AABB(middle).inflate(60), e -> e instanceof Sporeling || e instanceof FallenKnight || e instanceof io.github.crystalbound.cult.Cultist).forEach(Entity::discard);
 				List<BossEffect> effects = player.level().getEntitiesOfClass(BossEffect.class, new AABB(middle).inflate(80));
 				float lost = 1024 - player.getHealth();
 				if (lost > before[0]) {

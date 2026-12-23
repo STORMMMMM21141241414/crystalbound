@@ -35,6 +35,7 @@ public abstract class StoryArena {
 			case VIPRESSA -> new SerpentArena();
 			case ROSMARROW -> new RoseArena();
 			case LETHEWYN -> new SoulArena();
+			case VHOOR -> new SilenceArena();
 			default -> new StoryArena() {
 				@Override
 				public void build(Land land) {

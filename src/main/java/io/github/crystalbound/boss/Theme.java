@@ -8,6 +8,7 @@ import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 
@@ -81,6 +82,8 @@ record Theme(SoundEvent warning, SoundEvent strike, SoundEvent splash, SoundEven
 					List.of(Blocks.MANGROVE_ROOTS, Blocks.DARK_OAK_WOOD, Blocks.RED_WOOL, Blocks.MOSS_BLOCK, Blocks.MANGROVE_ROOTS), Blocks.SHROOMLIGHT, false);
 			case LETHEWYN -> new Theme(ModSounds.SOUL_WARNING, ModSounds.SOUL_STRIKE, ModSounds.SOUL_STRIKE, ModSounds.SOUL_STRIKE, ParticleTypes.SCULK_SOUL, bits(Blocks.PRISMARINE),
 					List.of(Blocks.PRISMARINE_BRICKS, Blocks.DARK_PRISMARINE, Blocks.SCULK, Blocks.PRISMARINE, Blocks.DARK_PRISMARINE), Blocks.SEA_LANTERN, false);
+			case VHOOR -> new Theme(SoundEvents.EMPTY, SoundEvents.EMPTY, SoundEvents.EMPTY, SoundEvents.EMPTY, ParticleTypes.WHITE_ASH, bits(Blocks.TUFF),
+					List.of(Blocks.DEEPSLATE_TILES, Blocks.TUFF_BRICKS, Blocks.POLISHED_TUFF, Blocks.DEEPSLATE_BRICKS, Blocks.TUFF_BRICKS), Blocks.PEARLESCENT_FROGLIGHT, false);
 			case SAINT -> new Theme(ModSounds.COSMOS_WARNING, ModSounds.COSMOS_STRIKE, ModSounds.COSMOS_STRIKE, ModSounds.COSMOS_STRIKE, ParticleTypes.END_ROD, ParticleTypes.REVERSE_PORTAL,
 					List.of(Blocks.POLISHED_ANDESITE, Blocks.STONE_BRICKS, Blocks.ANDESITE, Blocks.POLISHED_ANDESITE, Blocks.STONE_BRICKS), Blocks.SEA_LANTERN, false);
 			case HERALD -> new Theme(ModSounds.COSMOS_WARNING, ModSounds.COSMOS_STRIKE, ModSounds.COSMOS_STRIKE, ModSounds.COSMOS_STRIKE, ParticleTypes.END_ROD, bits(Blocks.SMOOTH_QUARTZ),

@@ -2647,5 +2647,9 @@
   "item.crystalbound.lethewyn_spawn_egg": "Lethewyn Spawn Egg",
   "entity.crystalbound.lethewyn": "Lethewyn, the Drowned Memory",
   "boss.crystalbound.lethewyn.title": "Lethewyn",
-  "boss.crystalbound.lethewyn.words": "the Drowned Memory"
+  "boss.crystalbound.lethewyn.words": "the Drowned Memory",
+  "item.crystalbound.vhoor_spawn_egg": "Vhoor Spawn Egg",
+  "entity.crystalbound.vhoor": "Vhoor, the Voiceless",
+  "boss.crystalbound.vhoor.title": "Vhoor",
+  "boss.crystalbound.vhoor.words": "the Voiceless"
 }

@@ -390,7 +390,9 @@ public abstract class Boss extends Monster {
 			walked += Math.min(2, Math.hypot(getX() - xo, getZ() - zo));
 			if (walked > stride) {
 				walked = 0;
-				level().playLocalSound(getX(), getY(), getZ(), ModSounds.STEP, getSoundSource(), 4, 0.9F + random.nextFloat() * 0.2F, false);
+				if (!isSilent()) {
+					level().playLocalSound(getX(), getY(), getZ(), ModSounds.STEP, getSoundSource(), 4, 0.9F + random.nextFloat() * 0.2F, false);
+				}
 				quake(move.ordinal() == BossMove.IDLE ? 0.45F : 1.1F, 12, 0.1);
 			}
 		}
@@ -467,6 +469,9 @@ public abstract class Boss extends Monster {
 	protected abstract void roar(float pitch);
 
 	void sound(SoundEvent sound, float pitch) {
+		if (isSilent()) {
+			return;
+		}
 		level().playSound(null, getX(), getY(0.6), getZ(), sound, getSoundSource(), 6, pitch);
 	}
 

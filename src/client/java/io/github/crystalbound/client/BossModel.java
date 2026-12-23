@@ -46,7 +46,7 @@ final class BossModel extends EntityModel<BossRenderState> {
 		super(root);
 		animations = BossAnimation.read(kind);
 		hip = switch (kind) {
-			case NIHILEX, CALLIGRAVE, MOURNHILD, TZAKURU, SKAELOR, HOROLITH, VIPRESSA, ROSMARROW, LETHEWYN -> 0;
+			case NIHILEX, CALLIGRAVE, MOURNHILD, TZAKURU, SKAELOR, HOROLITH, VIPRESSA, ROSMARROW, LETHEWYN, VHOOR -> 0;
 			case PRISMARA -> 4;
 			case GULGRATH, MYCELIA, KARKATHEL -> 5;
 			case VESPERGONG, CINDRAK -> 8;

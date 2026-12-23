@@ -38,8 +38,12 @@ public abstract class StoryFight extends BeastFight {
 	/** What it has not done yet or not for a while becomes much more likely, so that a fight shows everything. Call it from {@link #attacks}. */
 	protected final List<AttackChoice.Attack> varied(List<AttackChoice.Attack> attacks) {
 		used.put(boss.previousMove(), boss.tickCount);
-		return attacks.stream().map(attack -> boss.tickCount - used.getOrDefault(attack.move(), -RARE) < RARE ? attack
-				: new AttackChoice.Attack(attack.move(), attack.weight() * 4, attack.min(), attack.max(), attack.close())).toList();
+		return attacks.stream().map(attack -> new AttackChoice.Attack(attack.move(), attack.weight() * due(attack.move()), attack.min(), attack.max(), attack.close())).toList();
+	}
+
+	private int due(BossMove move) {
+		Integer last = used.get(move);
+		return last == null ? 12 : boss.tickCount - last < RARE ? 1 : 4;
 	}
 
 	/** The arenas of the story are flat. */
