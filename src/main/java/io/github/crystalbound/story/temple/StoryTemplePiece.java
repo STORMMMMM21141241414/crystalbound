@@ -1,6 +1,7 @@
 package io.github.crystalbound.story.temple;
 
 import io.github.crystalbound.ModBlocks;
+import io.github.crystalbound.story.ArenaSite;
 import io.github.crystalbound.story.StoryBoss;
 import io.github.crystalbound.worldgen.WorldGen;
 import io.github.crystalbound.worldgen.arena.Shapes;
@@ -24,10 +25,11 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
+import net.minecraft.world.phys.Vec3;
 
 /** Fits the ground to the temple and puts the part of the {@link TemplePlan} there that lies in one chunk. */
 public final class StoryTemplePiece extends StructurePiece {
-	/** On the beam of light above the altar. */
+	/** On the beam of light in the hall. */
 	public static final String BEAM = "crystalbound_beam";
 	private static final float BEAM_WIDTH = 1.6F;
 	private static final BlockState AIR = Blocks.AIR.defaultBlockState();
@@ -42,32 +44,35 @@ public final class StoryTemplePiece extends StructurePiece {
 	}
 
 	public StoryTemplePiece(StructurePieceSerializationContext context, CompoundTag tag) {
-		this(new TempleSite(StoryBoss.valueOf(tag.getStringOr("Boss", "MORROWICK")), tag.getIntOr("X", 0), tag.getIntOr("Floor", 0), tag.getIntOr("Z", 0),
-				Rotation.values()[tag.getIntOr("Turn", 0) & 3], tag.getBooleanOr("Cave", false)));
+		this(TempleSite.load(tag));
 	}
 
 	/** A temple at any place, for tests. */
 	public static StoryTemplePiece at(StoryBoss boss, BlockPos ground, boolean cave) {
-		return new StoryTemplePiece(new TempleSite(boss, ground.getX(), ground.getY(), ground.getZ(), Rotation.NONE, cave));
+		return new StoryTemplePiece(new TempleSite(boss, ground.getX(), ground.getY(), ground.getZ(), cave ? Rotation.CLOCKWISE_180 : Rotation.NONE, cave, cave ? ground.getY() + 3 : ground.getY() - StoryTempleStructure.BELOW));
 	}
 
 	@Override
 	protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
-		tag.putString("Boss", site.boss().name());
-		tag.putInt("X", site.x());
-		tag.putInt("Floor", site.floor());
-		tag.putInt("Z", site.z());
-		tag.putInt("Turn", site.turn().ordinal());
-		tag.putBoolean("Cave", site.cave());
+		site.save(tag);
 	}
 
 	public StoryBoss boss() {
 		return site.boss();
 	}
 
-	/** The stone that leads to the arena. */
-	public BlockPos altar() {
-		return world(TemplePlan.ALTAR);
+	/** Where the beam of light stands in the hall. */
+	public BlockPos middle() {
+		return world(TemplePlan.MIDDLE);
+	}
+
+	public ArenaSite arena() {
+		return site.arena();
+	}
+
+	/** The piece with its arena. */
+	public ArenaPiece below() {
+		return new ArenaPiece(site.arena(), site.turn());
 	}
 
 	/** Turns a place of the plan, where the entrance looks north and 0 is the ground, into one of the world. */
@@ -87,7 +92,7 @@ public final class StoryTemplePiece extends StructurePiece {
 
 	@Override
 	public BlockPos getLocatorPosition() {
-		return altar();
+		return middle();
 	}
 
 	/** Blocks between a place and the lowest step. */
@@ -116,8 +121,11 @@ public final class StoryTemplePiece extends StructurePiece {
 				}
 			}
 		}
-		if (chunkBox.isInside(altar())) {
-			beam(level);
+		if (!site.cave()) {
+			TempleWay.build(level, chunkBox, look, site.arena(), site.turn(), ArenaPiece.top(site.arena()), Integer.MAX_VALUE);
+		}
+		if (chunkBox.isInside(middle())) {
+			beams(level);
 		}
 	}
 
@@ -190,18 +198,30 @@ public final class StoryTemplePiece extends StructurePiece {
 		}
 	}
 
-	/** Up to the ceiling or, where the roof is torn open, up to the sky. */
-	private void beam(WorldGenLevel level) {
-		float height = site.boss().cosmos ? site.cave() ? 28 : 60 : TemplePlan.CEILING - TemplePlan.ALTAR.getY() - 1;
+	/** Up to the ceiling or, where the roof is torn open, up to the sky. The other one comes from the end of the stairs. */
+	private void beams(WorldGenLevel level) {
+		Vec3 middle = Vec3.atBottomCenterOf(middle());
+		beam(level, middle, site.boss().cosmos ? site.cave() ? 28 : 60 : TemplePlan.CEILING - TemplePlan.MIDDLE.getY(), BEAM);
+		if (!site.cave()) {
+			double low = site.arena().center().getY();
+			// In parts, since something as high as the stairs would vanish for whoever stands above it.
+			int parts = (int) Math.ceil((middle.y - low) / 16);
+			for (int i = 0; i < parts; i++) {
+				double height = (middle.y - low) / parts;
+				beam(level, new Vec3(middle.x, low + i * height, middle.z), (float) height, BEAM + "_below");
+			}
+		}
+	}
+
+	private static void beam(WorldGenLevel level, Vec3 at, float height, String tag) {
 		Display.BlockDisplay beam = EntityType.BLOCK_DISPLAY.create(level.getLevel(), EntitySpawnReason.STRUCTURE);
 		// The light of the arenas is two blocks high.
 		beam.setBlockState(ModBlocks.COSMOS_LIGHT.defaultBlockState());
 		beam.setTransformation(new com.mojang.math.Transformation(new org.joml.Vector3f(-BEAM_WIDTH / 2, 0, -BEAM_WIDTH / 2), new org.joml.Quaternionf(),
 				new org.joml.Vector3f(BEAM_WIDTH, height / 2, BEAM_WIDTH), new org.joml.Quaternionf()));
 		beam.setBrightnessOverride(Brightness.FULL_BRIGHT);
-		BlockPos altar = altar();
-		beam.setPos(altar.getX() + 0.5, altar.getY() + 1, altar.getZ() + 0.5);
-		beam.addTag(BEAM);
+		beam.setPos(at);
+		beam.addTag(tag);
 		level.addFreshEntity(beam);
 	}
 }

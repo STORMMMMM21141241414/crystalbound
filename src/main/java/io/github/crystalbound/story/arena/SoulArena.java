@@ -1,6 +1,5 @@
 package io.github.crystalbound.story.arena;
 
-import io.github.crystalbound.story.Cosmos;
 import io.github.crystalbound.worldgen.arena.Shapes;
 import io.github.crystalbound.worldgen.arena.Shapes.Paint;
 import io.github.crystalbound.worldgen.arena.Shapes.Vec;
@@ -47,7 +46,7 @@ public final class SoulArena extends SeaArena {
 			for (int z = -reach; z <= reach; z++) {
 				double radius = Math.hypot(x, z);
 				if (radius >= from && radius < to) {
-					pos.set(center.x + x, Cosmos.FLOOR + layer, center.z + z);
+					pos.set(center.x + x, (int) center.y + layer, center.z + z);
 					BlockState old = level.getBlockState(pos);
 					if (there ? old.isAir() : old.is(Blocks.WATER)) {
 						level.setBlock(pos, there ? water : Blocks.AIR.defaultBlockState(), QUIET);
@@ -62,7 +61,7 @@ public final class SoulArena extends SeaArena {
 		boolean inner = i < 3;
 		double angle = inner ? i * Math.PI * 2 / 3 + 0.5 : (i - 3) * Math.PI / 3;
 		double radius = inner ? 14 : 28;
-		return new Vec3(center.x + Math.cos(angle) * radius, Cosmos.FLOOR + 2, center.z + Math.sin(angle) * radius);
+		return new Vec3(center.x + Math.cos(angle) * radius, (int) center.y + 2, center.z + Math.sin(angle) * radius);
 	}
 
 	public static List<Vec3> pads(Vec3 center) {
@@ -100,7 +99,7 @@ public final class SoulArena extends SeaArena {
 		for (int x = -reach; x <= reach; x++) {
 			for (int z = -reach; z <= reach; z++) {
 				for (int y = 0; y < 3; y++) {
-					pos.set(center.x + x, Cosmos.FLOOR + y, center.z + z);
+					pos.set(center.x + x, (int) center.y + y, center.z + z);
 					if (!level.getFluidState(pos).isEmpty() || y == 1 && Math.hypot(x, z) < WATER - 8 && !level.getBlockState(pos).isAir()) {
 						level.setBlock(pos, Blocks.AIR.defaultBlockState(), QUIET);
 					}
@@ -118,7 +117,7 @@ public final class SoulArena extends SeaArena {
 	@Override
 	public void build(Land land) {
 		super.build(land);
-		ring(7, 63, -Math.PI / 2, (i, at) -> willow(land, i, at));
+		ring(7, 52, -Math.PI / 2, (i, at) -> willow(land, i, at));
 		for (int i = 0; i < 14; i++) {
 			portrait(land, i);
 		}
@@ -175,7 +174,7 @@ public final class SoulArena extends SeaArena {
 
 	/** A frame with a pale face, or only the place where it was. They all look to the middle. */
 	private static void portrait(Land land, int i) {
-		Vec at = Vec.polar(53 + Shapes.chance(i, 1, 94) * 18, i * 2.399963 + 0.3, 6 + Shapes.chance(i, 2, 94) * 26);
+		Vec at = Vec.polar(52 + Shapes.chance(i, 1, 94) * 5, i * 2.399963 + 0.3, 6 + Shapes.chance(i, 2, 94) * 26);
 		double angle = Math.atan2(at.z(), at.x());
 		double wx = -Math.sin(angle);
 		double wz = Math.cos(angle);

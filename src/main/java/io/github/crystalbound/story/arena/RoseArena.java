@@ -23,7 +23,7 @@ public final class RoseArena extends StoryArena {
 		ring(7, 41, -Math.PI / 2, (i, at) -> thorns(land, i, at));
 		ring(10, 36.5, 0.2, (i, at) -> lamp(land, at));
 		roses(land);
-		moon(land, 26, Shapes.blend(Blocks.RED_CONCRETE, Blocks.SHROOMLIGHT, Blocks.RED_TERRACOTTA, Blocks.SHROOMLIGHT), Blocks.RED_NETHER_BRICKS.defaultBlockState());
+		moon(land, Shapes.blend(Blocks.RED_CONCRETE, Blocks.SHROOMLIGHT, Blocks.RED_TERRACOTTA, Blocks.SHROOMLIGHT), Blocks.RED_NETHER_BRICKS.defaultBlockState());
 	}
 
 	/** A great rose of dark and red stone, a ring for the duel around it, and grass outside. */

@@ -30,7 +30,7 @@ public final class AntlerArena extends StoryArena {
 		}
 		ring(4, 42, 0.62, (i, at) -> antler(land, i, at));
 		undergrowth(land);
-		moon(land, 24, Shapes.blend(Blocks.LIGHT_BLUE_STAINED_GLASS, Blocks.SEA_LANTERN, Blocks.PACKED_ICE, Blocks.SEA_LANTERN), Blocks.PRISMARINE_BRICKS.defaultBlockState());
+		moon(land, Shapes.blend(Blocks.LIGHT_BLUE_STAINED_GLASS, Blocks.SEA_LANTERN, Blocks.PACKED_ICE, Blocks.SEA_LANTERN), Blocks.PRISMARINE_BRICKS.defaultBlockState());
 	}
 
 	/** Grass with patches of moss, snow in the shade of the firs, and tracks where the herd has run for ever. */

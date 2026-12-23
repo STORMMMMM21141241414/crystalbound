@@ -30,7 +30,7 @@ public final class SerpentArena extends StoryArena {
 		});
 		ring(5, 39, 0.35, (i, at) -> skin(land, i, at));
 		undergrowth(land);
-		moon(land, 25, Shapes.blend(Blocks.VERDANT_FROGLIGHT, Blocks.VERDANT_FROGLIGHT, Blocks.OCHRE_FROGLIGHT), Blocks.LIME_CONCRETE.defaultBlockState());
+		moon(land, Shapes.blend(Blocks.VERDANT_FROGLIGHT, Blocks.VERDANT_FROGLIGHT, Blocks.OCHRE_FROGLIGHT), Blocks.LIME_CONCRETE.defaultBlockState());
 	}
 
 	/** A spiral of scales in old stone, moss between the plates, and mud towards the edge. */

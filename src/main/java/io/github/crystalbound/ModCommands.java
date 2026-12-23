@@ -9,7 +9,9 @@ import io.github.crystalbound.core.PlayerProgress;
 import io.github.crystalbound.story.Story;
 import io.github.crystalbound.story.StoryBoss;
 import io.github.crystalbound.story.StoryProgress;
-import io.github.crystalbound.story.StoryTravel;
+import io.github.crystalbound.story.Cosmos;
+import io.github.crystalbound.story.temple.StoryTemplePiece;
+import io.github.crystalbound.story.temple.StoryTempleStructure;
 import io.github.crystalbound.story.StoryWorld;
 import io.github.crystalbound.story.end.Reveal;
 import io.github.crystalbound.story.last.LastTemple;
@@ -63,7 +65,7 @@ final class ModCommands {
 						}).executes(c -> {
 							var player = c.getSource().getPlayerOrException();
 							return Stream.of(StoryBoss.values()).filter(boss -> boss.id().equals(StringArgumentType.getString(c, "boss"))).findFirst()
-									.filter(boss -> StoryTravel.begin(boss, player.level(), player.blockPosition(), player)).isPresent() ? 1 : 0;
+									.filter(boss -> fight(player, boss)).isPresent() ? 1 : 0;
 						})))
 						.then(Commands.literal("reveal").executes(c -> {
 							Reveal.start(java.util.List.of(c.getSource().getPlayerOrException()));
@@ -109,5 +111,32 @@ final class ModCommands {
 		}
 		source.sendFailure(Component.translatable("commands.crystalbound.no_move", name));
 		return 0;
+	}
+
+	/** Awakens the boss of the arena the player is in, or takes the player to the next arena of this boss. */
+	private static boolean fight(net.minecraft.server.level.ServerPlayer player, StoryBoss boss) {
+		var level = player.level().getServer().overworld();
+		var here = Cosmos.at(player.level(), player.position());
+		if (here != null && here.boss() == boss) {
+			if (Cosmos.fighting(level, here) == null) {
+				Cosmos.awaken(level, here);
+			}
+			return true;
+		}
+		var structures = net.minecraft.core.HolderSet.direct(level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE).listElements()
+				.filter(holder -> holder.value() instanceof StoryTempleStructure temple && temple.boss() == boss).toList());
+		var found = level.getChunkSource().getGenerator().findNearestMapStructure(level, structures, player.blockPosition(), 20, false);
+		if (found == null) {
+			return false;
+		}
+		// Only the chunk of the temple itself knows for sure where its start is.
+		level.getChunkAt(found.getFirst());
+		var start = level.structureManager().getStructureWithPieceAt(found.getFirst(), structures);
+		if (!start.isValid() || !(start.getPieces().getFirst() instanceof StoryTemplePiece temple)) {
+			return false;
+		}
+		var arena = temple.arena().middle().add(0, 0.1, Cosmos.EDGE + 4);
+		player.teleportTo(level, arena.x, arena.y, arena.z, java.util.Set.of(), 180, 0, true);
+		return true;
 	}
 }

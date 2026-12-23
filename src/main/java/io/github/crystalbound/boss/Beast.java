@@ -3,6 +3,7 @@ package io.github.crystalbound.boss;
 import io.github.crystalbound.ModBlocks;
 import io.github.crystalbound.ModItems;
 import io.github.crystalbound.ModSounds;
+import io.github.crystalbound.story.ArenaSite;
 import io.github.crystalbound.story.Cosmos;
 import io.github.crystalbound.story.Story;
 import io.github.crystalbound.story.StoryBoss;
@@ -98,8 +99,9 @@ public final class Beast extends Boss {
 		for (ServerPlayer player : fighters) {
 			Story.loot(level.getServer(), story, random).forEach(stack -> give(level, player, stack));
 		}
-		if (Cosmos.is(level)) {
-			Cosmos.openLight(level, story);
+		ArenaSite site = Cosmos.at(level, position());
+		if (site != null) {
+			Cosmos.won(level, site);
 		}
 	}
 

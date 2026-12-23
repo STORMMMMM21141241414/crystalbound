@@ -4,6 +4,8 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.github.crystalbound.Crystalbound;
+import io.github.crystalbound.story.ArenaSite;
+import io.github.crystalbound.story.Chamber;
 import io.github.crystalbound.story.StoryBoss;
 import io.github.crystalbound.story.StoryPlace;
 import io.github.crystalbound.worldgen.WorldBiomes;
@@ -43,8 +45,17 @@ public final class StoryTempleStructure extends Structure implements StoryPlace.
 	private static final int HIGHEST_FLOOR = 250;
 	/** So high above the ground there is never a biome of the caves. */
 	private static final int SKY = 250;
-	/** A building may reach 8 chunks from its start, the temple itself takes two of them. */
-	private static final int SHIFT = 88;
+	/** A building may reach 8 chunks from its start. The arena is in the north of the temple, so the temple is searched so far south of the start, */
+	public static final int SOUTH = 52;
+	/** and from there so far to the east and west, */
+	private static final int SHIFT_X = 68;
+	/** and to the north and south, which is less for a temple behind its arena. */
+	private static final int SHIFT_Z = 54;
+	private static final int SHIFT_CAVE = 48;
+	/** No temple is further from its start. */
+	private static final int SHIFT = SOUTH + SHIFT_Z;
+	/** From the ground down to the floor of the arena, with some rock between them. */
+	static final int BELOW = Chamber.UP + 8;
 	/** The biome and the patch are the same this far around the temple. */
 	private static final int AROUND = 26;
 	/** Hills up to this height are cut and filled. The flattest place of the patch comes first. */
@@ -90,13 +101,13 @@ public final class StoryTempleStructure extends Structure implements StoryPlace.
 	@Override
 	protected Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
 		int x = context.chunkPos().getMiddleBlockX();
-		int z = context.chunkPos().getMiddleBlockZ();
+		int z = context.chunkPos().getMiddleBlockZ() + SOUTH;
 		Spot best = null;
 		for (int ring = 0; ring <= 4; ring++) {
 			for (int way = 0; way < (ring == 0 ? 1 : 8); way++) {
 				double angle = Math.PI / 4 * way + ring * 0.4;
-				int sx = x + (int) Math.rint(Math.cos(angle) * ring * SHIFT / 4);
-				int sz = z + (int) Math.rint(Math.sin(angle) * ring * SHIFT / 4);
+				int sx = x + (int) Math.rint(Math.cos(angle) * ring * SHIFT_X / 4);
+				int sz = z + (int) Math.rint(Math.sin(angle) * ring * (cave ? SHIFT_CAVE : SHIFT_Z) / 4);
 				Spot spot = cave ? below(context, sx, sz, ring) : above(context, sx, sz, ring);
 				if (spot != null && (best == null || spot.quality < best.quality)) {
 					best = spot;
@@ -109,14 +120,17 @@ public final class StoryTempleStructure extends Structure implements StoryPlace.
 		if (best == null) {
 			return Optional.empty();
 		}
-		TempleSite site = new TempleSite(boss, best.x, best.floor, best.z, best.turn, cave);
-		return Optional.of(new GenerationStub(new BlockPos(best.x, cave ? best.floor + HALL : best.floor, best.z), pieces -> pieces.addPiece(new StoryTemplePiece(site))));
+		TempleSite site = new TempleSite(boss, best.x, best.floor, best.z, best.turn, cave, cave ? best.floor + 3 : lowest(context, best.x, best.floor, best.z) - BELOW);
+		return Optional.of(new GenerationStub(new BlockPos(best.x, cave ? best.floor + HALL : best.floor, best.z), pieces -> {
+			pieces.addPiece(new StoryTemplePiece(site));
+			pieces.addPiece(new ArenaPiece(site.arena(), site.turn()));
+		}));
 	}
 
 	/** How many corners of the temple lie outside of its biome, or -1 if it does not fit here. It always stands in one patch, so that two temples never meet. */
 	private static int outside(GenerationContext context, int x, int y, int z) {
 		WorldBiomes biomes = ((WorldBiomes.Carrier) (Object) context.randomState().sampler()).crystalbound$biomes();
-		long patch = biomes == null ? 0 : biomes.patch(context.chunkPos().getMiddleBlockX(), context.chunkPos().getMiddleBlockZ());
+		long patch = biomes == null ? 0 : biomes.patch(context.chunkPos().getMiddleBlockX(), context.chunkPos().getMiddleBlockZ() + SOUTH);
 		int outside = 0;
 		// The middle, the hall around it, and the corners
 		for (int i = 0; i < 9; i++) {
@@ -132,6 +146,22 @@ public final class StoryTempleStructure extends Structure implements StoryPlace.
 
 	private static boolean biome(GenerationContext context, int x, int y, int z) {
 		return context.validBiome().test(context.biomeSource().getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(y), QuartPos.fromBlock(z), context.randomState().sampler()));
+	}
+
+	/** The lowest ground above the arena in the north of a temple. */
+	private static int lowest(GenerationContext context, int x, int floor, int z) {
+		int lowest = floor;
+		for (int px = -2; px <= 2; px++) {
+			for (int pz = -2; pz <= 2; pz++) {
+				double far = Math.hypot(px, pz) * 28;
+				if (far <= Chamber.RADIUS) {
+					int ground = context.chunkGenerator().getFirstOccupiedHeight(x + px * 28, z - ArenaSite.STAIRS + pz * 28, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
+					// Its ceiling comes down towards the edge.
+					lowest = Math.min(lowest, ground + (far > 50 ? 8 : 0));
+				}
+			}
+		}
+		return lowest;
 	}
 
 	private static Spot above(GenerationContext context, int x, int z, int ring) {
@@ -173,19 +203,19 @@ public final class StoryTempleStructure extends Structure implements StoryPlace.
 	private static Spot below(GenerationContext context, int x, int z, int ring) {
 		int surface = Integer.MIN_VALUE;
 		Spot best = null;
-		for (int floor = context.heightAccessor().getMinY() + 14; floor <= 10; floor += 4) {
+		for (int floor = -44; floor <= 10; floor += 4) {
 			int outside = outside(context, x, floor + HALL, z);
 			// The biomes of the caves also lie above each other.
 			if (outside < 0 || best != null && best.quality <= outside * 3 + ring * 0.5 || !biome(context, x, floor + HALL - 5, z) || !biome(context, x, floor + HALL + 5, z)) {
 				continue;
 			}
 			if (surface == Integer.MIN_VALUE) {
-				surface = context.chunkGenerator().getFirstOccupiedHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
+				surface = lowest(context, x, 400, z - 24);
 			}
-			if (floor + TempleSite.CAVERN + 8 >= surface) {
+			if (floor + BELOW + 3 >= surface) {
 				break;
 			}
-			best = new Spot(x, floor, z, Rotation.values()[Math.floorMod(x + z, 4)], outside * 3 + ring * 0.5);
+			best = new Spot(x, floor, z, Rotation.CLOCKWISE_180, outside * 3 + ring * 0.5);
 		}
 		return best;
 	}

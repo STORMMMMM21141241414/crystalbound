@@ -2306,13 +2306,8 @@
   "boss.crystalbound.nihilex.words": "It Saw the End, and It Is Still Watching",
   "shield.crystalbound.buckler.info": "Only parries: raise it right before a hit and you take no damage. Too early or too late and it hits with full force",
   "story.crystalbound.calling": "The cosmos is calling",
-  "message.crystalbound.altar.silent": "The stone stays silent",
-  "message.crystalbound.altar.peaceful": "Nothing answers while the world is peaceful",
-  "message.crystalbound.altar.closed": "The way is closed while others are fighting",
-  "block.crystalbound.story_altar": "Cosmos Stone",
   "block.crystalbound.arena_lantern": "Great Lantern",
   "block.crystalbound.cosmos_light": "Light of the Way Back",
-  "biome.crystalbound.cosmos": "Cosmos",
   "item.crystalbound.keystone.info": "Belongs in one of twelve frames",
   "item.crystalbound.morrowick_spawn_egg": "Morrowick Spawn Egg",
   "entity.crystalbound.morrowick": "Morrowick, the Last Lantern",
@@ -2794,5 +2789,8 @@
   "notes.crystalbound.orrevane.pull": "Pull",
   "notes.crystalbound.orrevane.pull.text": "It pulls you in, then bursts. Run.",
   "notes.crystalbound.orrevane.zenith": "Zenith",
-  "notes.crystalbound.orrevane.zenith.text": "Every star falls, then its own fire. Stay far away."
+  "notes.crystalbound.orrevane.zenith.text": "Every star falls, then its own fire. Stay far away.",
+  "message.crystalbound.arena.peaceful": "Nothing awakens while the world is peaceful",
+  "message.crystalbound.arena.rests": "%s is beaten and returns in %s days",
+  "block.crystalbound.night_stone": "Night Stone"
 }

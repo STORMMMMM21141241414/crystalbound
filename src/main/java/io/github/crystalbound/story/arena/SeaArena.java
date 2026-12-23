@@ -45,7 +45,7 @@ abstract class SeaArena extends StoryArena {
 				}
 			}
 		}
-		ring(PILLARS, 57, -Math.PI / 2 + Math.PI / PILLARS, (i, at) -> pillar(land, i, at));
+		ring(PILLARS, 53, -Math.PI / 2 + Math.PI / PILLARS, (i, at) -> pillar(land, i, at));
 		cubes(land);
 	}
 
@@ -80,7 +80,7 @@ abstract class SeaArena extends StoryArena {
 	/** Pieces of the sky itself. */
 	private static void cubes(Land land) {
 		for (int i = 0; i < 22; i++) {
-			Vec at = Vec.polar(62 + Shapes.chance(i, 1, 7) * 20, i * 2.399963, -16 + Shapes.chance(i, 2, 7) * 50);
+			Vec at = Vec.polar(53 + Shapes.chance(i, 1, 7) * 5, i * 2.399963, -16 + Shapes.chance(i, 2, 7) * 50);
 			int size = 1 + Shapes.hash(i, 3, 7) % 3;
 			int x = (int) at.x();
 			int y = (int) at.y();

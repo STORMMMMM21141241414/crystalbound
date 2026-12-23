@@ -12,7 +12,7 @@ import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-/** Clicks on the limb of a boss, and nobody changes the arenas between the stars. */
+/** Clicks on the limb of a boss, and nobody changes the arenas of the story. */
 @Mixin(ServerLevel.class)
 abstract class ServerLevelMixin {
 	@ModifyReturnValue(method = "getEntityOrPart", at = @At("RETURN"))
@@ -24,6 +24,6 @@ abstract class ServerLevelMixin {
 	@ModifyReturnValue(method = "mayInteract", at = @At("RETURN"))
 	private boolean crystalbound$protect(boolean may, Entity entity, BlockPos pos) {
 		ServerLevel level = (ServerLevel) (Object) this;
-		return may && (!LastTemple.isProtected(level, pos) || entity instanceof Player builder && builder.isCreative() || level.getBlockState(pos).getBlock() instanceof ArenaTouch) && (!Cosmos.is(level) || entity instanceof Player player && player.isCreative() || level.getBlockState(pos).getBlock() instanceof ArenaTouch);
+		return may && (!LastTemple.isProtected(level, pos) || entity instanceof Player builder && builder.isCreative() || level.getBlockState(pos).getBlock() instanceof ArenaTouch) && (!Cosmos.isProtected(level, pos) || entity instanceof Player player && player.isCreative() || level.getBlockState(pos).getBlock() instanceof ArenaTouch);
 	}
 }

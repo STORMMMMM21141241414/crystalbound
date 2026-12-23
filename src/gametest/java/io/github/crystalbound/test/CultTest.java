@@ -469,7 +469,7 @@ public class CultTest implements FabricClientGameTest {
 					found.set((StoryTemplePiece) begin.getPieces().getFirst());
 				}
 			}
-			load(level, ChunkPos.containing(found.get().altar()));
+			load(level, ChunkPos.containing(found.get().middle()));
 		});
 		StoryTemplePiece temple = found.get();
 		if (temple == null) {

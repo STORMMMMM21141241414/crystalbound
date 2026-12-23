@@ -7,6 +7,7 @@ import io.github.crystalbound.story.last.LastPlacement;
 import io.github.crystalbound.story.last.LastTemplePiece;
 import io.github.crystalbound.story.last.LastTempleStructure;
 import io.github.crystalbound.story.temple.PatchPlacement;
+import io.github.crystalbound.story.temple.ArenaPiece;
 import io.github.crystalbound.story.temple.StoryTemplePiece;
 import io.github.crystalbound.story.temple.StoryTempleStructure;
 import io.github.crystalbound.worldgen.arena.EchoBells;
@@ -31,6 +32,8 @@ public final class WorldGen {
 			Registry.register(BuiltInRegistries.STRUCTURE_PLACEMENT, Crystalbound.id("last_temple"), () -> LastPlacement.CODEC);
 	public static final StructureType<CampStructure> CAMP =
 			Registry.register(BuiltInRegistries.STRUCTURE_TYPE, Crystalbound.id("camp"), () -> CampStructure.CODEC);
+	public static final StructurePieceType STORY_ARENA_PIECE =
+			Registry.register(BuiltInRegistries.STRUCTURE_PIECE, Crystalbound.id("story_arena"), ArenaPiece::new);
 	public static final StructurePieceType CAMP_PIECE =
 			Registry.register(BuiltInRegistries.STRUCTURE_PIECE, Crystalbound.id("camp"), CampPiece::new);
 	public static final StructureType<LastTempleStructure> LAST_TEMPLE =

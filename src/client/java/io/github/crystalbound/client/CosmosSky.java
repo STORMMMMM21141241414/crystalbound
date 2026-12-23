@@ -15,7 +15,7 @@ import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import io.github.crystalbound.Crystalbound;
 import io.github.crystalbound.ModAttachments;
-import io.github.crystalbound.story.Cosmos;
+import io.github.crystalbound.story.ArenaSite;
 import io.github.crystalbound.story.StoryBoss;
 import io.github.crystalbound.story.StoryProgress;
 import java.util.ArrayList;
@@ -62,15 +62,28 @@ public final class CosmosSky {
 	private static int beaten;
 	private static StoryBoss here;
 
-	private record Mesh(GpuBuffer buffer, int indices) {
-		static Mesh of(String name, Consumer<Painter> paint) {
+	/** Quads that stay as they are. */
+	record Mesh(GpuBuffer buffer, int indices) {
+		private static Mesh of(String name, Consumer<Painter> paint) {
+			return build(name, builder -> paint.accept(new Painter(builder)));
+		}
+
+		static Mesh build(String name, Consumer<BufferBuilder> paint) {
 			try (ByteBufferBuilder bytes = new ByteBufferBuilder(1 << 16)) {
 				BufferBuilder builder = new BufferBuilder(bytes, VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
-				paint.accept(new Painter(builder));
+				paint.accept(builder);
 				try (MeshData mesh = builder.buildOrThrow()) {
 					return new Mesh(RenderSystem.getDevice().createBuffer(() -> name, GpuBuffer.USAGE_VERTEX, mesh.vertexBuffer()), mesh.drawState().indexCount());
 				}
 			}
+		}
+
+		void draw(RenderPipeline pipeline, Matrix4f view) {
+			CosmosSky.draw("Cosmos sky", pipeline, buffer, indices, view, null);
+		}
+
+		void close() {
+			buffer.close();
 		}
 	}
 
@@ -85,18 +98,19 @@ public final class CosmosSky {
 	public static boolean render() {
 		Minecraft client = Minecraft.getInstance();
 		LocalPlayer player = client.player;
-		if (client.level == null || player == null || !Cosmos.is(client.level)) {
+		ArenaSite site = ArenaView.site();
+		if (player == null || site == null) {
 			return false;
 		}
 		StoryProgress progress = player.getAttachedOrElse(ModAttachments.STORY, StoryProgress.EMPTY);
-		StoryBoss arena = Cosmos.arena(player.getX());
+		StoryBoss arena = site.boss();
 		if (backdrop == null) {
 			backdrop = Mesh.of("Cosmos backdrop", CosmosSky::backdrop);
 		}
 		if (scene == null || beaten != progress.beaten() || here != arena) {
 			if (scene != null) {
-				scene.buffer.close();
-				rays.buffer.close();
+				scene.close();
+				rays.close();
 			}
 			beaten = progress.beaten();
 			here = arena;
@@ -109,11 +123,12 @@ public final class CosmosSky {
 		float turn = (client.level.getGameTime() % 24000 + client.getDeltaTracker().getGameTimeDeltaPartialTick(false)) * Mth.TWO_PI / 24000;
 		draw(rays, new Matrix4f(view).rotate(turn, SUN));
 		draw(scene, view);
+		ArenaView.hideWall(site);
 		return true;
 	}
 
 	private static void draw(Mesh mesh, Matrix4f view) {
-		draw("Cosmos sky", PIPELINE, mesh.buffer, mesh.indices, view, null);
+		mesh.draw(PIPELINE, view);
 	}
 
 	/** Draws quads onto the sky. {@code texture} may be null. */

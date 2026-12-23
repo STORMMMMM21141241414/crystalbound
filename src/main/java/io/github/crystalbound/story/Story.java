@@ -39,7 +39,6 @@ public final class Story {
 	public static void register() {
 		PayloadTypeRegistry.clientboundPlay().register(StoryText.Payload.TYPE, StoryText.Payload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(StoryText.Clear.TYPE, StoryText.Clear.CODEC);
-		PayloadTypeRegistry.clientboundPlay().register(StoryTravel.Payload.TYPE, StoryTravel.Payload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(EyesPayload.TYPE, EyesPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(HeartPayload.TYPE, HeartPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(BlackoutPayload.TYPE, BlackoutPayload.CODEC);
@@ -53,7 +52,6 @@ public final class Story {
 			}
 		});
 		Cosmos.register();
-		StoryTravel.register();
 		LastTemple.register();
 		Ending.register();
 	}

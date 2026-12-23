@@ -1,10 +1,14 @@
 package io.github.crystalbound.story;
 
-import io.github.crystalbound.Crystalbound;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.github.crystalbound.ModAttachments;
 import io.github.crystalbound.ModBlocks;
+import io.github.crystalbound.ModEntities;
 import io.github.crystalbound.boss.Boss;
+import io.github.crystalbound.story.arena.StoryArena;
 import io.github.crystalbound.story.last.LastTemple;
+import io.github.crystalbound.story.last.StarGateBlock;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -12,103 +16,178 @@ import java.util.UUID;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.GlobalPos;
-import net.minecraft.core.Registry;
+import net.minecraft.core.SectionPos;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.server.MinecraftServer;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-/** The dimension between the stars. The twelve arenas lie in it side by side, far apart from each other. */
+/** The arenas of the story below the temples. Whoever enters one awakens its boss, and the gate stays closed until one side has lost. */
 public final class Cosmos {
-	public static final ResourceKey<Level> LEVEL = ResourceKey.create(Registries.DIMENSION, Crystalbound.id("cosmos"));
-	/** Height of the feet of whoever stands in an arena. */
-	public static final int FLOOR = 100;
-	/** About 100 blocks across. Whoever fights comes no further than {@link #EDGE}. */
-	public static final int RADIUS = 50;
+	/** Whoever fights comes no further than this from the middle. */
 	public static final int EDGE = 42;
-	static final int APART = 2048;
 	/** So far below the arena somebody who has fallen is put back. */
 	private static final int DEPTH = 24;
 	private static final float FALL_DAMAGE = 4;
-	/** Nobody waits longer than this in an arena without a boss. */
-	private static final int LONELY = 100;
-	private static final Map<UUID, Integer> ALONE = new HashMap<>();
+	private static final int DAY = 24000;
+	/** So long a beaten boss does not come back. */
+	public static final int REST = 3 * DAY;
+	/** For everybody who is in an arena or on the way to it: what was told already. */
+	private static final Map<UUID, BlockPos> TOLD = new HashMap<>();
+	private static final Map<UUID, BlockPos> CALLED = new HashMap<>();
+
+	/** Until when a boss stays away, and in which cycle it was beaten. */
+	public record Rest(long until, int cycle) {
+		private static final Codec<Rest> ONE = RecordCodecBuilder.create(i -> i.group(Codec.LONG.fieldOf("until").forGetter(Rest::until),
+				Codec.INT.fieldOf("cycle").forGetter(Rest::cycle)).apply(i, Rest::new));
+		private record Entry(BlockPos center, Rest rest) {
+			private static final Codec<Entry> CODEC = RecordCodecBuilder.create(i -> i.group(BlockPos.CODEC.fieldOf("center").forGetter(Entry::center),
+					ONE.fieldOf("rest").forGetter(Entry::rest)).apply(i, Entry::new));
+		}
+
+		public static final Codec<Map<BlockPos, Rest>> CODEC = Entry.CODEC.listOf().xmap(
+				list -> list.stream().collect(java.util.stream.Collectors.toMap(Entry::center, Entry::rest, (a, b) -> b)),
+				map -> map.entrySet().stream().map(e -> new Entry(e.getKey(), e.getValue())).toList());
+	}
 
 	private Cosmos() {
 	}
 
 	static void register() {
-		Registry.register(BuiltInRegistries.CHUNK_GENERATOR, Crystalbound.id("cosmos"), CosmosGenerator.CODEC);
-		PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, entity) -> !isProtected(level, player) && (player.isCreative() || !LastTemple.isProtected(level, pos)));
-		ServerTickEvents.END_SERVER_TICK.register(server -> {
-			ServerLevel level = server.getLevel(LEVEL);
-			if (level != null) {
-				List.copyOf(level.players()).forEach(player -> tick(level, player));
-			}
+		PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, entity) -> player.isCreative() || !isProtected(level, pos) && !LastTemple.isProtected(level, pos));
+		ServerTickEvents.END_SERVER_TICK.register(server -> List.copyOf(server.overworld().players()).forEach(player -> tick(server.overworld(), player)));
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+			TOLD.clear();
+			CALLED.clear();
 		});
 	}
 
-	public static boolean is(Level level) {
-		return level.dimension() == LEVEL;
+	// ---- places ----
+	/** The arena with parts in the chunk of a place, or null. */
+	public static ArenaSite near(Level level, BlockPos pos) {
+		if (level.dimension() != Level.OVERWORLD) {
+			return null;
+		}
+		ChunkAccess chunk = level.getChunk(SectionPos.blockToSectionCoord(pos.getX()), SectionPos.blockToSectionCoord(pos.getZ()), ChunkStatus.FULL, false);
+		return chunk == null ? null : chunk.getAttached(ModAttachments.ARENA);
 	}
 
-	/** On the ground in the middle of its arena. */
-	public static Vec3 center(StoryBoss boss) {
-		return new Vec3(boss.ordinal() * APART + 0.5, FLOOR, 0.5);
-	}
-
-	/** The arena closest to a place. */
-	public static StoryBoss arena(double x) {
-		return StoryBoss.values()[Math.clamp(Math.round(x / APART), 0, StoryBoss.values().length - 1)];
-	}
-
-	/** Whether the fight for this boss is running. */
-	public static Boss fighting(ServerLevel cosmos, StoryBoss boss) {
-		return cosmos.getEntitiesOfClass(Boss.class, AABB.ofSize(center(boss), RADIUS * 4, 200, RADIUS * 4), b -> StoryBoss.of(b.bossKind()) == boss)
-				.stream().findFirst().orElse(null);
+	/** The arena somebody is in, or null. */
+	public static ArenaSite at(Level level, Vec3 pos) {
+		ArenaSite site = near(level, BlockPos.containing(pos));
+		return site != null && site.contains(pos) ? site : null;
 	}
 
 	/** Nothing can be built or broken here. */
-	public static boolean isProtected(Level level, Player player) {
-		return is(level) && !player.isCreative();
+	public static boolean isProtected(Level level, BlockPos pos) {
+		ArenaSite site = near(level, pos);
+		return site != null && site.covers(pos);
 	}
 
+	/** The boss that is awake in an arena, or null. */
+	public static Boss fighting(ServerLevel level, ArenaSite site) {
+		return level.getEntitiesOfClass(Boss.class, site.box(), boss -> !boss.isRemoved() && StoryBoss.of(boss.bossKind()) == site.boss()).stream().findFirst().orElse(null);
+	}
+
+	// ---- what happens there ----
 	private static void tick(ServerLevel level, ServerPlayer player) {
-		if (player.isSpectator() || !player.isAlive()) {
+		ArenaSite site = near(level, player.blockPosition());
+		Vec3 at = player.position();
+		boolean inside = site != null && site.contains(at);
+		if (site == null || player.isSpectator() || !player.isAlive() || !inside && !site.onStairs(at)) {
+			TOLD.remove(player.getUUID());
+			CALLED.remove(player.getUUID());
 			return;
 		}
-		StoryBoss boss = arena(player.getX());
-		Vec3 center = center(boss);
-		if (player.getY() < FLOOR - DEPTH) {
-			fallen(level, player, center);
+		Boss enemy = fighting(level, site);
+		boolean peaceful = level.getDifficulty() == Difficulty.PEACEFUL;
+		if (site.onStairs(at)) {
+			if (!player.onGround() && player.getDeltaMovement().y < 0) {
+				// The light in the middle carries whoever jumps.
+				player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 10, 0, true, false));
+				player.resetFallDistance();
+			}
+			if (enemy == null && !peaceful && rest(level, site) == 0 && !site.center().equals(CALLED.put(player.getUUID(), site.center()))) {
+				StoryText.show(List.of(player), StoryText.Kind.CALL, 0xCFE8FF, "story.crystalbound.calling");
+			}
 		}
-		if (player.isCreative()) {
+		if (inside && at.y < site.center().getY() - Math.min(DEPTH, site.depth() - 6)) {
+			fallen(level, player, site);
+		}
+		if (enemy == null && inside && site.distance(at) < EDGE + 2 && !player.isCreative()) {
+			long rest = rest(level, site);
+			if (!peaceful && rest == 0) {
+				enemy = awaken(level, site);
+			} else if (!site.center().equals(TOLD.put(player.getUUID(), site.center())) && !isLit(level, site)) {
+				player.sendOverlayMessage(peaceful ? Component.translatable("message.crystalbound.arena.peaceful")
+						: Component.translatable("message.crystalbound.arena.rests", ModEntities.boss(site.boss().kind()).getDescription(), (rest + DAY - 1) / DAY));
+			}
+		}
+		gate(level, site, enemy == null || enemy.isDeadOrDying());
+		if (level.getGameTime() % 20 == 0) {
+			// What fell down comes back as well.
+			Vec3 edge = site.middle().add(0, 0.5, EDGE - 4);
+			level.getEntitiesOfClass(ItemEntity.class, site.box(), item -> item.getY() < site.center().getY() - 8 && item.getDeltaMovement().lengthSqr() < 0.01)
+					.forEach(item -> item.teleportTo(edge.x, edge.y, edge.z));
+		}
+	}
+
+	/** Ticks until its boss comes back, 0 if it waits there. */
+	public static long rest(ServerLevel level, ArenaSite site) {
+		Rest rest = level.getAttachedOrElse(ModAttachments.ARENAS, Map.<BlockPos, Rest>of()).get(site.center());
+		return rest == null || rest.cycle != Story.world(level.getServer()).cycle() ? 0 : Math.max(0, rest.until - level.getGameTime());
+	}
+
+	/** Everything a former fight has changed is as it was, and the boss stands in the middle. */
+	public static Boss awaken(ServerLevel level, ArenaSite site) {
+		Vec3 center = site.middle();
+		if (isLit(level, site)) {
+			level.removeBlock(site.center(), false);
+		}
+		StoryArena.of(site.boss()).prepare(level, center);
+		Boss enemy = ModEntities.boss(site.boss().kind()).create(level, EntitySpawnReason.TRIGGERED);
+		enemy.snapTo(center.x, center.y, center.z, 0, 0);
+		enemy.enterArena(center, false);
+		level.addFreshEntity(enemy);
+		return enemy;
+	}
+
+	private static void gate(ServerLevel level, ArenaSite site, boolean open) {
+		BlockPos corner = site.gate();
+		if (!level.isLoaded(corner)) {
 			return;
 		}
-		Boss enemy = fighting(level, boss);
-		boolean open = enemy != null || level.getBlockState(light(boss)).is(ModBlocks.COSMOS_LIGHT);
-		int waited = open ? 0 : ALONE.getOrDefault(player.getUUID(), 0) + 1;
-		if (waited > LONELY) {
-			ALONE.remove(player.getUUID());
-			home(player);
-		} else {
-			ALONE.put(player.getUUID(), waited);
+		BlockState now = level.getBlockState(corner);
+		if (!now.is(ModBlocks.STAR_GATE) || now.getValue(StarGateBlock.OPEN) == open) {
+			return;
 		}
+		for (BlockPos pos : BlockPos.betweenClosed(corner, corner.offset(site.gateWide() - 1, site.gateHigh() - 1, 0))) {
+			if (level.getBlockState(pos).is(ModBlocks.STAR_GATE)) {
+				level.setBlock(pos, now.setValue(StarGateBlock.OPEN, open), Block.UPDATE_CLIENTS);
+			}
+		}
+		level.playSound(null, corner.offset(site.gateWide() / 2, 1, 0), open ? SoundEvents.BEACON_ACTIVATE : SoundEvents.IRON_DOOR_CLOSE, SoundSource.BLOCKS, 3, 0.6F);
 	}
 
 	/** Never deadly: whoever falls comes back to the edge. */
-	private static void fallen(ServerLevel level, ServerPlayer player, Vec3 center) {
+	private static void fallen(ServerLevel level, ServerPlayer player, ArenaSite site) {
+		Vec3 center = site.middle();
 		Vec3 out = player.position().subtract(center).multiply(1, 0, 1);
 		Vec3 edge = center.add((out.lengthSqr() < 1 ? new Vec3(0, 0, 1) : out.normalize()).scale(EDGE - 2));
 		player.teleport(new TeleportTransition(level, edge.add(0, 0.2, 0), Vec3.ZERO, yawTo(edge, center), 0, TeleportTransition.DO_NOTHING));
@@ -125,35 +204,28 @@ public final class Cosmos {
 		return (float) Math.toDegrees(Math.atan2(from.x - to.x, to.z - from.z));
 	}
 
-	// ---- the way back ----
-	private static BlockPos light(StoryBoss boss) {
-		return BlockPos.containing(center(boss));
+	// ---- after the win ----
+	private static boolean isLit(ServerLevel level, ArenaSite site) {
+		return level.getBlockState(site.center()).is(ModBlocks.COSMOS_LIGHT);
 	}
 
-	/** After the win a light in the middle leads back to the altar. */
-	public static void openLight(ServerLevel level, StoryBoss boss) {
-		level.setBlockAndUpdate(light(boss), ModBlocks.COSMOS_LIGHT.defaultBlockState());
-		Vec3 at = center(boss);
+	/** The boss stays away for some days, and a light in the middle leads back to the hall. */
+	public static void won(ServerLevel level, ArenaSite site) {
+		Map<BlockPos, Rest> rests = new HashMap<>(level.getAttachedOrElse(ModAttachments.ARENAS, Map.<BlockPos, Rest>of()));
+		rests.put(site.center(), new Rest(level.getGameTime() + REST, Story.world(level.getServer()).cycle()));
+		level.setAttached(ModAttachments.ARENAS, Map.copyOf(rests));
+		level.setBlockAndUpdate(site.center(), ModBlocks.COSMOS_LIGHT.defaultBlockState());
+		Vec3 at = site.middle();
 		level.sendParticles(ParticleTypes.END_ROD, true, true, at.x, at.y + 1, at.z, 80, 0.3, 1.5, 0.3, 0.15);
-		level.playSound(null, light(boss), SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 4, 0.8F);
+		level.playSound(null, site.center(), SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 4, 0.8F);
 	}
 
-	static void closeLight(ServerLevel level, StoryBoss boss) {
-		if (level.getBlockState(light(boss)).is(ModBlocks.COSMOS_LIGHT)) {
-			level.removeBlock(light(boss), false);
+	/** Back to the hall of the temple. */
+	static void home(ServerPlayer player) {
+		ArenaSite site = near(player.level(), player.blockPosition());
+		if (site != null) {
+			player.teleport(new TeleportTransition(player.level(), Vec3.atBottomCenterOf(site.exit()), Vec3.ZERO, player.getYRot(), 0, TeleportTransition.PLAY_PORTAL_SOUND));
+			player.resetFallDistance();
 		}
-	}
-
-	/** Back to the altar, or to the point of respawn if nobody knows it. */
-	public static void home(ServerPlayer player) {
-		MinecraftServer server = player.level().getServer();
-		GlobalPos altar = player.removeAttached(ModAttachments.ALTAR);
-		ServerLevel level = altar == null ? null : server.getLevel(altar.dimension());
-		if (level == null) {
-			player.teleport(player.findRespawnPositionAndUseSpawnBlock(false, TeleportTransition.DO_NOTHING));
-		} else {
-			player.teleport(new TeleportTransition(level, Vec3.atBottomCenterOf(altar.pos()), Vec3.ZERO, player.getYRot(), 0, TeleportTransition.PLAY_PORTAL_SOUND));
-		}
-		player.resetFallDistance();
 	}
 }

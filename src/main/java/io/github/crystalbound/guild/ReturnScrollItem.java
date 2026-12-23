@@ -1,6 +1,5 @@
 package io.github.crystalbound.guild;
 
-import io.github.crystalbound.story.Cosmos;
 import io.github.crystalbound.story.end.Reveal;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
@@ -31,7 +30,7 @@ final class ReturnScrollItem extends Item {
 
 	/** Why it does not work now, or null. */
 	private static String problem(ServerPlayer player) {
-		return Cosmos.is(player.level()) || Reveal.isRunning(player) ? "scroll_silent" : player.getAttached(Guild.TOWN) == null ? "no_town" : Guild.inFight(player) ? "in_fight" : null;
+		return Reveal.isRunning(player) ? "scroll_silent" : player.getAttached(Guild.TOWN) == null ? "no_town" : Guild.inFight(player) ? "in_fight" : null;
 	}
 
 	/** Only the server decides, and tells the client that the player is reading. */

@@ -32,13 +32,11 @@ BOSSES = [
 
 TEXTS = {
     "story.crystalbound.calling": "The cosmos is calling",
-    "message.crystalbound.altar.silent": "The stone stays silent",
-    "message.crystalbound.altar.peaceful": "Nothing answers while the world is peaceful",
-    "message.crystalbound.altar.closed": "The way is closed while others are fighting",
-    "block.crystalbound.story_altar": "Cosmos Stone",
+    "message.crystalbound.arena.peaceful": "Nothing awakens while the world is peaceful",
+    "message.crystalbound.arena.rests": "%s is beaten and returns in %s days",
+    "block.crystalbound.night_stone": "Night Stone",
     "block.crystalbound.arena_lantern": "Great Lantern",
     "block.crystalbound.cosmos_light": "Light of the Way Back",
-    "biome.crystalbound.cosmos": "Cosmos",
     "item.crystalbound.keystone.info": "Belongs in one of twelve frames",
     "item.crystalbound.morrowick_spawn_egg": "Morrowick Spawn Egg",
     "item.crystalbound.herald_spawn_egg": "Herald Spawn Egg",
@@ -190,8 +188,8 @@ def keystone(name, color, sign, path):
     save(img, path)
 
 
-def crystal(name, color):
-    """Cut faces of the stone on the altar, bright in the middle."""
+def crystal(color):
+    """Cut faces of a stone, bright in the middle."""
     main = rgb(color)
     img = Image.new("RGBA", (16, 16))
     for y in range(16):
@@ -199,7 +197,7 @@ def crystal(name, color):
             facet = (x + y) // 5 + (x - y + 16) // 6
             f = 0.3 + facet % 3 * 0.2 - math.hypot(x - 7.5, y - 7.5) * 0.06
             img.putpixel((x, y), mix(main, (255, 255, 255), f) + (255,) if f > 0 else shade(main, 1 + f))
-    save(img, f"block/story_altar_{name}.png")
+    save(img, "block/cut_crystal.png")
 
 
 def blocks(assets):
@@ -209,7 +207,7 @@ def blocks(assets):
         for x in range(16):
             gold = y in (0, 1)
             base.putpixel((x, y), shade(GOLD if gold else STONE, (1.1 if y == 0 else 0.8) * rng.uniform(0.92, 1.08)))
-    save(base, "block/story_altar_base.png")
+    save(base, "block/gilded_stone.png")
     for lit in (True, False):
         img = Image.new("RGBA", (16, 16))
         for y in range(16):
@@ -229,17 +227,16 @@ def blocks(assets):
                 img.putpixel((x, y), mix(color, (255, 255, 255), rng.random() * 0.4) + (alpha,))
         save(img, f"block/{name}.png")
 
-    # A cut stone of steps, half of them turned, floating over a flat dish.
-    parts = [cube([3, 0, 3], [13, 2, 13], "#base"), cube([5, 2, 5], [11, 3, 11], "#base")]
-    for y, half in ((4, 1), (5, 2), (6, 3), (8, 4), (12, 3), (13, 2), (14, 1)):
-        high = {6: 8, 8: 12}.get(y, y + 1)
-        parts.append(cube([8 - half, y, 8 - half], [8 + half, high, 8 + half], "#stone", 15))
-        if half > 1:
-            parts.append(cube([8 - half, y, 8 - half], [8 + half, high, 8 + half], "#stone", 15, True))
-    write(assets / "models/block/story_altar.json", {"parent": "minecraft:block/block", "textures": {"particle": "#stone", "base": "crystalbound:block/story_altar_base"}, "elements": parts})
-    for i, (boss, *_) in enumerate(BOSSES):
-        write(assets / f"models/block/story_altar_{boss}.json", {"parent": "crystalbound:block/story_altar", "textures": {"stone": f"crystalbound:block/story_altar_{boss}"}})
-    write(assets / "blockstates/story_altar.json", {"variants": {f"boss={i}": {"model": f"crystalbound:block/story_altar_{b[0]}"} for i, b in enumerate(BOSSES)}})
+    # Dark, with a few stars
+    img = Image.new("RGBA", (16, 16))
+    for y in range(16):
+        for x in range(16):
+            img.putpixel((x, y), mix((9, 8, 20), (22, 19, 44), rng.random()) + (255,))
+    for x, y, f in ((3, 2, 1), (11, 5, 0.6), (6, 9, 0.45), (13, 12, 0.9), (1, 13, 0.4)):
+        img.putpixel((x, y), mix((40, 38, 80), (232, 236, 255), f) + (255,))
+    save(img, "block/night_stone.png")
+    write(assets / "models/block/night_stone.json", {"parent": "minecraft:block/cube_all", "textures": {"all": "crystalbound:block/night_stone"}})
+    write(assets / "blockstates/night_stone.json", {"variants": {"": {"model": "crystalbound:block/night_stone"}}})
 
     write(assets / "models/block/arena_lantern.json", {"parent": "minecraft:block/block", "textures": {"particle": "crystalbound:block/arena_lantern", "all": "crystalbound:block/arena_lantern"},
                                                        "elements": [cube([0, 0, 0], [16, 16, 16], "#all", 15)]})
@@ -346,9 +343,9 @@ def temple(assets):
             if dot == "#":
                 img.putpixel((4 + x, 4 + y), (178, 232, 255, 255))
     save(img, "block/rest_stone.png")
-    crystal = "crystalbound:block/story_altar_skaelor"
+    crystal = "crystalbound:block/cut_crystal"
     write(assets / "models/block/rest_stone.json", {"parent": "minecraft:block/block", "textures": {"particle": "#stone", "stone": "crystalbound:block/rest_stone",
-                                                                                                    "base": "crystalbound:block/story_altar_base", "light": crystal},
+                                                                                                    "base": "crystalbound:block/gilded_stone", "light": crystal},
                                                     "elements": [cube([2, 0, 2], [14, 3, 14], "#base"), cube([4, 3, 4], [12, 12, 12], "#stone", 6), cube([3, 12, 3], [13, 13, 13], "#base"),
                                                                  cube([6, 13, 6], [10, 15, 10], "#light", 15, True)]})
     write(assets / "blockstates/rest_stone.json", {"variants": {"": {"model": "crystalbound:block/rest_stone"}}})
@@ -369,7 +366,7 @@ def temple(assets):
                 img.putpixel((x, y), shade(pixel, rng.uniform(0.94, 1.04)))
         name = "story_lamp" + ("" if lit else "_off")
         save(img, f"block/{name}.png")
-        write(assets / f"models/block/{name}.json", {"parent": "minecraft:block/block", "textures": {"particle": "#light", "light": f"crystalbound:block/{name}", "base": "crystalbound:block/story_altar_base"},
+        write(assets / f"models/block/{name}.json", {"parent": "minecraft:block/block", "textures": {"particle": "#light", "light": f"crystalbound:block/{name}", "base": "crystalbound:block/gilded_stone"},
                                                      "elements": [cube([3, 0, 3], [13, 2, 13], "#base"), cube([4, 2, 4], [12, 12, 12], "#light", 15 if lit else 0), cube([3, 12, 3], [13, 14, 13], "#base"),
                                                                   cube([6, 14, 6], [10, 15, 10], "#base")]})
     write(assets / "blockstates/story_lamp.json", {"variants": {f"lit={str(lit).lower()}": {"model": f"crystalbound:block/story_lamp{'' if lit else '_off'}"} for lit in (True, False)}})
@@ -527,7 +524,8 @@ def main():
         keystone(key, color, sign, f"block/keystone_{key}.png")
         frame(key, color, sign)
         item(assets, f"{key}_keystone")
-        crystal(boss, color)
+        if boss == "skaelor":
+            crystal(color)
         texts[f"item.crystalbound.{key}_keystone"] = key.capitalize() + " Keystone"
         texts[f"structure.crystalbound.temple_{boss}"] = "Temple of " + title
         if hint:

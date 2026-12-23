@@ -26,7 +26,7 @@ public final class SilenceArena extends SeaArena {
 		for (int i = 0; i < TOWERS; i++) {
 			tower(land, i);
 		}
-		ring(HANDS, 54, -Math.PI / 2 + Math.PI / HANDS, (i, at) -> hand(land, i, at));
+		ring(HANDS, 52, -Math.PI / 2 + Math.PI / HANDS, (i, at) -> hand(land, i, at));
 	}
 
 	/** Twelve arms run out from the middle, each with a hand at its end. */
@@ -52,7 +52,7 @@ public final class SilenceArena extends SeaArena {
 	/** Narrow towers of different heights, with a lonely light here and there. */
 	private static void tower(Land land, int i) {
 		double angle = i * 2.399963;
-		double far = 60 + Shapes.chance(i, 1, 101) * 24;
+		double far = 53 + Shapes.chance(i, 1, 101) * 5;
 		int x = (int) Math.round(Math.cos(angle) * far);
 		int z = (int) Math.round(Math.sin(angle) * far);
 		int half = 1 + Shapes.hash(i, 2, 101) % 2;

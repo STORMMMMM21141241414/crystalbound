@@ -17,7 +17,7 @@ import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadType;
 import net.minecraft.world.level.levelgen.structure.placement.StructurePlacementType;
 
 /**
- * One try in the middle of every patch of biome, see {@link WorldBiomes#patch}. Minecraft searches only for its own kinds of placement, so
+ * One try in every patch, so far north of its middle that the temple with its arena lies around it. This means every patch of biome, see {@link WorldBiomes#patch}. Minecraft searches only for its own kinds of placement, so
  * this is a grid with one patch in each field, although the middle of a patch can lie a little outside of its field.
  */
 public final class PatchPlacement extends RandomSpreadStructurePlacement {
@@ -38,7 +38,7 @@ public final class PatchPlacement extends RandomSpreadStructurePlacement {
 
 	private static ChunkPos middle(long seed, int cellX, int cellZ) {
 		int[] middle = WorldBiomes.middle(seed, cellX, cellZ);
-		return new ChunkPos(middle[0] >> 4, middle[1] >> 4);
+		return new ChunkPos(middle[0] >> 4, middle[1] - StoryTempleStructure.SOUTH >> 4);
 	}
 
 	@Override
@@ -54,7 +54,7 @@ public final class PatchPlacement extends RandomSpreadStructurePlacement {
 	}
 
 	private static java.util.stream.Stream<ChunkPos> near(long seed, ChunkPos chunk, int reach) {
-		int slack = reach + WorldBiomes.BENT / 16 + 1;
+		int slack = reach + (WorldBiomes.BENT + StoryTempleStructure.SOUTH) / 16 + 1;
 		java.util.stream.Stream.Builder<ChunkPos> found = java.util.stream.Stream.builder();
 		for (int cellX = Math.floorDiv(chunk.x() - slack, FIELD); cellX <= Math.floorDiv(chunk.x() + slack, FIELD); cellX++) {
 			for (int cellZ = Math.floorDiv(chunk.z() - slack, FIELD); cellZ <= Math.floorDiv(chunk.z() + slack, FIELD); cellZ++) {

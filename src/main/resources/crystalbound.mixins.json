@@ -44,7 +44,8 @@
     "ServerPlayerMixin",
     "SmithingMenuMixin",
     "StonecutterMenuMixin",
-    "SurfaceMixin"
+    "SurfaceMixin",
+    "WorldGenRegionMixin"
   ],
   "injectors": {
     "defaultRequire": 1

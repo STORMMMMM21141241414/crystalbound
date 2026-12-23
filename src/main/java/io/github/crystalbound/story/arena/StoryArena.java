@@ -11,10 +11,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
-/** One of the twelve arenas between the stars: a round piece of land of about 100 blocks, torn out of its world. */
+/** One of the twelve arenas under the stars: a round piece of land of about 100 blocks, torn out of its world. */
 public abstract class StoryArena {
-	/** Nothing of an arena is further out, not even the rubble around it. */
-	public static final int REACH = 88;
 	/** Where the land ends, more or less. */
 	protected static final int EDGE = 50;
 	private static final Map<StoryBoss, StoryArena> ALL = new EnumMap<>(StoryBoss.class);
@@ -89,22 +87,23 @@ public abstract class StoryArena {
 	protected static void rubble(Land land, Paint soil, Paint rock) {
 		for (int i = 0; i < 26; i++) {
 			double angle = i * 2.399963;
-			double radius = 59 + Shapes.chance(i, 1, 0) * 23;
+			double radius = 56 + Shapes.chance(i, 1, 0) * 3;
 			double y = -24 + Shapes.chance(i, 2, 0) * 42;
-			double size = 1.2 + Shapes.chance(i, 3, 0) * 3.2;
+			double size = 1 + Shapes.chance(i, 3, 0) * 1.8;
 			Vec at = Vec.polar(radius, angle, y);
 			land.blob(at, size * 1.2, size, size * 1.2, 0.5, (x, by, z) -> by > at.y() + size * 0.35 ? soil.at(x, by, z) : rock.at(x, by, z));
 		}
 	}
 
 	/** A large round disc behind the boss, seen from where players arrive. */
-	protected static void moon(Land land, int radius, Paint light, BlockState shade) {
+	protected static void moon(Land land, Paint light, BlockState shade) {
+		int radius = 17;
 		int middle = radius + 2;
 		for (int x = Math.max(land.minX, -radius); x <= Math.min(land.maxX, radius); x++) {
 			for (int y = middle - radius; y <= middle + radius; y++) {
 				double r = Math.hypot(x, y - middle);
 				if (r < radius + 0.4) {
-					land.set(x, y, -74, r > radius - 1.2 || Shapes.noise(x / 6.0, y / 6.0, 4) > 0.66 ? shade : light.at(x, y, 0));
+					land.set(x, y, -54, r > radius - 1.2 || Shapes.noise(x / 6.0, y / 6.0, 4) > 0.66 ? shade : light.at(x, y, 0));
 				}
 			}
 		}

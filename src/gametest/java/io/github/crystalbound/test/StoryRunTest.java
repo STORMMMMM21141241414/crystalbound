@@ -14,7 +14,7 @@ import io.github.crystalbound.story.Cosmos;
 import io.github.crystalbound.story.Story;
 import io.github.crystalbound.story.StoryBoss;
 import io.github.crystalbound.story.StoryProgress;
-import io.github.crystalbound.story.StoryTravel;
+import net.minecraft.world.level.ChunkPos;
 import io.github.crystalbound.story.end.Ending;
 import io.github.crystalbound.story.end.Reveal;
 import io.github.crystalbound.story.last.LastTemple;
@@ -92,12 +92,11 @@ public class StoryRunTest implements FabricClientGameTest {
 		});
 		context.waitTicks(40);
 		server(s -> {
-			BlockPos altar = temple[0].altar();
-			check(s.overworld().getBlockState(altar).equals(ModBlocks.STORY_ALTAR.of(story)), "the altar of " + story.id());
-			player(s).gameMode.useItemOn(player(s), s.overworld(), ItemStack.EMPTY, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(altar), Direction.UP, altar, false));
-			check(StoryTravel.travels(player(s)), "it takes the player along");
+			// The way there on foot is part of TempleTest.
+			TempleTest.load(s.overworld(), ChunkPos.containing(temple[0].arena().center()));
+			go(s, s.overworld(), temple[0].arena().middle().add(0, 0, Cosmos.EDGE - 4));
 		});
-		until("the arena of " + story.id(), 300, s -> Cosmos.is(player(s).level()) && Cosmos.fighting(s.getLevel(Cosmos.LEVEL), story) != null);
+		until("the boss of the arena of " + story.id(), 300, s -> boss(s, story) != null);
 		until(story.id() + " awakens", 300, s -> boss(s, story).move().ordinal() > BossMove.AWAKEN);
 		if (count == 1) {
 			context.waitTicks(20);
@@ -115,15 +114,15 @@ public class StoryRunTest implements FabricClientGameTest {
 			});
 			context.waitTicks(15);
 		}
-		until("the light after " + story.id(), 300, s -> s.getLevel(Cosmos.LEVEL).getBlockState(BlockPos.containing(Cosmos.center(story))).is(ModBlocks.COSMOS_LIGHT));
+		until("the light after " + story.id(), 300, s -> s.overworld().getBlockState(temple[0].arena().center()).is(ModBlocks.COSMOS_LIGHT));
 		collect(ModItems.byName(story.keystone()));
 		server(s -> {
 			check(Story.progress(player(s)).count() == count, count + " of twelve: " + Story.progress(player(s)));
 			check(player(s).getInventory().countItem(ModItems.byName(story.keystone())) == 1, "the Keystone of " + story.id());
 			check(player(s).getInventory().contains(stack -> stack.is(ModItems.UNKNOWN_COMPASS)) == (count == 12), "the compass comes with the twelfth");
-			go(s, player(s).level(), Cosmos.center(story));
+			go(s, player(s).level(), temple[0].arena().middle());
 		});
-		until("home again", 200, s -> player(s).level().dimension() == Level.OVERWORLD);
+		until("home again", 200, s -> player(s).blockPosition().closerThan(temple[0].arena().exit(), 4));
 	}
 
 	/** Picks up everything of a kind that lies around. */
@@ -250,7 +249,8 @@ public class StoryRunTest implements FabricClientGameTest {
 
 	// ---- helpers ----
 	private static Boss boss(MinecraftServer server, StoryBoss story) {
-		return Cosmos.fighting(server.getLevel(Cosmos.LEVEL), story);
+		var site = Cosmos.at(server.overworld(), player(server).position());
+		return site == null || site.boss() != story ? null : Cosmos.fighting(server.overworld(), site);
 	}
 
 	private static Boss saint(MinecraftServer server) {

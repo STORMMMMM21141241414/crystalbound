@@ -30,7 +30,7 @@ public final class PaperArena extends StoryArena {
 		}
 		ring(4, 40.5, 0.95, (i, at) -> pen(land, at, i));
 		sheets(land);
-		moon(land, 23, Shapes.blend(Blocks.OCHRE_FROGLIGHT, Blocks.PEARLESCENT_FROGLIGHT, Blocks.OCHRE_FROGLIGHT), Blocks.END_STONE_BRICKS.defaultBlockState());
+		moon(land, Shapes.blend(Blocks.OCHRE_FROGLIGHT, Blocks.PEARLESCENT_FROGLIGHT, Blocks.OCHRE_FROGLIGHT), Blocks.END_STONE_BRICKS.defaultBlockState());
 	}
 
 	/** Sheets on top of each other, some of them written. */
@@ -138,8 +138,8 @@ public final class PaperArena extends StoryArena {
 	private static void sheets(Land land) {
 		for (int i = 0; i < 46; i++) {
 			double angle = i * 2.399963 + 0.4;
-			double radius = 53 + Shapes.chance(i, 1, 60) * 26;
-			double y = -14 + Shapes.chance(i, 2, 60) * 40;
+			double radius = 50 + Shapes.chance(i, 1, 60) * 8;
+			double y = 8 + Shapes.chance(i, 2, 60) * 26;
 			Vec at = Vec.polar(radius, angle, y);
 			double tiltX = (Shapes.chance(i, 3, 60) - 0.5) * 1.6;
 			double tiltZ = (Shapes.chance(i, 4, 60) - 0.5) * 1.6;
