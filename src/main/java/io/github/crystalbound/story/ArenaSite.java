@@ -28,7 +28,7 @@ public record ArenaSite(StoryBoss boss, BlockPos center, BlockPos exit, boolean 
 	/** The gate stands here, or a little further out if a passage leads to the hall. */
 	private static final int PASSAGE_GATE = 55;
 	/** The wall of the hall with the way to the arena. */
-	public static final int PASSAGE = 66;
+	public static final int PASSAGE = 71;
 
 	/** On the ground in the middle. */
 	public Vec3 middle() {
