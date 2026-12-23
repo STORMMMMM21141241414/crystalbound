@@ -285,6 +285,11 @@ public final class Combat {
 		return (fighter.combo == CombatMath.COMBO - 1 || fighter.combo == comboLength(player) - 1) && player.tickCount - fighter.lastHit <= CombatMath.COMBO_TICKS;
 	}
 
+	/** Whether this hit is a heavy or charged one. */
+	public static boolean heavy(ServerPlayer player, DamageSource source) {
+		return heavy(source, fighter(player));
+	}
+
 	private static boolean heavy(DamageSource source, Fighter fighter) {
 		return fighter.heavy || source.getDirectEntity() instanceof Bolt bolt && bolt.charged()
 				|| source.getDirectEntity() instanceof AbstractArrow arrow && arrow.hasAttached(ModAttachments.HEAVY_ARROW);

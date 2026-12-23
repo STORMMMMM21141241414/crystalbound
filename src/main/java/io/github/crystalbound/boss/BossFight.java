@@ -140,6 +140,10 @@ public abstract class BossFight {
 	protected void struck(Element element) {
 	}
 
+	/** The same, for those who care about how they were hit. */
+	protected void hitBy(ServerPlayer player, DamageSource source) {
+	}
+
 	/** After a perfect block against it or one of its effects. */
 	public void parried(ServerPlayer player) {
 	}
@@ -333,6 +337,68 @@ public abstract class BossFight {
 		manual = false;
 	}
 
+	// ---- The rule of a boss ----
+	private record Later(int tick, Runnable what) {
+	}
+
+	private final List<Later> later = new ArrayList<>();
+	private final List<ArenaThing> things = new ArrayList<>();
+
+	/** Does something in this many ticks, unless the boss is dead by then. */
+	protected final void after(int ticks, Runnable what) {
+		later.add(new Later(boss.tickCount + ticks, what));
+	}
+
+	private void due() {
+		List<Later> now = later.stream().filter(one -> one.tick <= boss.tickCount).toList();
+		later.removeAll(now);
+		now.forEach(one -> one.what.run());
+	}
+
+	protected final ArenaThing thing(ArenaThing.Look look, Vec3 at, float yaw, int life) {
+		ArenaThing thing = ArenaThing.put(boss, look, at, yaw, life);
+		things.add(thing);
+		return thing;
+	}
+
+	/** Everything of this kind that is still there. */
+	public final List<ArenaThing> things(ArenaThing.Look look) {
+		things.removeIf(ArenaThing::isRemoved);
+		return things.stream().filter(thing -> thing.look() == look).toList();
+	}
+
+	protected final void clear(ServerLevel level, ArenaThing.Look look) {
+		things(look).forEach(thing -> thing.vanish(level, false));
+	}
+
+	/** Costs it a share of its health, but never ends a part of the fight. */
+	protected final void chip(double share) {
+		if (!boss.isDeadOrDying()) {
+			float most = boss.getMaxHealth();
+			boss.setHealth(Math.max(Math.min(boss.getHealth(), most * stop(boss.getHealth() / most) + 1), boss.getHealth() - (float) (most * share)));
+		}
+	}
+
+	/** Tells everybody in the fight something about its rule. */
+	protected final void hint(ServerLevel level, String key) {
+		level.getPlayers(this::near).forEach(player -> player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.crystalbound.rule." + key)));
+	}
+
+	/** Whether something of this kind stands between a place and somebody. */
+	protected final boolean behindThing(ArenaThing.Look look, Vec3 from, LivingEntity victim) {
+		Vec3 a = new Vec3(from.x, victim.getY() + 0.9, from.z);
+		Vec3 b = victim.position().add(0, 0.9, 0);
+		return things(look).stream().anyMatch(thing -> thing.getBoundingBox().inflate(0.4).clip(a, b).isPresent());
+	}
+
+	protected static void puff(ServerLevel level, net.minecraft.core.particles.ParticleOptions what, Vec3 at, int count, double spread, double speed) {
+		level.sendParticles(what, true, true, at.x, at.y, at.z, count, spread, spread, spread, speed);
+	}
+
+	protected static net.minecraft.core.particles.ParticleOptions bits(net.minecraft.world.level.block.Block block) {
+		return new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, block.defaultBlockState());
+	}
+
 	// ---- Every tick ----
 	final void tick(ServerLevel level) {
 		if (home == null) {
@@ -384,6 +450,7 @@ public abstract class BossFight {
 		if (!move.loops() && boss.move() == move && age >= move.length(boss.bossKind()) - 1) {
 			finish(move);
 		}
+		due();
 		always(level);
 		guard(level);
 		if (!manual) {
@@ -478,7 +545,9 @@ public abstract class BossFight {
 		} else {
 			boolean behind = Math.abs(Mth.wrapDegrees(yawTo(target.position()) - boss.getYRot())) > 100;
 			prepare();
-			last = AttackChoice.choose(attacks(), distance, behind, last, random().nextDouble());
+			// What nobody has seen yet comes first.
+			List<AttackChoice.Attack> options = attacks().stream().map(o -> shown.contains(o.move()) ? o : new AttackChoice.Attack(o.move(), o.weight() * 3, o.min(), o.max(), o.close())).toList();
+			last = AttackChoice.choose(options, distance, behind, last, random().nextDouble());
 			start(last);
 		}
 	}

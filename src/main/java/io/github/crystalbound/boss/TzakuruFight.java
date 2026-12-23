@@ -2,13 +2,18 @@ package io.github.crystalbound.boss;
 
 import io.github.crystalbound.ModSounds;
 import io.github.crystalbound.boss.AttackChoice.Attack;
+import io.github.crystalbound.combat.Bolt;
+import io.github.crystalbound.combat.Combat;
 import io.github.crystalbound.core.Element;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.IntStream;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.BossEvent.BossBarColor;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
@@ -35,6 +40,10 @@ public final class TzakuruFight extends StoryFight {
 		BOLTS(90),
 		/** Water: three waves in half circles. */
 		TIDE(92),
+		/** Shows three orders. Whoever does not obey is struck. */
+		COMMAND(176),
+		/** Weighs how it was attacked, and punishes what was used most. */
+		SCALES(70),
 		/** All five masks one after another. */
 		JUDGE(220),
 		DAZED(DAZED_TICKS);
@@ -74,6 +83,24 @@ public final class TzakuruFight extends StoryFight {
 	private static final int[] JUDGED = {24, 56, 88, 120, 152};
 
 	private static final List<String> LIMBS = List.of("base_foot", "waist", "belly", "chest", "head", "arm_r", "arm_r_fore", "hand_r", "arm_l", "arm_l_fore", "hand_l", "hang0", "hang1", "hang2", "hang3", "hang4");
+
+	/** When an order is shown, and how long there is to obey. */
+	private static final int[] ORDERS = {22, 70, 118};
+	private static final int KNEEL = 0;
+	private static final int STAND = 1;
+	private static final int STRIKE = 2;
+	/** Hits it wants to have seen before it judges, and how long its judgement lasts. */
+	private static final int SEEN = 8;
+	private static final int JUDGED_TICKS = 520;
+
+	/** Hits with a weapon, from afar and with skills. */
+	private final int[] used = new int[3];
+	private int punished = -1;
+	private int judged;
+	private int order;
+	private int obeyed;
+	private final java.util.Set<LivingEntity> swung = new java.util.HashSet<>();
+	private final java.util.Map<LivingEntity, Vec3> stood = new java.util.HashMap<>();
 
 	private int turns;
 	private int cracks;
@@ -156,6 +183,112 @@ public final class TzakuruFight extends StoryFight {
 		order(Move.DAZED);
 	}
 
+	// ---- orders ----
+	private int patience() {
+		return boss.enraged() ? 30 : 42;
+	}
+
+	private void command(ServerLevel level, int age) {
+		face(4);
+		if (age == 0) {
+			obeyed = 0;
+			hint(level, "tzakuru.command");
+		}
+		for (int i = 0; i < ORDERS.length; i++) {
+			int shown = ORDERS[i];
+			if (age == shown) {
+				order = i == 0 ? random().nextInt(3) : (order + 1 + random().nextInt(2)) % 3;
+				swung.clear();
+				stood.clear();
+				clear(level, ArenaThing.Look.ORDER);
+				thing(ArenaThing.Look.ORDER, ahead(5.5, 0).add(0, 8.5, 0), boss.getYRot(), patience() + 2).mood(order);
+				boss.sound(ModSounds.MASK_CHANGE, order == KNEEL ? 0.7F : order == STAND ? 1 : 1.4F);
+				hint(level, "tzakuru.order" + order);
+			}
+			if (age > shown && age <= shown + patience()) {
+				boolean end = age == shown + patience();
+				for (LivingEntity victim : victims(level)) {
+					if (victim.swinging) {
+						swung.add(victim);
+					}
+					Vec3 before = stood.put(victim, victim.position());
+					if (end) {
+						boolean still = before != null && before.distanceTo(victim.position()) < 0.06;
+						boolean right = switch (order) {
+							case KNEEL -> victim.isCrouching();
+							case STAND -> still && !victim.isCrouching();
+							default -> swung.contains(victim);
+						};
+						if (right) {
+							obeyed++;
+							puff(level, ParticleTypes.ENCHANTED_HIT, victim.position().add(0, 1, 0), 24, 0.4, 0.2);
+						} else {
+							Vec3 at = victim.position();
+							puff(level, ParticleTypes.ELECTRIC_SPARK, at.add(0, 1, 0), 80, 0.6, 0.4);
+							level.playSound(null, victim.blockPosition(), SoundEvents.LIGHTNING_BOLT_IMPACT, boss.getSoundSource(), 2, 1.2F);
+							boss.strike(level, victim, medium(), 0.4, true);
+						}
+					}
+				}
+			}
+		}
+		if (age == ORDERS[2] + patience() + 2 && obeyed >= 3 * Math.max(1, victims(level).size())) {
+			hint(level, "tzakuru.obeyed");
+			chip(0.03);
+			overwhelm();
+		}
+	}
+
+	// ---- scales ----
+	private static int kind(DamageSource source, ServerPlayer player) {
+		return Combat.fighter(player).spell != null || source.getDirectEntity() instanceof Bolt bolt && bolt.spellElement() != null ? 2 : source.getDirectEntity() == player ? 0 : 1;
+	}
+
+	/** What it punishes right now: 0 weapons, 1 shots, 2 skills, or -1. */
+	public int punished() {
+		return punished;
+	}
+
+	@Override
+	protected void hitBy(ServerPlayer player, DamageSource source) {
+		used[kind(source, player)]++;
+		if (boss.enraged() && kind(source, player) == punished && !boss.move().helpless()) {
+			BossEffect.circle(boss, ground(player.position()), 2.2F, 14, light()).tell(Tell.LIGHT);
+		}
+	}
+
+	@Override
+	protected double damageFactor(DamageSource source) {
+		if (punished < 0 || !(source.getEntity() instanceof ServerPlayer player)) {
+			return 1;
+		}
+		return kind(source, player) == punished ? 0.3 : 1.25;
+	}
+
+	private void weigh(ServerLevel level, int age) {
+		face(4);
+		if (age == 24) {
+			punished = used[1] > used[0] && used[1] >= used[2] ? 1 : used[2] > used[0] ? 2 : 0;
+			judged = JUDGED_TICKS;
+			java.util.Arrays.fill(used, 0);
+			clear(level, ArenaThing.Look.SCALES);
+			thing(ArenaThing.Look.SCALES, ahead(-3, 0).add(0, 10, 0), boss.getYRot(), JUDGED_TICKS).mood(punished + 1).onTick(scales -> {
+				scales.go(ahead(-3, 0).add(0, 10, 0));
+				scales.face(boss.getYRot());
+			});
+			boss.sound(ModSounds.MASK_CHANGE, 0.5F);
+			hint(level, "tzakuru.scales" + punished);
+		}
+	}
+
+	@Override
+	protected void always(ServerLevel level) {
+		if (judged > 0 && --judged == 0) {
+			punished = -1;
+			clear(level, ArenaThing.Look.SCALES);
+		}
+	}
+
 	private void wear(int right, int left) {
 		boss.setForm(form(right, left));
 		boss.tint(BARS[right]);
@@ -185,6 +318,10 @@ public final class TzakuruFight extends StoryFight {
 		}
 		turns++;
 		List<Attack> attacks = new ArrayList<>(HANDS);
+		attacks.add(everywhere(Move.COMMAND, 5));
+		if (punished < 0 && java.util.Arrays.stream(used).sum() >= SEEN) {
+			attacks.add(everywhere(Move.SCALES, 6));
+		}
 		worn().forEach(mask -> attacks.add(from(MAGIC.get(mask.ordinal()), 7, 0)));
 		return varied(attacks);
 	}
@@ -235,6 +372,8 @@ public final class TzakuruFight extends StoryFight {
 					BossEffect.ring(boss, waveGround(boss.position()), 0.5F, 16, 0, light());
 				}
 			}
+			case COMMAND -> command(level, age);
+			case SCALES -> weigh(level, age);
 			case BLAZE -> {
 				face(3);
 				if (age == 4 || age == 20 || age == 36) {

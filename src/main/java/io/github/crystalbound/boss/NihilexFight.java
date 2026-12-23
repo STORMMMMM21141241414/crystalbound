@@ -3,9 +3,11 @@ package io.github.crystalbound.boss;
 import io.github.crystalbound.ModSounds;
 import io.github.crystalbound.boss.AttackChoice.Attack;
 import java.util.List;
-
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
@@ -21,6 +23,10 @@ public final class NihilexFight extends BeastFight {
 		GRAVITY(100),
 		/** Changes the place of its target with that of its shadow. */
 		SWAP(72),
+		/** Its eye opens: nobody may look into it. */
+		OPENEYE(110),
+		/** Its eye is shut, and it only comes closer while nobody watches it. */
+		CLOSEDEYE(170),
 		ECLIPSE(170),
 		DAZED(DAZED_TICKS);
 
@@ -39,8 +45,15 @@ public final class NihilexFight extends BeastFight {
 	private static final int ECLIPSE_START = 30;
 	private static final int ECLIPSE_TICKS = 114;
 
-	static final List<Attack> CALM = List.of(from(Move.GAZE, 4, 6), everywhere(Move.HANDS, 4), everywhere(Move.GRAVITY, 3));
-	static final List<Attack> ANGRY = List.of(from(Move.GAZE, 4, 6), everywhere(Move.HANDS, 4), everywhere(Move.GRAVITY, 3), everywhere(Move.SWAP, 4));
+	static final List<Attack> CALM = List.of(from(Move.GAZE, 4, 6), everywhere(Move.HANDS, 4), everywhere(Move.GRAVITY, 3), from(Move.OPENEYE, 4, 0), from(Move.CLOSEDEYE, 4, 5));
+	static final List<Attack> ANGRY = List.of(from(Move.GAZE, 4, 6), everywhere(Move.HANDS, 4), everywhere(Move.GRAVITY, 3), everywhere(Move.SWAP, 4), from(Move.OPENEYE, 4, 0), from(Move.CLOSEDEYE, 4, 5));
+	private static final int OPEN = 34;
+	private static final int SHUT = 90;
+	private static final int CREEP = 30;
+	private static final int CAUGHT = 156;
+
+	/** Ticks for which somebody kept it in sight. */
+	private int watched;
 
 	private LivingEntity swapped;
 
@@ -100,12 +113,96 @@ public final class NihilexFight extends BeastFight {
 					boss.sound(ModSounds.LANCE_CHARGE, 0.6F);
 				}
 			}
+			case OPENEYE -> openEye(level, age);
+			case CLOSEDEYE -> closedEye(level, age);
 			case HANDS -> hands(level, age);
 			case GRAVITY -> gravity(level, age);
 			case SWAP -> swap(level, age);
 			case ECLIPSE -> eclipse(level, age);
 			default -> { }
 		}
+	}
+
+	/** Whether somebody looks at its eye. */
+	private boolean looks(LivingEntity who) {
+		Vec3 way = boss.position().add(0, headHeight(), 0).subtract(who.getEyePosition());
+		return way.lengthSqr() < 0.1 || who.getViewVector(1).dot(way.normalize()) > 0.72;
+	}
+
+	private void openEye(ServerLevel level, int age) {
+		face(6);
+		if (age == 4) {
+			boss.sound(ModSounds.LANCE_CHARGE, 0.5F);
+			hint(level, "nihilex.open");
+		}
+		Vec3 eye = boss.position().add(0, headHeight(), 0);
+		if (age > 6 && age < OPEN && age % 3 == 0) {
+			puff(level, ParticleTypes.REVERSE_PORTAL, eye, 20, 1.5, 0.1);
+		}
+		if (age == OPEN) {
+			boss.sound(ModSounds.VOID_STRIKE, 0.6F);
+		}
+		if (age >= OPEN && age <= SHUT) {
+			puff(level, ParticleTypes.END_ROD, eye, 5, 0.8, 0.25);
+			if ((age - OPEN) % 9 == 0) {
+				for (LivingEntity victim : victims(level)) {
+					if (looks(victim)) {
+						boss.strike(level, victim, medium(), 0, true);
+						victim.addEffect(new MobEffectInstance(MobEffects.NAUSEA, 80, 0, false, false));
+						puff(level, ParticleTypes.SQUID_INK, victim.getEyePosition(), 12, 0.3, 0.02);
+					}
+				}
+			}
+			if (boss.enraged() && (age - OPEN) % 18 == 9) {
+				// They have to hear what comes from behind.
+				victims(level).forEach(v -> BossEffect.circle(boss, ground(v.position()), 3, 20, light()).tell(Tell.SOUND));
+			}
+		}
+	}
+
+	private void closedEye(ServerLevel level, int age) {
+		if (age == 4) {
+			watched = 0;
+			boss.sound(ModSounds.VOID_WARNING, 0.5F);
+			hint(level, "nihilex.closed");
+		}
+		if (age < CREEP || age >= CAUGHT || target == null) {
+			return;
+		}
+		boolean seen = victims(level).stream().anyMatch(this::looks);
+		if (seen) {
+			watched++;
+			if (age % 10 == 0) {
+				puff(level, ParticleTypes.ASH, boss.position().add(0, 3, 0), 30, 1.6, 0);
+			}
+			return;
+		}
+		face(30);
+		step(spot().subtract(boss.position()), boss.enraged() ? 0.75 : 0.55);
+		if (age % 5 == 0) {
+			boss.sound(SoundEvents.SCULK_CLICKING, 0.6F);
+		}
+		if (distance() < 3.6) {
+			for (LivingEntity victim : victims(level)) {
+				if (flat(victim.position().subtract(boss.position())) < 4.4) {
+					boss.strike(level, victim, heavy(), 2.4, true);
+				}
+			}
+			boss.sound(ModSounds.VOID_STRIKE, 0.8F);
+			rest();
+		}
+	}
+
+	/** Watched for so long that it gives up. */
+	@Override
+	protected void finish(BossMove move) {
+		if (move == Move.CLOSEDEYE && watched > (CAUGHT - CREEP) * 0.55) {
+			watched = 0;
+			chip(0.03);
+			overwhelm();
+			return;
+		}
+		super.finish(move);
 	}
 
 	private void hands(ServerLevel level, int age) {

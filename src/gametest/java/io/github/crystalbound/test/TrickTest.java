@@ -266,6 +266,7 @@ public class TrickTest extends BeastTest {
 			float lost = blow(s, boss.damageSources().playerAttack(player(s)), 5000);
 			check(Math.abs(lost - full * 0.1F) < 0.5F, "one hit takes a tenth at most: " + lost + " of " + full);
 			boss.setHealth(full * 0.53F);
+			boss.tickCount += 20;
 			boss.invulnerableTime = 0;
 			boss.hurtServer(s.overworld(), boss.damageSources().playerAttack(player(s)), 5000);
 			check(Math.abs(boss.getHealth() - full * 0.5F) < 0.5F, "and never skips a part of the fight: " + boss.getHealth() / full);

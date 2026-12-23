@@ -144,7 +144,7 @@ public class Bolt extends ThrowableItemProjectile {
 	}
 
 	/** Element of a spell, null for a staff and companions. */
-	Element spellElement() {
+	public Element spellElement() {
 		return effect == null ? null : element;
 	}
 

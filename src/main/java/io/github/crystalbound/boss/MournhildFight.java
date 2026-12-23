@@ -8,6 +8,8 @@ import java.util.Comparator;
 import java.util.List;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -33,6 +35,10 @@ public final class MournhildFight extends StoryFight {
 		STONES(88),
 		/** Souls stream out of its coffin. */
 		COFFIN(104),
+		/** A grave closes over somebody, who has to dig their way out. */
+		BURIED(86),
+		/** Three tolls. While they sound, her knights strike whatever moves. */
+		BELL(168),
 		/** Three blows of the spade: a wave, graves everywhere, and then all of them burst. */
 		FUNERAL(190),
 		DAZED(DAZED_TICKS);
@@ -54,10 +60,17 @@ public final class MournhildFight extends StoryFight {
 		}
 	}
 
-	static final List<Attack> ATTACKS = List.of(close(Move.SPADE, 5, 14), close(Move.SWEEP, 5, 11), from(Move.GRAVES, 5, 0), from(Move.STONES, 4, 6), from(Move.COFFIN, 4, 5));
+	static final List<Attack> ATTACKS = List.of(close(Move.SPADE, 5, 14), close(Move.SWEEP, 5, 11), from(Move.GRAVES, 5, 0), from(Move.STONES, 4, 6), from(Move.COFFIN, 4, 5), from(Move.BURIED, 4, 0), everywhere(Move.BELL, 4));
 	private static final Attack RAISE = everywhere(Move.RAISE, 6);
 
 	private static final List<String> LIMBS = List.of("robe_foot", "robe", "torso", "head", "coffin", "arm_r", "arm_r_fore", "hand_r", "arm_l", "arm_l_fore", "hand_l", "stone3", "stone4", "stone5");
+
+	private static final int DUG = 36;
+	private static final int BELOW = 160;
+	private static final int[] TOLLS = {48, 90, 132};
+	/** So long a toll sounds. */
+	private static final int SOUNDS = 22;
+	private final java.util.Map<LivingEntity, Vec3> stood = new java.util.HashMap<>();
 
 	private static final int MOST_KNIGHTS = 3;
 	private static final int MOST_GRAVES = 6;
@@ -164,6 +177,94 @@ public final class MournhildFight extends StoryFight {
 		}
 	}
 
+	// ---- she buries, you dig ----
+	private void bury(ServerLevel level, int age) {
+		if (age < 12) {
+			face(8);
+		}
+		if (age == 10) {
+			for (LivingEntity victim : victims(level)) {
+				Vec3 at = ground(victim.position());
+				BossEffect.circle(boss, at, 2.7F, DUG - 10, light()).tell(Tell.ARENA);
+				after(DUG - 9, () -> {
+					if (boss.canHit(victim) && flat(victim.position().subtract(at)) < 2.7 && victim instanceof ServerPlayer player) {
+						close(level, player, at);
+					}
+				});
+			}
+		}
+	}
+
+	private void close(ServerLevel level, ServerPlayer player, Vec3 at) {
+		hint(level, "mournhild.buried");
+		ArenaThing mound = thing(ArenaThing.Look.MOUND, at, random().nextFloat() * 360, BELOW).numbered(0, boss.enraged() ? 7 : 5);
+		mound.sound(ModSounds.GRAVE_OPEN, 2, 0.7F);
+		player.teleportTo(at.x, at.y + 0.05, at.z);
+		mound.onHit((digger, source, damage) -> {
+			mound.sound(SoundEvents.GRAVEL_BREAK, 1.5F, 0.8F);
+			if (--mound.hits <= 0) {
+				mound.vanish(level, true);
+				player.push(0, 0.5, 0);
+				player.hurtMarked = true;
+			}
+			return true;
+		});
+		mound.onTick(self -> {
+			if (!player.isAlive() || player.level() != level) {
+				self.vanish(level, true);
+				return;
+			}
+			if (player.position().distanceTo(at) > 0.6) {
+				player.teleportTo(at.x, at.y + 0.05, at.z);
+			}
+			player.setDeltaMovement(Vec3.ZERO);
+			player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 6, 6, false, false));
+			player.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 30, 0, false, false));
+			if (self.tickCount % 24 == 0) {
+				boss.strike(level, player, small() * 0.4F, 0, true);
+			}
+		});
+	}
+
+	/** Whoever does not stand still while the bell sounds is found. */
+	private void bell(ServerLevel level, int age) {
+		if (age == 8) {
+			hint(level, "mournhild.bell");
+		}
+		for (int toll : TOLLS) {
+			if (age == toll - 14) {
+				boss.sound(SoundEvents.CHAIN_PLACE, 0.6F);
+			}
+			if (age == toll) {
+				boss.sound(ModSounds.GRAVE_BELL, 0.6F);
+				stood.clear();
+			}
+			int until = toll + (boss.enraged() ? SOUNDS + 10 : SOUNDS);
+			if (age >= toll + 6 && age < until && struckAt != toll) {
+				if (age % 4 == 0) {
+					puff(level, ParticleTypes.SCULK_SOUL, boss.position().add(0, 2, 0), 12, 5, 0.03);
+				}
+				for (LivingEntity victim : List.copyOf(victims(level))) {
+					Vec3 before = stood.put(victim, victim.position());
+					if (before != null && before.distanceTo(victim.position()) > 0.06) {
+						stood.remove(victim);
+						// A spade out of the ground right where it moves.
+						puff(level, ParticleTypes.SOUL, victim.position().add(0, 0.8, 0), 40, 0.5, 0.1);
+						level.playSound(null, victim.blockPosition(), ModSounds.SWIPE, boss.getSoundSource(), 2, 0.7F);
+						boss.strike(level, victim, medium(), 0, true);
+						// One blow per toll is enough.
+						struckAt = toll;
+					}
+				}
+			}
+		}
+		if (age == 0) {
+			struckAt = -1;
+		}
+	}
+
+	private int struckAt = -1;
+
 	/** Whoever has stood on a grave does not get away so quickly. */
 	@Override
 	protected void afterHit(LivingEntity victim) {
@@ -188,6 +289,8 @@ public final class MournhildFight extends StoryFight {
 					boss.sound(ModSounds.SWIPE, 0.5F);
 				}
 			}
+			case BURIED -> bury(level, age);
+			case BELL -> bell(level, age);
 			case GRAVES -> dig(level, age);
 			case RAISE -> {
 				face(3);

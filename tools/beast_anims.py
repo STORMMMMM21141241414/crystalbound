@@ -68,6 +68,8 @@ HIT_L = {k.replace("_r", "_#").replace("_l", "_r").replace("_#", "_l"): v for k,
 PULL_L = {k.replace("_r", "_l"): v for k, v in PULL_R.items() if k not in ("body", "head")} | {"body": "-.25 -.6 .1", "head": "0 .45 0"}
 add(V, "slash", 48, ("0", {}), ("11", PULL_R), ("16!", HIT_R), ("19", HIT_R), ("28", PULL_L), ("32!", HIT_L), ("36", HIT_L), ("48", {}), glow="0 1 | 16 2 | 32 2 | 48 1")
 add(V, "screech", 110, ("0", {}), ("20", plus(BENT, {"body": ".3 0 0", "head": ".5 0 0"})), ("28!", UPRIGHT), *shake(UPRIGHT, 30, 90, parts=("head", "ear_*", "jaw")), ("110", {}), glow="0 1 | 20 3 | 28 5 | 90 5 | 110 1")
+add(V, "echo", 150, ("0", {}), ("14", SING), ("24!", CALL), ("34", CALL), *shake(plus(SING, {"head": "-.2 0 0"}), 42, 130, step=8, parts=("head", "ear_*"), amount=0.09), ("150", {}), glow="0 1 | 14 2 | 24 6 | 36 1.5 | 130 1.5 | 150 1")
+add(V, "silent", 96, ("0", {}), ("6", plus(BENT, {"body": ".3 0 0"})), ("12", FLY(-0.4)), ("20", FLY(0.4)), ("28", FLY(-0.2)), ("44", FLY(0.7)), ("54", FLY(0.5)), ("58!", DIVE), ("72", DIVE), ("77!", CATCH), ("84", {"body": ".2 0 0", "arm_*": "0 0 .3", "arm_*_shin": "0 0 -.3"}), ("96", {}), glow="0 1 | 20 0 | 50 0 | 58 4 | 76 3 | 96 1", ground=None)
 
 # ---------------------------------------------------------------- Cindrak
 C = "cindrak"
@@ -86,6 +88,10 @@ RUSH = {"body": ".06 0 0", "head": ".05 0 0", "jaw": ".6 0 0", "foreleg_*": ".3 
 add(C, "lunge", 64, ("0", {}), ("14", plus(LOW, {"pos:body": "0 0 6"})), ("24", plus(LOW, {"pos:body": "0 0 8"})), ("27!", RUSH), ("33", plus(RUSH, {"foreleg_*": "0 -.6 0", "hindleg_*": "0 -.4 0"})), ("38", RUSH), ("42!", {"head": ".15 0 0", "jaw": "-.1 0 0", "body": ".1 0 0"}), ("64", {}), glow="0 1 | 24 3 | 42 3 | 64 1")
 SWELL = plus(LOW, {"scale:body": "1.08 1.1 1.05"})
 add(C, "meltdown", 120, ("0", {}), ("20", LOW), *shake(SWELL, 24, 54, parts=("head", "body"), amount=0.03), ("60!", REAR), *shake(REAR, 63, 96, parts=("head", "jaw")), ("120", {}), glow="0 1 | 20 2 | 54 5 | 60 6 | 96 4 | 120 1")
+BLOAT = lambda k: plus(LOW, {"scale:body": f"{1 + .1 * k:g} {1 + .16 * k:g} {1 + .06 * k:g}", "jaw": f"{.4 * k:g} 0 0", "neck": f"{-.25 * k:g} 0 0"})
+_pace = lambda n: {"foreleg_*": f"0 {.35 * (-1) ** n:g} 0", "hindleg_*": f"0 {-.3 * (-1) ** n:g} 0"}
+add(C, "boil", 140, ("0", {}), ("12", BLOAT(0.2)), *[(str(20 + 8 * n), plus(BLOAT(0.2 + 0.1 * n), _pace(n))) for n in range(8)], ("86", BLOAT(1.2)), ("92!", plus(REAR, {"scale:body": "1.12 1.1 1.1"})), ("104", REAR), ("112", FLAT), ("128", FLAT), ("140", {}), glow="0 1 | 40 3 | 86 7 | 92 8 | 104 1 | 112 .3 | 140 1")
+add(C, "slag", 84, ("0", {}), ("14", LOW), *[q for t in (26, 36, 46, 56) for q in ((f"{t - 4}", LOW), (f"{t}!", plus(UPWARD, {"body": "-.42 0 0"})))], ("66", UPWARD), ("84", {}), glow="0 1 | 22 3 | 26 5 | 56 5 | 84 1")
 
 # ---------------------------------------------------------------- Mycelia
 M = "mycelia"
@@ -100,6 +106,8 @@ add(M, "roots", 72, ("0", {}), ("14", DIG(0)), ("20!", DIG(1)), ("52", DIG(1)), 
 add(M, "children", 60, ("0", {}), ("14", SHUT), ("24!", WIDE), ("44", WIDE), ("60", {}), glow="0 1 | 14 2 | 24 5 | 44 2 | 60 1")
 add(M, "slam", 54, ("0", {}), ("14", {"body": "-.3 0 0", "cap": "-.25 0 0", "pos:cap": "0 -3 0"}), ("19", {"body": "-.36 0 0", "cap": "-.3 0 0"}), ("24!", {"body": ".55 0 0", "cap": ".55 0 0", "pos:cap": "0 0 -4", "scale:cap": "1.08 .85 1.08"}), ("32", {"body": ".5 0 0", "cap": ".5 0 0"}), ("54", {}), glow="0 1 | 19 2 | 24 3.5 | 54 1")
 add(M, "bloom", 110, ("0", {}), ("20", SHUT), *shake(plus(SHUT, {"scale:cap": ".76 1.25 .76"}), 23, 53, parts=("cap",), amount=0.04), ("60!", plus(PUFF, {"scale:cap": "1.25 .75 1.25"})), ("90", WIDE), ("110", {}), glow="0 1 | 20 2 | 53 5 | 60 6 | 90 3 | 110 1")
+add(M, "bed", 74, ("0", {}), ("10", SHUT), *[(f"{t}!", DIG(n % 2)) for n, t in enumerate(range(18, 50, 6))], ("58", DIG(1)), ("74", {}), glow="0 1 | 18 2 | 24 4 | 48 3 | 74 1")
+add(M, "dream", 80, ("0", {}), ("14", SHUT), ("24!", WIDE), *[(str(34 + 8 * n), plus(WIDE, {"cap": f"-.1 0 {.22 * (-1) ** n:g}", "body": f"0 {.15 * (-1) ** n:g} 0"})) for n in range(4)], ("80", {}), glow="0 1 | 14 .4 | 24 5 | 58 3 | 80 1")
 
 # ---------------------------------------------------------------- Prismara
 P = "prismara"
@@ -123,6 +131,9 @@ add(P, "fan", 54, ("0", {}), ("14", plus(CROUCH, {"abdomen": ".35 0 0"})), ("20"
 JUMP = {**{f"leg{n}_*": "0 0 -.55" for n in range(4)}, **{f"leg{n}_*_shin": "0 0 -.7" for n in range(4)}, "body": "-.15 0 0"}
 add(P, "leap", 66, ("0", {}), ("11", CROUCH), ("16", CROUCH), ("20!", JUMP), ("28", plus(CURL, {"body": ".1 0 0"})), ("34!", JUMP), ("36!", plus(CROUCH, {"scale:body": "1.05 .85 1.05"})), ("44", CROUCH), ("66", {}), glow="0 1 | 16 2 | 36 4 | 66 1", ground="all")
 add(P, "mirrors", 140, ("0", {}), ("16", CROUCH), ("24!", THREAT), *shake(plus(THREAT, {"mirror_*": "-.6 0 .5"}), 27, 114, parts=("abdomen", "leg0_*"), amount=0.06), ("140", {}), glow="0 1 | 24 3 | 40 5 | 114 5 | 140 1")
+STEP = lambda n: {**{f"leg{i}_r": f"0 {.4 * (-1) ** (n + i):g} -.1" for i in range(4)}, **{f"leg{i}_l": f"0 {.4 * (-1) ** (n + i):g} .1" for i in range(4)}, "body": f"0 0 {.05 * (-1) ** n:g}", "abdomen": ".2 0 0"}
+add(P, "rope", 170, ("0", {}), ("8", CROUCH), ("14!", JUMP), *[(str(24 + 6 * n), STEP(n)) for n in range(22)], ("158", CROUCH), ("170", {}), glow="0 1 | 24 3 | 156 3 | 170 1", ground=None)
+add(P, "lightnet", 170, ("0", {}), ("10", CROUCH), ("16!", THREAT), *[q for t in (66, 104, 142) for q in ((str(t - 20), plus(CROUCH, {"mirror_*": "-.5 0 .4"})), (f"{t}!", plus(THREAT, {"mirror_*": "-.6 0 .5"})))], ("152", THREAT), ("170", {}), glow="0 1 | 46 2 | 66 6 | 84 2 | 104 6 | 122 2 | 142 7 | 170 1")
 
 # ---------------------------------------------------------------- Ossuron
 O = "ossuron"
@@ -150,6 +161,12 @@ BEAT = plus(OPEN, {"chest": "-.4 0 0", "arm_*": "-.2 0 1.0", "elbow_*": "-.4 0 0
 PUMP = plus(BEAT, {"scale:heart": "2 2 2", "chest": "-.5 0 0"})
 add(O, "heart", 140, ("0", {}), ("20", HOLD), ("28!", BEAT), *[q for t in (40, 62, 84, 106) for q in ((str(t - 5), BEAT), (f"{t}!", PUMP), (f"{t + 6}", BEAT))], ("120", BEAT), ("140", {}),
     glow="0 1 | 28 3 | 36 2 | 40 6 | 48 2 | 62 6 | 70 2 | 84 6 | 92 2 | 106 6 | 120 2 | 140 1")
+REACHDOWN = plus(PICK, {"chest": ".6 .4 0", "arm_l": "-.6 0 .1"})
+LIFTED = {"chest": "-.3 -.2 0", "arm_l": "-2.3 0 .5", "elbow_l": "-.5 0 0", "head": "-.2 .4 0", "jaw": ".5 0 0", "arm_r": "-.3 0 .4"}
+SWUNG = {"body": ".12 -.1 0", "chest": ".6 .3 0", "arm_l": "-1.5 .1 -.4", "elbow_l": ".4 0 0", "head": "-.3 -.2 0", "arm_r": ".4 0 .4", "leg_r": "-.5 0 0", "leg_r_shin": ".5 0 0", "leg_l": ".35 0 0"}
+add(O, "newarm", 76, ("0", {}), ("16", REACHDOWN), ("20!", REACHDOWN), ("30", LIFTED), ("42", plus(LIFTED, {"chest": "-.4 -.3 0"})), ("48!", SWUNG), ("58", SWUNG), ("76", {}), glow="0 1 | 20 3 | 42 3 | 48 4 | 76 1")
+LAIDARM = plus(OPEN, SMASH, {"chest": ".8 .1 0", "head": "-.5 .2 0"})
+add(O, "shake", 170, ("0", {}), ("16", OVER), ("24", plus(OVER, {"chest": "-.42 -.25 0"})), ("30!", LAIDARM), ("60", LAIDARM), ("100", LAIDARM), *shake(LAIDARM, 112, 134, step=2, parts=("chest", "arm_r"), amount=0.04), ("142!", plus(PROUD, {"arm_r": "-2.2 0 .6"})), ("152", PROUD), ("170", {}), glow="0 1 | 30 5 | 60 3 | 90 5 | 112 6 | 142 2 | 170 1")
 
 # ---------------------------------------------------------------- Karkathel
 K = "karkathel"
@@ -172,6 +189,10 @@ add(K, "bubbles", 64, ("0", {}), ("16", TUCK), *[q for t in (22, 32, 42) for q i
 DART = {"body": ".08 0 0", "arm_*": "-.2 -.1 .1", "claw_*": "0 -.2 0", "thumb_*": ".7 0 0", "leg0_*": "0 .5 0", "leg2_*": "0 .3 0"}
 SNAP = plus(DART, {"thumb_*": "0 0 0", "body": ".2 0 0", "leg0_*": "0 -.3 0"})
 add(K, "dash", 48, ("0", {}), ("10", TUCK), ("15!", DART), ("22", plus(DART, {"leg0_*": "0 -.4 0", "leg2_*": "0 -.4 0"})), ("26", DART), ("29!", SNAP), ("34", SNAP), ("48", {}), glow="0 1 | 12 2 | 29 3 | 48 1")
+FIRE = plus(TUCK, {"body": ".16 0 0", "calm_house": "-.12 0 0", "eye_*": "-.2 0 .1"})
+add(K, "broadside", 110, ("0", {}), ("16", plus(TUCK, {"body": "-.12 0 0"})), *[q for t in (30, 46, 62, 78) for q in ((f"{t}!", FIRE), (f"{t + 8}", plus(TUCK, {"body": "-.08 0 0"})))], ("110", {}), glow="0 1 | 30 4 | 38 1.5 | 46 4 | 54 1.5 | 62 4 | 70 1.5 | 78 5 | 110 1")
+RAISE = lambda n: plus(CHALLENGE, {"arm_r": f"-1.5 {.3 + .2 * (-1) ** n:g} .5", "arm_l": f"-1.5 {-.3 + .2 * (-1) ** n:g} -.5"})
+add(K, "hightide", 150, ("0", {}), ("12", TUCK), ("22!", CHALLENGE), *[(str(32 + 10 * n), RAISE(n)) for n in range(5)], ("82!", plus(TUCK, {"arm_*": "-.4 -.2 .2"})), ("116", TUCK), ("150", {}), glow="0 1 | 22 3 | 72 5 | 82 6 | 116 3 | 150 1")
 
 # ---------------------------------------------------------------- Hrimgard
 H = "hrimgard"
@@ -198,6 +219,9 @@ RAISED = plus({"body": "-.5 0 0", "head": "-.1 0 0", "foreleg_*": "-.9 0 0", "fo
 DROP = plus({"body": ".08 0 0", "head": ".3 0 0", "foreleg_*": "-.1 0 0"}, trunk(.2, 0, 0, 0, 0, 0, 0))
 add(H, "stomp", 62, ("0", {}), ("16", RAISED), ("22", RAISED), ("26!", DROP), ("34", DROP), ("62", {}), glow="0 1 | 22 2.5 | 26 3.5 | 62 1")
 add(H, "blizzard", 180, ("0", {}), ("16", BOW), ("26!", TRUMPET), *shake(TRUMPET, 28, 124, parts=("head", "ear_*", "trunk4")), ("134", RAISED), ("140!", DROP), ("154", DROP), ("180", {}), glow="0 1 | 26 3 | 124 6 | 140 6 | 154 2 | 180 1")
+SKID = plus({"body": ".05 0 0", "head": ".5 0 0", "foreleg_*": "-.55 0 0", "foreleg_*_shin": ".15 0 0", "hindleg_*": "-.35 0 0", "hindleg_*_shin": ".2 0 0", "ear_*": "0 .7 0"}, trunk(-.7, .4, .5, .6, .6, .5, .4))
+add(H, "slide", 100, ("0", {}), ("8", scrape(-.6)), ("15", scrape(.4)), ("22", scrape(-.6)), ("29", scrape(.4)), ("36!", RUN(1)), ("41", SKID), *shake(SKID, 44, 74, step=5, parts=("body", "head"), amount=0.05), ("80!", plus({"body": "-.1 .3 0", "head": "-.3 0 0"}, trunk(-.6, -.3, 0, 0, 0, 0, 0))), ("100", {}), glow="0 1 | 30 3.5 | 74 3.5 | 84 1 | 100 1")
+add(H, "frost", 70, ("0", {}), ("14", SUCK), ("20", SUCK), ("24!", TRUMPET), *shake(TRUMPET, 27, 50, parts=("head", "ear_*", "trunk4")), ("70", {}), glow="0 1 | 20 3 | 24 6 | 50 5 | 70 1")
 
 # ---------------------------------------------------------------- Nihilex
 N = "nihilex"
@@ -227,3 +251,7 @@ BURST = plus(STARE, {"scale:ring0": ".8 .8 1", "scale:ring1": "1.3 1.3 1", "scal
 add(N, "gravity", 100, ("0", {}), ("18", CROSS), *shake(CROSS, 21, 54, parts=("head",), amount=0.03), ("62!", BURST), ("70", BURST), ("76", CROSS), ("82!", BURST), ("100", {}), glow="0 1 | 18 2 | 54 5 | 62 6 | 70 2 | 82 6 | 100 1", ground=None)
 add(N, "swap", 72, ("0", {}), ("12", STARE), ("26", plus(SHUTEYE, {"palm1_r": "-1.2 .4 .6"})), ("30!", plus(STARE, {"palm1_r": "-1.4 -.3 0"})), ("52", STARE), ("72", {}), glow="0 1 | 26 .3 | 30 6 | 52 2 | 72 1", ground=None)
 add(N, "eclipse", 170, ("0", {}), ("20", plus(SHUTEYE, {"pos:body": "0 -14 0"})), ("30!", plus(BURST, {"pos:body": "0 -18 0"})), *shake(plus(BURST, {"pos:body": "0 -18 0"}), 33, 144, parts=("head", "iris")), ("170", {}), glow="0 1 | 20 .2 | 30 6 | 144 6 | 170 1", ground=None)
+WIDEEYE = plus(STARE, {"scale:iris": "1.5 1.5 1.6", "scale:pupil": ".3 .3 1", "lid_up": "-.6 0 0", "lid_down": ".6 0 0"})
+add(N, "openeye", 110, ("0", {}), ("20", plus(SHUTEYE, {"palm0_*": "-.4 -.6 -.2", "palm1_*": "-.4 -.6 -.2"})), ("34!", WIDEEYE), *shake(WIDEEYE, 38, 88, step=5, parts=("iris",), amount=0.08), ("94", SHUTEYE), ("110", {}), glow="0 1 | 20 .3 | 34 8 | 88 7 | 94 .5 | 110 1", ground=None)
+FEEL = lambda n: plus(SHUTEYE, {"palm0_r": f"{-1.1 - .3 * (-1) ** n:g} .2 .2", "palm0_l": f"{-1.1 + .3 * (-1) ** n:g} -.2 -.2", "palm1_*": "-.5 .2 .3", "head": f"0 {.2 * (-1) ** n:g} 0"})
+add(N, "closedeye", 170, ("0", {}), ("18", SHUTEYE), *[(str(30 + 14 * n), FEEL(n)) for n in range(10)], ("170", {}), glow="0 1 | 18 0 | 156 .1 | 170 1", ground=None)

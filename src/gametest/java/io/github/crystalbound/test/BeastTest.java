@@ -159,6 +159,10 @@ public class BeastTest implements FabricClientGameTest {
 		// About what somebody of this level can take, and twice that for the big attack.
 		double most = (20 + kind.level * 0.8) * 1.2;
 		for (BossMove move : attackMoves()) {
+			if (move.rule()) {
+				// RuleTest plays those.
+				continue;
+			}
 			List<String> tried = new ArrayList<>();
 			float worst = 0;
 			for (int distance : story() ? new int[] {7, 12, 20} : new int[] {5, 10, 17}) {
@@ -189,8 +193,8 @@ public class BeastTest implements FabricClientGameTest {
 	/** Whoever reads the marks, sprints and jumps gets through every attack of the enraged boss unhurt. */
 	protected void dodges() {
 		for (BossMove move : attackMoves()) {
-			if (move == io.github.crystalbound.boss.RosmarrowFight.Move.SIDE) {
-				// This one has to be blocked.
+			if (move.rule() || move == io.github.crystalbound.boss.RosmarrowFight.Move.SIDE) {
+				// Those ask for something else than dodging.
 				continue;
 			}
 			if (move.id().equals("blizzard")) {
@@ -362,7 +366,7 @@ public class BeastTest implements FabricClientGameTest {
 				}
 				BossMove move = boss.move();
 				seen.add(move);
-				children[0] = Math.max(children[0], player(s).level().getEntitiesOfClass(Sporeling.class, new AABB(middle).inflate(60)).size());
+				children[0] = Math.max(children[0], player(s).level().getEntitiesOfClass(Sporeling.class, new AABB(middle).inflate(60), child -> !child.dream()).size());
 				if (boss.moveTime(0) > (move.ordinal() == BossMove.IDLE ? 200 : move.length(kind) + 2)) {
 					stuck.add(move + " " + boss.moveTime(0));
 				}

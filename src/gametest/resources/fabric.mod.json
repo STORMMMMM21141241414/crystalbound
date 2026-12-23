@@ -41,6 +41,7 @@
 			"io.github.crystalbound.test.SaintTest",
 			"io.github.crystalbound.test.StoryEndTest",
 			"io.github.crystalbound.test.TrickTest",
+			"io.github.crystalbound.test.RuleTest",
 			"io.github.crystalbound.test.CultTest",
 			"io.github.crystalbound.test.GuildTest",
 			"io.github.crystalbound.test.PackTest",

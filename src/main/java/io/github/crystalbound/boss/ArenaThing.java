@@ -13,6 +13,8 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
@@ -102,6 +104,21 @@ public final class ArenaThing extends Monster {
 		return all.toArray(new Piece[0]);
 	}
 
+	private static Piece[] sheet() {
+		List<Piece> all = new ArrayList<>();
+		for (int x = 0; x < 11; x++) {
+			for (int z = 0; z < 5; z++) {
+				if (Math.hypot((x - 5) * 7.4, z * 7.4) < 39) {
+					all.add(at((x + z) % 2 == 0 ? Blocks.QUARTZ_BLOCK : Blocks.CALCITE, (x - 5) * 7.4, 0, z * 7.4 + 3.7, 7.4, 0.25, 7.4));
+					// Lines of writing.
+					all.add(at(Blocks.BLACK_CONCRETE, (x - 5) * 7.4, 0.02, z * 7.4 + 2, 5.4, 0.28, 0.5));
+					all.add(at(Blocks.BLACK_CONCRETE, (x - 5) * 7.4 - 0.7, 0.02, z * 7.4 + 5, 4, 0.28, 0.5));
+				}
+			}
+		}
+		return all.toArray(new Piece[0]);
+	}
+
 	/** What there is. The second and further lists are what it looks like in another {@link #mood()}. */
 	public enum Look {
 		/** Stands in front of a pillar. Shines before the sound comes back. */
@@ -175,6 +192,10 @@ public final class ArenaThing extends Monster {
 		/** A broken prong of Noctyrr, on the ground and put up. */
 		ROD(1.8F, 1.2F, false, new Piece[] {at(Blocks.DEEPSLATE_TILES, 0, 0, 0, 1.4, 0.35, 1.4), at(Blocks.COPPER_BLOCK, 0.9, 0.3, 0, 0.3, 4, 0.3, 82)},
 				new Piece[] {at(Blocks.DEEPSLATE_TILES, 0, 0, 0, 1.4, 0.35, 1.4), at(Blocks.COPPER_BLOCK, 0, 0.3, 0, 0.3, 4.4, 0.3), at(Blocks.LAPIS_BLOCK, 0, 4.5, 0, 0.5, 0.5, 0.5, 45)}),
+		/** Water over the whole arena. */
+		WATER(0.1F, 0.1F, false, new Piece[] {at(Blocks.BLUE_STAINED_GLASS, 0, 0, 0, 84, 0.5, 84)}),
+		/** Half of the floor as a sheet that turns over. Its fold lies where it stands. */
+		PAGE(0.1F, 0.1F, false, sheet()),
 		/** Dry stone in the wet ground. */
 		DRY(5, 0.5F, true, floor(5, 0.5, Blocks.SMOOTH_STONE, Blocks.POLISHED_ANDESITE, Blocks.SMOOTH_STONE, Blocks.STONE));
 
@@ -200,6 +221,10 @@ public final class ArenaThing extends Monster {
 			return all;
 		}
 	}
+
+	/** What can be struck. Everything else does not stand in the way of a hit. */
+	private static final java.util.Set<Look> TARGETS = java.util.EnumSet.of(Look.GONG, Look.MIRROR, Look.PORTRAIT, Look.MOUND, Look.BEAD, Look.BUBBLE, Look.HEART, Look.SLAG, Look.SHROOM, Look.KNOT,
+			Look.TOWER, Look.SHELL, Look.ROD, Look.STAG);
 
 	/** What a fight does when a player strikes something. False if nothing has happened. */
 	public interface Struck {
@@ -315,6 +340,11 @@ public final class ArenaThing extends Monster {
 		return number;
 	}
 
+	/** Where it goes next. */
+	void go(Vec3 at) {
+		setPos(at.x, at.y, at.z);
+	}
+
 	void face(float yaw) {
 		setYRot(yaw);
 		setYBodyRot(yaw);
@@ -338,6 +368,26 @@ public final class ArenaThing extends Monster {
 
 	@Override
 	public boolean isPushable() {
+		return false;
+	}
+
+	@Override
+	public boolean isPickable() {
+		return super.isPickable() && TARGETS.contains(look());
+	}
+
+	/** A touch does what a blow does. */
+	@Override
+	protected InteractionResult mobInteract(Player player, InteractionHand hand) {
+		if (hand == InteractionHand.MAIN_HAND && look() == Look.STAG && player instanceof ServerPlayer server) {
+			struck.by(server, damageSources().playerAttack(player), 0);
+			return InteractionResult.SUCCESS;
+		}
+		return InteractionResult.PASS;
+	}
+
+	@Override
+	public boolean showVehicleHealth() {
 		return false;
 	}
 

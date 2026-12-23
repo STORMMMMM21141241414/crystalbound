@@ -396,6 +396,17 @@ def ossuron():
     p.box(c, (-0.5, 21, -4), (6, 10, 8), bone)
     p.box(c, (-3, -8, -3), (6, 4, 6), bone)
     p.box(c, (-2.5, 6, -2.5), (5, 6, 5), M("6a4a34", "80583e").stripes("503828", 1, 2))
+    # What it picks up in the fight: a scythe out of a rib, or a maul out of a skull.
+    c = p.part("form1_scythe", (0, 3, -1), (-1.25, 0, 0), "fist_l")
+    p.box(c, (-1.5, -8, -1.5), (3, 38, 3), old)
+    for n in range(6):
+        p.box(c, (-1, 26 + (n * n) // 5, -4 - n * 4), (2, 6 - n // 2, 5), bone)
+    c = p.part("form2_maul", (0, 3, -1), (-1.25, 0, 0), "fist_l")
+    p.box(c, (-2, -6, -2), (4, 28, 4), old)
+    p.box(c, (-7, 20, -6), (14, 11, 12), bone)
+    p.box(c, (-8, 23, -3), (16, 4, 6), old)
+    for s in (-1, 1):
+        p.box(c, (s * 3.5 - 1.5, 24, -6.6), (3, 3, 1), dark)
     # Skull of a titan, one horn is broken off.
     p.part("neck", (0, -19, 2), (0.1, 0, 0), "chest", ("nod", 1, 0.4))
     p.box("neck", (-2.5, -6, -2), (5, 7, 5), old)

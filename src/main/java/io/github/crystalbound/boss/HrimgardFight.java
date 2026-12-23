@@ -3,12 +3,14 @@ package io.github.crystalbound.boss;
 import io.github.crystalbound.ModSounds;
 import io.github.crystalbound.boss.AttackChoice.Attack;
 import java.util.List;
-
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
 
 /** Straight lines and cold. In its blizzard only a pillar protects. */
 public final class HrimgardFight extends BeastFight {
@@ -22,6 +24,10 @@ public final class HrimgardFight extends BeastFight {
 		/** Three times splinters of ivory. */
 		SHARDS(76),
 		STOMP(62),
+		/** Slips over the ice and cannot stop. Only a pillar holds it. */
+		SLIDE(100),
+		/** The cold creeps into everybody who does not stand at a fire. */
+		FROST(70),
 		/** A snowstorm that only a pillar keeps off. */
 		BLIZZARD(180),
 		DAZED(DAZED_TICKS);
@@ -49,7 +55,22 @@ public final class HrimgardFight extends BeastFight {
 
 	/** Blocks between two shards where the target stands. */
 	private static final double GAP = 4.6;
-	static final List<Attack> ATTACKS = List.of(close(Move.TUSKS, 4, 9), everywhere(Move.STOMP, 3), new Attack(Move.BREATH, 4, 6, 26, false), from(Move.SHARDS, 3, 8), from(Move.CHARGE, 4, 10));
+	static final List<Attack> ATTACKS = List.of(close(Move.TUSKS, 4, 9), everywhere(Move.STOMP, 3), new Attack(Move.BREATH, 4, 6, 26, false), from(Move.SHARDS, 3, 8), from(Move.CHARGE, 4, 10), from(Move.SLIDE, 4, 7));
+	private static final Attack COLD = everywhere(Move.FROST, 3);
+
+	private static final int SLIP = 36;
+	private static final int SLIPPED = 76;
+	/** So long the cold lasts, and so much of it somebody can take. */
+	private static final int WINTER = 420;
+	private static final int FROZEN = 170;
+	private static final double WARM = 5.5;
+
+	/** Pillar in its way, or -1. */
+	private int pillar = -1;
+	private boolean back;
+	private int winter;
+	private final java.util.Map<LivingEntity, Integer> cold = new java.util.HashMap<>();
+
 
 	HrimgardFight(Beast boss) {
 		super(boss);
@@ -77,7 +98,7 @@ public final class HrimgardFight extends BeastFight {
 
 	@Override
 	protected List<Attack> attacks() {
-		return ATTACKS;
+		return winter > 0 ? ATTACKS : java.util.stream.Stream.concat(ATTACKS.stream(), java.util.stream.Stream.of(COLD)).toList();
 	}
 
 	@Override
@@ -99,6 +120,111 @@ public final class HrimgardFight extends BeastFight {
 	protected void afterHit(LivingEntity victim) {
 		victim.setTicksFrozen(Math.max(victim.getTicksFrozen(), 200));
 		victim.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 1));
+	}
+
+	// ---- momentum ----
+	private void slide(ServerLevel level, int age) {
+		if (age < 10) {
+			face(16);
+			pillar = -1;
+		}
+		if (age == 10) {
+			from = boss.position();
+			Vec3 way = target == null ? forward(boss.getYRot()) : forward(yawTo(target.position()));
+			double length = exit(from, way, CHARGE_RADIUS);
+			for (int n = 0; n < 8 && arena; n++) {
+				Vec3 there = pillar(n).subtract(from);
+				double along = there.x * way.x + there.z * way.z;
+				if (along > 6 && Math.abs(there.x * way.z - there.z * way.x) < 3.4 && along - 4 < length) {
+					length = along - 4;
+					pillar = n;
+				}
+			}
+			to = from.add(way.scale(length));
+			boss.setYRot(yaw(way));
+			BossEffect.line(boss, ground(from), yaw(way), (float) length + 4, 6.5F, SLIP - 10, 0);
+			boss.sound(ModSounds.HRIMGARD_ROAR, 1.5F);
+		}
+		if (rushing(age, SLIP, SLIPPED)) {
+			rush(level, 3, 3.6, heavy());
+			puff(level, bits(Blocks.BLUE_ICE), boss.position().add(0, 0.4, 0), 14, 1.8, 0.1);
+			if (age % 5 == 0) {
+				boss.sound(SoundEvents.GLASS_BREAK, 0.5F);
+			}
+		}
+		if (age == SLIPPED && pillar >= 0) {
+			// Its tusk is stuck.
+			puff(level, bits(Blocks.PACKED_ICE), pillar(pillar).add(0, 4, 0), 200, 1.6, 0.3);
+			boss.sound(ModSounds.SHOCKWAVE, 0.8F);
+			chip(0.05);
+			overwhelm();
+		}
+	}
+
+	/** From half health on it slides back at once. */
+	@Override
+	protected void finish(BossMove move) {
+		if (move == Move.SLIDE && boss.enraged() && !back && !manual) {
+			back = true;
+			start(move);
+			return;
+		}
+		back = false;
+		super.finish(move);
+	}
+
+	// ---- cold ----
+	/** How cold somebody is, from 0 to 1. */
+	public double cold(LivingEntity entity) {
+		return cold.getOrDefault(entity, 0) / (double) FROZEN;
+	}
+
+	private void frost(ServerLevel level, int age) {
+		if (age == 6) {
+			clear(level, ArenaThing.Look.BRAZIER);
+			for (int i = 0; i < 4; i++) {
+				double angle = i * Math.PI / 2;
+				thing(ArenaThing.Look.BRAZIER, ground(home.add(Math.cos(angle) * 20, 0, Math.sin(angle) * 20)), 0, WINTER + 40).numbered(i, boss.enraged() ? 110 : 600);
+			}
+		}
+		if (age == 24) {
+			boss.roar(0.7F);
+			winter = WINTER;
+			cold.clear();
+			hint(level, "hrimgard.frost");
+		}
+	}
+
+	@Override
+	protected void always(ServerLevel level) {
+		if (winter == 0) {
+			return;
+		}
+		winter--;
+		for (LivingEntity victim : victims(level)) {
+			ArenaThing fire = things(ArenaThing.Look.BRAZIER).stream().filter(bowl -> bowl.mood() == 0 && flat(bowl.position().subtract(victim.position())) < WARM).findFirst().orElse(null);
+			int now = Math.max(0, cold.getOrDefault(victim, 0) + (fire != null ? -7 : 1));
+			if (fire != null && --fire.hits <= 0) {
+				// In its rage the storm puts out every fire that somebody uses for long.
+				fire.mood(1);
+				fire.sound(SoundEvents.FIRE_EXTINGUISH, 1.5F, 0.7F);
+			}
+			victim.setTicksFrozen(Math.min(138, now * 138 / FROZEN));
+			if (now >= FROZEN) {
+				boss.strike(level, victim, medium(), 0, true);
+				puff(level, bits(Blocks.ICE), victim.position().add(0, 1, 0), 60, 0.4, 0.1);
+				now = FROZEN / 2;
+			}
+			cold.put(victim, now);
+			if (boss.tickCount % 2 == 0) {
+				level.sendParticles(ParticleTypes.SNOWFLAKE, true, false, victim.getX(), victim.getY() + 3, victim.getZ(), 6, 5, 2, 5, 0.03);
+			}
+		}
+		for (ArenaThing bowl : things(ArenaThing.Look.BRAZIER)) {
+			if (bowl.mood() == 0 && boss.tickCount % 3 == 0) {
+				level.sendParticles(ParticleTypes.FLAME, true, true, bowl.getX(), bowl.getY() + 2, bowl.getZ(), 3, 0.4, 0.3, 0.4, 0.02);
+			}
+		}
 	}
 
 	@Override
@@ -127,6 +253,8 @@ public final class HrimgardFight extends BeastFight {
 					boss.sound(ModSounds.BREATH_CHARGE, 1.3F);
 				}
 			}
+			case SLIDE -> slide(level, age);
+			case FROST -> frost(level, age);
 			case TUSKS -> tusks(level, age);
 			case SHARDS -> {
 				if (age < 6 || age == 25 || age == 45) {

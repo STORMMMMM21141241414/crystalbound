@@ -176,6 +176,9 @@ PLANT = plus(FAN(1.15), LEAN(-0.2), {"head": "-.2 0 0", "arm_l": "-2.3 0 .2", "a
 STRUCK = plus(DOWN, FAN(1.15), {"arm_r": "-1.0 0 -.1", "arm_r_fore": "-.2 0 0"})
 add(B, "funeral", 190, ("0", {}), ("20", PLANT), ("34", plus(PLANT, LEAN(-0.28))), ("40!", STRUCK), *shake(STRUCK, 43, 58, parts=("head", "fan")), ("76", PLANT), ("84!", STRUCK), ("100", STRUCK), ("120", PLANT), ("128!", STRUCK), *shake(STRUCK, 131, 152, parts=("head", "fan")), ("190", {}),
     glow="0 1 | 34 3 | 40 6 | 70 3 | 84 6 | 114 3 | 128 7 | 160 3 | 190 1", ground=None)
+add(B, "buried", 86, ("0", {}), ("12", POINT), ("24", plus(POINT, LEAN(0.3))), ("36!", plus(DOWN, FAN(0.6))), *shake(plus(DOWN, FAN(0.6)), 39, 54, parts=("head",)), ("66", KNOCK), ("86", {}), glow="0 1 | 24 3 | 36 5 | 54 2 | 86 1", ground=None)
+_hush = plus(FAN(0.9), LEAN(0.05), {"head": ".1 0 0", "arm_r": "-1.5 0 -.5", "arm_r_fore": "-1.4 0 0", "arm_l": "-.4 0 0"})
+add(B, "bell", 168, ("0", {}), ("20", LIFT), ("36", plus(LIFT, LEAN(-0.12))), *[q for t in (48, 90, 132) for q in ((str(t - 10), LIFT), (f"{t}!", KNOCK), (str(t + 8), _hush), (str(t + 24), _hush))], ("168", {}), glow="0 1 | 36 2 | 48 7 | 70 3 | 80 1 | 90 7 | 112 3 | 122 1 | 132 7 | 154 3 | 168 1", ground=None)
 
 
 # ---- what it brings out of the ground ----

@@ -4,7 +4,10 @@ import io.github.crystalbound.ModSounds;
 import io.github.crystalbound.boss.AttackChoice.Attack;
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
@@ -30,6 +33,10 @@ public final class CervaneFight extends StoryFight {
 		HERD(140),
 		/** Runs with the herd. Only from half health. */
 		RUN(118),
+		/** Vanishes, and only its steps are heard before it comes. */
+		HUNT(196),
+		/** Ghosts run to and fro. Whoever gets onto one of them can ride it into the stag. */
+		RIDE(220),
 		/** Three times with the herd through the arena. */
 		STAMPEDE(274),
 		DAZED(DAZED_TICKS);
@@ -52,7 +59,7 @@ public final class CervaneFight extends StoryFight {
 	}
 
 	private static final List<Attack> OTHERS = List.of(close(Move.GORE, 6, 15), close(Move.STOMP, 6, 16), new Attack(Move.KICK, 4, 0, 11, true), from(Move.CHARGE, 4, 8),
-			from(Move.ANTLERS, 4, 6), from(Move.WISPS, 3, 7));
+			from(Move.ANTLERS, 4, 6), from(Move.WISPS, 3, 7), everywhere(Move.HUNT, 4), everywhere(Move.RIDE, 4));
 	static final List<Attack> ATTACKS = with(from(Move.HERD, 6, 0));
 	private static final List<Attack> ENRAGED = with(from(Move.RUN, 5, 0));
 
@@ -70,6 +77,8 @@ public final class CervaneFight extends StoryFight {
 	private static final int[] THROWS = {26, 46, 66};
 	/** Ticks of the big attack at which it starts to run. */
 	private static final int[] RUNS = {58, 136, 214};
+	private static final int[] HUNTS = {64, 112, 160};
+	private static final int GHOSTS = 5;
 
 	CervaneFight(Beast boss) {
 		super(boss);
@@ -228,6 +237,8 @@ public final class CervaneFight extends StoryFight {
 					rush(level, 3, 3, medium());
 				}
 			}
+			case HUNT -> hunt(level, age);
+			case RIDE -> ride(level, age);
 			case ANTLERS -> antlers(age);
 			case WISPS -> wisps(level, age);
 			case HERD -> {
@@ -259,6 +270,132 @@ public final class CervaneFight extends StoryFight {
 			case STAMPEDE -> stampede(age);
 			default -> { }
 		}
+	}
+
+	// ---- hunter and prey ----
+	@Override
+	boolean untouchable() {
+		return boss.form() == Boss.UNSEEN;
+	}
+
+	@Override
+	protected void always(ServerLevel level) {
+		if (boss.move() != Move.HUNT && boss.form() == Boss.UNSEEN) {
+			boss.setForm(0);
+		}
+		if (boss.move() != Move.RIDE) {
+			clear(level, ArenaThing.Look.STAG);
+		}
+	}
+
+	private void hunt(ServerLevel level, int age) {
+		if (age == 14) {
+			boss.sound(ModSounds.ANTLER_WARNING, 0.6F);
+			hint(level, "cervane.hunt");
+		}
+		if (age == 22) {
+			puff(level, ParticleTypes.SOUL_FIRE_FLAME, boss.position().add(0, 5, 0), 160, 2.5, 0.05);
+			boss.setForm(Boss.UNSEEN);
+		}
+		for (int start : HUNTS) {
+			if (age == start - 38) {
+				// Somewhere around its prey. From half health it turns up behind it.
+				double angle = boss.enraged() && target != null ? Math.toRadians(target.getYRot()) + Math.PI + random().nextDouble() - 0.5 : random().nextDouble() * Math.PI * 2;
+				Vec3 at = inside(spot().add(-Math.sin(angle) * 24, 0, Math.cos(angle) * 24), WALK_RADIUS + 6);
+				boss.setPos(at.x, boss.getY(), at.z);
+				boss.setForm(Boss.UNSEEN);
+			}
+			if (age > start - 36 && age < start && (start - age) % 9 == 0) {
+				// Four steps, each louder than the last.
+				float near = 1 - (start - age) / 45F;
+				level.playSound(null, boss.getX(), boss.getY(), boss.getZ(), ModSounds.STEP, boss.getSoundSource(), 1.5F + near * 3, 0.8F + near * 0.5F);
+				level.sendParticles(ParticleTypes.SOUL, true, true, boss.getX(), boss.getY() + 0.3, boss.getZ(), 3, 1, 0.1, 1, 0.02);
+			}
+			if (age == start - 18) {
+				aim(10, OWN, 18);
+			}
+			if (age == start - 5) {
+				boss.setForm(0);
+				boss.sound(ModSounds.HERD, 1.1F);
+			}
+			if (rushing(age, start, start + 16)) {
+				rush(level, 3, 3, medium());
+			}
+		}
+	}
+
+	private void ride(ServerLevel level, int age) {
+		face(3);
+		if (age == 14) {
+			boss.roar(1.2F);
+			hint(level, "cervane.ride");
+		}
+		if (age == 24) {
+			clear(level, ArenaThing.Look.STAG);
+			float along = yawTo(spot()) + 90;
+			Vec3 way = forward(along);
+			Vec3 side = new Vec3(-way.z, 0, way.x);
+			for (int i = 0; i < GHOSTS; i++) {
+				double off = (i - (GHOSTS - 1) / 2.0) * 7;
+				Vec3 at = ground(inside(home.add(side.scale(off)).add(way.scale(i % 2 == 0 ? -30 : 30)), CHARGE_RADIUS - 3));
+				ghost(level, at, i % 2 == 0 ? along : along + 180);
+			}
+		}
+	}
+
+	private void ghost(ServerLevel level, Vec3 at, float yaw) {
+		ArenaThing stag = thing(ArenaThing.Look.STAG, at, yaw, 190);
+		java.util.Set<LivingEntity> trampled = new java.util.HashSet<>();
+		stag.onHit((player, source, damage) -> {
+			if (stag.getPassengers().isEmpty()) {
+				player.startRiding(stag, true, true);
+				stag.sound(ModSounds.WISP, 1.5F, 1.2F);
+			}
+			return true;
+		});
+		stag.onTick(self -> {
+			double speed = boss.enraged() ? 0.72 : 0.55;
+			ServerPlayer rider = self.getFirstPassenger() instanceof ServerPlayer player ? player : null;
+			if (rider != null) {
+				// Runs wherever its rider looks.
+				self.face(Mth.approachDegrees(self.getYRot(), rider.getYRot(), 9));
+				if (flat(self.position().subtract(boss.position())) < 5.5) {
+					puff(level, ParticleTypes.SOUL_FIRE_FLAME, boss.position().add(0, 4, 0), 160, 2, 0.15);
+					rider.stopRiding();
+					rider.invulnerableTime = 20;
+					self.vanish(level, true);
+					clear(level, ArenaThing.Look.STAG);
+					chip(0.06);
+					hint(level, "cervane.ridden");
+					overwhelm();
+					return;
+				}
+			}
+			Vec3 next = self.position().add(forward(self.getYRot()).scale(speed));
+			if (flat(next.subtract(home)) > CHARGE_RADIUS - 2) {
+				self.face(rider != null ? yaw(home.subtract(next)) : self.getYRot() + 180);
+				trampled.clear();
+				return;
+			}
+			self.go(ground(next));
+			if (self.tickCount % 3 == 0) {
+				level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, true, true, self.getX(), self.getY() + 0.3, self.getZ(), 2, 0.4, 0.1, 0.4, 0.01);
+			}
+			if (self.tickCount % 8 == 0) {
+				self.sound(ModSounds.STEP, 1, 1.6F);
+			}
+			for (LivingEntity victim : victims(level)) {
+				// Whoever jumps onto its back may stay there.
+				boolean above = victim.getY() > self.getY() + 1.1 && victim.getDeltaMovement().y < 0.1;
+				if (rider == null && victim instanceof ServerPlayer player && above && self.touches(victim)) {
+					player.startRiding(self, true, true);
+					return;
+				}
+				if (rider == null && self.touches(victim) && !(victim.getVehicle() instanceof ArenaThing) && trampled.add(victim)) {
+					boss.strike(level, victim, light(), 0.8);
+				}
+			}
+		});
 	}
 
 	private void antlers(int age) {

@@ -113,6 +113,18 @@ final class PalRenderers {
 		}
 
 		@Override
+		public void extractRenderState(Sporeling child, PalRenderState state, float partialTick) {
+			super.extractRenderState(child, state, partialTick);
+			state.dream = child.dream();
+		}
+
+		/** What is only dreamt casts no shadow. */
+		@Override
+		protected float getShadowRadius(PalRenderState state) {
+			return state.dream ? 0 : super.getShadowRadius(state);
+		}
+
+		@Override
 		public Identifier getTextureLocation(PalRenderState state) {
 			return TEXTURE;
 		}

@@ -1,5 +1,8 @@
 package io.github.crystalbound.boss;
 
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -31,6 +34,49 @@ public final class Sporeling extends Monster {
 
 	public static AttributeSupplier.Builder createAttributes() {
 		return createMonsterAttributes().add(Attributes.MAX_HEALTH, 24).add(Attributes.ATTACK_DAMAGE, 5).add(Attributes.MOVEMENT_SPEED, 0.27).add(Attributes.FOLLOW_RANGE, 48);
+	}
+
+	/** Only dreamt: it casts no shadow. */
+	private static final EntityDataAccessor<Boolean> DREAM = SynchedEntityData.defineId(Sporeling.class, EntityDataSerializers.BOOLEAN);
+	/** The only real one in a dream. */
+	private boolean awake;
+
+	@Override
+	protected void defineSynchedData(SynchedEntityData.Builder data) {
+		super.defineSynchedData(data);
+		data.define(DREAM, false);
+	}
+
+	public boolean dream() {
+		return entityData.get(DREAM);
+	}
+
+	/** Whether hitting this one ends the dream. */
+	public boolean real() {
+		return awake;
+	}
+
+	void dreamt() {
+		entityData.set(DREAM, true);
+	}
+
+	void wake() {
+		awake = true;
+	}
+
+	void settle() {
+		awake = false;
+	}
+
+	@Override
+	public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
+		if ((dream() || awake) && mother != null && mother.fight() instanceof MyceliaFight fight && source.getEntity() instanceof Player player) {
+			boolean real = awake;
+			fight.touched(level, this, player);
+			awake = false;
+			return !real || super.hurtServer(level, source, damage);
+		}
+		return super.hurtServer(level, source, damage);
 	}
 
 	void belongTo(Boss mother, LivingEntity target) {

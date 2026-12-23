@@ -81,7 +81,7 @@ final class BossRenderer extends MobRenderer<Boss, BossRenderState, BossModel> {
 		// It dies in its own animation, without tipping over and without turning red.
 		state.hasRedOverlay = boss.hurtTime > 0 && boss.deathTime == 0 && state.move.ordinal() != BossMove.DEATH;
 		state.deathTime = 0;
-		if (boss.bossKind() == BossKind.VHOOR && state.form == VhoorFight.HIDDEN || boss.bossKind() == BossKind.MORROWICK && state.form == MorrowickFight.HIDDEN) {
+		if (state.form == Boss.UNSEEN || boss.bossKind() == BossKind.VHOOR && state.form == VhoorFight.HIDDEN || boss.bossKind() == BossKind.MORROWICK && state.form == MorrowickFight.HIDDEN) {
 			state.isInvisible = true;
 			state.isInvisibleToPlayer = true;
 		}

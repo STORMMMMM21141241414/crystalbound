@@ -29,6 +29,8 @@ final class BossModel extends EntityModel<BossRenderState> {
 	/** Only there until the boss is enraged. */
 	private final List<ModelPart> calmParts = new ArrayList<>();
 	/** Only there once it is enraged. */
+	/** What it only has in one of its forms. */
+	private final Map<ModelPart, Integer> formParts = new HashMap<>();
 	private final List<ModelPart> rageParts = new ArrayList<>();
 	/** Those in the halo of the Saint. */
 	private final List<ModelPart> stones = new ArrayList<>();
@@ -70,6 +72,9 @@ final class BossModel extends EntityModel<BossRenderState> {
 			if (kind == BossKind.HOROLITH && name.startsWith("count")) {
 				counts.add(model);
 			}
+			if (name.matches("form\\d_.*")) {
+				formParts.put(model, name.charAt(4) - '0');
+			}
 			if (name.startsWith("rage_")) {
 				rageParts.add(model);
 			}
@@ -96,6 +101,7 @@ final class BossModel extends EntityModel<BossRenderState> {
 		boolean calm = !state.enraged || state.move.ordinal() == BossMove.ROAR && state.moveTime < 26;
 		calmParts.forEach(part -> part.visible = calm);
 		rageParts.forEach(part -> part.visible = !calm);
+		formParts.forEach((part, form) -> part.visible = state.form == form);
 		int right = (state.form & 7) - 1;
 		int left = (state.form >> 3) - 1;
 		for (int n = 0; n < masks.length; n++) {

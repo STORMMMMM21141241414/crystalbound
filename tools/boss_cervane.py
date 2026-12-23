@@ -172,3 +172,5 @@ def rounds(first):
 
 
 add(B, "stampede", 274, ("0", {}), ("10", HOLD), ("18!", CALL), *shake(CALL, 21, 30, parts=("head", "jaw")), *rounds(38), *rounds(116), *rounds(194), ("274", {}), glow="0 1 | 18 6 | 58 5 | 98 5 | 176 5 | 254 5 | 274 1", ground="feet")
+add(B, "hunt", 196, ("0", {}), ("12", HOLD), ("20", plus(HOLD, FLARE(0.1))), *gallop(64, 79), ("86", BRAKE), *gallop(112, 127), ("134", BRAKE), *gallop(160, 175), ("182", BRAKE), ("196", {}), glow="0 1 | 14 3 | 20 0 | 60 5 | 90 3 | 108 5 | 156 5 | 182 2 | 196 1", ground="feet")
+add(B, "ride", 220, ("0", {}), ("8", HOLD), ("14!", CALL), *shake(CALL, 17, 40, parts=("head", "ghost0", "jaw")), ("54", WATCH), ("120", plus(WATCH, NECK(-0.1, 0.35, -0.05))), ("170", plus(WATCH, NECK(-0.1, -0.35, -0.05))), ("206", WATCH), ("220", {}), glow="0 1 | 14 6 | 54 4 | 206 3 | 220 1", ground="feet")

@@ -34,6 +34,11 @@ public interface BossMove {
 		return name().equals("DAZED");
 	}
 
+	/** What helps against it is not to dodge, but what the rule of this boss says. */
+	default boolean rule() {
+		return Rules.has(this);
+	}
+
 	/** The boss hits with its own body, nothing comes from the sky. */
 	default boolean blow() {
 		return false;

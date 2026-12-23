@@ -350,3 +350,8 @@ RISE = plus(FAN(1), SPLIT(-0.8), {"head": "-.35 0 0", "arm_*": "-.6 0 1.2", "arm
 add(B, "unfold", 186, ("0", {}), ("14", HOLD), ("22!", RISE), *shake(RISE, 25, 40, parts=("head", "fan_*1", "fan_*3")), *become("blade", TURNED, 42)[1:], ("62", form("blade", TURNED)), ("70!", form("blade", SUNK)), ("88", form("blade", SUNK)),
     ("94", {"scale:king": ".02 .02 .02", **sizes("crane", 0.06)}), ("101*", form("crane", HIGH)), ("110!", form("crane", CLAP)), ("121", form("crane", HIGH)), ("130!", form("crane", CLAP)), ("141", form("crane", HIGH)), ("150!", form("crane", CLAP)),
     ("158", form("crane", CLAP)), *again("crane", WINGS(0), 186), glow="0 1 | 22 5 | 42 4 | 70 6 | 88 2 | 110 5 | 130 5 | 150 5 | 164 3 | 186 1", ground=None)
+_big = lambda s: plus(WRITE(s), {"arm_l": f"-2.3 {0.7 * s:g} .5", "head": f"-.35 {-0.3 * s:g} 0"})
+add(B, "word", 136, ("0", {}), ("10", DIP), ("20!", _big(1)), ("28", _big(-1)), ("36", _big(0.8)), ("44", _big(-0.4)), ("60", HOLD), ("88", HOLD), ("100", plus(HOLD, {"arm_*": "-1.6 0 .2"})), ("108!", SHOUT), ("122", SHOUT), ("136", {}), glow="0 1 | 20 5 | 44 3 | 100 5 | 108 7 | 136 1", ground=None)
+_lift = plus(FAN(0.4), {"shaft": "-.1 0 0", "head": "-.3 0 0", "arm_*": "-2.6 0 .5", "arm_*_fore": "-.2 0 0"})
+_low = plus(FAN(-0.4), {"shaft": ".2 0 0", "head": ".1 0 0", "arm_*": "-.7 0 .9", "arm_*_fore": ".2 0 0"})
+add(B, "page", 124, ("0", {}), ("16", _low), ("40", _lift), ("60", plus(_lift, {"shaft": "-.16 0 0"})), ("66!", _low), ("76", _low), ("94", _lift), ("104!", _low), ("112", _low), ("124", {}), glow="0 1 | 40 3 | 66 5 | 80 2 | 104 5 | 124 1", ground=None)

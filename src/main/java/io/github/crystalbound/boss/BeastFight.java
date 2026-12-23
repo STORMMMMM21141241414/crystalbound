@@ -101,6 +101,19 @@ public abstract class BeastFight extends BossFight {
 		}
 	}
 
+	/** Somebody has used its own rule against it: it stops whatever it does and is exhausted. */
+	protected final void overwhelm() {
+		if (boss.isDeadOrDying() || boss.move().helpless() || boss.move().ordinal() == BossMove.ROAR || boss.move().ordinal() == BossMove.AWAKEN) {
+			return;
+		}
+		exhausting = false;
+		if (boss.form() == Boss.UNSEEN) {
+			boss.setForm(0);
+		}
+		boss.sound(io.github.crystalbound.ModSounds.COLLAPSE, 1.2F);
+		start(dazed());
+	}
+
 	// ---- damage ----
 	protected final float light() {
 		return 3 + 0.3F * boss.bossKind().level;

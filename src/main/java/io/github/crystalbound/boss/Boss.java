@@ -118,6 +118,9 @@ public abstract class Boss extends Monster {
 		return entityData.get(FORM);
 	}
 
+	/** Form in which nobody sees it, for those that have no other ones. */
+	public static final int UNSEEN = 100;
+
 	void setForm(int form) {
 		entityData.set(FORM, form);
 	}
@@ -322,6 +325,7 @@ public abstract class Boss extends Monster {
 			hits.put(source.getEntity().getUUID(), new Hit(soon ? before.tick : tickCount, damage));
 			if (source.getEntity() instanceof ServerPlayer player && isAlive()) {
 				fight.struck(Combat.element(player, source));
+				fight.hitBy(player, source);
 			}
 		}
 		return hurt;
