@@ -1,0 +1,43 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "legendary",
+  "boss": "vipressa",
+  "ingredients": [
+    {
+      "item": "crystalbound:shed_scale",
+      "count": 5
+    },
+    {
+      "item": "crystalbound:plant_essence",
+      "count": 8
+    },
+    {
+      "item": "minecraft:netherite_sword",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:crown_fragment",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:titan_core",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:abyss_core",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_folded_fin",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:pristine_boiling_lip",
+      "count": 3
+    }
+  ],
+  "result": {
+    "id": "crystalbound:twin_fang",
+    "count": 1
+  }
+}

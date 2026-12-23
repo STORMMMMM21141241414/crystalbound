@@ -1,6 +1,6 @@
 {
-  "type": "crystalbound:pile",
-  "category": "equipment",
+  "type": "crystalbound:gear",
+  "tier": "rare",
   "ingredients": [
     {
       "item": "crystalbound:organ_pipe",
@@ -21,6 +21,10 @@
     {
       "item": "minecraft:diamond_helmet",
       "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_organ_pipe",
+      "count": 2
     }
   ],
   "result": {

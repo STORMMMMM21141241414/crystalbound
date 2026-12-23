@@ -38,7 +38,7 @@ public final class RealmEffectsD {
 
 	/** Twice a second. */
 	static void tick(ServerPlayer player, String set) {
-		GearEffects.modify(player, "giants_thimble", Accessories.wears(player, "giants_thimble") ? "giants_thimble" : "", Attributes.MAX_HEALTH, 8, Operation.ADD_VALUE);
+		GearEffects.modify(player, "giants_thimble", Accessories.wears(player, "giants_thimble") ? "giants_thimble" : "", Attributes.MAX_HEALTH, Math.round(8 * Accessories.power(player, "giants_thimble")), Operation.ADD_VALUE);
 		if (set.equals("abyssal")) {
 			player.setAirSupply(player.getMaxAirSupply());
 		}
@@ -86,8 +86,8 @@ public final class RealmEffectsD {
 		if (Gear.is(weapon, "skybow")) {
 			factor *= 1 + 0.4 * Math.clamp((player.distanceTo(victim) - 10) / 30, 0, 1);
 		}
-		if (player.getY() - victim.getY() >= 1 && Accessories.wears(player, "summit_medal")) {
-			factor *= 1.1;
+		if (player.getY() - victim.getY() >= 1) {
+			factor *= 1 + 0.1 * Accessories.power(player, "summit_medal");
 		}
 		return factor;
 	}

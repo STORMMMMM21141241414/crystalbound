@@ -15,6 +15,7 @@ import io.github.crystalbound.core.WeaponKind;
 import io.github.crystalbound.gear.RealmEffectsC;
 import io.github.crystalbound.gear.RealmEffectsE;
 import io.github.crystalbound.gear.RealmEffectsH;
+import io.github.crystalbound.tier.Tier;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -84,10 +85,10 @@ public final class Abilities {
 
 	// ---- tools ----
 
-	/** A normal hit with the weapon in the hand. The level of the player alone makes nobody stronger. */
+	/** A normal hit with the weapon in the hand, its tier counts. The level of the player alone makes nobody stronger. */
 	private static double power(ServerPlayer player) {
 		Weapon weapon = player.getMainHandItem().get(ModComponents.WEAPON);
-		return CombatMath.weaponDamage(weapon == null ? 1 : weapon.level()) * (1 + Progression.get(player).bonus(PlayerStat.ATTACK)) * strength;
+		return CombatMath.weaponDamage(weapon == null ? 1 : weapon.level()) * (1 + Tier.of(player.getMainHandItem()).bonus) * (1 + Progression.get(player).bonus(PlayerStat.ATTACK)) * strength;
 	}
 
 	/** Lets {@code factor} be the strength compared to a normal hit. */

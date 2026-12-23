@@ -1,6 +1,6 @@
 {
-  "type": "crystalbound:pile",
-  "category": "equipment",
+  "type": "crystalbound:gear",
+  "tier": "rare",
   "ingredients": [
     {
       "item": "crystalbound:sand_baleen",
@@ -21,6 +21,10 @@
     {
       "item": "minecraft:diamond_spear",
       "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_sand_baleen",
+      "count": 2
     }
   ],
   "result": {

@@ -1,0 +1,35 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "epic",
+  "boss": "tzakuru",
+  "ingredients": [
+    {
+      "item": "crystalbound:mask_splinter",
+      "count": 5
+    },
+    {
+      "item": "crystalbound:earth_essence",
+      "count": 8
+    },
+    {
+      "item": "minecraft:diamond",
+      "count": 1
+    },
+    {
+      "item": "#crystalbound:boss_cores",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_moon_throne",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:pristine_thousandth_crane",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "crystalbound:five_faced_staff",
+    "count": 1
+  }
+}

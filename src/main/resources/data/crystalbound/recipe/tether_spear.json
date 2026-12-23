@@ -1,6 +1,6 @@
 {
-  "type": "crystalbound:pile",
-  "category": "equipment",
+  "type": "crystalbound:gear",
+  "tier": "rare",
   "ingredients": [
     {
       "item": "crystalbound:cut_tether",
@@ -21,6 +21,10 @@
     {
       "item": "minecraft:iron_spear",
       "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_cut_tether",
+      "count": 2
     }
   ],
   "result": {

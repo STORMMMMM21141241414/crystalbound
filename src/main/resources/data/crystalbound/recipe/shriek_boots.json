@@ -1,13 +1,16 @@
 {
-  "type": "minecraft:crafting_shaped",
-  "category": "equipment",
-  "key": {
-    "M": "crystalbound:sounding_membrane"
-  },
-  "pattern": [
-    "M M",
-    "M M",
-    "M M"
+  "type": "crystalbound:gear",
+  "tier": "rare",
+  "boss": "vespergong",
+  "ingredients": [
+    {
+      "item": "crystalbound:sounding_membrane",
+      "count": 4
+    },
+    {
+      "item": "#crystalbound:pristine/chime_hollows",
+      "count": 2
+    }
   ],
   "result": {
     "id": "crystalbound:shriek_boots",

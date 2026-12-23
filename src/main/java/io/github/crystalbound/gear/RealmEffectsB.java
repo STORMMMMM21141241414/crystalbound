@@ -143,7 +143,7 @@ public final class RealmEffectsB {
 
 	/** Bubble Ring: focus a skill costs. Asked on both sides. */
 	public static int focus(Player player, int cost) {
-		return Accessories.wears(player, "bubble_ring") ? (int) Math.floor(cost * 0.95) : cost;
+		return (int) Math.floor(cost * (1 - 0.05 * Accessories.power(player, "bubble_ring")));
 	}
 
 	/** How far behind a tower shield somebody is safe, and in which angle. */

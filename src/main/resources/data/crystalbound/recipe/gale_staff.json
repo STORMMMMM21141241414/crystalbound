@@ -1,0 +1,43 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "legendary",
+  "boss": "skaelor",
+  "ingredients": [
+    {
+      "item": "crystalbound:prayer_bead",
+      "count": 5
+    },
+    {
+      "item": "crystalbound:lightning_essence",
+      "count": 8
+    },
+    {
+      "item": "minecraft:diamond",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:crown_fragment",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:crystal_core",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:titan_core",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_sunwheel_spoke",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:pristine_choir_pearl",
+      "count": 3
+    }
+  ],
+  "result": {
+    "id": "crystalbound:gale_staff",
+    "count": 1
+  }
+}

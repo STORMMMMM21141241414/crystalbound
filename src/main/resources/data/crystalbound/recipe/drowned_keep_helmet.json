@@ -1,12 +1,32 @@
 {
-  "type": "minecraft:crafting_shaped",
-  "category": "equipment",
-  "key": {
-    "M": "crystalbound:temple_shell"
-  },
-  "pattern": [
-    "MMM",
-    "MMM"
+  "type": "crystalbound:gear",
+  "tier": "legendary",
+  "boss": "karkathel",
+  "ingredients": [
+    {
+      "item": "crystalbound:temple_shell",
+      "count": 5
+    },
+    {
+      "item": "crystalbound:crown_fragment",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:abyss_core",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:titan_core",
+      "count": 1
+    },
+    {
+      "item": "#crystalbound:pristine/sunken_library",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:pristine_keystone",
+      "count": 3
+    }
   ],
   "result": {
     "id": "crystalbound:drowned_keep_helmet",

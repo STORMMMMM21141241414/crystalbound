@@ -1,6 +1,6 @@
 {
-  "type": "crystalbound:pile",
-  "category": "equipment",
+  "type": "crystalbound:gear",
+  "tier": "rare",
   "ingredients": [
     {
       "item": "crystalbound:pendulum_tail",
@@ -21,6 +21,10 @@
     {
       "item": "minecraft:diamond_chestplate",
       "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_pendulum_tail",
+      "count": 2
     }
   ],
   "result": {

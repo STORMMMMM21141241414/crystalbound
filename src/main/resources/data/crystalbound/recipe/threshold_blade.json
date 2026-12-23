@@ -1,6 +1,6 @@
 {
-  "type": "crystalbound:pile",
-  "category": "equipment",
+  "type": "crystalbound:gear",
+  "tier": "rare",
   "ingredients": [
     {
       "item": "crystalbound:cold_doorknob",
@@ -21,6 +21,10 @@
     {
       "item": "minecraft:diamond_sword",
       "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_cold_doorknob",
+      "count": 2
     }
   ],
   "result": {

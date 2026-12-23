@@ -2,6 +2,7 @@ package io.github.crystalbound.waypoint;
 
 import io.github.crystalbound.Network;
 import io.github.crystalbound.guild.Guild;
+import io.github.crystalbound.trophy.Trophies;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -114,6 +115,7 @@ final class WaypointTravel {
 		from.sendParticles(ParticleTypes.END_ROD, player.getX(), player.getY() + 1, player.getZ(), 30, 0.3, 0.8, 0.3, 0.08);
 		player.stopRiding();
 		Vec3 look = pos.getCenter().subtract(spot);
+		spot = Trophies.arrival(player, level, pos, spot);
 		player.teleportTo(level, spot.x, spot.y, spot.z, Set.of(), (float) (Mth.atan2(look.z, look.x) * Mth.RAD_TO_DEG) - 90, 10, true);
 		player.resetFallDistance();
 		level.playSound(null, pos, SoundEvents.PLAYER_TELEPORT, SoundSource.PLAYERS, 1, 1.4F);

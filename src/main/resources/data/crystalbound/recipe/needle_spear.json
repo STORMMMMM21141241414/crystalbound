@@ -1,6 +1,6 @@
 {
-  "type": "crystalbound:pile",
-  "category": "equipment",
+  "type": "crystalbound:gear",
+  "tier": "epic",
   "ingredients": [
     {
       "item": "crystalbound:lancer_pennant",
@@ -21,6 +21,18 @@
     {
       "item": "minecraft:diamond_spear",
       "count": 1
+    },
+    {
+      "item": "#crystalbound:boss_cores",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_lancer_pennant",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:pristine_mothers_breath",
+      "count": 2
     }
   ],
   "result": {

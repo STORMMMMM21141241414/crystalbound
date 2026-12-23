@@ -1,14 +1,32 @@
 {
-  "type": "minecraft:crafting_shaped",
-  "category": "equipment",
-  "key": {
-    "M": "crystalbound:sun_feather",
-    "C": "crystalbound:crown_fragment"
-  },
-  "pattern": [
-    "MMM",
-    "MCM",
-    "MMM"
+  "type": "crystalbound:gear",
+  "tier": "legendary",
+  "boss": "solareth",
+  "ingredients": [
+    {
+      "item": "crystalbound:sun_feather",
+      "count": 8
+    },
+    {
+      "item": "crystalbound:crown_fragment",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:sun_core",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:storm_core",
+      "count": 1
+    },
+    {
+      "item": "#crystalbound:pristine/worldroot",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:pristine_dancing_petal",
+      "count": 3
+    }
   ],
   "result": {
     "id": "crystalbound:daybreak",

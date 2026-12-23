@@ -1,13 +1,16 @@
 {
-  "type": "minecraft:crafting_shaped",
-  "category": "equipment",
-  "key": {
-    "M": "crystalbound:bog_maw_tongue"
-  },
-  "pattern": [
-    "M M",
-    "M M",
-    "M M"
+  "type": "crystalbound:gear",
+  "tier": "rare",
+  "boss": "gulgrath",
+  "ingredients": [
+    {
+      "item": "crystalbound:bog_maw_tongue",
+      "count": 4
+    },
+    {
+      "item": "#crystalbound:pristine/candlefen",
+      "count": 2
+    }
   ],
   "result": {
     "id": "crystalbound:bogmaw_boots",

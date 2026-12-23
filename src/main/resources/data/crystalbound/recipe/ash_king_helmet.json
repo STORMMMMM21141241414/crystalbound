@@ -1,12 +1,16 @@
 {
-  "type": "minecraft:crafting_shaped",
-  "category": "equipment",
-  "key": {
-    "M": "crystalbound:slag_crown_spike"
-  },
-  "pattern": [
-    "MMM",
-    "MMM"
+  "type": "crystalbound:gear",
+  "tier": "rare",
+  "boss": "cindrak",
+  "ingredients": [
+    {
+      "item": "crystalbound:slag_crown_spike",
+      "count": 5
+    },
+    {
+      "item": "#crystalbound:pristine/kiln_barrens",
+      "count": 2
+    }
   ],
   "result": {
     "id": "crystalbound:ash_king_helmet",

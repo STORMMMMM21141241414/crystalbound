@@ -1,6 +1,6 @@
 {
-  "type": "crystalbound:pile",
-  "category": "equipment",
+  "type": "crystalbound:gear",
+  "tier": "epic",
   "ingredients": [
     {
       "item": "crystalbound:crowstuffed_heart",
@@ -17,6 +17,18 @@
     {
       "item": "minecraft:gold_ingot",
       "count": 1
+    },
+    {
+      "item": "#crystalbound:boss_cores",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_crowstuffed_heart",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:pristine_empress_pearl",
+      "count": 2
     }
   ],
   "result": {

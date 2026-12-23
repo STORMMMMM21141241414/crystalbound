@@ -249,7 +249,7 @@ public final class RealmEffectsF {
 
 	/** Part of its health below which Execution works. */
 	public static double weak(ServerPlayer player) {
-		return Accessories.wears(player, "spirit_bell") ? 0.3 : 0.25;
+		return 0.25 + 0.05 * Accessories.power(player, "spirit_bell");
 	}
 
 	static void afterHit(ServerPlayer player, LivingEntity victim, ItemStack weapon, boolean melee) {

@@ -1,6 +1,6 @@
 {
-  "type": "crystalbound:pile",
-  "category": "equipment",
+  "type": "crystalbound:gear",
+  "tier": "rare",
   "ingredients": [
     {
       "item": "crystalbound:crystal_cap",
@@ -21,6 +21,10 @@
     {
       "item": "minecraft:diamond",
       "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_crystal_cap",
+      "count": 2
     }
   ],
   "result": {

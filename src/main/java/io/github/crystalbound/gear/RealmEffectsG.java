@@ -121,7 +121,7 @@ public final class RealmEffectsG {
 				boolean fights = Combat.isBoss(enemy) || enemy == player.getLastHurtMob() || enemy instanceof Mob mob && mob.getTarget() != null;
 				if (fights && player.tickCount - state.circled.getOrDefault(enemy.getId(), -20) >= 20) {
 					state.circled.put(enemy.getId(), player.tickCount);
-					Abilities.hurt(player, enemy, Element.NEUTRAL, 0.25, 3);
+					Abilities.hurt(player, enemy, Element.NEUTRAL, 0.25 * Accessories.power(player, "orbit_ring"), 3);
 					burst(player, at, ParticleTypes.CRIT, 8, 0.15);
 					player.level().playSound(null, enemy, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.8F, 1.6F);
 				}

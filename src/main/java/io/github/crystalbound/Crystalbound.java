@@ -9,6 +9,8 @@ import io.github.crystalbound.entity.CompanionSpawner;
 import io.github.crystalbound.pack.Backpacks;
 import io.github.crystalbound.realm.PileRecipe;
 import io.github.crystalbound.story.Story;
+import io.github.crystalbound.tier.Tiers;
+import io.github.crystalbound.trophy.Trophies;
 import io.github.crystalbound.village.Quests;
 import io.github.crystalbound.skill.Passives;
 import io.github.crystalbound.waypoint.Waypoints;
@@ -35,6 +37,8 @@ public class Crystalbound implements ModInitializer {
 		ModBlocks.register();
 		ModItems.register();
 		PileRecipe.register();
+		Tiers.register();
+		Trophies.register();
 		Backpacks.register();
 		Waypoints.register();
 		Network.register();

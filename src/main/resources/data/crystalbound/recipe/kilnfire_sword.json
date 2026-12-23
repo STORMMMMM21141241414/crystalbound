@@ -1,6 +1,6 @@
 {
-  "type": "crystalbound:pile",
-  "category": "equipment",
+  "type": "crystalbound:gear",
+  "tier": "rare",
   "ingredients": [
     {
       "item": "crystalbound:painted_shard",
@@ -21,6 +21,10 @@
     {
       "item": "minecraft:iron_sword",
       "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_painted_shard",
+      "count": 2
     }
   ],
   "result": {

@@ -10,6 +10,7 @@ import io.github.crystalbound.gear.GearEffects;
 import io.github.crystalbound.core.PlayerProgress;
 import io.github.crystalbound.core.Skill;
 import io.github.crystalbound.core.SkillBook;
+import io.github.crystalbound.trophy.TrophyEffects;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
@@ -202,7 +203,7 @@ public final class Skills {
 			Combat.addFocus(player, -RealmEffectsF.cost(player, skill));
 		}
 		RealmEffectsF.used(player, skill);
-		int rest = GearEffects.cooldown(player, skill.cooldown);
+		int rest = TrophyEffects.spareMinute(player) ? 1 : GearEffects.cooldown(player, skill.cooldown);
 		fighter.ready.put(skill, player.tickCount + rest);
 		Network.send(player, new Network.CooldownPayload(skill.ordinal(), rest, false));
 	}

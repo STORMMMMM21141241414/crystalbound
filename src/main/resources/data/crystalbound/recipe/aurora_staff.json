@@ -1,6 +1,6 @@
 {
-  "type": "crystalbound:pile",
-  "category": "equipment",
+  "type": "crystalbound:gear",
+  "tier": "epic",
   "ingredients": [
     {
       "item": "crystalbound:aurora_drape",
@@ -21,6 +21,18 @@
     {
       "item": "minecraft:diamond",
       "count": 1
+    },
+    {
+      "item": "#crystalbound:boss_cores",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_aurora_drape",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:pristine_twin_half",
+      "count": 2
     }
   ],
   "result": {

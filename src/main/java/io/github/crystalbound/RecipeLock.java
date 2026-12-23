@@ -3,6 +3,8 @@ package io.github.crystalbound;
 import io.github.crystalbound.core.PlayerProgress;
 import io.github.crystalbound.core.RecipePack;
 import io.github.crystalbound.entity.PalEntity;
+import io.github.crystalbound.tier.GearRecipe;
+import io.github.crystalbound.tier.Wins;
 import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -69,14 +71,17 @@ public final class RecipeLock {
 		return id.getNamespace().equals(Crystalbound.MOD_ID) && id.getPath().startsWith(DISH) ? id.getPath().substring(DISH.length()) : null;
 	}
 
-	private static boolean knows(PlayerProgress progress, RecipeHolder<?> recipe) {
+	private static boolean knows(Player player, PlayerProgress progress, RecipeHolder<?> recipe) {
+		if (recipe.value() instanceof GearRecipe gear && !gear.boss().isEmpty()) {
+			return Wins.has(player, gear.boss());
+		}
 		String dish = dishOf(recipe);
 		return dish != null ? progress.knownSpecies().contains(dish) : packOf(recipe).map(p -> progress.packs().contains(p.id())).orElse(true);
 	}
 
 	public static boolean allowed(Player player, RecipeHolder<?> recipe) {
 		return !(player instanceof ServerPlayer serverPlayer) || serverPlayer.isCreative()
-				|| knows(Progression.get(serverPlayer), recipe);
+				|| knows(serverPlayer, Progression.get(serverPlayer), recipe);
 	}
 
 	public static boolean allowed(BlockEntity machine, RecipeHolder<?> recipe) {

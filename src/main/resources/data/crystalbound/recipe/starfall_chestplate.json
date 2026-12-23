@@ -1,6 +1,6 @@
 {
-  "type": "crystalbound:pile",
-  "category": "equipment",
+  "type": "crystalbound:gear",
+  "tier": "epic",
   "ingredients": [
     {
       "item": "crystalbound:nebula_fur",
@@ -21,6 +21,18 @@
     {
       "item": "minecraft:netherite_chestplate",
       "count": 1
+    },
+    {
+      "item": "#crystalbound:boss_cores",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_nebula_fur",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:pristine_pinned_straw",
+      "count": 2
     }
   ],
   "result": {

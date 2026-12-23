@@ -1,5 +1,6 @@
 package io.github.crystalbound.client;
 
+import io.github.crystalbound.gear.Accessories;
 import io.github.crystalbound.gear.RealmEffectsA;
 import io.github.crystalbound.gear.RealmEffectsG;
 import io.github.crystalbound.Network.Action;
@@ -25,7 +26,8 @@ public final class Moving {
 	private static boolean dashedAgain;
 	private static int lifted;
 	private static int airTicks;
-	private static boolean jumped;
+	/** Jumps in the air since the last ground. */
+	private static int jumps;
 	private static boolean jumpWasDown;
 	private static boolean shiftWasDown;
 	private static int sliding;
@@ -71,7 +73,7 @@ public final class Moving {
 		shiftWasDown = keys.shift();
 		if (player.onGround()) {
 			airTicks = 0;
-			jumped = false;
+			jumps = 0;
 			dashedAgain = false;
 			lifted = 0;
 			wallTicks = 0;
@@ -97,8 +99,9 @@ public final class Moving {
 		if (airTicks > 1 && wallRun(player, book, keys, jump)) {
 			return;
 		}
-		if (jump && airTicks > 2 && !jumped && book.has(Skill.DOUBLE_JUMP) && !player.getAbilities().mayfly) {
-			jumped = true;
+		int most = (book.has(Skill.DOUBLE_JUMP) ? 1 : 0) + (Accessories.wears(player, "cloud_sandal") ? 1 : 0);
+		if (jump && airTicks > 2 && jumps < most && !player.getAbilities().mayfly) {
+			jumps++;
 			Vec3 speed = player.getDeltaMovement();
 			player.setDeltaMovement(speed.x, RealmEffectsA.jump(player, 0.52), speed.z);
 			send("double_jump");
@@ -168,7 +171,7 @@ public final class Moving {
 			player.setDeltaMovement(ahead.x * 0.38 + away.x, 0.52, ahead.z * 0.38 + away.z);
 			wallTicks = 0;
 			wall = side;
-			jumped = false;
+			jumps = 0;
 			send("wall_run");
 			return true;
 		}

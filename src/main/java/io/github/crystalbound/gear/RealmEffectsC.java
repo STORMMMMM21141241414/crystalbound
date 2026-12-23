@@ -180,7 +180,7 @@ public final class RealmEffectsC {
 
 	/** How long the ice of a skill lasts. */
 	public static int ice(ServerPlayer player, int ticks) {
-		return Accessories.wears(player, "northern_tiara") ? ticks + 40 : ticks;
+		return ticks + (int) (40 * Accessories.power(player, "northern_tiara"));
 	}
 
 	/** After somebody in a village has bought something. */

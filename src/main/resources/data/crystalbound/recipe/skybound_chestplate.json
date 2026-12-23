@@ -1,6 +1,6 @@
 {
-  "type": "crystalbound:pile",
-  "category": "equipment",
+  "type": "crystalbound:gear",
+  "tier": "rare",
   "ingredients": [
     {
       "item": "crystalbound:cloud_crook",
@@ -21,6 +21,10 @@
     {
       "item": "minecraft:iron_chestplate",
       "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_cloud_crook",
+      "count": 2
     }
   ],
   "result": {

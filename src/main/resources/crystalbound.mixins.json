@@ -43,8 +43,14 @@
     "ServerPlaceRecipeMixin",
     "ServerPlayerMixin",
     "SmithingMenuMixin",
+    "SpawnPlacementsMixin",
     "StonecutterMenuMixin",
     "SurfaceMixin",
+    "TrophyBowMixin",
+    "TrophyEntityMixin",
+    "TrophyHandsMixin",
+    "TrophyLivingMixin",
+    "TrophyPlayerMixin",
     "WorldGenRegionMixin"
   ],
   "injectors": {

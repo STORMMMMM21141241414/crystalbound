@@ -1,13 +1,24 @@
 {
-  "type": "minecraft:crafting_shaped",
-  "category": "equipment",
-  "key": {
-    "M": "crystalbound:matron_veil"
-  },
-  "pattern": [
-    "MM",
-    "MM",
-    "MM"
+  "type": "crystalbound:gear",
+  "tier": "epic",
+  "boss": "mycelia",
+  "ingredients": [
+    {
+      "item": "crystalbound:matron_veil",
+      "count": 7
+    },
+    {
+      "item": "crystalbound:spore_core",
+      "count": 1
+    },
+    {
+      "item": "#crystalbound:pristine/dream_meadow",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:pristine_carved_mask",
+      "count": 2
+    }
   ],
   "result": {
     "id": "crystalbound:matron_leggings",

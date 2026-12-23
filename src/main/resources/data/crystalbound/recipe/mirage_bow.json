@@ -1,6 +1,6 @@
 {
-  "type": "crystalbound:pile",
-  "category": "equipment",
+  "type": "crystalbound:gear",
+  "tier": "rare",
   "ingredients": [
     {
       "item": "crystalbound:shimmer_veil",
@@ -21,6 +21,10 @@
     {
       "item": "minecraft:bow",
       "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_shimmer_veil",
+      "count": 2
     }
   ],
   "result": {

@@ -1,6 +1,6 @@
 {
-  "type": "crystalbound:pile",
-  "category": "equipment",
+  "type": "crystalbound:gear",
+  "tier": "epic",
   "ingredients": [
     {
       "item": "crystalbound:valkyr_plume",
@@ -21,6 +21,18 @@
     {
       "item": "minecraft:diamond_spear",
       "count": 1
+    },
+    {
+      "item": "#crystalbound:boss_cores",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_valkyr_plume",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:pristine_silent_snow",
+      "count": 2
     }
   ],
   "result": {

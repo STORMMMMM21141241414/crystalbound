@@ -1,6 +1,6 @@
 {
-  "type": "crystalbound:pile",
-  "category": "equipment",
+  "type": "crystalbound:gear",
+  "tier": "rare",
   "ingredients": [
     {
       "item": "crystalbound:pinwheel_plume",
@@ -21,6 +21,10 @@
     {
       "item": "minecraft:bow",
       "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_pinwheel_plume",
+      "count": 2
     }
   ],
   "result": {

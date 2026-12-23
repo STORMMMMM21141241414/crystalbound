@@ -1,6 +1,6 @@
 {
-  "type": "crystalbound:pile",
-  "category": "equipment",
+  "type": "crystalbound:gear",
+  "tier": "rare",
   "ingredients": [
     {
       "item": "crystalbound:storm_vane",
@@ -17,6 +17,10 @@
     {
       "item": "minecraft:gold_ingot",
       "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_storm_vane",
+      "count": 2
     }
   ],
   "result": {

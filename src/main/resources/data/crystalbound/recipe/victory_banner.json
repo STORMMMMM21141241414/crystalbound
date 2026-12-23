@@ -1,0 +1,27 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "common",
+  "boss": "rosmarrow",
+  "ingredients": [
+    {
+      "item": "crystalbound:red_steel",
+      "count": 3
+    },
+    {
+      "item": "minecraft:red_banner",
+      "count": 1
+    },
+    {
+      "item": "minecraft:gold_ingot",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:silk",
+      "count": 4
+    }
+  ],
+  "result": {
+    "id": "crystalbound:victory_banner",
+    "count": 1
+  }
+}

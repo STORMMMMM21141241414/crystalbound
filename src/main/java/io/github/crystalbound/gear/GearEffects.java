@@ -12,6 +12,8 @@ import io.github.crystalbound.combat.Fighter;
 import io.github.crystalbound.entity.PalEntity;
 import io.github.crystalbound.core.Element;
 import io.github.crystalbound.skill.Abilities;
+import io.github.crystalbound.tier.TierEffects;
+import io.github.crystalbound.trophy.TrophyEffects;
 import java.util.Comparator;
 import java.util.function.Consumer;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
@@ -148,18 +150,19 @@ public final class GearEffects {
 			default -> 1;
 		};
 		factor *= RealmEffectsB.factor(player, victim);
-		if (player.getHealth() >= player.getMaxHealth() && Accessories.wears(player, "khans_tooth")) {
-			factor *= 1.05;
+		if (player.getHealth() >= player.getMaxHealth()) {
+			factor *= 1 + 0.05 * Accessories.power(player, "khans_tooth");
 		}
 		if (player.level().isDarkOutside() && Gear.is(player.getMainHandItem(), "crescent_saber")) {
 			factor *= 1.1;
 		}
-		if (victim.hasEffect(MobEffects.SLOWNESS) && Accessories.wears(player, "moon_locket")) {
-			factor *= 1.08;
+		if (victim.hasEffect(MobEffects.SLOWNESS)) {
+			factor *= 1 + 0.08 * Accessories.power(player, "moon_locket");
 		}
 		factor *= RealmEffectsC.factor(player, victim) * RealmEffectsD.factor(player, victim) * RealmEffectsE.factor(player, victim) * RealmEffectsF.factor(player) * RealmEffectsG.factor(player, victim) * RealmEffectsH.factor(player, victim);
 		Vec3 way = player.position().subtract(victim.position()).multiply(1, 0, 1).normalize();
-		return Accessories.wears(player, "sixth_eye") && way.dot(weakSide(victim)) > 0.64 ? factor * 1.25 : factor;
+		factor *= TrophyEffects.factor(player, victim);
+		return way.dot(weakSide(victim)) > 0.64 ? factor * (1 + 0.25 * Accessories.power(player, "sixth_eye")) : factor;
 	}
 
 	/** Before a player is hurt. Returns whether the hit does nothing. */
@@ -196,7 +199,7 @@ public final class GearEffects {
 	}
 
 	/** Whether an accessory is worn and has rested long enough. Then it has to rest again. */
-	private static boolean ready(ServerPlayer player, String relic, int ticks) {
+	public static boolean ready(ServerPlayer player, String relic, int ticks) {
 		ItemStack stack = new ItemStack(ModItems.byName(relic));
 		if (!Accessories.wears(player, relic) || player.getCooldowns().isOnCooldown(stack)) {
 			return false;
@@ -278,11 +281,13 @@ public final class GearEffects {
 		RealmEffects.parried(player, source);
 		RealmEffectsE.parried(player, source);
 		RealmEffectsG.parried(player, source);
+		TrophyEffects.parried(player, source);
+		TierEffects.parried(player);
 	}
 
 	/** How near an enemy has to be to notice somebody, compared to usual. */
 	public static double visibility(ServerPlayer player) {
-		return Gear.fullSet(player).equals("fenwalker") ? 0.6 : 1;
+		return (Gear.fullSet(player).equals("fenwalker") ? 0.6 : 1) * TrophyEffects.visibility(player);
 	}
 
 	/** Whether nothing pushes somebody back right now. */
@@ -303,7 +308,7 @@ public final class GearEffects {
 
 	/** How much essence a companion leaves compared to usual. */
 	public static double essence(ServerPlayer player, PalEntity pal) {
-		return pal.hasEffect(MobEffects.POISON) && Accessories.wears(player, "hex_charm") ? 1.5 : 1;
+		return pal.hasEffect(MobEffects.POISON) ? 1 + 0.5 * Accessories.power(player, "hex_charm") : 1;
 	}
 
 	/** Element of the next bolt from a staff. */
@@ -318,7 +323,7 @@ public final class GearEffects {
 
 	/** Focus for a dodge at the very last moment. */
 	public static int dodgeFocus(ServerPlayer player) {
-		return Accessories.wears(player, "echo_bell") ? 5 : 0;
+		return (int) Math.round(5 * Accessories.power(player, "echo_bell"));
 	}
 
 	/** How fast somebody swims compared to usual. Asked on both sides. */
@@ -328,7 +333,7 @@ public final class GearEffects {
 
 	/** Ticks somebody can dive longer. Asked on both sides. */
 	public static int breath(Player player) {
-		return Accessories.wears(player, "pearl_diadem") ? 600 : 0;
+		return (int) (600 * Accessories.power(player, "pearl_diadem"));
 	}
 
 	/** After somebody has lost their balance through a blow of the player. */
@@ -357,14 +362,14 @@ public final class GearEffects {
 
 	/** How much of the usual health food gives back. */
 	public static float meal(ServerPlayer player) {
-		return Accessories.wears(player, "spring_prayer") ? 1.2F : 1;
+		return (float) (1 + 0.2 * Accessories.power(player, "spring_prayer"));
 	}
 
 	public static int experience(ServerPlayer player, int amount) {
 		if (!Accessories.wears(player, "wish_locket")) {
 			return amount;
 		}
-		double more = amount * 0.05;
+		double more = amount * 0.05 * Accessories.power(player, "wish_locket");
 		// Small amounts would be rounded away, so the rest becomes a chance.
 		return amount + (int) more + (player.getRandom().nextDouble() < more - (int) more ? 1 : 0);
 	}
@@ -376,7 +381,7 @@ public final class GearEffects {
 	}
 
 	public static double recovery(ServerPlayer player) {
-		return Accessories.wears(player, "living_slag") ? 2 : 1;
+		return 1 + Accessories.power(player, "living_slag");
 	}
 
 	/** Whether the shield stops even what nothing else stops. */
@@ -457,6 +462,8 @@ public final class GearEffects {
 		RealmEffectsF.afterHit(player, victim, weapon, melee);
 		RealmEffectsG.afterHit(player, victim, weapon, heavy, melee);
 		RealmEffectsH.afterHit(player, victim, weapon, third, melee);
+		TrophyEffects.afterHit(player, victim, weapon, element, third, heavy, melee);
+		TierEffects.afterHit(player, victim, weapon, heavy, melee);
 		if (third && Gear.is(weapon, "nightbolt")) {
 			strike(player, victim, 0.5);
 		}
@@ -565,6 +572,7 @@ public final class GearEffects {
 		RealmEffects.dodged(player);
 		RealmEffectsA.dodged(player);
 		RealmEffectsH.dodged(player);
+		TierEffects.dodged(player);
 		if (Gear.fullSet(player).equals("shriek")) {
 			burst(player, player.position().add(0, 1, 0), ParticleTypes.END_ROD, 30, 1);
 			player.level().playSound(null, player, ModSounds.VESPERGONG_CALL, SoundSource.PLAYERS, 0.6F, 1.6F);

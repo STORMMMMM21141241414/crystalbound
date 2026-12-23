@@ -167,12 +167,12 @@ public final class RealmEffectsE {
 
 	/** Damage of a skill compared to usual. */
 	public static double skill(ServerPlayer player, Element element) {
-		return (Gear.fullSet(player).equals("archivist") ? 1.1 : 1) * (element == Element.FIRE && Accessories.wears(player, "ember_seal") ? 1.12 : 1);
+		return (Gear.fullSet(player).equals("archivist") ? 1.1 : 1) * (element == Element.FIRE ? 1 + 0.12 * Accessories.power(player, "ember_seal") : 1);
 	}
 
 	/** Damage to this enemy compared to usual. */
 	static double factor(ServerPlayer player, LivingEntity victim) {
-		return Combat.isBoss(victim) && Accessories.wears(player, "royal_seal") ? 1.05 : 1;
+		return Combat.isBoss(victim) ? 1 + 0.05 * Accessories.power(player, "royal_seal") : 1;
 	}
 
 	/** Whether this does nothing to the player. */

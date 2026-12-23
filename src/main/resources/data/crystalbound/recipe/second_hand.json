@@ -1,6 +1,6 @@
 {
-  "type": "crystalbound:pile",
-  "category": "equipment",
+  "type": "crystalbound:gear",
+  "tier": "rare",
   "ingredients": [
     {
       "item": "crystalbound:watch_spring",
@@ -21,6 +21,10 @@
     {
       "item": "minecraft:diamond_spear",
       "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_watch_spring",
+      "count": 2
     }
   ],
   "result": {

@@ -1,6 +1,6 @@
 {
-  "type": "crystalbound:pile",
-  "category": "equipment",
+  "type": "crystalbound:gear",
+  "tier": "epic",
   "ingredients": [
     {
       "item": "crystalbound:rebirth_down",
@@ -21,6 +21,18 @@
     {
       "item": "minecraft:bow",
       "count": 1
+    },
+    {
+      "item": "#crystalbound:boss_cores",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_rebirth_down",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:pristine_sworn_thorn",
+      "count": 2
     }
   ],
   "result": {

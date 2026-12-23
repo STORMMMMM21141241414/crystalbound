@@ -1,0 +1,27 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "common",
+  "boss": "orrevane",
+  "ingredients": [
+    {
+      "item": "crystalbound:star_core",
+      "count": 3
+    },
+    {
+      "item": "minecraft:cauldron",
+      "count": 1
+    },
+    {
+      "item": "minecraft:blaze_powder",
+      "count": 6
+    },
+    {
+      "item": "crystalbound:fire_essence",
+      "count": 16
+    }
+  ],
+  "result": {
+    "id": "crystalbound:starfire_brazier",
+    "count": 1
+  }
+}

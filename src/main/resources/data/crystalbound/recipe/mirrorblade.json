@@ -1,6 +1,6 @@
 {
-  "type": "crystalbound:pile",
-  "category": "equipment",
+  "type": "crystalbound:gear",
+  "tier": "rare",
   "ingredients": [
     {
       "item": "crystalbound:stolen_face",
@@ -21,6 +21,10 @@
     {
       "item": "minecraft:diamond_sword",
       "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_stolen_face",
+      "count": 2
     }
   ],
   "result": {

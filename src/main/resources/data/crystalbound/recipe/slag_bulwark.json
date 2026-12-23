@@ -1,14 +1,16 @@
 {
-  "type": "minecraft:crafting_shaped",
-  "category": "equipment",
-  "key": {
-    "M": "crystalbound:slag_crown_spike",
-    "C": "crystalbound:crown_fragment"
-  },
-  "pattern": [
-    "MMM",
-    "MCM",
-    " M "
+  "type": "crystalbound:gear",
+  "tier": "rare",
+  "boss": "cindrak",
+  "ingredients": [
+    {
+      "item": "crystalbound:slag_crown_spike",
+      "count": 6
+    },
+    {
+      "item": "#crystalbound:pristine/kiln_barrens",
+      "count": 2
+    }
   ],
   "result": {
     "id": "crystalbound:slag_bulwark",

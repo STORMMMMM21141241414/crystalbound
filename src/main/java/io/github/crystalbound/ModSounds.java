@@ -195,6 +195,9 @@ public final class ModSounds {
 	public static final SoundEvent STRAND_CUT = sound("strand_cut");
 	public static final SoundEvent FLESH = sound("flesh");
 	public static final SoundEvent DEVOUR = sound("devour");
+	public static final SoundEvent LEGEND_STRIKE = sound("legend_strike");
+	public static final SoundEvent LEGEND_MOVE = sound("legend_move");
+	public static final SoundEvent LEGEND_DROP = sound("legend_drop");
 
 	private ModSounds() {
 	}

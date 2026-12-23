@@ -1,6 +1,6 @@
 {
-  "type": "crystalbound:pile",
-  "category": "equipment",
+  "type": "crystalbound:gear",
+  "tier": "rare",
   "ingredients": [
     {
       "item": "crystalbound:idol_heart",
@@ -17,6 +17,10 @@
     {
       "item": "minecraft:gold_ingot",
       "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_idol_heart",
+      "count": 2
     }
   ],
   "result": {

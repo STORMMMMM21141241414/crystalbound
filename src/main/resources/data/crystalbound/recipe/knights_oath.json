@@ -1,0 +1,43 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "legendary",
+  "boss": "rosmarrow",
+  "ingredients": [
+    {
+      "item": "crystalbound:red_steel",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:claw",
+      "count": 4
+    },
+    {
+      "item": "minecraft:gold_ingot",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:crown_fragment",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:titan_core",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:abyss_core",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_charged_pollen",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:pristine_amber_limb",
+      "count": 3
+    }
+  ],
+  "result": {
+    "id": "crystalbound:knights_oath",
+    "count": 1
+  }
+}

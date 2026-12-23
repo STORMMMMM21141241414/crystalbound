@@ -1,8 +1,11 @@
 package io.github.crystalbound.gear;
 
 import io.github.crystalbound.ModAttachments;
+import io.github.crystalbound.tier.Tier;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.Slot;
@@ -10,6 +13,9 @@ import net.minecraft.world.item.ItemStack;
 
 /** What a player wears in the two slots for accessories. The relic of Nihilex opens a third. */
 public final class Accessories {
+	private static final Set<String> GROWING = Set.of("khans_tooth", "moon_locket", "sixth_eye", "hex_charm", "echo_bell", "pearl_diadem", "spring_prayer", "wish_locket", "living_slag", "northern_tiara", "bubble_ring",
+			"ember_seal", "royal_seal", "oasis_eye", "wind_knot", "glowvein_pin", "spirit_bell", "heartwood_sigil", "quiet_collar", "pocket_hour", "coil_bracelet", "maelstrom_band", "giants_thimble", "summit_medal",
+			"orbit_ring", "keepers_light", "herd_charm", "verdict_bead", "knights_oath", "small_sun");
 	public static final int SLOTS = 3;
 	/** The first of our slots in the menu of the inventory. */
 	public static final int FIRST_SLOT = 46;
@@ -43,6 +49,23 @@ public final class Accessories {
 			}
 		}
 		return false;
+	}
+
+	/** How strong the effect is: 0 if nobody wears it, 1 for a Common one, more with every tier. */
+	public static double power(Player player, String id) {
+		double best = 0;
+		for (int i = 0; i < SLOTS; i++) {
+			ItemStack worn = get(player, i);
+			if (Gear.is(worn, id)) {
+				best = Math.max(best, 1 + Tier.of(worn).bonus);
+			}
+		}
+		return best;
+	}
+
+	/** Whether a higher tier makes the effect itself stronger. The others only work or do not, so they give health instead. */
+	public static boolean grows(ItemStack stack) {
+		return GROWING.contains(BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath());
 	}
 
 	/** The same accessory does not work twice, so it cannot be worn twice. */

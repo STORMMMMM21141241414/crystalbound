@@ -4,6 +4,8 @@ import random
 from PIL import Image
 
 import realms
+import tiers
+import trophies
 from make_textures import save, shade, sprite
 
 # boss: set (id, name, bonus), colours (plate, trim, glow), weapon (id, name, kind, element, text), relic (id, name, text), material, level of the boss
@@ -391,19 +393,18 @@ def generate(write, assets, data, lang, item):
     lang["shield.crystalbound.buckler.info"] = "Only parries: raise it right before a hit and you take no damage. Too early or too late and it hits with full force"
     plain_shield(write, assets)
     lang["item.crystalbound.crown_fragment"] = "Crown Fragment"
-    lang["item.crystalbound.crown_fragment.info"] = "Needed for the chestplate and the weapon of every boss"
     sprite("item/crown_fragment.png", CROWN, palette(((232, 184, 74), (232, 184, 74), (226, 74, 92))))
     item(assets, "crown_fragment")
-    shapes = {"helmet": ["MMM", "MMM"], "chestplate": ["M M", "MCM", "M M"], "leggings": ["MM", "MM", "MM"], "boots": ["M M", "M M", "M M"], "weapon": ["MMM", "MCM", "MMM"]}
+    low = tiers.Low(realms.REALMS)
+    owners = {r.boss: r for r in realms.REALMS if r.boss}
 
-    def recipe(result, shape, material):
-        key = {"M": "crystalbound:" + material}
-        if "C" in "".join(shape):
-            key["C"] = "crystalbound:crown_fragment"
-        write(data / f"recipe/{result}.json", {"type": "minecraft:crafting_shaped", "category": "equipment", "key": key, "pattern": shape,
-                                               "result": {"id": "crystalbound:" + result, "count": 1}})
+    def recipe(result, count, boss, material, level):
+        """Boss gear: its material and what the tier asks for. The parts from its own biome may be of any kind."""
+        tier = tiers.tier_of(level, True)
+        own = "#crystalbound:" + realms.tag(owners[boss]) if boss in owners else None
+        tiers.recipe(write, data, result, tier, [(material, count)] + tiers.extras(tier, low, own, level, boss), boss)
 
-    # What follows makes the pictures and texts of one thing and notes it for the game. origin: where it comes from, {"boss": True} or {"realm": id}.
+    # What follows makes the pictures and texts of one thing and notes it for the game. origin: where it comes from, {"boss": id} or {"realm": id}, and its tier.
     def armor(name, title, bonus, colors, level, material, seed, **origin):
         sets.append({"id": name, "level": level, "material": material, **origin})
         for part, rows in ICONS.items():
@@ -449,26 +450,31 @@ def generate(write, assets, data, lang, item):
         shield(write, assets, name, kind, colors)
         lang["item.crystalbound." + name], lang[f"item.crystalbound.{name}.info"] = title, text
 
+    counts = {"helmet": 5, "chestplate": 8, "leggings": 7, "boots": 4}
     for boss, ((set_id, set_name, bonus), colors, (arm, arm_name, kind, element, text), (relic, relic_name, relic_text), material, level) in BOSSES.items():
         # As strong as normal gear five levels above.
-        armor(set_id, set_name, bonus, colors, level + 5, material, boss, boss=True)
-        arms(arm, arm_name, kind, element, text, colors, level + 5, material, boss=True)
-        accessory(relic, relic_name, relic_text, colors, RELICS[relic], boss=True)
-        for part in ICONS:
-            recipe(f"{set_id}_{part}", shapes[part], material)
-        recipe(arm, shapes["weapon"], material)
+        origin = {"boss": boss, "tier": tiers.tier_of(level, True)}
+        armor(set_id, set_name, bonus, colors, level + 5, material, boss, **origin)
+        arms(arm, arm_name, kind, element, text, colors, level + 5, material, **origin)
+        accessory(relic, relic_name, relic_text, colors, RELICS[relic], **origin)
+        for part, count in counts.items():
+            recipe(f"{set_id}_{part}", count, boss, material, level)
+        recipe(arm, 8, boss, material, level)
     for name, (title, kind, boss, text) in SHIELDS.items():
         colors, material, level = BOSSES[boss][1], BOSSES[boss][4], BOSSES[boss][5]
-        guard(name, title, kind, text, colors, level + 5, material, boss=True)
-        recipe(name, ["MMM", "MCM", " M "], material)
+        guard(name, title, kind, text, colors, level + 5, material, boss=boss, tier=tiers.tier_of(level, True))
+        recipe(name, 6, boss, material, level)
     for r in realms.REALMS:
         level, material = r.level[1], r.material[0]
-        armor(*r.armor, level, material, r.id, realm=r.id)
+        origin = {"realm": r.id, "tier": tiers.tier_of(level)}
+        armor(*r.armor, level, material, r.id, **origin)
         for (name, title, kind, text, colors, extra), k in zip(r.weapons, r.kinds):
-            arms(name, title, kind, k.element, text, colors, level, material, extra, realm=r.id)
+            arms(name, title, kind, k.element, text, colors, level, material, extra, **origin)
         name, title, text, colors = r.accessory
-        accessory(name, title, text, colors, drawn(realms.PICTURES[name]), realm=r.id)
+        accessory(name, title, text, colors, drawn(realms.PICTURES[name]), **origin)
         for name, (title, kind, _, text, colors, _) in r.shields.items():
-            guard(name, title, kind, text, colors, level, material, realm=r.id)
-    realms.recipes(write, data)
+            guard(name, title, kind, text, colors, level, material, **origin)
+    trophies.gear(write, assets, data, lang, item, arms, accessory, guard, low, drawn)
+    realms.recipes(write, data, low)
+    write(data / "tags/item/boss_cores.json", {"values": ["crystalbound:" + c for _, c, _ in tiers.CORES]})
     write(assets.parent.parent / "crystalbound_gear.json", {"sets": sets, "weapons": weapons, "accessories": accessories, "shields": shields})

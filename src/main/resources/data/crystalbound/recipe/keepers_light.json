@@ -1,0 +1,27 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "rare",
+  "boss": "morrowick",
+  "ingredients": [
+    {
+      "item": "crystalbound:undying_wick",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:sap",
+      "count": 4
+    },
+    {
+      "item": "minecraft:gold_ingot",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_leech_braid",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "crystalbound:keepers_light",
+    "count": 1
+  }
+}

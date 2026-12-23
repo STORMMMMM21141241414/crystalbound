@@ -1,6 +1,6 @@
 {
-  "type": "crystalbound:pile",
-  "category": "equipment",
+  "type": "crystalbound:gear",
+  "tier": "rare",
   "ingredients": [
     {
       "item": "crystalbound:tiny_world",
@@ -17,6 +17,10 @@
     {
       "item": "minecraft:gold_ingot",
       "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_tiny_world",
+      "count": 2
     }
   ],
   "result": {

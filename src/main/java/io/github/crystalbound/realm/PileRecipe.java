@@ -31,9 +31,9 @@ import net.minecraft.world.level.Level;
 /** A shapeless recipe that takes several of an ingredient. All of them lie as a stack in one slot, so more fits than nine items. */
 public final class PileRecipe extends NormalCraftingRecipe {
 	public record Pile(Ingredient item, int count) {
-		static final Codec<Pile> CODEC = RecordCodecBuilder.create(i -> i.group(
+		public static final Codec<Pile> CODEC = RecordCodecBuilder.create(i -> i.group(
 				Ingredient.CODEC.fieldOf("item").forGetter(Pile::item), Codec.intRange(1, 64).fieldOf("count").forGetter(Pile::count)).apply(i, Pile::new));
-		static final StreamCodec<RegistryFriendlyByteBuf, Pile> STREAM_CODEC = StreamCodec.composite(
+		public static final StreamCodec<RegistryFriendlyByteBuf, Pile> STREAM_CODEC = StreamCodec.composite(
 				Ingredient.CONTENTS_STREAM_CODEC, Pile::item, ByteBufCodecs.VAR_INT, Pile::count, Pile::new);
 
 		boolean in(ItemStack stack) {

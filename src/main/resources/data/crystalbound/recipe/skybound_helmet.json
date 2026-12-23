@@ -1,6 +1,6 @@
 {
-  "type": "crystalbound:pile",
-  "category": "equipment",
+  "type": "crystalbound:gear",
+  "tier": "rare",
   "ingredients": [
     {
       "item": "crystalbound:kite_rock_chip",
@@ -21,6 +21,10 @@
     {
       "item": "minecraft:iron_helmet",
       "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_kite_rock_chip",
+      "count": 2
     }
   ],
   "result": {

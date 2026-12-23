@@ -1,6 +1,6 @@
 {
-  "type": "crystalbound:pile",
-  "category": "equipment",
+  "type": "crystalbound:gear",
+  "tier": "epic",
   "ingredients": [
     {
       "item": "crystalbound:comet_trail",
@@ -21,6 +21,18 @@
     {
       "item": "minecraft:netherite_spear",
       "count": 1
+    },
+    {
+      "item": "#crystalbound:boss_cores",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_comet_trail",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:pristine_castle_heart",
+      "count": 2
     }
   ],
   "result": {

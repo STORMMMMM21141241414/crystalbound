@@ -1,6 +1,6 @@
 {
-  "type": "crystalbound:pile",
-  "category": "equipment",
+  "type": "crystalbound:gear",
+  "tier": "epic",
   "ingredients": [
     {
       "item": "crystalbound:dust_seraph_wing",
@@ -21,6 +21,18 @@
     {
       "item": "minecraft:netherite_helmet",
       "count": 1
+    },
+    {
+      "item": "#crystalbound:boss_cores",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_dust_seraph_wing",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:pristine_amber_limb",
+      "count": 2
     }
   ],
   "result": {
