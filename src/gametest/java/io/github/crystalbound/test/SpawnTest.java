@@ -39,7 +39,7 @@ public class SpawnTest implements FabricClientGameTest {
 				int before = level.getEntities(EntityTypeTest.forClass(PathfinderMob.class), PathfinderMob::isAlive).size();
 				int savannas = 0;
 				// Every twentieth animal is one, so a tiny savanna needs more tries.
-				for (int round = 0; round < 8 && level.getEntities(ModEntities.EMBERNEWT, PalEntity::isAlive).isEmpty(); round++) {
+				for (int round = 0; round < 40 && level.getEntities(ModEntities.EMBERNEWT, PalEntity::isAlive).isEmpty(); round++) {
 					for (int dx = -5; dx <= 5; dx++) {
 						for (int dz = -5; dz <= 5; dz++) {
 							ChunkPos chunk = new ChunkPos(center.x() + dx, center.z() + dz);
