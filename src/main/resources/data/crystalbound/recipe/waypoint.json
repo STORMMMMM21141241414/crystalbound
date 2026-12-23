@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": "#minecraft:stone_crafting_materials",
+    "E": "#crystalbound:essences"
+  },
+  "pattern": [
+    " E ",
+    "CEC",
+    "CCC"
+  ],
+  "result": {
+    "id": "crystalbound:waypoint",
+    "count": 2
+  }
+}

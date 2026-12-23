@@ -49,17 +49,17 @@ public final class SkillScreen extends Screen {
 		}
 	}
 
-	private static final Identifier BOOK = Crystalbound.id("textures/gui/book.png");
-	private static final int WIDTH = 304;
-	private static final int HEIGHT = 188;
+	static final Identifier BOOK = Crystalbound.id("textures/gui/book.png");
+	static final int WIDTH = 304;
+	static final int HEIGHT = 188;
 	private static final int BOOKMARK = 24;
 	/** Text area of a page. */
-	private static final int PAGE = 124;
-	private static final int LEFT_PAGE = 16;
-	private static final int RIGHT_PAGE = 164;
-	private static final int PAGE_TOP = 12;
-	private static final int LIST_TOP = 31;
-	private static final int FOOTER = 163;
+	static final int PAGE = 124;
+	static final int LEFT_PAGE = 16;
+	static final int RIGHT_PAGE = 164;
+	static final int PAGE_TOP = 12;
+	static final int LIST_TOP = 31;
+	static final int FOOTER = 163;
 
 	private static final int PACK_ROWS = 10;
 	private static final int PACK_HEIGHT = 13;
@@ -71,17 +71,17 @@ public final class SkillScreen extends Screen {
 	private static final int NODE = 22;
 	private static final int NODE_STEP = 33;
 
-	private static final int INK = 0xFF3B2414;
-	private static final int FADED = 0xFF73522F;
-	private static final int LINE = 0xFF8A6A42;
-	private static final int DOTS = 0xFFC2A574;
-	private static final int MARKER = 0xFFE6CF97;
-	private static final int MARKER_LIGHT = 0xFFEFDDB0;
-	private static final int PICTURE = 0xFFECDCB2;
+	static final int INK = 0xFF3B2414;
+	static final int FADED = 0xFF73522F;
+	static final int LINE = 0xFF8A6A42;
+	static final int DOTS = 0xFFC2A574;
+	static final int MARKER = 0xFFE6CF97;
+	static final int MARKER_LIGHT = 0xFFEFDDB0;
+	static final int PICTURE = 0xFFECDCB2;
 	private static final int PURPLE = 0xFF6B35A8;
-	private static final int GREEN = 0xFF2C6427;
-	private static final int RED = 0xFF9C2A1E;
-	private static final int CREAM = 0xFFFFF3D6;
+	static final int GREEN = 0xFF2C6427;
+	static final int RED = 0xFF9C2A1E;
+	static final int CREAM = 0xFFFFF3D6;
 	private static final int XP_BAR = 0xFF7D43C4;
 
 	private static final Map<PlayerStat, ItemStack> STAT_ICONS = Map.of(
@@ -272,13 +272,13 @@ public final class SkillScreen extends Screen {
 
 	// ---- Painting ----
 
-	private static void box(GuiGraphicsExtractor graphics, int x, int y, int w, int h, int fill, int line) {
+	static void box(GuiGraphicsExtractor graphics, int x, int y, int w, int h, int fill, int line) {
 		graphics.fill(x, y, x + w, y + h, line);
 		graphics.fill(x + 1, y + 1, x + w - 1, y + h - 1, fill);
 	}
 
 	/** A raised, coloured button face. */
-	private static void relief(GuiGraphicsExtractor graphics, int x, int y, int w, int h, int color, boolean light) {
+	static void relief(GuiGraphicsExtractor graphics, int x, int y, int w, int h, int color, boolean light) {
 		box(graphics, x, y, w, h, color, 0xFF26110A);
 		graphics.fill(x + 1, y + 1, x + w - 1, y + 2, 0x40FFFFFF);
 		graphics.fill(x + 1, y + 2, x + 2, y + h - 1, 0x40FFFFFF);
@@ -294,12 +294,12 @@ public final class SkillScreen extends Screen {
 		graphics.fill(x + 1, y + 1, x + 1 + Math.round((w - 2) * Math.clamp(share, 0, 1)), y + 4, color);
 	}
 
-	private static void picture(GuiGraphicsExtractor graphics, int x, int y, int w, int h) {
+	static void picture(GuiGraphicsExtractor graphics, int x, int y, int w, int h) {
 		box(graphics, x, y, w, h, 0xFFF7ECCE, LINE);
 		box(graphics, x + 2, y + 2, w - 4, h - 4, PICTURE, DOTS);
 	}
 
-	private static void dots(GuiGraphicsExtractor graphics, int from, int to, int y) {
+	static void dots(GuiGraphicsExtractor graphics, int from, int to, int y) {
 		for (int x = from; x < to; x += 2) {
 			graphics.fill(x, y, x + 1, y + 1, DOTS);
 		}

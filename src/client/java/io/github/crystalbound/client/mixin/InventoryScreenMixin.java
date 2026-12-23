@@ -1,20 +1,31 @@
 package io.github.crystalbound.client.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import io.github.crystalbound.client.BackpackSlots;
 import io.github.crystalbound.gear.Accessories;
+import io.github.crystalbound.pack.Backpacks;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.navigation.ScreenPosition;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Frames for the slots of accessories, like those in the picture of the inventory. */
+/** Frames for the slots of accessories and the backpack, like those in the picture of the inventory. */
 @Mixin(InventoryScreen.class)
 abstract class InventoryScreenMixin {
+	/** The slot of the backpack takes the left end of its place. */
+	@ModifyReturnValue(method = "getRecipeBookButtonPosition", at = @At("RETURN"))
+	private ScreenPosition crystalbound$aside(ScreenPosition position) {
+		return new ScreenPosition(position.x() + BackpackSlots.ASIDE, position.y());
+	}
+
 	@Inject(method = "extractBackground", at = @At("TAIL"))
 	private void crystalbound$frames(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, CallbackInfo info) {
 		ContainerScreenAccessor window = (ContainerScreenAccessor) this;
+		BackpackSlots.frame(graphics, window.crystalbound$left() + Backpacks.SLOT_X, window.crystalbound$top() + Backpacks.SLOT_Y);
 		for (int i = 0; i < Accessories.open(Minecraft.getInstance().player); i++) {
 			int x = window.crystalbound$left() + 76;
 			int y = window.crystalbound$top() + 7 + i * 18;

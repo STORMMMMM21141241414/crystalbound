@@ -49,6 +49,10 @@ public class CrystalboundClient implements ClientModInitializer {
 		EntityRendererRegistry.register(ModEntities.BOSS_EFFECT, BossEffectRenderer::new);
 		MenuScreens.register(ModBlocks.FORGE_MENU, ForgeScreen::new);
 		InventoryButton.register();
+		BackpackSlots.register();
+		BackpackLayer.register();
+		WaypointHud.register();
+		WaypointStars.register();
 		LevelBar.register();
 		BossIntro.register();
 		HudElementRegistry.addLast(Crystalbound.id("danger"), new DangerHud());

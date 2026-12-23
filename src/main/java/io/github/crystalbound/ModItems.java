@@ -12,6 +12,8 @@ import io.github.crystalbound.core.WeaponKind;
 import io.github.crystalbound.entity.PalEntity;
 import io.github.crystalbound.forge.Fitting;
 import io.github.crystalbound.gear.Gear;
+import io.github.crystalbound.pack.Backpack;
+import io.github.crystalbound.pack.BackpackItem;
 import io.github.crystalbound.realm.Realms;
 import io.github.crystalbound.skill.BogCoreItem;
 import io.github.crystalbound.worldgen.RareBiome;
@@ -182,6 +184,9 @@ public final class ModItems {
 	}
 
 	static void register() {
+		for (Backpack kind : Backpack.values()) {
+			item(kind.id(), p -> new BackpackItem(kind, p), new Item.Properties());
+		}
 		Realms.registerItems();
 		Gear.register();
 		for (Dish dish : Dish.read()) {

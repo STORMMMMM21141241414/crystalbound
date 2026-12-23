@@ -63,6 +63,15 @@ public class GearTest implements FabricClientGameTest {
 		}
 	}
 
+	/** A full set and two accessories, for pictures of the inventory. */
+	static void dress(TestSingleplayerContext game) {
+		game.getServer().runOnServer(s -> {
+			wear(player(s), "bogmaw");
+			Accessories.set(player(s), 0, stack("halo_shard"));
+			Accessories.set(player(s), 1, stack("lantern_rod"));
+		});
+	}
+
 	/** It stands still, but can be pushed. */
 	static Zombie zombie(ServerPlayer p, double x, double z) {
 		Zombie zombie = EntityType.ZOMBIE.create(p.level(), EntitySpawnReason.COMMAND);

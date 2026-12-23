@@ -127,7 +127,7 @@ def generate(write, assets, data, lang, item):
     write(assets / "items/reinforcing_forge.json", {"model": {"type": "minecraft:model", "model": "crystalbound:block/reinforcing_forge"}})
     write(data / "loot_table/blocks/reinforcing_forge.json", {"type": "minecraft:block", "pools": [{
         "rolls": 1, "entries": [{"type": "minecraft:item", "name": "crystalbound:reinforcing_forge"}], "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
-    write(data.parent / "minecraft/tags/block/mineable/pickaxe.json", {"values": ["crystalbound:reinforcing_forge"]})
+    write(data.parent / "minecraft/tags/block/mineable/pickaxe.json", {"values": ["crystalbound:reinforcing_forge", "crystalbound:waypoint"]})
     write(data / "recipe/reinforcing_forge.json", {"type": "minecraft:crafting_shaped", "category": "misc",
           "key": {"C": "minecraft:copper_ingot", "E": "#crystalbound:essences", "S": "minecraft:cobblestone", "F": "minecraft:furnace"},
           "pattern": ["CEC", "SFS", "SSS"], "result": {"id": "crystalbound:reinforcing_forge", "count": 1}})

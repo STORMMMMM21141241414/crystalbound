@@ -113,7 +113,7 @@ public class PlayTest implements FabricClientGameTest {
 			}
 			check(Progression.get(p).level() == 2, "20 logs reach level 2");
 			Progression.buy(p, "furnace");
-			check(Progression.get(p).packs().isEmpty(), "packs above the player level cannot be bought");
+			check(!Progression.get(p).packs().contains("furnace"), "packs above the player level cannot be bought");
 		});
 		context.waitTicks(5);
 		context.runOnClient(c -> CrystalboundClient.send(io.github.crystalbound.Network.Action.BUY, "wood"));
@@ -287,6 +287,11 @@ public class PlayTest implements FabricClientGameTest {
 		context.getInput().setCursorPos(0, 0);
 		context.waitTicks(5);
 		context.takeScreenshot("menu_recipes");
+		// It is further down in the list.
+		context.getInput().scroll(-1);
+		context.getInput().scroll(-1);
+		context.getInput().scroll(-1);
+		context.waitTicks(2);
 		click(context, "pack.crystalbound.furnace");
 		click(context, "screen.crystalbound.unlock");
 		context.waitTicks(10);

@@ -31,6 +31,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
@@ -326,6 +327,11 @@ public final class Guild {
 		if (!here.equals(player.getAttached(TOWN))) {
 			player.setAttached(TOWN, here);
 		}
+	}
+
+	/** Where nobody can settle: an arena, a temple or the middle of the End. */
+	public static boolean isStoryPlace(ServerLevel level, BlockPos pos) {
+		return Campsite.isStoryPlace(level, pos);
 	}
 
 	static boolean inFight(ServerPlayer player) {

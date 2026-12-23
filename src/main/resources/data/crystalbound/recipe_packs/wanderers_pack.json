@@ -1,0 +1,8 @@
+{
+  "icon": "crystalbound:wanderers_pack",
+  "level": 3,
+  "cost": 1,
+  "recipes": [
+    "crystalbound:wanderers_pack"
+  ]
+}

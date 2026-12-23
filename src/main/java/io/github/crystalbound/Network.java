@@ -1,6 +1,7 @@
 package io.github.crystalbound;
 
 import io.github.crystalbound.combat.Heavy;
+import io.github.crystalbound.pack.Backpacks;
 import io.github.crystalbound.skill.Movement;
 import io.github.crystalbound.skill.Skills;
 import io.github.crystalbound.village.Quests;
@@ -16,7 +17,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
 
 public final class Network {
-	public enum Action { BUY, SPEND, CHARGE, HEAVY, CAST, LEARN, ASSIGN, USE, MOVE, CLAIM }
+	public enum Action { BUY, SPEND, CHARGE, HEAVY, CAST, LEARN, ASSIGN, USE, MOVE, CLAIM, BACKPACK }
 
 	/** A button or key press. The server checks everything itself. */
 	public record ActionPayload(Action action, String argument) implements CustomPacketPayload {
@@ -123,6 +124,7 @@ public final class Network {
 			case USE -> Skills.use(player, payload.argument());
 			case MOVE -> Movement.handle(player, payload.argument());
 			case CLAIM -> Quests.claim(player, payload.argument());
+			case BACKPACK -> Backpacks.open(player);
 		}
 	}
 

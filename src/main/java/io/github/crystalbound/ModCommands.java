@@ -86,6 +86,7 @@ final class ModCommands {
 				.then(Commands.literal("reset").executes(c -> {
 					var player = c.getSource().getPlayerOrException();
 					Progression.set(player, PlayerProgress.EMPTY);
+					Progression.learnFree(player);
 					Progression.applyStats(player);
 					return 1;
 				}))));
