@@ -88,20 +88,40 @@ Es gibt einen Stab für jedes Element. Schilde schützen nur nach vorne und kost
 
 ## Die Geschichte
 
-Zwölf neue Bosse warten zwischen den Sternen. Sie werden nach und nach eingebaut, der erste ist **Morrowick, the Last Lantern** (Level 6).
+Zwölf neue Bosse warten zwischen den Sternen. Wer alle besiegt hat, bekommt einen Kompass zu einem letzten Tempel.
 
-- In manchen Gebieten der Lanternwood steht ein **Tempel**, etwa in jedem dritten. Kommt man hinein, erscheint sein Name.
+- Jeder Boss hat ein eigenes Biom. In etwa jedem dritten Gebiet dieses Bioms steht sein **Tempel**. Kommt man hinein, erscheint sein Name.
 - Wer den **Altar** im Tempel berührt, wird mit allen Spielern im Umkreis von 10 Blöcken in die Arena geholt. Solange dort gekämpft wird, bleibt der Altar zu.
 - Diese Bosse sind viel größer als die anderen. Arme, Beine und Körper haben eigene Trefferflächen.
-- **Morrowick** löscht die acht großen Laternen. Nur in ihrem Licht zählen Treffer voll. Ein Schlag oder Rechtsklick zündet sie wieder an.
 - In der Arena kann man nichts abbauen oder bauen. Wer hinunterfällt, kommt leicht verletzt an den Rand zurück. Sind alle tot, ist der Boss nach 10 Sekunden weg und der Altar wieder offen.
 - Jeder, der mitgekämpft hat, bekommt einen eigenen **Keystone**. Ein Licht in der Mitte führt zurück zum Altar.
+
+| Boss | Level | Biom | Besonderheit |
+|---|---|---|---|
+| Morrowick, the Last Lantern | 6 | Lanternwood | löscht die Laternen. Nur in ihrem Licht zählen Treffer voll, ein Schlag oder Rechtsklick zündet sie wieder an |
+| Calligrave, the Unwritten King | 12 | Paper Isles | faltet sich zu Turm, Kranich, Krabbe und Klinge, später mit Papierkopien |
+| Cervane, the Crownless Stag | 16 | Antler Forest | seine Geisterherde rennt durch markierte Bahnen |
+| Mournhild, the Grave Warden | 22 | Gravewood | ruft gefallene Ritter aus Gräbern, drei Schläge schließen ein Grab |
+| Tzakuru, the Jade Judge | 26 | Idol Jungle | trägt Elementmasken, die passende Gegenwaffe zerbricht sie |
+| Horolith, the Stopped Hour | 29 | Clockwork Caves | wiederholt seine letzten drei Angriffe |
+| Skaelor, the Sky Abbot | 33 | Cloudstep Peaks | schiebt und zieht mit Wind, später brechen die Plattformen |
+| Vipressa, the Shed Queen | 36 | Serpent Mangroves | häutet sich, die alte Haut platzt giftig |
+| Rosmarrow, the Red Knight | 39 | Bloodrose Thicket | Duell, seine Treffer heilen ihn, perfekte Blocks zwingen ihn auf die Knie |
+| Lethewyn, the Drowned Memory | 42 | Soulwillow Valley | lässt Wasser steigen und dich eine Fähigkeit vergessen |
+| Vhoor, the Voiceless | 46 | Silent Deep | völlig lautlos, nur Staub verrät die Angriffe |
+| Orrevane, the Fallen Star | 50 | Starfall Crater | stürzt als Komet herab und zieht alle an sich, später ist die Arena dunkel |
+
+**Der letzte Tempel** steht mindestens 10.000 Blöcke vom Spawn entfernt. Ein Wächter bewacht das Tor. Zwölf Keystones öffnen das Portal, einer von jedem Boss. Andere Wege ins End gibt es nicht mehr.
+
+**Der Kult** lagert in der Wildnis, ab Danger Level 5: Schreine, kleine und große Lager und seltene Festungen. In den Dörfern verkauft die **Hunter Guild** den Hunter's Compass, der zu den Tempeln führt.
 
 Die Häufigkeit der Tempel steht in `data/crystalbound/worldgen/structure_set/temples.json`.
 
 ```
 /crystalbound story fight morrowick
 /crystalbound story keystones
+/crystalbound story compass
+/crystalbound story temple
 /crystalbound story reset
 /locate structure crystalbound:temple_morrowick
 ```

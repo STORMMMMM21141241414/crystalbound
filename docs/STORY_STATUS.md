@@ -12,7 +12,7 @@ Work in progress on `claude/umbau`, version 0.14.0. Phases as in the story guide
 | 6 Hunter Guild, bosses 12 to 29 | Calligrave, Cervane, Mournhild, Tzakuru and Horolith are built. The guild is written, its test does not pass yet. |
 | 7 Bosses 33 to 50 | Skaelor, Vipressa, Rosmarrow, Lethewyn, Vhoor and Orrevane are built with their arenas. Tests: `StoryBossTest` with `BEAST=<name>` and `PART=attacks, dodge, pictures, journey`. |
 | 8 Herald | His shadow (phase 2) and the inside of him (phase 3) are written: `HeraldFight`, `HeraldInside`, `HeraldSky`. Test: `StoryEndTest`. |
-| 9 Final checks | From the second cycle on the six hint lines are different. Texts searched for spoilers. The full playthrough is missing. |
+| 9 Final checks | From the second cycle on the six hint lines are different. Texts searched for spoilers. `StoryRunTest` plays the whole story in a real world up to the second cycle. |
 
 ## Decisions
 - Temple chance 30 % per biome area: `chance` in `data/crystalbound/worldgen/structure_set/temples.json`.
