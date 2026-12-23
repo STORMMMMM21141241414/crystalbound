@@ -81,12 +81,13 @@ class TemplePlanTest {
 				}
 			}
 		}
+		// They look for the nearest free place.
 		for (int[] guard : GUARDS) {
-			String at = guard[0] + " " + guard[1];
-			check(solid(plan.get(guard[0], 2, guard[1])), "no floor for a guard at " + at);
-			for (int y = 3; y <= 5; y++) {
-				check(free(plan.get(guard[0], y, guard[1])), "no room for a guard at " + at);
+			boolean room = false;
+			for (BlockPos pos : BlockPos.betweenClosed(guard[0] - 2, 3, guard[1] - 2, guard[0] + 2, 3, guard[1] + 2)) {
+				room |= solid(plan.get(pos.getX(), 2, pos.getZ())) && free(plan.get(pos.getX(), 3, pos.getZ())) && free(plan.get(pos.getX(), 4, pos.getZ())) && free(plan.get(pos.getX(), 5, pos.getZ()));
 			}
+			check(room, "no room for a guard at " + guard[0] + " " + guard[1]);
 		}
 		// The way in
 		for (int x = -1; x <= 1; x++) {

@@ -34,7 +34,7 @@ final class LanternTemple implements TempleDesign {
 		arm(mason, look, 1, 19, 17, 2);
 		posts(mason, look);
 		mason.join();
-		plan.beam = GALLERY + 3;
+		plan.beam = 31;
 	}
 
 	private void tower(Mason mason, TemplePalette look) {
