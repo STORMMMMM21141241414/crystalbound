@@ -49,6 +49,7 @@ final class GraveTemple implements TempleDesign {
 		front(mason, look);
 		tower(mason, look);
 		apse(mason, look);
+		candles(mason, look);
 		inside(mason, look);
 		broken(mason, look);
 		graves(mason, look);
@@ -215,6 +216,18 @@ final class GraveTemple implements TempleDesign {
 		mason.trim(3, (x, y, z) -> z == BACK - 2 && Math.abs(x) <= 6, 0, 30, look.edge(), false);
 		for (BlockPos pos : TempleStatue.stone(StoryBoss.MOURNHILD, 9, 4, 0, -1)) {
 			mason.set(pos.getX(), pos.getY() + 4, pos.getZ() + BACK + 2, look.statue().at(pos.getX(), pos.getY(), pos.getZ()));
+		}
+	}
+
+	/** Candles of the dead at the feet of the statue. */
+	private void candles(Mason mason, TemplePalette look) {
+		for (int side = -1; side <= 1; side += 2) {
+			mason.box(side * 5, 4, BACK, side * 5, 5, BACK, look.plain());
+			mason.set(side * 5, 6, BACK, look.light());
+			mason.set(side * 4, 4, BACK + 3, look.light());
+			mason.set(side * 2, 4, BACK - 1, SOUL_LANTERN);
+			mason.set(side * 3, 4, BACK - 1, SOUL_LANTERN);
+			mason.set(side * 5, 16, BACK + 3, look.light());
 		}
 	}
 
