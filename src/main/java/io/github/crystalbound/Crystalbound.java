@@ -11,6 +11,7 @@ import io.github.crystalbound.realm.PileRecipe;
 import io.github.crystalbound.story.Story;
 import io.github.crystalbound.village.Quests;
 import io.github.crystalbound.skill.Passives;
+import io.github.crystalbound.waypoint.Waypoints;
 import io.github.crystalbound.worldgen.WorldGen;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.resources.Identifier;
@@ -35,6 +36,7 @@ public class Crystalbound implements ModInitializer {
 		ModItems.register();
 		PileRecipe.register();
 		Backpacks.register();
+		Waypoints.register();
 		Network.register();
 		Progression.register();
 		RecipeLock.register();

@@ -51,6 +51,7 @@ public class CrystalboundClient implements ClientModInitializer {
 		InventoryButton.register();
 		BackpackSlots.register();
 		BackpackLayer.register();
+		WaypointHud.register();
 		LevelBar.register();
 		BossIntro.register();
 		HudElementRegistry.addLast(Crystalbound.id("danger"), new DangerHud());

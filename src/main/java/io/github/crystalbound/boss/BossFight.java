@@ -187,7 +187,8 @@ public abstract class BossFight {
 		return players;
 	}
 
-	List<ServerPlayer> participants() {
+	/** Who has fought in it and is still near. */
+	public List<ServerPlayer> participants() {
 		return ((ServerLevel) boss.level()).getPlayers(p -> participants.contains(p.getUUID()) && !p.isSpectator() && near(p));
 	}
 

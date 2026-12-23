@@ -47,11 +47,15 @@ record Campsite(GlobalPos fire, BlockPos spot, Optional<ServerPlayer.RespawnConf
 		});
 	}
 
+	/** An arena, a temple, the cosmos or the middle of the End. */
+	static boolean isStoryPlace(ServerLevel level, BlockPos pos) {
+		return Cosmos.is(level) || level.dimension() == Level.END && Math.hypot(pos.getX(), pos.getZ()) < END_ISLAND || level.dimension() == Level.OVERWORLD && LastTemple.covers(pos)
+				|| level.structureManager().getStructureWithPieceAt(pos, structure -> structure.value() instanceof ArenaStructure || structure.value() instanceof StoryTempleStructure).isValid();
+	}
+
 	/** Why no campfire can burn here, or null. */
 	static String problem(ServerLevel level, BlockPos pos) {
-		boolean forbidden = Cosmos.is(level) || level.dimension() == Level.END && Math.hypot(pos.getX(), pos.getZ()) < END_ISLAND || level.dimension() == Level.OVERWORLD && LastTemple.covers(pos)
-				|| level.structureManager().getStructureWithPieceAt(pos, structure -> structure.value() instanceof ArenaStructure || structure.value() instanceof StoryTempleStructure).isValid();
-		return forbidden ? "no_campfire" : beside(level, pos) == null ? "no_room" : null;
+		return isStoryPlace(level, pos) ? "no_campfire" : beside(level, pos) == null ? "no_room" : null;
 	}
 
 	/** Room to stand next to the fire. */
