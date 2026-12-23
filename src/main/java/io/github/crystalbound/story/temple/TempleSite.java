@@ -58,6 +58,13 @@ record TempleSite(StoryBoss boss, int x, int floor, int z, Rotation turn, boolea
 		return Math.hypot(Math.max(0, Math.abs(px) - TemplePlan.WIDE), Math.max(0, Math.abs(pz) - TemplePlan.DEEP));
 	}
 
+	/** Nothing else gets in there. Below the ground it is the whole cavern, so that no spring floods it. */
+	BoundingBox space() {
+		int wide = cave ? TemplePlan.WIDE + APRON : TemplePlan.REACH;
+		int deep = cave ? TemplePlan.DEEP + APRON : TemplePlan.REACH;
+		return BoundingBox.fromCorners(world(-wide, 1, -deep), world(wide, cave ? CAVERN + 2 : TemplePlan.HEIGHT, deep));
+	}
+
 	BoundingBox box() {
 		int wide = TemplePlan.WIDE + APRON;
 		int deep = TemplePlan.DEEP + APRON;

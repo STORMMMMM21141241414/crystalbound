@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.github.crystalbound.Crystalbound;
+import io.github.crystalbound.ModAttachments;
 import io.github.crystalbound.story.ArenaSite;
 import io.github.crystalbound.story.Chamber;
 import io.github.crystalbound.story.StoryBoss;
@@ -19,18 +20,22 @@ import net.minecraft.core.QuartPos;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelHeightAccessor;
+import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.RandomState;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.levelgen.structure.StructureType;
+import net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 
 /** The temple of a boss of the story. It looks for a flat place near the middle of its {@link PatchPlacement patch}. */
@@ -272,6 +277,14 @@ public final class StoryTempleStructure extends Structure implements StoryPlace.
 			}
 		}
 		return false;
+	}
+
+	/** What comes after it, like geodes, springs and trees, stays out. */
+	@Override
+	public void afterPlace(WorldGenLevel level, StructureManager structures, ChunkGenerator generator, RandomSource random, BoundingBox chunkBox, ChunkPos chunk, PiecesContainer pieces) {
+		if (pieces.pieces().getFirst() instanceof StoryTemplePiece piece && piece.space().intersects(chunkBox)) {
+			level.getChunk(chunk.x(), chunk.z()).setAttached(ModAttachments.TEMPLE, piece.space());
+		}
 	}
 
 	@Override

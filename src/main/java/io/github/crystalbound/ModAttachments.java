@@ -26,6 +26,7 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 public final class ModAttachments {
 	/** For listeners of a respawn: Fabric hands the attachments over in the same event, so everything that reads them has to come later. */
@@ -123,6 +124,9 @@ public final class ModAttachments {
 	/** On all chunks with a part of an arena of the story. */
 	public static final AttachmentType<ArenaSite> ARENA = AttachmentRegistry.create(Crystalbound.id("arena"), b -> b
 			.persistent(ArenaSite.CODEC).syncWith(ByteBufCodecs.fromCodec(ArenaSite.CODEC), AttachmentSyncPredicate.all()));
+
+	/** On all chunks with a part of a temple of the story: its space, where nothing else is placed after it. */
+	public static final AttachmentType<BoundingBox> TEMPLE = AttachmentRegistry.createPersistent(Crystalbound.id("temple"), BoundingBox.CODEC);
 
 	/** On the Overworld: the arenas of beaten bosses. */
 	public static final AttachmentType<Map<BlockPos, Cosmos.Rest>> ARENAS = AttachmentRegistry.createPersistent(Crystalbound.id("arenas"), Cosmos.Rest.CODEC);
