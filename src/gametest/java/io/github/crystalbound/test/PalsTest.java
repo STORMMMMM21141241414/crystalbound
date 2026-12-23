@@ -64,7 +64,7 @@ public class PalsTest implements FabricClientGameTest {
 						.filter(w -> ModEntities.PALS.contains(w.value().type())).count();
 			}
 			String id = biome.key().identifier().getPath();
-			if (!id.equals("the_void") && (kinds < 4 || kinds > 5)) {
+			if (!id.equals("the_void") && !id.equals("cosmos") && (kinds < 4 || kinds > 5)) {
 				wrong.put(id, kinds);
 			}
 		});

@@ -364,7 +364,8 @@ public class BeastTest implements FabricClientGameTest {
 			});
 		}
 		check(stuck.isEmpty(), kind.id() + " never gets stuck: " + stuck.stream().limit(3).toList());
-		check(seen.containsAll(attackMoves()), kind.id() + " used everything: " + seen + ", hits " + hits[0]);
+		// Only in her own arena the water can rise. The journey sees it.
+		check(attackMoves().stream().filter(move -> !kind.id().equals("lethewyn") || !move.id().equals("tide")).allMatch(seen::contains), kind.id() + " used everything: " + seen + ", hits " + hits[0]);
 		check(kind != BossKind.MYCELIA || children[0] >= 2 && children[0] <= 4, "mycelia calls children: " + children[0]);
 		clear();
 	}

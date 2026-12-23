@@ -883,7 +883,9 @@ public class RealmTest implements FabricClientGameTest {
 			}
 		}
 		TreeMap<String, Integer> kinds = new TreeMap<>();
-		var pals = level.getEntities(EntityTypeTest.forClass(PalEntity.class), PalEntity::isAlive);
+		var pals = new java.util.ArrayList<>(level.getEntities(EntityTypeTest.forClass(PalEntity.class), PalEntity::isAlive));
+		// The cult has its camps everywhere.
+		pals.removeIf(pal -> pal instanceof io.github.crystalbound.cult.Cultist);
 		pals.forEach(pal -> kinds.merge(pal.speciesId(), 1, Integer::sum));
 		// Below something it is more dangerous than the biome says.
 		var levels = pals.stream().filter(pal -> realm.ground().cave() || pal.getY() > level.getHeight(Heightmap.Types.OCEAN_FLOOR, pal.getBlockX(), pal.getBlockZ()) - 1)
