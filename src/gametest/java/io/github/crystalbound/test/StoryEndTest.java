@@ -50,6 +50,7 @@ public class StoryEndTest implements FabricClientGameTest {
 				Story.setProgress(player(s), new StoryProgress(0, StoryProgress.ALL, true, false, 0));
 				player(s).getAttribute(Attributes.MAX_HEALTH).setBaseValue(1024);
 			});
+			context.runOnClient(mc -> mc.options.hideGui = false);
 			arrive();
 			if (!part.equals("ending")) {
 				attacks();
@@ -120,7 +121,8 @@ public class StoryEndTest implements FabricClientGameTest {
 		});
 		context.waitTicks(240);
 		go(20);
-		until("he is back", 600, s -> herald(s) != null);
+		// The old one is still there for a moment.
+		until("he is back", 600, s -> herald(s) != null && herald(s).move().ordinal() == BossMove.AWAKEN);
 		server(s -> check(herald(s).getHealth() == 1000 && herald(s).phase() == 1, "the fight begins again when everybody has left"));
 		until("he is awake", 300, s -> herald(s).move().ordinal() != BossMove.AWAKEN);
 	}
@@ -164,6 +166,8 @@ public class StoryEndTest implements FabricClientGameTest {
 		context.waitTicks(60);
 		context.takeScreenshot("ending_line_1");
 		context.waitTicks(300);
+		context.runOnClient(mc -> mc.player.setXRot(-35));
+		context.waitTicks(10);
 		context.takeScreenshot("ending_line_later");
 		until("everything was said", 1500, s -> Story.progress(player(s)).reveal());
 		context.waitTicks(40);
@@ -196,7 +200,9 @@ public class StoryEndTest implements FabricClientGameTest {
 		context.runOnClient(mc -> mc.gameMode.useItem(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND));
 		context.waitTicks(40);
 		context.takeScreenshot("again_question");
-		context.clickScreenButton("screen.crystalbound.heart.yes");
+		String yes = "Begin again";
+		context.runOnClient(mc -> mc.screen.children().stream().filter(child -> child instanceof net.minecraft.client.gui.components.AbstractButton button && button.active && button.getMessage().getString().equals(yes))
+				.map(child -> (net.minecraft.client.gui.components.AbstractButton) child).findFirst().orElseThrow().onPress(null));
 		context.waitTicks(25);
 		context.takeScreenshot("again_black");
 		until("the cycle begins again", 200, s -> Story.world(s).cycle() == 1);

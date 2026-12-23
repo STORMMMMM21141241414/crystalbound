@@ -114,7 +114,7 @@ public final class StoryTemplePiece extends StructurePiece {
 	/** Digs or fills one column, so that nobody has to climb to the steps. */
 	private void ground(WorldGenLevel level, TemplePalette look, int px, int pz, BlockPos.MutableBlockPos pos) {
 		double out = TempleSite.outside(px, pz);
-		if (out > TempleSite.APRON) {
+		if (out > TempleSite.APRON + (site.cave() ? 1.5 : 0)) {
 			return;
 		}
 		int x = pos.getX();
@@ -132,7 +132,15 @@ public final class StoryTemplePiece extends StructurePiece {
 			for (int y = 1; y <= top; y++) {
 				level.setBlock(pos.set(x, floor + y, z), AIR, Block.UPDATE_CLIENTS);
 			}
-			fill(level, top > 0 ? 0 : -1, look, path, path, pos, x, z);
+			// Water and lava stay outside.
+			for (int y = top > 0 ? top + 1 : 0; y <= TempleSite.CAVERN; y++) {
+				if (!level.getFluidState(pos.set(x, floor + y, z)).isEmpty()) {
+					level.setBlock(pos, (floor + y < 0 ? Blocks.DEEPSLATE : Blocks.STONE).defaultBlockState(), Block.UPDATE_CLIENTS);
+				}
+			}
+			if (top > 0) {
+				fill(level, 0, look, path, path, pos, x, z);
+			}
 			return;
 		}
 		int ground = level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x, z) - 1 - floor;

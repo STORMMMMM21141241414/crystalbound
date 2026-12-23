@@ -60,7 +60,8 @@ public final class LandmarkFeature extends Feature<LandmarkFeature.Config> {
 		WorldGenLevel level = context.level();
 		BlockPos origin = context.origin();
 		if (!level.getBlockState(origin.below()).isSolidRender()
-				|| RareBiomeMap.distanceToCenter(level.getSeed(), origin.getX(), origin.getZ()) < ARENA_RADIUS) {
+				|| RareBiomeMap.distanceToCenter(level.getSeed(), origin.getX(), origin.getZ()) < ARENA_RADIUS
+				|| io.github.crystalbound.story.temple.StoryTempleStructure.near(level, origin)) {
 			return false;
 		}
 		Config config = context.config();

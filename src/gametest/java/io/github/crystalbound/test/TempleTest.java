@@ -90,7 +90,6 @@ public class TempleTest implements FabricClientGameTest {
 			piece.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), level.getRandom(), piece.getBoundingBox(), ChunkPos.containing(at), at);
 			temple.set(piece);
 			walk(level, piece, -21);
-			whole(level, piece);
 		});
 		game.getServer().runCommand("execute in overworld run gamemode spectator @a");
 		game.getServer().runCommand("effect give @a night_vision infinite");

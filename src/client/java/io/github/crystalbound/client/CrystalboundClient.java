@@ -52,6 +52,7 @@ public class CrystalboundClient implements ClientModInitializer {
 		HudElementRegistry.addLast(Crystalbound.id("danger"), new DangerHud());
 		HudElementRegistry.addLast(Crystalbound.id("combat"), new CombatHud());
 		StoryHud.register();
+		StoryHud.registerEnd();
 		CosmosSky.register();
 		EndSky.register();
 		ClientPlayNetworking.registerGlobalReceiver(Network.PacksPayload.TYPE, (payload, context) -> packs = payload.packs());
