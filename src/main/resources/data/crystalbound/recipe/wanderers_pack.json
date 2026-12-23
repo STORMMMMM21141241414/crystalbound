@@ -1,0 +1,19 @@
+{
+  "type": "crystalbound:backpack",
+  "category": "equipment",
+  "key": {
+    "B": "crystalbound:satchel",
+    "L": "minecraft:leather",
+    "S": "minecraft:string",
+    "W": "#minecraft:wool"
+  },
+  "pattern": [
+    "SLS",
+    "LBL",
+    "SWS"
+  ],
+  "result": {
+    "id": "crystalbound:wanderers_pack",
+    "count": 1
+  }
+}

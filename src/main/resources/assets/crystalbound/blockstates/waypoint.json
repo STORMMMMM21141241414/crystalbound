@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "color=amethyst": {
+      "model": "crystalbound:block/waypoint_amethyst"
+    },
+    "color=azure": {
+      "model": "crystalbound:block/waypoint_azure"
+    },
+    "color=mint": {
+      "model": "crystalbound:block/waypoint_mint"
+    },
+    "color=leaf": {
+      "model": "crystalbound:block/waypoint_leaf"
+    },
+    "color=sun": {
+      "model": "crystalbound:block/waypoint_sun"
+    },
+    "color=ember": {
+      "model": "crystalbound:block/waypoint_ember"
+    },
+    "color=rose": {
+      "model": "crystalbound:block/waypoint_rose"
+    },
+    "color=frost": {
+      "model": "crystalbound:block/waypoint_frost"
+    }
+  }
+}

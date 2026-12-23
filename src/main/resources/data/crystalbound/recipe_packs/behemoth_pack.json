@@ -1,0 +1,8 @@
+{
+  "icon": "crystalbound:behemoth_pack",
+  "level": 15,
+  "cost": 1,
+  "recipes": [
+    "crystalbound:behemoth_pack"
+  ]
+}
