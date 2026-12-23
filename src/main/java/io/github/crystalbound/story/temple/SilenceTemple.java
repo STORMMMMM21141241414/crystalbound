@@ -152,8 +152,8 @@ final class SilenceTemple implements TempleDesign {
 			for (int z = -4; z <= 4; z += 4) {
 				int y = 8 + (z + 4) / 4 % 2 * 5;
 				f.blob(side * 10.4, y, z, 1.4, 2.4, 1.6, PALE);
-				f.set(side * 9, y + 1, z - 1, BLACK_CONCRETE);
-				f.set(side * 9, y + 1, z + 1, BLACK_CONCRETE);
+				f.set(side * 10, y + 1, z - 1, BLACK_CONCRETE);
+				f.set(side * 10, y + 1, z + 1, BLACK_CONCRETE);
 			}
 		}
 		for (int i = 0; i < 26; i++) {
