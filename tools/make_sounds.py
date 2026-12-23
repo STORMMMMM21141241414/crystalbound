@@ -606,6 +606,10 @@ VOICES = {
     "saint": ("The Saint cries out", "The Saint hurts", "The Saint falls silent", 128, 4, 640, 1180, 0.1, lambda rng, n: sum(np.sin(2 * np.pi * f * time(n) + 0.4 * np.sin(2 * np.pi * 4.4 * time(n))) for f in (256, 384, 515)) * 0.3),
     # Stone that grinds on stone, and a choir far below.
     "mournhild": ("Mournhild mourns", "Mournhild hurts", "Mournhild crumbles", 62, 8, 360, 860, 0.4, lambda rng, n: mix((0, 0.8, rubble(rng, n, int(18 * n), 420)), (0, 0.5, sum(np.sin(2 * np.pi * f * time(n) + 0.5 * np.sin(2 * np.pi * 3.1 * time(n) + f)) for f in (155.6, 185, 233.1)) * 0.4))),
+    # A deep chant in the wind.
+    "skaelor": ("Skaelor chants", "Skaelor hurts", "Skaelor falls silent", 88, 4, 340, 760, 0.25, lambda rng, n: mix((0, 0.7, sum(np.sin(2 * np.pi * f * time(n) + 0.5 * np.sin(2 * np.pi * 4 * time(n))) for f in (87.3, 130.8, 174.6, 261.6)) * 0.35), (0, 0.6, band(noise(rng, n), 0.4, (0, 400), (n / 2, 1300), (n, 500))))),
+    # Hollow stone that sings when it is rubbed.
+    "tzakuru": ("Tzakuru judges", "Tzakuru cracks", "Tzakuru falls apart", 74, 3, 420, 980, 0.2, lambda rng, n: mix((0, 0.7, sum(np.sin(2 * np.pi * f * time(n) + 0.8 * np.sin(2 * np.pi * 2.3 * time(n) + f)) for f in (196, 293.7, 392, 466)) * 0.3), (0, 0.6, rubble(rng, n, int(9 * n), 640)))),
     # Sheets that flutter in a draught.
     "calligrave": ("Calligrave rustles", "Calligrave hurts", "Calligrave tears", 82, 24, 700, 2300, 0.85, lambda rng, n: rustle(rng, n)),
     # The bellow of a stag, with a cold breath of those who run behind it.
@@ -648,7 +652,7 @@ def beast_sounds(name):
 
 
 # The seeds of a sound come from its place in the list, so whatever is new comes last.
-STORY = ("morrowick", "herald", "calligrave", "cervane", "saint", "mournhild")
+STORY = ("morrowick", "herald", "calligrave", "cervane", "saint", "mournhild", "tzakuru", "skaelor")
 for beast_name in VOICES:
     if beast_name not in STORY:
         beast_sounds(beast_name)
@@ -839,6 +843,52 @@ def souls(rng):
     voices = sum(np.sin(sweep(t, (0, f), (1.2, f * rng.uniform(1.1, 1.5)), (length, f * 0.7)) + 2.2 * np.sin(2 * np.pi * rng.uniform(3, 6) * t)) for f in (270, 341, 420, 566)) * 0.16
     wind = band(noise(rng, length), 0.35, (0, 500), (1, 1700), (length, 600))
     return hall((voices + wind) * curve(t, (0, 0), (0.3, 1), (2.3, 0.9), (length, 0)), rng, 1.8, 0.45, 3600)
+
+beast_sounds("tzakuru")
+warning("jade_warning", "Jade hums", lambda rng, t: sum(np.sin(sweep(t, (0, f), (0.9, f * 1.5))) for f in (330, 495, 742)) * 0.3 * (0.6 + 0.4 * np.sin(sweep(t, (0, 7), (0.9, 20)))))
+strike("jade_strike", "Jade cracks", lambda rng: mix((0, 1, rubble(rng, 0.7, 20, 900)), (0, 0.6, gong(time(0.9), 520 * rng.uniform(0.95, 1.05), 6, 4)), (0, 0.5, boom(rng, 0.5, 130, 45, 1600))), 80, 3000)
+
+
+@sound("mask_change", "A mask is put on", 1, 2)
+def mask_change(rng):
+    t = time(1.1)
+    turn = low(noise(rng, 0.7), (0, 300), (0.35, 1900), (0.7, 400)) * fade(time(0.7), 0.15, 0.3)
+    return hall(mix((0, 0.7, turn), (0.1, 0.5, rubble(rng, 0.6, 9, 700)), (0.55, 1, gong(t, 330 * rng.uniform(0.98, 1.02), 4, 3))), rng, 1.8, 0.4, 3400)
+
+
+@sound("mask_break", "A mask breaks", 1, 2)
+def mask_break(rng):
+    return hall(mix((0, 1, rubble(rng, 1.1, 34, 1200)), (0, 0.8, crackle(rng, 0.7, 70, 2200)), (0, 0.6, gong(time(1.2), 620 * rng.uniform(0.97, 1.03), 7, 5)), (0, 0.6, boom(rng, 0.6, 120, 40, 1500))), rng, 1.6, 0.4, 3600)
+
+beast_sounds("skaelor")
+warning("sky_warning", "Wind gathers", lambda rng, t: band(noise(rng, 0.9), 0.3, (0, 400), (0.9, 2200)) * fade(t, 0.3, 0.1) * 1.4 + 0.25 * np.sin(sweep(t, (0, 520), (0.9, 780))))
+strike("sky_strike", "Wind cuts", lambda rng: mix((0, 1, band(noise(rng, 0.5), 0.5, (0, 3200), (0.5, 500)) * np.exp(-time(0.5) * 8)), (0, 0.7, boom(rng, 0.5, 120, 45, 1500)), (0, 0.3, gong(time(1), 610 * rng.uniform(0.95, 1.05), 5, 3))), 90, 3200)
+
+
+@sound("gale", "A storm rises", 1, 2)
+def gale(rng):
+    length = 4
+    t = time(length)
+    wind = band(noise(rng, length), 0.35, (0, 300), (0.7, 1500), (2.8, 1100), (length, 300)) + 0.6 * band(noise(rng, length), 0.2, (0, 700), (1.2, 2600), (length, 800))
+    return hall(wind * curve(t, (0, 0), (0.6, 1), (3, 0.8), (length, 0)) * (0.8 + 0.2 * np.sin(2 * np.pi * 1.7 * t)), rng, 1.6, 0.35, 3600)
+
+
+@sound("sky_bell", "A temple bell rings", 1, 2)
+def sky_bell(rng):
+    t = time(3)
+    p = rng.uniform(0.99, 1.01)
+    tones = sum(a * np.sin(2 * np.pi * 174.6 * p * k * t) * np.exp(-t * d) for a, k, d in ((0.8, 0.5, 0.8), (1, 1, 1.2), (0.6, 1.5, 1.7), (0.6, 2, 2.2), (0.4, 2.52, 3), (0.25, 3.98, 5)))
+    return hall(mix((0, 1, tones), (0, 0.35, boom(rng, 0.3, 200, 80, 2600))), rng, 2.6, 0.45, 3600)
+
+
+@sound("platform_crack", "Stone cracks", 1, 2)
+def platform_crack(rng):
+    return hall(mix((0, 1, crackle(rng, 1.6, 30, 900)), (0.2, 0.7, rubble(rng, 1.4, 16, 500)), (0, 0.6, low(noise(rng, 1.6), (0, 90), (1.6, 220)) * fade(time(1.6), 0.6, 0.2))), rng, 1.6, 0.35, 2600)
+
+
+@sound("platform_break", "A platform breaks", 1, 2)
+def platform_break(rng):
+    return hall(mix((0, 1, boom(rng, 1.2, 110, 28, 1200)), (0, 1, rubble(rng, 2.4, 44, 480)), (0.4, 0.4, band(noise(rng, 1.8), 0.4, (0, 900), (1.8, 200)))), rng, 2.2, 0.4, 2600)
 
 
 JAVA = '''package io.github.crystalbound;

@@ -17,7 +17,7 @@ from boss_calligrave import paper_copy
 from boss_mournhild import fallen_knight, open_grave
 from boss_models import gulgrath, noctyrr, solareth
 
-STORY = ("morrowick", "calligrave", "cervane", "mournhild", "saint", "herald")
+STORY = ("morrowick", "calligrave", "cervane", "mournhild", "tzakuru", "skaelor", "saint", "herald")
 ASSETS = Path(__file__).parent.parent / "src/main/resources/assets/crystalbound"
 
 

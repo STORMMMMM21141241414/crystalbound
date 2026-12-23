@@ -1,0 +1,12 @@
+{
+  "type": "crystalbound:story_temple",
+  "boss": "skaelor",
+  "biomes": "#crystalbound:has_temple_skaelor",
+  "step": "surface_structures",
+  "spawn_overrides": {
+    "monster": {
+      "bounding_box": "full",
+      "spawns": []
+    }
+  }
+}

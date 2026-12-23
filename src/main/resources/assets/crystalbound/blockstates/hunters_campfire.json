@@ -1,0 +1,14 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "crystalbound:block/hunters_campfire"
+      }
+    },
+    {
+      "apply": {
+        "model": "crystalbound:block/hunters_campfire_spit"
+      }
+    }
+  ]
+}

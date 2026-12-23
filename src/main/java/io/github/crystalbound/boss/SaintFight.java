@@ -219,7 +219,7 @@ public final class SaintFight extends BeastFight {
 		if (age == 2 || age == 18) {
 			// More of them, but nobody knows where they go.
 			boolean wild = boss.enraged();
-			lanes(boss.position().add(0, 1.4, 0), wild ? 5 : 3, wild ? 9 + random().nextInt(9) : 11, 14);
+			lanes(boss.position().add(0, 1.4, 0), wild ? 5 : 3, wild ? 15 + random().nextInt(7) : 11, 14);
 		}
 		if (age == 16 || age == 32) {
 			shoot(1.1F, strength(light()));

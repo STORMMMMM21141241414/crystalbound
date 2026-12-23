@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.IntStream;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.util.Mth;
@@ -31,6 +32,8 @@ final class BossModel extends EntityModel<BossRenderState> {
 	private final List<ModelPart> rageParts = new ArrayList<>();
 	/** Those in the halo of the Saint. */
 	private final List<ModelPart> stones = new ArrayList<>();
+	/** Of the five masks: the right half, the left half and the one on the ring. */
+	private final ModelPart[][] masks;
 	private final Map<String, BossAnimation> animations;
 	private final float hip;
 
@@ -41,7 +44,7 @@ final class BossModel extends EntityModel<BossRenderState> {
 		super(root);
 		animations = BossAnimation.read(kind);
 		hip = switch (kind) {
-			case NIHILEX, CALLIGRAVE, MOURNHILD -> 0;
+			case NIHILEX, CALLIGRAVE, MOURNHILD, TZAKURU, SKAELOR -> 0;
 			case PRISMARA -> 4;
 			case GULGRATH, MYCELIA, KARKATHEL -> 5;
 			case VESPERGONG, CINDRAK -> 8;
@@ -70,6 +73,11 @@ final class BossModel extends EntityModel<BossRenderState> {
 				joints.add(new Joint(model, name, anim.get("kind").getAsString(), anim.get("phase").getAsFloat(), anim.get("amount").getAsFloat()));
 			}
 		}
+		masks = kind == BossKind.TZAKURU ? IntStream.range(0, 5).mapToObj(n -> mask(parts, n)).toArray(ModelPart[][]::new) : new ModelPart[0][];
+	}
+
+	private static ModelPart[] mask(Map<String, ModelPart> parts, int n) {
+		return new ModelPart[] {parts.get("worn" + n + "a"), parts.get("worn" + n + "b"), parts.get("hung" + n)};
 	}
 
 	ModelPart part(String name) {
@@ -83,6 +91,13 @@ final class BossModel extends EntityModel<BossRenderState> {
 		boolean calm = !state.enraged || state.move.ordinal() == BossMove.ROAR && state.moveTime < 26;
 		calmParts.forEach(part -> part.visible = calm);
 		rageParts.forEach(part -> part.visible = !calm);
+		int right = (state.form & 7) - 1;
+		int left = (state.form >> 3) - 1;
+		for (int n = 0; n < masks.length; n++) {
+			masks[n][0].visible = n == right;
+			masks[n][1].visible = n == left;
+			masks[n][2].visible = n != right && n != left;
+		}
 		for (int i = 0; i < stones.size(); i++) {
 			// They go out one after another as he loses his health.
 			stones.get(i).visible = i < Math.ceil(state.health * stones.size());

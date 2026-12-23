@@ -1,5 +1,6 @@
 package io.github.crystalbound.boss;
 
+import io.github.crystalbound.combat.Combat;
 import io.github.crystalbound.ModItems;
 import io.github.crystalbound.ModSounds;
 import io.github.crystalbound.Progression;
@@ -55,6 +56,7 @@ public abstract class Boss extends Monster {
 	private static final EntityDataAccessor<Integer> MOVE_START = SynchedEntityData.defineId(Boss.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Integer> MOVE = SynchedEntityData.defineId(Boss.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Boolean> ENRAGED = SynchedEntityData.defineId(Boss.class, EntityDataSerializers.BOOLEAN);
+	private static final EntityDataAccessor<Integer> FORM = SynchedEntityData.defineId(Boss.class, EntityDataSerializers.INT);
 
 	private final BossKind bossKind;
 	private final ServerBossEvent bar;
@@ -97,11 +99,25 @@ public abstract class Boss extends Monster {
 		data.define(MOVE_START, 0);
 		data.define(MOVE, 0);
 		data.define(ENRAGED, false);
+		data.define(FORM, 0);
 	}
 
 	// ---- What the client shows ----
 	public BossKind bossKind() {
 		return bossKind;
+	}
+
+	/** What it wears. Only its own fight and its model know what the number means. */
+	public int form() {
+		return entityData.get(FORM);
+	}
+
+	void setForm(int form) {
+		entityData.set(FORM, form);
+	}
+
+	void tint(BossEvent.BossBarColor color) {
+		bar.setColor(color);
 	}
 
 	public BossMove move() {
@@ -234,6 +250,9 @@ public abstract class Boss extends Monster {
 		boolean hurt = super.hurtServer(level, source, damage);
 		if (hurt) {
 			hits.put(source.getEntity().getUUID(), new Hit(soon ? before.tick : tickCount, damage));
+			if (source.getEntity() instanceof ServerPlayer player && isAlive()) {
+				fight.struck(Combat.element(player, source));
+			}
 		}
 		return hurt;
 	}

@@ -12,6 +12,8 @@ final class BossRenderState extends LivingEntityRenderState {
 	boolean previousMirrored;
 	float previousMoveTime;
 	boolean enraged;
+	/** What it wears, see TzakuruFight. */
+	int form;
 	/** From 0 to 1. */
 	float health = 1;
 	/** 0 while a boss of the story still stands in the dark, 1 as soon as it is awake. */

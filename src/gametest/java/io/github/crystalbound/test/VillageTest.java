@@ -237,13 +237,13 @@ public class VillageTest implements FabricClientGameTest {
 			check(some, "a skill had been learned");
 		});
 
-		// Traders
-		for (Townsman.Role role : List.of(Townsman.Role.HUNTER, Townsman.Role.ESSENCE_TRADER)) {
+		// The trader. See GuildTest for the master of the guild.
+		for (Townsman.Role role : List.of(Townsman.Role.ESSENCE_TRADER)) {
 			game.getServer().runOnServer(s -> {
 				ServerPlayer p = player(s);
 				Townsman trader = person(p, role);
 				trader.mobInteract(p, InteractionHand.MAIN_HAND);
-				check(p.containerMenu instanceof MerchantMenu menu && menu.getOffers().size() == (role == Townsman.Role.HUNTER ? 9 : 20), role.id() + " trades");
+				check(p.containerMenu instanceof MerchantMenu menu && menu.getOffers().size() == 20, role.id() + " trades");
 			});
 			context.waitTicks(10);
 			context.takeScreenshot("trade_" + role.id());

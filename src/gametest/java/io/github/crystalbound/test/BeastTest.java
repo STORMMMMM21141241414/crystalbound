@@ -13,6 +13,7 @@ import io.github.crystalbound.boss.BossMove;
 import io.github.crystalbound.boss.EffectMath;
 import io.github.crystalbound.boss.SigilItem;
 import io.github.crystalbound.boss.StoryFight;
+import io.github.crystalbound.boss.FallenKnight;
 import io.github.crystalbound.boss.Sporeling;
 import io.github.crystalbound.core.PlayerProgress;
 import java.util.ArrayList;
@@ -223,7 +224,8 @@ public class BeastTest implements FabricClientGameTest {
 				if (real.distanceTo(at[0]) > 4) {
 					at[0] = real;
 				}
-				player.level().getEntitiesOfClass(Sporeling.class, new AABB(middle).inflate(60)).forEach(Entity::discard);
+				// Those who are called have to be fought, not dodged.
+				player.level().getEntitiesOfClass(Entity.class, new AABB(middle).inflate(60), e -> e instanceof Sporeling || e instanceof FallenKnight).forEach(Entity::discard);
 				List<BossEffect> effects = player.level().getEntitiesOfClass(BossEffect.class, new AABB(middle).inflate(80));
 				float lost = 1024 - player.getHealth();
 				if (lost > before[0]) {

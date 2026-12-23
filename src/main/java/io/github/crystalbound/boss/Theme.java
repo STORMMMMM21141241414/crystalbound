@@ -69,6 +69,10 @@ record Theme(SoundEvent warning, SoundEvent strike, SoundEvent splash, SoundEven
 					List.of(Blocks.PODZOL, Blocks.COARSE_DIRT, Blocks.ROOTED_DIRT, Blocks.PODZOL, Blocks.STONE), Blocks.VERDANT_FROGLIGHT, false);
 			case MOURNHILD -> new Theme(ModSounds.GRAVE_WARNING, ModSounds.GRAVE_STRIKE, ModSounds.GRAVE_STRIKE, ModSounds.GRAVE_STRIKE, ParticleTypes.SOUL, bits(Blocks.COARSE_DIRT),
 					List.of(Blocks.COARSE_DIRT, Blocks.ROOTED_DIRT, Blocks.SOUL_SOIL, Blocks.COARSE_DIRT, Blocks.COBBLESTONE), Blocks.SOUL_SAND, false);
+					case TZAKURU -> new Theme(ModSounds.JADE_WARNING, ModSounds.JADE_STRIKE, ModSounds.JADE_STRIKE, ModSounds.JADE_STRIKE, ParticleTypes.HAPPY_VILLAGER, bits(Blocks.MOSS_BLOCK),
+							List.of(Blocks.ROOTED_DIRT, Blocks.MOSSY_COBBLESTONE, Blocks.STONE, Blocks.ROOTED_DIRT, Blocks.MUD), Blocks.VERDANT_FROGLIGHT, false);
+			case SKAELOR -> new Theme(ModSounds.SKY_WARNING, ModSounds.SKY_STRIKE, ModSounds.SKY_STRIKE, ModSounds.SKY_STRIKE, ParticleTypes.CLOUD, ParticleTypes.WHITE_ASH,
+					List.of(Blocks.CALCITE, Blocks.ANDESITE, Blocks.DIORITE, Blocks.CALCITE, Blocks.STONE), Blocks.PEARLESCENT_FROGLIGHT, false);
 			case SAINT -> new Theme(ModSounds.COSMOS_WARNING, ModSounds.COSMOS_STRIKE, ModSounds.COSMOS_STRIKE, ModSounds.COSMOS_STRIKE, ParticleTypes.END_ROD, ParticleTypes.REVERSE_PORTAL,
 					List.of(Blocks.POLISHED_ANDESITE, Blocks.STONE_BRICKS, Blocks.ANDESITE, Blocks.POLISHED_ANDESITE, Blocks.STONE_BRICKS), Blocks.SEA_LANTERN, false);
 			case HERALD -> new Theme(ModSounds.COSMOS_WARNING, ModSounds.COSMOS_STRIKE, ModSounds.COSMOS_STRIKE, ModSounds.COSMOS_STRIKE, ParticleTypes.END_ROD, bits(Blocks.SMOOTH_QUARTZ),

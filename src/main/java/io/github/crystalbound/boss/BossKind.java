@@ -23,6 +23,8 @@ public enum BossKind {
 	CALLIGRAVE(12, CalligraveFight.Move.values(), 3.3F, BossBarColor.WHITE, false),
 	CERVANE(16, CervaneFight.Move.values(), 3.3F, BossBarColor.BLUE, false),
 	MOURNHILD(22, MournhildFight.Move.values(), 3.3F, BossBarColor.GREEN, false),
+	TZAKURU(26, TzakuruFight.Move.values(), 3.3F, BossBarColor.GREEN, false),
+	SKAELOR(33, SkaelorFight.Move.values(), 3.3F, BossBarColor.WHITE, false),
 	/** Guards the last temple. A human, as large as a player. */
 	SAINT(50, SaintFight.Move.values(), 1, BossBarColor.BLUE, false),
 	/** Waits in the End. As large as a player, and always the last one here. */

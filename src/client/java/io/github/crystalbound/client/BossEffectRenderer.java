@@ -85,6 +85,8 @@ public final class BossEffectRenderer extends EntityRenderer<BossEffect, BossEff
 			case CALLIGRAVE -> new Palette(0xFFFFFF, 0xE8E2D0, 0x3A3842);
 			case CERVANE -> new Palette(0xE8FBFF, 0x6FC8FF, 0x2A5C9C);
 			case MOURNHILD -> new Palette(0xE6FFF8, 0x9FC8C0, 0x3A5A56);
+			case TZAKURU -> new Palette(0xF0FFD8, 0x6CD87C, 0x1F6644);
+			case SKAELOR -> new Palette(0xFFFFFF, 0xD8ECFF, 0x5C94C0);
 			case SAINT -> new Palette(0xFFFFFF, 0x9FD4FF, 0x24346E);
 			case HERALD -> new Palette(0xFFFFFF, 0xFFE49A, 0x2C2A60);
 		};
@@ -379,7 +381,7 @@ public final class BossEffectRenderer extends EntityRenderer<BossEffect, BossEff
 					float high = (s.size > 6 ? 3 : 1.1F + s.size * 0.55F) * (1.25F - 0.6F * r / s.size) * (0.7F + 0.6F * noise(s.seed, i + 30)) * out;
 					b.thorn(Mth.cos(a) * r, Mth.sin(a) * r, Mth.cos(a) * r / s.size * 0.5F, Mth.sin(a) * r / s.size * 0.5F, 0.16F + high * 0.13F, high, c);
 				}
-			} else if (s.kind == BossEffect.Kind.LINE && (s.style == BossKind.MYCELIA || s.style == BossKind.CERVANE)) {
+			} else if (s.kind == BossEffect.Kind.LINE && (s.style == BossKind.MYCELIA || s.style == BossKind.CERVANE || s.style == BossKind.TZAKURU)) {
 				float x = -Mth.sin(s.yaw);
 				float z = Mth.cos(s.yaw);
 				int count = (int) (s.length * 1.3F);

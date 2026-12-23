@@ -27,6 +27,8 @@ final class Marks {
 	private static final int[] PAPER = {0xFFFFFF, 0xF4EEDC, 0xFFF4C8, 0xD8D0BC};
 	private static final int[] SPIRIT = {0x6FC8FF, 0x3C8CF0, 0xB8ECFF, 0xF0FCFF};
 	private static final int[] GRAVE = {0x9FC8C0, 0x5C9C94, 0xCFF4EA, 0xE8FBFF};
+	private static final int[] JADE = {0x3FE08C, 0x5FCF60, 0xA8F0B0, 0xF0FFD8};
+	private static final int[] SKY = {0xD8ECFF, 0x8CC4F0, 0xFFFFFF, 0xF0D890};
 	private static final int[] HERALD = {0xFFE49A, 0xD9A83C, 0xFFF4C8, 0xFFFFFF};
 	/** Not to be blocked, only to be left. The same for every boss. */
 	static final int[] RED = {0xFF1E1E, 0xFF4A3A, 0xD80A18, 0xFF8A7A};
@@ -114,6 +116,8 @@ final class Marks {
 			case CALLIGRAVE -> PAPER;
 			case CERVANE -> SPIRIT;
 			case MOURNHILD -> GRAVE;
+			case TZAKURU -> JADE;
+			case SKAELOR -> SKY;
 			case SAINT -> SPIRIT;
 			case HERALD -> HERALD;
 		};

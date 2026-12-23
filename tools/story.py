@@ -98,6 +98,14 @@ TEXTS = {
     "entity.crystalbound.mournhild": "Mournhild, the Grave Warden",
     "boss.crystalbound.mournhild.title": "Mournhild",
     "boss.crystalbound.mournhild.words": "the Grave Warden",
+    "item.crystalbound.tzakuru_spawn_egg": "Tzakuru Spawn Egg",
+    "entity.crystalbound.tzakuru": "Tzakuru, the Jade Judge",
+    "boss.crystalbound.tzakuru.title": "Tzakuru",
+    "boss.crystalbound.tzakuru.words": "the Jade Judge",
+    "item.crystalbound.skaelor_spawn_egg": "Skaelor Spawn Egg",
+    "entity.crystalbound.skaelor": "Skaelor, the Sky Abbot",
+    "boss.crystalbound.skaelor.title": "Skaelor",
+    "boss.crystalbound.skaelor.words": "the Sky Abbot",
     "entity.crystalbound.open_grave": "Open Grave",
     "entity.crystalbound.fallen_knight": "Fallen Knight",
     "item.crystalbound.cervane_spawn_egg": "Cervane Spawn Egg",
@@ -462,7 +470,7 @@ def eyes():
 
 
 # Those that exist as bosses, with the biome of their temple. The order counts for old worlds, so new ones come last.
-TEMPLES = {"morrowick": "lanternwood", "calligrave": "paper_isles", "cervane": "antler_forest", "mournhild": "gravewood"}
+TEMPLES = {"morrowick": "lanternwood", "calligrave": "paper_isles", "cervane": "antler_forest", "mournhild": "gravewood", "tzakuru": "idol_jungle", "skaelor": "cloudstep_peaks"}
 
 
 def temples(data):
@@ -500,7 +508,7 @@ def main():
     base = (58, 42, 40)
     sprite("item/morrowick_spawn_egg.png", EGG, dict(o=shade(base, .5)[:3], b=base, h=shade(base, 1.35)[:3], d=shade(base, .75)[:3], s=(255, 182, 72)))
     item(assets, "morrowick_spawn_egg")
-    for boss, base, spots in (("saint", (232, 227, 217), (36, 52, 110)), ("calligrave", (206, 202, 190), (38, 37, 44)), ("cervane", (107, 74, 52), (111, 200, 255)), ("mournhild", (111, 115, 112), (159, 228, 255))):
+    for boss, base, spots in (("saint", (232, 227, 217), (36, 52, 110)), ("calligrave", (206, 202, 190), (38, 37, 44)), ("cervane", (107, 74, 52), (111, 200, 255)), ("mournhild", (111, 115, 112), (159, 228, 255)), ("tzakuru", (47, 138, 92), (232, 188, 80)), ("skaelor", (221, 228, 234), (47, 114, 136))):
         sprite(f"item/{boss}_spawn_egg.png", EGG, dict(o=shade(base, .5)[:3], b=base, h=shade(base, 1.2)[:3], d=shade(base, .75)[:3], s=spots))
         item(assets, boss + "_spawn_egg")
         write(data / f"loot_table/entities/{boss}.json", {"type": "minecraft:entity", "random_sequence": f"crystalbound:entities/{boss}", "pools": []})

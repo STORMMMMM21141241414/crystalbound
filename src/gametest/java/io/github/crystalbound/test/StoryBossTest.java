@@ -9,6 +9,8 @@ import io.github.crystalbound.boss.BossMove;
 import io.github.crystalbound.boss.BossPart;
 import io.github.crystalbound.boss.PaperCopy;
 import io.github.crystalbound.boss.StoryFight;
+import io.github.crystalbound.combat.Combat;
+import io.github.crystalbound.core.Element;
 import io.github.crystalbound.story.ArenaLanternBlock;
 import io.github.crystalbound.story.Cosmos;
 import io.github.crystalbound.story.KeystoneItem;
@@ -69,6 +71,9 @@ public class StoryBossTest extends BeastTest {
 			}
 			if (kind == io.github.crystalbound.boss.BossKind.CALLIGRAVE) {
 				copies();
+			}
+			if (kind == io.github.crystalbound.boss.BossKind.TZAKURU) {
+				masks();
 			}
 			views();
 			leave();
@@ -146,6 +151,8 @@ public class StoryBossTest extends BeastTest {
 			boss.fight().order(kind.move(BossMove.IDLE));
 			boss.snapTo(Cosmos.center(story), 0, 0);
 			boss.setHealth(boss.getMaxHealth());
+			// Right in front of it, so that it neither turns nor walks out of the way of the arrow.
+			stand(player(s), new Vec3(0, 0, 8.5));
 		});
 		context.waitTicks(4);
 		server(s -> {
@@ -260,6 +267,63 @@ public class StoryBossTest extends BeastTest {
 		context.waitTicks(5);
 		server(s -> {
 			check(cosmos(s).getEntities(EntityTypeTest.forClass(PaperCopy.class), copy -> true).isEmpty(), "they tear when he is dazed");
+		});
+	}
+
+	/** Only for Tzakuru. */
+	private void masks() {
+		BossMove change = kind.moves().stream().filter(m -> m.id().equals("change")).findFirst().orElseThrow();
+		int[] form = new int[1];
+		server(s -> {
+			boss.snapTo(Cosmos.center(story), 0, 0);
+			stand(player(s), new Vec3(0, 0, 14));
+			player(s).setHealth(1024);
+			form[0] = boss.form();
+			check((form[0] & 7) == form[0] >> 3 && form[0] > 0, "one whole mask at first: " + form[0]);
+			boss.fight().order(change);
+		});
+		context.waitTicks(30);
+		context.takeScreenshot("tzakuru_change");
+		server(s -> {
+			check(boss.form() != form[0], "another mask: " + form[0] + ", " + boss.form());
+			form[0] = boss.form();
+		});
+		Element mask = Element.values()[(form[0] & 7) - 1];
+		float right = 0;
+		float worst = Float.MAX_VALUE;
+		for (Element element : Element.values()) {
+			float damage = spell(element);
+			if (element.beats(mask)) {
+				right = damage;
+			} else {
+				check(damage < 10, element + " is weak against " + mask + ": " + damage);
+				worst = Math.min(worst, damage);
+			}
+		}
+		check(right > worst * 3, "the right element hurts far more: " + right + ", the worst " + worst);
+		Element best = java.util.Arrays.stream(Element.values()).filter(e -> e.beats(mask)).findFirst().orElseThrow();
+		int hits = 1;
+		while (!game.getServer().computeOnServer(s -> boss.move().helpless()) && hits < 20) {
+			spell(best);
+			hits++;
+		}
+		check(hits > 3 && hits < 20, "the mask breaks after some hits: " + hits);
+		context.waitTicks(20);
+		context.takeScreenshot("tzakuru_broken");
+	}
+
+	/** What an ability of this element takes from the boss, asked for 10. */
+	private float spell(Element element) {
+		context.waitTicks(11);
+		return game.getServer().computeOnServer(s -> {
+			boss.fight().order(kind.move(BossMove.IDLE));
+			stand(player(s), new Vec3(0, 0, 14));
+			boss.setHealth(boss.getMaxHealth());
+			var fighter = Combat.fighter(player(s));
+			fighter.spell = element;
+			boss.hurtServer(cosmos(s), boss.damageSources().indirectMagic(player(s), player(s)), 10);
+			fighter.spell = null;
+			return boss.getMaxHealth() - boss.getHealth();
 		});
 	}
 

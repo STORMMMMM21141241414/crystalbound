@@ -149,6 +149,17 @@ public class LastTempleTest implements FabricClientGameTest {
 		check(others == 0, "no other building reaches into it: " + others);
 		// Free ground
 		Map<String, Integer> foreign = new HashMap<>();
+		int trees = 0;
+		for (int x = -45; x <= 45; x++) {
+			for (int z = -107; z <= -62; z++) {
+				for (int y = -3; y <= 24; y++) {
+					var state = state(server, new BlockPos(x, y, z));
+					boolean strip = Math.abs(x) > 37 || z < -99;
+					trees += state.is(BlockTags.LOGS) && !state.is(Blocks.STRIPPED_DARK_OAK_LOG) || state.getBlock() instanceof LeavesBlock && !strip ? 1 : 0;
+				}
+			}
+		}
+		check(trees == 0, "no tree stands in the camp or 8 blocks in front of it, and none hangs over it: " + trees);
 		int holes = 0;
 		for (int x = -36; x <= 36; x++) {
 			for (int z = -98; z <= 36; z++) {
@@ -465,12 +476,12 @@ public class LastTempleTest implements FabricClientGameTest {
 	// ---- helpers ----
 	private void pictures(String name) {
 		game.getServer().runCommand("gamemode spectator @a");
-		double[][] shots = {{0, 9, -118, 0, 42, 0}, {-3, 2.5, -96, 0, 14, -40}, {-62, 60, -78, 0, 36, 0}, {4, 3, -76, -14, 7, -66}, {-6, 17, -41, 0, 28, 0}, {0, 16.6, -17, 0, 22, 6}, {-15, 16.6, 6, 4, 19, -4}, {0, 40, 25.5, 0, 38, 14},
+		double[][] shots = {{0, 3, -106, 0, 6, -80}, {-7, 2, -101, 8, 3, -96}, {0, 9, -118, 0, 42, 0}, {-3, 2.5, -96, 0, 14, -40}, {-62, 60, -78, 0, 36, 0}, {4, 3, -76, -14, 7, -66}, {-6, 17, -41, 0, 28, 0}, {0, 16.6, -17, 0, 22, 6}, {-15, 16.6, 6, 4, 19, -4}, {0, 40, 25.5, 0, 38, 14},
 				{30, 58, 26, 0, 58, 0}, {0, 57, -20, 4, 62, -8}, {0, 66, -8.5, 0, 63, 2}, {44, 30, 62, 0, 45, 0}, {70, 100, -60, 0, 50, -10}, {15, 46, -16, 9, 53, 12}};
-		String[] names = {"front", "camp", "side", "road", "forecourt", "hall", "alcoves", "breach", "gap", "entry", "upper", "back", "high", "climb"};
+		String[] names = {"edge", "mats", "front", "camp", "side", "road", "forecourt", "hall", "alcoves", "breach", "gap", "entry", "upper", "back", "high", "climb"};
 		String only = System.getenv("SHOTS");
 		for (int i = 0; i < shots.length; i++) {
-			if (only != null && !List.of(only.split("/")).contains(names[i]) || name.equals("dark") && i != 5 && i != 4) {
+			if (only != null && !List.of(only.split("/")).contains(names[i]) || name.equals("dark") && i != 7 && i != 6) {
 				continue;
 			}
 			look(new Vec3(shots[i][0], shots[i][1], shots[i][2]), new Vec3(shots[i][3], shots[i][4], shots[i][5]));

@@ -798,7 +798,7 @@ TEXTS = {
     "screen.crystalbound.quests.next": "Each gives %2$s XP. New tasks in %1$s min",
     "message.crystalbound.quest_ready": "Quest complete! Claim your reward at a quest board",
     "entity.crystalbound.townsman": "Townsman",
-    "entity.crystalbound.townsman.hunter": "Hunter",
+    "entity.crystalbound.townsman.hunter": "Guild Master",
     "entity.crystalbound.townsman.essence_trader": "Essence Trader",
     "entity.crystalbound.townsman.trainer": "Trainer",
     "entity.crystalbound.townsman.healer": "Healer",

@@ -107,7 +107,7 @@ public final class Combat {
 		Weapon weapon = weapon(source, player);
 		double result = damage;
 		if (fighter.spell != null || source.getDirectEntity() instanceof Bolt spell && spell.spellElement() != null) {
-			return (float) (damage * elementFactor(player, fighter.spell != null ? fighter.spell : ((Bolt) source.getDirectEntity()).spellElement(), victim) * bonuses(player, fighter, victim, true));
+			return (float) (damage * elementFactor(player, element(player, source), victim) * bonuses(player, fighter, victim, true));
 		}
 		if (source.getDirectEntity() instanceof AbstractArrow && weapon != null) {
 			result *= weapon.damage() * Reinforced.damage(source.getDirectEntity().getWeaponItem()) / ARROW * (1 + Progression.get(player).bonus(PlayerStat.ATTACK));
@@ -118,7 +118,7 @@ public final class Combat {
 			result *= CombatMath.FINISHER;
 		}
 		if (weapon != null) {
-			result *= elementFactor(player, fighter.infusedUntil > player.tickCount ? fighter.infused : weapon.element(), victim);
+			result *= elementFactor(player, element(player, source), victim);
 			if (weapon.kind() == WeaponKind.BOW && !melee && Skills.has(player, Skill.WEAK_SPOT)
 					&& source.getDirectEntity().getY() > victim.getY() + victim.getBbHeight() * 0.72) {
 				result *= 1.4;
@@ -127,7 +127,23 @@ public final class Combat {
 		return (float) (result * bonuses(player, fighter, victim, heavy(source, fighter)));
 	}
 
+	/** Element of a hit: of an ability, else of the weapon. */
+	public static Element element(ServerPlayer player, DamageSource source) {
+		Fighter fighter = fighter(player);
+		if (fighter.spell != null) {
+			return fighter.spell;
+		}
+		if (source.getDirectEntity() instanceof Bolt spell && spell.spellElement() != null) {
+			return spell.spellElement();
+		}
+		Weapon weapon = weapon(source, player);
+		return weapon == null ? Element.NEUTRAL : fighter.infusedUntil > player.tickCount ? fighter.infused : weapon.element();
+	}
+
 	private static double elementFactor(ServerPlayer player, Element element, LivingEntity victim) {
+		if (victim instanceof Boss boss) {
+			return boss.fight().elementFactor(element, Skills.has(player, Skill.OVERFLOW) ? 1.75 : Element.STRONG);
+		}
 		Element target = victim instanceof PalEntity pal ? pal.species().element() : Element.NEUTRAL;
 		return element.beats(target) && Skills.has(player, Skill.OVERFLOW) ? 1.75 : element.multiplierAgainst(target);
 	}

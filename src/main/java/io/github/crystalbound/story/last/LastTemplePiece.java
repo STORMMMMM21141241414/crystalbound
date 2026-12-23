@@ -4,6 +4,7 @@ import com.mojang.math.Transformation;
 import io.github.crystalbound.ModBlocks;
 import io.github.crystalbound.worldgen.WorldGen;
 import io.github.crystalbound.worldgen.arena.Shapes;
+import io.github.crystalbound.worldgen.arena.Shapes.Paint;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.tags.BlockTags;
@@ -34,6 +35,10 @@ public final class LastTemplePiece extends StructurePiece {
 	/** The slope around the levelled ground. No chunk further away than 8 from the start may be touched. */
 	private static final int SLOPE = 19;
 	private static final int DEPTH = 32;
+	/** Nothing grows this far around the levelled ground. */
+	private static final double BARE = 8.5;
+	private static final Paint DARK = Shapes.blend(Blocks.COBBLED_DEEPSLATE, Blocks.GRAVEL, Blocks.PACKED_MUD);
+	private static final Paint TRODDEN = Shapes.stains(4, Blocks.PACKED_MUD, Blocks.GRAVEL, Blocks.PACKED_MUD, Blocks.MOSSY_COBBLESTONE, Blocks.GRAVEL, Blocks.COBBLESTONE);
 
 	private final BlockPos ground;
 
@@ -110,12 +115,14 @@ public final class LastTemplePiece extends StructurePiece {
 				level.setBlock(pos, AIR, Block.UPDATE_CLIENTS);
 			}
 		}
-		if (height == there && out > 0) {
+		// No tree can stand on this ground, so none hangs over the camp. It ends ragged and with some stones in the grass.
+		double edge = BARE + Shapes.noise(px / 5.0, 3, pz / 5.0) * 5;
+		boolean bare = out <= edge || out < edge + 3 && Shapes.chance(px, 5, pz) < 0.3;
+		if (height == there && out > 0 && !bare) {
 			return;
 		}
-		// The dark ground of the camp ends ragged.
-		if (out > 0 && out < 1 + Shapes.noise(px / 3.0, 3, pz / 3.0) * 4) {
-			top = Blocks.COBBLED_DEEPSLATE.defaultBlockState();
+		if (out > 0 && bare) {
+			top = (out < 1 + Shapes.noise(px / 3.0, 3, pz / 3.0) * 5 ? DARK : TRODDEN).at(px, 0, pz);
 		}
 		level.setBlock(pos.set(x, floor + height, z), top, Block.UPDATE_CLIENTS);
 		for (int y = height - 1; y >= height - DEPTH; y--) {

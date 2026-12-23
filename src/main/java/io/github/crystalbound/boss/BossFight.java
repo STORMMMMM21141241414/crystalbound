@@ -1,5 +1,6 @@
 package io.github.crystalbound.boss;
 
+import io.github.crystalbound.core.Element;
 import io.github.crystalbound.ModSounds;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -104,6 +105,20 @@ public abstract class BossFight {
 	/** How much of a hit gets through to it. */
 	protected double damageFactor(DamageSource source) {
 		return 1;
+	}
+
+	/** How strong an element is against it. {@code strong}: what the player gets for the right one. */
+	public double elementFactor(Element element, double strong) {
+		return 1;
+	}
+
+	/** After every hit of a player that has hurt it. */
+	protected void struck(Element element) {
+	}
+
+	/** Whose colours and sounds its attacks have. */
+	protected BossKind look() {
+		return boss.bossKind();
 	}
 
 	/** In every tick of the fight, whatever the boss does. */

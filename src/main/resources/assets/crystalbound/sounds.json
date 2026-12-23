@@ -906,5 +906,119 @@
       "crystalbound:boss/souls1",
       "crystalbound:boss/souls2"
     ]
+  },
+  "boss.tzakuru_roar": {
+    "subtitle": "subtitles.crystalbound.boss.tzakuru_roar",
+    "sounds": [
+      "crystalbound:boss/tzakuru_roar1",
+      "crystalbound:boss/tzakuru_roar2"
+    ]
+  },
+  "boss.tzakuru_hurt": {
+    "subtitle": "subtitles.crystalbound.boss.tzakuru_hurt",
+    "sounds": [
+      "crystalbound:boss/tzakuru_hurt1",
+      "crystalbound:boss/tzakuru_hurt2",
+      "crystalbound:boss/tzakuru_hurt3"
+    ]
+  },
+  "boss.tzakuru_death": {
+    "subtitle": "subtitles.crystalbound.boss.tzakuru_death",
+    "sounds": [
+      "crystalbound:boss/tzakuru_death"
+    ]
+  },
+  "boss.jade_warning": {
+    "subtitle": "subtitles.crystalbound.boss.jade_warning",
+    "sounds": [
+      "crystalbound:boss/jade_warning1",
+      "crystalbound:boss/jade_warning2"
+    ]
+  },
+  "boss.jade_strike": {
+    "subtitle": "subtitles.crystalbound.boss.jade_strike",
+    "sounds": [
+      "crystalbound:boss/jade_strike1",
+      "crystalbound:boss/jade_strike2",
+      "crystalbound:boss/jade_strike3"
+    ]
+  },
+  "boss.mask_change": {
+    "subtitle": "subtitles.crystalbound.boss.mask_change",
+    "sounds": [
+      "crystalbound:boss/mask_change1",
+      "crystalbound:boss/mask_change2"
+    ]
+  },
+  "boss.mask_break": {
+    "subtitle": "subtitles.crystalbound.boss.mask_break",
+    "sounds": [
+      "crystalbound:boss/mask_break1",
+      "crystalbound:boss/mask_break2"
+    ]
+  },
+  "boss.skaelor_roar": {
+    "subtitle": "subtitles.crystalbound.boss.skaelor_roar",
+    "sounds": [
+      "crystalbound:boss/skaelor_roar1",
+      "crystalbound:boss/skaelor_roar2"
+    ]
+  },
+  "boss.skaelor_hurt": {
+    "subtitle": "subtitles.crystalbound.boss.skaelor_hurt",
+    "sounds": [
+      "crystalbound:boss/skaelor_hurt1",
+      "crystalbound:boss/skaelor_hurt2",
+      "crystalbound:boss/skaelor_hurt3"
+    ]
+  },
+  "boss.skaelor_death": {
+    "subtitle": "subtitles.crystalbound.boss.skaelor_death",
+    "sounds": [
+      "crystalbound:boss/skaelor_death"
+    ]
+  },
+  "boss.sky_warning": {
+    "subtitle": "subtitles.crystalbound.boss.sky_warning",
+    "sounds": [
+      "crystalbound:boss/sky_warning1",
+      "crystalbound:boss/sky_warning2"
+    ]
+  },
+  "boss.sky_strike": {
+    "subtitle": "subtitles.crystalbound.boss.sky_strike",
+    "sounds": [
+      "crystalbound:boss/sky_strike1",
+      "crystalbound:boss/sky_strike2",
+      "crystalbound:boss/sky_strike3"
+    ]
+  },
+  "boss.gale": {
+    "subtitle": "subtitles.crystalbound.boss.gale",
+    "sounds": [
+      "crystalbound:boss/gale1",
+      "crystalbound:boss/gale2"
+    ]
+  },
+  "boss.sky_bell": {
+    "subtitle": "subtitles.crystalbound.boss.sky_bell",
+    "sounds": [
+      "crystalbound:boss/sky_bell1",
+      "crystalbound:boss/sky_bell2"
+    ]
+  },
+  "boss.platform_crack": {
+    "subtitle": "subtitles.crystalbound.boss.platform_crack",
+    "sounds": [
+      "crystalbound:boss/platform_crack1",
+      "crystalbound:boss/platform_crack2"
+    ]
+  },
+  "boss.platform_break": {
+    "subtitle": "subtitles.crystalbound.boss.platform_break",
+    "sounds": [
+      "crystalbound:boss/platform_break1",
+      "crystalbound:boss/platform_break2"
+    ]
   }
 }

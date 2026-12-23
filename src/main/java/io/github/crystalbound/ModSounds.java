@@ -136,6 +136,22 @@ public final class ModSounds {
 	public static final SoundEvent GRAVE_OPEN = sound("grave_open");
 	public static final SoundEvent GRAVE_BELL = sound("grave_bell");
 	public static final SoundEvent SOULS = sound("souls");
+	public static final SoundEvent TZAKURU_ROAR = sound("tzakuru_roar");
+	public static final SoundEvent TZAKURU_HURT = sound("tzakuru_hurt");
+	public static final SoundEvent TZAKURU_DEATH = sound("tzakuru_death");
+	public static final SoundEvent JADE_WARNING = sound("jade_warning");
+	public static final SoundEvent JADE_STRIKE = sound("jade_strike");
+	public static final SoundEvent MASK_CHANGE = sound("mask_change");
+	public static final SoundEvent MASK_BREAK = sound("mask_break");
+	public static final SoundEvent SKAELOR_ROAR = sound("skaelor_roar");
+	public static final SoundEvent SKAELOR_HURT = sound("skaelor_hurt");
+	public static final SoundEvent SKAELOR_DEATH = sound("skaelor_death");
+	public static final SoundEvent SKY_WARNING = sound("sky_warning");
+	public static final SoundEvent SKY_STRIKE = sound("sky_strike");
+	public static final SoundEvent GALE = sound("gale");
+	public static final SoundEvent SKY_BELL = sound("sky_bell");
+	public static final SoundEvent PLATFORM_CRACK = sound("platform_crack");
+	public static final SoundEvent PLATFORM_BREAK = sound("platform_break");
 
 	private ModSounds() {
 	}

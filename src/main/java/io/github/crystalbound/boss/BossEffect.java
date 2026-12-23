@@ -204,7 +204,7 @@ public class BossEffect extends Entity {
 		effect.damage = damage;
 		SynchedEntityData data = effect.entityData;
 		data.set(KIND, kind.ordinal());
-		data.set(STYLE, owner.bossKind().ordinal());
+		data.set(STYLE, owner.fight().look().ordinal());
 		data.set(DELAY, delay);
 		data.set(SIZE, size);
 		data.set(LENGTH, length);
