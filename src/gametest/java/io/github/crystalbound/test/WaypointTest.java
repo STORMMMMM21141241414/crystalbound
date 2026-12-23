@@ -117,6 +117,8 @@ public class WaypointTest implements FabricClientGameTest {
 			on(game, p -> all(p).size() == 3 && Waypoints.at(p.level().getServer(), home).name().equals("Home sweet home") && Waypoints.at(p.level().getServer(), home).color() == WaypointColor.EMBER,
 					"waypoints, names and colours survive a restart");
 			context.runOnClient(mc -> check(WaypointHud.all().size() == 3, "the client gets them again"));
+			// Closing a world right after it was opened can block it for ever.
+			context.waitTicks(40);
 		}
 	}
 

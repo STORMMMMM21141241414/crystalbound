@@ -287,6 +287,11 @@ public class PlayTest implements FabricClientGameTest {
 		context.getInput().setCursorPos(0, 0);
 		context.waitTicks(5);
 		context.takeScreenshot("menu_recipes");
+		// It is further down in the list.
+		context.getInput().scroll(-1);
+		context.getInput().scroll(-1);
+		context.getInput().scroll(-1);
+		context.waitTicks(2);
 		click(context, "pack.crystalbound.furnace");
 		click(context, "screen.crystalbound.unlock");
 		context.waitTicks(10);
