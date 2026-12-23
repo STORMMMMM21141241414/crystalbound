@@ -381,7 +381,7 @@ public final class HeraldFight extends BeastFight {
 		if (age >= 8 && age <= 56 && age % 12 == 8) {
 			for (LivingEntity victim : victims(level)) {
 				Vec3 at = ground(inside(victim.position(), CHARGE_RADIUS));
-				BossEffect.circle(boss, at, 2.8F, 17, light() * 0.85F);
+				BossEffect.circle(boss, at, 2.8F, 17, light() * 0.75F);
 				level.sendParticles(ParticleTypes.DUST_PLUME, true, true, at.x, at.y + 0.1, at.z, 16, 1.2, 0.05, 1.2, 0.02);
 			}
 		}

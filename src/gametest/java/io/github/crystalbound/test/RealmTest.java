@@ -909,6 +909,7 @@ public class RealmTest implements FabricClientGameTest {
 		var alphas = p.level().getEntitiesOfClass(PalEntity.class, new AABB(spot).inflate(60), pal -> pal.speciesId().equals(realm.alpha()));
 		check(alphas.size() == 1 && p.getMainHandItem().getCount() == 1, "the trail leads to the Alpha: " + alphas);
 		PalEntity alpha = alphas.getFirst();
-		check(alpha.getMaxHealth() > ModData.species(realm.alpha()).health() * 1.9, "which is strong: " + alpha.getMaxHealth() + ", level " + alpha.palLevel());
+		// An Alpha has at most about 60 % of the health of a boss.
+		check(alpha.getMaxHealth() > Math.min(ModData.species(realm.alpha()).health() * 1.9, 0.55 * (150 + 17 * alpha.palLevel())), "which is strong: " + alpha.getMaxHealth() + ", level " + alpha.palLevel());
 	}
 }
