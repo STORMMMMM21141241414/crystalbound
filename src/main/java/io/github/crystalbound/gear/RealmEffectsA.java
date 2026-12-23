@@ -286,7 +286,8 @@ public final class RealmEffectsA {
 		ServerLevel level = player.level();
 		AbstractArrow second = ((ArrowItem) Items.ARROW).createArrow(level, new ItemStack(Items.ARROW), player, bow);
 		Vec3 way = arrow.getDeltaMovement();
-		Vec3 side = new Vec3(-way.z, 0, way.x).normalize().scale(player.getRandom().nextBoolean() ? 0.25 : -0.25);
+		// So close that it hits somebody narrow, too, although bows are never quite exact.
+		Vec3 side = new Vec3(-way.z, 0, way.x).normalize().scale(player.getRandom().nextBoolean() ? 0.14 : -0.14);
 		second.setPos(arrow.position().add(side));
 		second.setDeltaMovement(way);
 		second.setYRot(arrow.getYRot());

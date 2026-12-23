@@ -295,7 +295,7 @@ public class RealmATest implements FabricClientGameTest {
 				hits.incrementAndGet();
 			}
 		});
-		for (String bow : new String[] {"velvet_bow", "mirage_bow", "galebow"}) {
+		for (String bow : new String[] {"velvet_bow", "mirage_bow", "mirage_bow", "mirage_bow", "mirage_bow", "galebow"}) {
 			game.getServer().runOnServer(s -> {
 				GearTest.hands(player(s), bow);
 				if (!bow.equals("galebow")) {
