@@ -34,6 +34,9 @@ final class Telegraphs {
 	}
 
 	private static int[] colors(int element) {
+		if (element == Network.MarkPayload.UNBLOCKABLE) {
+			return Marks.RED;
+		}
 		return switch (Element.values()[Math.floorMod(element, Element.values().length)]) {
 			case FIRE -> new int[] {0xFF9A30, 0xFFC04A, 0xFF7A18};
 			case PLANT -> new int[] {0x7ADB4A, 0xB4F07A, 0x4FB832};

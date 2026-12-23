@@ -11,8 +11,10 @@ import io.github.crystalbound.boss.DragonBoss;
 import io.github.crystalbound.boss.DragonKind;
 import io.github.crystalbound.combat.Bolt;
 import io.github.crystalbound.boss.GulgrathBoss;
+import io.github.crystalbound.cult.Cultist;
 import io.github.crystalbound.entity.Habitat;
 import io.github.crystalbound.entity.PalEntity;
+import io.github.crystalbound.boss.PaperCopy;
 import io.github.crystalbound.boss.Sporeling;
 import io.github.crystalbound.village.Townsman;
 import io.github.crystalbound.village.TrainingDummy;
@@ -77,6 +79,8 @@ public final class ModEntities {
 		beast(BossKind.HRIMGARD, 5.5F, 9);
 		beast(BossKind.NIHILEX, 5, 6.5F);
 		beast(BossKind.MORROWICK, 4, 9);
+		beast(BossKind.CALLIGRAVE, 5, 11);
+		beast(BossKind.CERVANE, 5, 12);
 		beast(BossKind.HERALD, 0.8F, 2.1F);
 	}
 
@@ -84,12 +88,22 @@ public final class ModEntities {
 	public static final EntityType<Sporeling> SPORELING = register("sporeling",
 			EntityType.Builder.<Sporeling>of(Sporeling::new, MobCategory.MONSTER).noLootTable().noSave().sized(0.9F, 1.3F).clientTrackingRange(10));
 
+	/** What Calligrave cuts out of paper. */
+	public static final EntityType<PaperCopy> PAPER_COPY = register("paper_copy",
+			EntityType.Builder.<PaperCopy>of(PaperCopy::new, MobCategory.MONSTER).noLootTable().noSave().sized(1.8F, 3.4F).clientTrackingRange(10).updateInterval(1));
+
 	static {
+		FabricDefaultAttributeRegistry.register(PAPER_COPY, PaperCopy.createAttributes());
 		FabricDefaultAttributeRegistry.register(SPORELING, Sporeling.createAttributes());
 	}
 
 	public static final EntityType<BossEffect> BOSS_EFFECT = register("boss_effect",
 			EntityType.Builder.<BossEffect>of(BossEffect::new, MobCategory.MISC).noLootTable().noSave().sized(1, 1).clientTrackingRange(16).updateInterval(20));
+
+	/** The cult of the cosmos. */
+	public static final EntityType<Cultist> CULTIST = cult("cultist", 0.6F, 1.95F);
+	public static final EntityType<Cultist> CULT_ARCHER = cult("cult_archer", 0.6F, 1.95F);
+	public static final EntityType<Cultist> CULT_BRUTE = cult("cult_brute", 1.3F, 2.65F);
 
 	/** Flying essence of staffs and companions. */
 	public static final EntityType<Bolt> BOLT = register("bolt",
@@ -132,6 +146,13 @@ public final class ModEntities {
 				(t, level, reason, pos, random) -> PalEntity.canSpawn(t, habitat, level, reason, pos));
 		BiomeModifications.addSpawn(BiomeSelectors.tag(TagKey.create(Registries.BIOME, Crystalbound.id("spawns_" + entry.id()))),
 				habitat.category, type, entry.alpha() ? 1 : habitat.spawnWeight, 1, entry.alpha() ? 1 : 3);
+		return type;
+	}
+
+	private static EntityType<Cultist> cult(String name, float width, float height) {
+		EntityType<Cultist> type = register(name, EntityType.Builder.<Cultist>of(Cultist::new, MobCategory.MONSTER)
+				.noLootTable().sized(width, height).eyeHeight(height * 0.87F).clientTrackingRange(10));
+		FabricDefaultAttributeRegistry.register(type, Cultist.createAttributes());
 		return type;
 	}
 

@@ -1,7 +1,11 @@
 package io.github.crystalbound.worldgen;
 
 import io.github.crystalbound.Crystalbound;
+import io.github.crystalbound.cult.CampPiece;
+import io.github.crystalbound.cult.CampStructure;
 import io.github.crystalbound.story.last.LastPlacement;
+import io.github.crystalbound.story.last.LastTemplePiece;
+import io.github.crystalbound.story.last.LastTempleStructure;
 import io.github.crystalbound.story.temple.PatchPlacement;
 import io.github.crystalbound.story.temple.StoryTemplePiece;
 import io.github.crystalbound.story.temple.StoryTempleStructure;
@@ -25,6 +29,14 @@ public final class WorldGen {
 			Registry.register(BuiltInRegistries.STRUCTURE_PLACEMENT, Crystalbound.id("patch"), () -> PatchPlacement.CODEC);
 	public static final StructurePlacementType<LastPlacement> LAST_PLACEMENT =
 			Registry.register(BuiltInRegistries.STRUCTURE_PLACEMENT, Crystalbound.id("last_temple"), () -> LastPlacement.CODEC);
+	public static final StructureType<CampStructure> CAMP =
+			Registry.register(BuiltInRegistries.STRUCTURE_TYPE, Crystalbound.id("camp"), () -> CampStructure.CODEC);
+	public static final StructurePieceType CAMP_PIECE =
+			Registry.register(BuiltInRegistries.STRUCTURE_PIECE, Crystalbound.id("camp"), CampPiece::new);
+	public static final StructureType<LastTempleStructure> LAST_TEMPLE =
+			Registry.register(BuiltInRegistries.STRUCTURE_TYPE, Crystalbound.id("last_temple"), () -> LastTempleStructure.CODEC);
+	public static final StructurePieceType LAST_TEMPLE_PIECE =
+			Registry.register(BuiltInRegistries.STRUCTURE_PIECE, Crystalbound.id("last_temple"), LastTemplePiece::new);
 	public static final LandmarkFeature LANDMARK =
 			Registry.register(BuiltInRegistries.FEATURE, Crystalbound.id("landmark"), new LandmarkFeature());
 

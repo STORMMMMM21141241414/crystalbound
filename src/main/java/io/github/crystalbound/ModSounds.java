@@ -111,6 +111,20 @@ public final class ModSounds {
 	public static final SoundEvent HERALD_DEATH = sound("herald_death");
 	public static final SoundEvent COSMOS_WARNING = sound("cosmos_warning");
 	public static final SoundEvent COSMOS_STRIKE = sound("cosmos_strike");
+	public static final SoundEvent CALLIGRAVE_ROAR = sound("calligrave_roar");
+	public static final SoundEvent CALLIGRAVE_HURT = sound("calligrave_hurt");
+	public static final SoundEvent CALLIGRAVE_DEATH = sound("calligrave_death");
+	public static final SoundEvent PAPER_WARNING = sound("paper_warning");
+	public static final SoundEvent PAPER_STRIKE = sound("paper_strike");
+	public static final SoundEvent PAPER_FOLD = sound("paper_fold");
+	public static final SoundEvent INK = sound("ink");
+	public static final SoundEvent CERVANE_ROAR = sound("cervane_roar");
+	public static final SoundEvent CERVANE_HURT = sound("cervane_hurt");
+	public static final SoundEvent CERVANE_DEATH = sound("cervane_death");
+	public static final SoundEvent ANTLER_WARNING = sound("antler_warning");
+	public static final SoundEvent ANTLER_STRIKE = sound("antler_strike");
+	public static final SoundEvent HERD = sound("herd");
+	public static final SoundEvent WISP = sound("wisp");
 
 	private ModSounds() {
 	}

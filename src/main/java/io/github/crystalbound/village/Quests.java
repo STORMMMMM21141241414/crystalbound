@@ -8,6 +8,7 @@ import io.github.crystalbound.ModItems;
 import io.github.crystalbound.Progression;
 import io.github.crystalbound.core.Element;
 import io.github.crystalbound.core.Quest;
+import io.github.crystalbound.cult.Cultist;
 import io.github.crystalbound.entity.PalEntity;
 import java.util.ArrayList;
 import java.util.List;
@@ -60,8 +61,8 @@ public final class Quests {
 	}
 
 	public static void killed(ServerPlayer player, LivingEntity victim) {
-		change(player, quest -> quest.kind() == (victim instanceof PalEntity ? Quest.Kind.HUNT : Quest.Kind.SLAY)
-				&& (!(victim instanceof PalEntity pal) || pal.species().element().id().equals(quest.what())) ? quest.advance(1) : quest);
+		change(player, quest -> quest.kind() == (victim instanceof PalEntity && !(victim instanceof Cultist) ? Quest.Kind.HUNT : Quest.Kind.SLAY)
+				&& (!(victim instanceof PalEntity pal) || victim instanceof Cultist || pal.species().element().id().equals(quest.what())) ? quest.advance(1) : quest);
 	}
 
 	private static void change(ServerPlayer player, UnaryOperator<Quest> next) {

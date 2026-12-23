@@ -96,6 +96,8 @@ public final class Beast extends Boss {
 			case HRIMGARD -> new HrimgardFight(this);
 			case NIHILEX -> new NihilexFight(this);
 			case MORROWICK -> new MorrowickFight(this);
+			case CALLIGRAVE -> new CalligraveFight(this);
+			case CERVANE -> new CervaneFight(this);
 			case HERALD -> new HeraldFight(this);
 			case SOLARETH, NOCTYRR, GULGRATH -> throw new IllegalArgumentException("No beast: " + bossKind());
 		};
@@ -114,6 +116,8 @@ public final class Beast extends Boss {
 			case HRIMGARD -> new Voice(ModSounds.HRIMGARD_ROAR, ModSounds.HRIMGARD_HURT, ModSounds.HRIMGARD_DEATH);
 			case NIHILEX -> new Voice(ModSounds.NIHILEX_ROAR, ModSounds.NIHILEX_HURT, ModSounds.NIHILEX_DEATH);
 			case MORROWICK -> new Voice(ModSounds.MORROWICK_ROAR, ModSounds.MORROWICK_HURT, ModSounds.MORROWICK_DEATH);
+			case CALLIGRAVE -> new Voice(ModSounds.CALLIGRAVE_ROAR, ModSounds.CALLIGRAVE_HURT, ModSounds.CALLIGRAVE_DEATH);
+			case CERVANE -> new Voice(ModSounds.CERVANE_ROAR, ModSounds.CERVANE_HURT, ModSounds.CERVANE_DEATH);
 			case HERALD -> new Voice(ModSounds.HERALD_ROAR, ModSounds.HERALD_HURT, ModSounds.HERALD_DEATH);
 			default -> new Voice(ModSounds.CINDRAK_ROAR, ModSounds.CINDRAK_HURT, ModSounds.CINDRAK_DEATH);
 		};

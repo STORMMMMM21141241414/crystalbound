@@ -93,6 +93,7 @@ public final class ModItems {
 	/** Leads to the last temple. */
 	public static final Item UNKNOWN_COMPASS = item("unknown_compass", Item::new, new Item.Properties().stacksTo(1).fireResistant().rarity(Rarity.EPIC).component(DataComponents.LORE, info("unknown_compass")));
 	/** Lies in the End after the last fight. It begins the cycle again. */
+	public static final Item CULT_MEDALLION = item("cult_medallion", Item::new, new Item.Properties().rarity(Rarity.UNCOMMON).component(DataComponents.LORE, info("cult_medallion")));
 	public static final Item HEART = item("heart_of_the_herald", HeartItem::new, new Item.Properties().stacksTo(1).fireResistant().rarity(Rarity.EPIC).component(DataComponents.LORE, info("heart_of_the_herald")));
 	public static final Item SUN_SIGIL = item("sun_sigil", p -> new SigilItem(p, BossKind.SOLARETH, RareBiome.ELDER_GROVE), new Item.Properties().stacksTo(16));
 	public static final Item STORM_SIGIL = item("storm_sigil", p -> new SigilItem(p, BossKind.NOCTYRR, RareBiome.STORM_REEF), new Item.Properties().stacksTo(16));
@@ -186,6 +187,9 @@ public final class ModItems {
 			dish.register();
 		}
 		for (EntityType<PalEntity> type : ModEntities.PALS) {
+			item(BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath() + "_spawn_egg", SpawnEggItem::new, new Item.Properties().spawnEgg(type));
+		}
+		for (var type : List.of(ModEntities.CULTIST, ModEntities.CULT_ARCHER, ModEntities.CULT_BRUTE)) {
 			item(BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath() + "_spawn_egg", SpawnEggItem::new, new Item.Properties().spawnEgg(type));
 		}
 		for (BossKind kind : BossKind.values()) {

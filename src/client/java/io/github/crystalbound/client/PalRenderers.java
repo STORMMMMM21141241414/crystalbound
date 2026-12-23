@@ -1,8 +1,10 @@
 package io.github.crystalbound.client;
 
 import com.google.gson.JsonObject;
+import com.mojang.blaze3d.vertex.PoseStack;
 import io.github.crystalbound.Crystalbound;
 import io.github.crystalbound.ModEntities;
+import io.github.crystalbound.boss.PaperCopy;
 import io.github.crystalbound.boss.Sporeling;
 import io.github.crystalbound.entity.Habitat;
 import io.github.crystalbound.entity.PalEntity;
@@ -14,6 +16,7 @@ import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
 
 /** The only place that ties entity types to models. */
@@ -29,6 +32,10 @@ final class PalRenderers {
 		ModelLayerLocation layer = new ModelLayerLocation(Crystalbound.id("sporeling"), "main");
 		ModelLayerRegistry.registerModelLayer(layer, () -> PalModel.layer(model));
 		EntityRendererRegistry.register(ModEntities.SPORELING, context -> new SporelingRenderer(context, layer, model));
+		JsonObject copy = PalModel.read("paper_copy");
+		ModelLayerLocation paper = new ModelLayerLocation(Crystalbound.id("paper_copy"), "main");
+		ModelLayerRegistry.registerModelLayer(paper, () -> PalModel.layer(copy));
+		EntityRendererRegistry.register(ModEntities.PAPER_COPY, context -> new CopyRenderer(context, paper, copy));
 	}
 
 	private static void pal(EntityType<PalEntity> type) {
@@ -85,6 +92,32 @@ final class PalRenderers {
 		@Override
 		public PalRenderState createRenderState() {
 			return new PalRenderState();
+		}
+
+		@Override
+		public Identifier getTextureLocation(PalRenderState state) {
+			return TEXTURE;
+		}
+	}
+
+	/** Unfolds out of a sheet that is seen from its edge. */
+	private static final class CopyRenderer extends MobRenderer<PaperCopy, PalRenderState, PalModel> {
+		private static final Identifier TEXTURE = Crystalbound.id("textures/entity/paper_copy.png");
+		private static final float SIZE = 1.5F;
+
+		CopyRenderer(EntityRendererProvider.Context context, ModelLayerLocation layer, JsonObject model) {
+			super(context, new PalModel(context.bakeLayer(layer), model), 0.6F);
+		}
+
+		@Override
+		public PalRenderState createRenderState() {
+			return new PalRenderState();
+		}
+
+		@Override
+		protected void scale(PalRenderState state, PoseStack pose) {
+			float open = Mth.clamp(state.ageInTicks / 8, 0.05F, 1);
+			pose.scale(SIZE * open, SIZE * (0.4F + 0.6F * open), SIZE);
 		}
 
 		@Override

@@ -296,12 +296,20 @@ public final class EndSky {
 				float next = ((i + 1) * 2F / parts - 1) * long_;
 				float y = edge[i] * way;
 				float then = edge[i + 1] * way;
-				float out = way * 3.4F;
-				band(builder, spot, x, next, y, then, y * 1.1F + out, then * 1.1F + out, color(0x7A34E0, 0.55F * glow), color(0x4A18A0, 0));
+				// The glow ends in a point, too.
+				float out = way * 3.4F * tip(i, parts);
+				float outer = way * 3.4F * tip(i + 1, parts);
+				band(builder, spot, x, next, y, then, y * 1.1F + out, then * 1.1F + outer, color(0x7A34E0, 0.55F * glow), color(0x4A18A0, 0));
 				band(builder, spot, x, next, 0, 0, y, then, 0xFF0B0416, BLACK);
-				band(builder, spot, x, next, y - way * 0.12F, then - way * 0.12F, y + way * 0.32F, then + way * 0.32F, color(0xD8A4FF, 0.95F * glow), color(0x8A3CF0, 0.7F * glow));
+				band(builder, spot, x, next, y - way * 0.12F * tip(i, parts), then - way * 0.12F * tip(i + 1, parts), y + way * 0.32F * tip(i, parts), then + way * 0.32F * tip(i + 1, parts), color(0xD8A4FF, 0.95F * glow), color(0x8A3CF0, 0.7F * glow));
 			}
 		}
+	}
+
+	/** 0 at both ends of a tear, and nearly 1 everywhere else. */
+	private static float tip(int part, int parts) {
+		float along = Math.abs(part * 2F / parts - 1);
+		return 1 - along * along * along * along;
 	}
 
 	private static void band(BufferBuilder builder, Spot spot, float left, float right, float leftIn, float rightIn, float leftOut, float rightOut, int in, int out) {

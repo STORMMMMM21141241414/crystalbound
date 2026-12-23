@@ -73,6 +73,8 @@ public final class Network {
 
 	/** Ground that a companion is about to hit: a circle, or with a length above 0 a line. */
 	public record MarkPayload(Vec3 at, float yaw, float size, float length, int ticks, int element) implements CustomPacketPayload {
+		/** Instead of an element: red, because no shield helps. */
+		public static final int UNBLOCKABLE = 99;
 		public static final Type<MarkPayload> TYPE = new Type<>(Crystalbound.id("mark"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, MarkPayload> CODEC = StreamCodec.composite(Vec3.STREAM_CODEC, MarkPayload::at,
 				ByteBufCodecs.FLOAT, MarkPayload::yaw, ByteBufCodecs.FLOAT, MarkPayload::size, ByteBufCodecs.FLOAT, MarkPayload::length,

@@ -20,6 +20,8 @@ public enum BossKind {
 	NIHILEX(45, NihilexFight.Move.values(), 2.5F, BossBarColor.PURPLE, true),
 	// Those of the story, see StoryBoss. They wait in the temples.
 	MORROWICK(6, MorrowickFight.Move.values(), 3.3F, BossBarColor.YELLOW, false),
+	CALLIGRAVE(12, CalligraveFight.Move.values(), 3.3F, BossBarColor.WHITE, false),
+	CERVANE(16, CervaneFight.Move.values(), 3.3F, BossBarColor.BLUE, false),
 	/** Waits in the End. As large as a player, and always the last one here. */
 	HERALD(50, HeraldFight.Move.values(), 1, BossBarColor.WHITE, false);
 

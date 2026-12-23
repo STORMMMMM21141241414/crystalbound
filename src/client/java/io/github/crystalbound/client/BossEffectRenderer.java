@@ -65,6 +65,9 @@ public final class BossEffectRenderer extends EntityRenderer<BossEffect, BossEff
 	/** Pale foam, mud and dark earth. */
 	private static final Palette BOG = new Palette(0xDDE6A0, 0x6E5B34, 0x3C2F1C);
 
+	/** What Calligrave writes with. */
+	private static final Palette INK = new Palette(0x8890B8, 0x1C1A26, 0x0A0910);
+
 	private static Palette palette(BossKind kind) {
 		return switch (kind) {
 			case SOLARETH -> SUN;
@@ -79,6 +82,8 @@ public final class BossEffectRenderer extends EntityRenderer<BossEffect, BossEff
 			case HRIMGARD -> new Palette(0xFAFEFF, 0xB4E2FF, 0x5C9CDC);
 			case NIHILEX -> new Palette(0xF2DCFF, 0x8A3AE4, 0x240C42);
 			case MORROWICK -> new Palette(0xFFF4C0, 0xFFB03C, 0x6A3410);
+			case CALLIGRAVE -> new Palette(0xFFFFFF, 0xE8E2D0, 0x3A3842);
+			case CERVANE -> new Palette(0xE8FBFF, 0x6FC8FF, 0x2A5C9C);
 			case HERALD -> new Palette(0xFFFFFF, 0xFFE49A, 0x2C2A60);
 		};
 	}
@@ -105,7 +110,7 @@ public final class BossEffectRenderer extends EntityRenderer<BossEffect, BossEff
 		super.extractRenderState(effect, state, partialTick);
 		state.kind = effect.effectKind();
 		state.style = effect.style();
-		state.colors = palette(state.style);
+		state.colors = state.style == BossKind.CALLIGRAVE && state.kind == BossEffect.Kind.SPIT ? INK : palette(state.style);
 		state.sun = effect.style() == BossKind.SOLARETH;
 		state.bog = effect.style() == BossKind.GULGRATH || effect.style() == BossKind.KARKATHEL;
 		state.harmless = effect.harmless();
@@ -147,7 +152,7 @@ public final class BossEffectRenderer extends EntityRenderer<BossEffect, BossEff
 			collector.submitCustomGeometry(pose, RenderTypes.debugQuads(), (p, buffer) -> warn(state, new Brush(p.pose(), buffer, Pass.WARNING, 1, state.colors.core)));
 		}
 		boolean stays = switch (state.kind) {
-			case BEAM, JET, PROP, FEATHER, PILLAR, SPIT, TEMPEST -> true;
+			case BEAM, JET, PROP, HERD, FEATHER, PILLAR, SPIT, TEMPEST -> true;
 			case CIRCLE, LINE, RING, DONUT, NOVA -> false;
 		};
 		boolean over = !stays && state.age - state.delay > BossEffect.BLAST_TICKS;
@@ -350,6 +355,7 @@ public final class BossEffectRenderer extends EntityRenderer<BossEffect, BossEff
 			case SPIT -> spit(s, b, c, after);
 			case JET -> jet(s, b, c, after, flicker);
 			case PROP -> prop(s, b, c);
+			case HERD -> herd(s, b, c, after);
 		}
 	}
 
@@ -357,7 +363,7 @@ public final class BossEffectRenderer extends EntityRenderer<BossEffect, BossEff
 	private static void grow(State s, Brush b, Palette c, float after) {
 		boolean circle = s.kind == BossEffect.Kind.CIRCLE;
 		boolean spikes = switch (s.style) {
-			case MYCELIA, PRISMARA, OSSURON, HRIMGARD -> true;
+			case MYCELIA, PRISMARA, OSSURON, HRIMGARD, CERVANE -> true;
 			default -> false;
 		};
 		float out = Math.min(1, (after + 0.5F) / 2.5F) * (1 - Mth.clamp((after - 14) / 10, 0, 1));
@@ -371,7 +377,7 @@ public final class BossEffectRenderer extends EntityRenderer<BossEffect, BossEff
 					float high = (s.size > 6 ? 3 : 1.1F + s.size * 0.55F) * (1.25F - 0.6F * r / s.size) * (0.7F + 0.6F * noise(s.seed, i + 30)) * out;
 					b.thorn(Mth.cos(a) * r, Mth.sin(a) * r, Mth.cos(a) * r / s.size * 0.5F, Mth.sin(a) * r / s.size * 0.5F, 0.16F + high * 0.13F, high, c);
 				}
-			} else if (s.kind == BossEffect.Kind.LINE && s.style == BossKind.MYCELIA) {
+			} else if (s.kind == BossEffect.Kind.LINE && (s.style == BossKind.MYCELIA || s.style == BossKind.CERVANE)) {
 				float x = -Mth.sin(s.yaw);
 				float z = Mth.cos(s.yaw);
 				int count = (int) (s.length * 1.3F);
@@ -500,6 +506,47 @@ public final class BossEffectRenderer extends EntityRenderer<BossEffect, BossEff
 	private static float height(float along, float up) {
 		float t = Mth.clamp(along / (float) EffectMath.JET_FLOOR, 0, 1);
 		return Mth.lerp(t, up, ALONG);
+	}
+
+	private static final int HERD_SIZE = 4;
+
+	/** Ghosts of deer, one behind the other, that jump along their lane. */
+	private static void herd(State s, Brush b, Palette c, float after) {
+		float speed = (s.length + BossEffect.HERD_DEPTH) / Math.max(1, s.reachBack);
+		for (int i = 0; i < HERD_SIZE; i++) {
+			float along = after * speed - 1.5F - i * (BossEffect.HERD_DEPTH - 3) / (HERD_SIZE - 1);
+			float seen = Mth.clamp(Math.min(along, s.length - along) / 4, 0, 1);
+			if (seen > 0) {
+				float side = (i % 2 == 0 ? 1 : -1) * s.size * (0.14F + 0.14F * noise(s.seed, i));
+				deer(b, s.yaw, along, side, 1.15F + 0.35F * noise(s.seed, i + 9), along * 0.42F + i * 1.9F, c, 0.8F * seen);
+			}
+		}
+	}
+
+	/** @param along and {@code side}: its place in the direction of {@code yaw} */
+	private static void deer(Brush b, float yaw, float along, float side, float size, float step, Palette c, float alpha) {
+		float fx = -Mth.sin(yaw);
+		float fz = Mth.cos(yaw);
+		float up = 0.35F * Math.max(0, Mth.sin(step));
+		float tilt = 0.16F * Mth.cos(step);
+		// from forward, up, right, thickness to forward, up, right, thickness
+		float[][] bones = {{-0.95F, 1.5F - tilt, 0, 0.36F, 0.85F, 1.55F + tilt, 0, 0.44F}, {0.75F, 1.65F + tilt, 0, 0.32F, 1.35F, 2.45F + tilt, 0, 0.2F}, {1.25F, 2.5F + tilt, 0, 0.23F, 1.95F, 2.3F + tilt, 0, 0.13F},
+				{1.25F, 2.6F + tilt, 0.1F, 0.07F, 0.95F, 3.3F + tilt, 0.55F, 0.06F}, {0.95F, 3.3F + tilt, 0.55F, 0.06F, 1.3F, 3.95F + tilt, 0.7F, 0.02F}, {1.1F, 2.95F + tilt, 0.32F, 0.05F, 1.65F, 3.4F + tilt, 0.45F, 0.02F},
+				{1.25F, 2.6F + tilt, -0.1F, 0.07F, 0.95F, 3.3F + tilt, -0.55F, 0.06F}, {0.95F, 3.3F + tilt, -0.55F, 0.06F, 1.3F, 3.95F + tilt, -0.7F, 0.02F}, {1.1F, 2.95F + tilt, -0.32F, 0.05F, 1.65F, 3.4F + tilt, -0.45F, 0.02F},
+				leg(0.65F, 1.35F + tilt, 0.24F, step), leg(0.65F, 1.35F + tilt, -0.24F, step + 0.5F), leg(-0.75F, 1.35F - tilt, 0.24F, step + 2.9F), leg(-0.75F, 1.35F - tilt, -0.24F, step + 3.4F)};
+		for (int i = 0; i < bones.length; i++) {
+			float[] k = bones[i];
+			float a = along + k[0] * size;
+			float e = along + k[4] * size;
+			float ra = side + k[2] * size;
+			float re = side + k[6] * size;
+			b.tube(fx * a - fz * ra, (k[1] + up) * size, fz * a + fx * ra, k[3] * size, fx * e - fz * re, (k[5] + up) * size, fz * e + fx * re, k[7] * size, i > 2 && i < 9 ? c.core : c.main, alpha, alpha * (i > 8 ? 0.25F : 0.9F));
+		}
+	}
+
+	private static float[] leg(float forward, float up, float side, float step) {
+		float swing = Mth.cos(step);
+		return new float[] {forward, up, side, 0.16F, forward + swing * 0.85F, Math.max(0.02F, 0.3F - 0.3F * Math.abs(swing)), side, 0.07F};
 	}
 
 	/** A mirror out of crystal, or the shadow of somebody. */

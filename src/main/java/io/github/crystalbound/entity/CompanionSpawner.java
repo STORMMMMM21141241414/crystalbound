@@ -1,5 +1,6 @@
 package io.github.crystalbound.entity;
 
+import io.github.crystalbound.cult.Cultist;
 import io.github.crystalbound.ModData;
 import io.github.crystalbound.ModEntities;
 import io.github.crystalbound.core.Role;
@@ -46,7 +47,7 @@ public final class CompanionSpawner {
 
 	/** Returns whether a group appeared. */
 	public static boolean refill(ServerLevel level, ServerPlayer player) {
-		if (level.getEntitiesOfClass(PalEntity.class, AABB.ofSize(player.position(), AROUND * 2, AROUND * 2, AROUND * 2)).size() >= ENOUGH) {
+		if (level.getEntitiesOfClass(PalEntity.class, AABB.ofSize(player.position(), AROUND * 2, AROUND * 2, AROUND * 2), pal -> !(pal instanceof Cultist)).size() >= ENOUGH) {
 			return false;
 		}
 		RandomSource random = level.getRandom();

@@ -12,8 +12,6 @@ import java.util.List;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -62,12 +60,6 @@ public final class StoryHud {
 			stopped = true;
 		});
 		ClientPlayNetworking.registerGlobalReceiver(StoryTravel.Payload.TYPE, (payload, context) -> travel(payload.ticks()));
-		// The way to another world shows a screen of its own, which would be bright.
-		ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
-			if (screen instanceof LevelLoadingScreen) {
-				ScreenEvents.afterExtract(screen).register((s, graphics, mouseX, mouseY, partialTick) -> night(graphics, 0));
-			}
-		});
 		ClientPlayConnectionEvents.DISCONNECT.register((listener, client) -> {
 			clear();
 			shown = null;
@@ -185,6 +177,11 @@ public final class StoryHud {
 		return shown != null && shown.kind() != Kind.CALL;
 	}
 
+	/** Whether the place at the top belongs to a text, now or in a moment, or is dark. */
+	public static boolean busy() {
+		return covers() || !WAITING.isEmpty() || alone() || nightEnd > 0;
+	}
+
 	private static boolean narrated(StoryText.Payload text) {
 		return text != null && (text.kind() == Kind.NARRATOR || text.kind() == Kind.ENDING);
 	}
@@ -199,21 +196,50 @@ public final class StoryHud {
 		return shown;
 	}
 
-	public static void draw(GuiGraphicsExtractor graphics, DeltaTracker delta) {
-		float partial = delta.getGameTimeDeltaPartialTick(false);
-		if (filling > 0) {
-			stars(graphics, filled + partial, emptying == 0 ? 1 : Math.max(0, emptying - partial) / EMPTYING);
-		}
-		night(graphics, partial);
-		// Who hides everything else wants to see the world, but the end of the story is for everybody.
-		if (shown != null && (alone() || !Minecraft.getInstance().options.hideGui)) {
-			text(graphics, shown, age + partial);
+	/** With the HUD, behind an open screen. */
+	public static void below(GuiGraphicsExtractor graphics) {
+		if (!isFree()) {
+			stars(graphics);
+			text(graphics);
 		}
 	}
 
-	private static void night(GuiGraphicsExtractor graphics, float partial) {
+	/** After everything else. The dark also covers screens, and the stars the one that is shown on the way to another world. */
+	public static void above(GuiGraphicsExtractor graphics) {
+		graphics.nextStratum();
+		if (isFree()) {
+			stars(graphics);
+			night(graphics);
+			text(graphics);
+		} else {
+			night(graphics);
+		}
+	}
+
+	private static boolean isFree() {
+		return Minecraft.getInstance().screen == null || Minecraft.getInstance().screen instanceof LevelLoadingScreen;
+	}
+
+	private static float partial() {
+		return Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
+	}
+
+	private static void stars(GuiGraphicsExtractor graphics) {
+		if (filling > 0) {
+			stars(graphics, filled + partial(), emptying == 0 ? 1 : Math.max(0, emptying - partial()) / EMPTYING);
+		}
+	}
+
+	private static void text(GuiGraphicsExtractor graphics) {
+		// Who hides everything else wants to see the world, but the end of the story is for everybody.
+		if (shown != null && (alone() || !Minecraft.getInstance().options.hideGui)) {
+			text(graphics, shown, age + partial());
+		}
+	}
+
+	private static void night(GuiGraphicsExtractor graphics) {
 		if (nightEnd > 0) {
-			float time = night + partial;
+			float time = night + partial();
 			graphics.fill(0, 0, graphics.guiWidth(), graphics.guiHeight(), BossIntro.color(0, BossIntro.during(time, 0, DARKENING) * (1 - BossIntro.during(time, nightEnd, DAWN))));
 		}
 	}

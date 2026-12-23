@@ -18,9 +18,9 @@ abstract class GuiMixin {
 		return hidden || StoryHud.alone();
 	}
 
-	/** After everything else, and also if the player has hidden the rest. */
+	/** Also if the player has hidden the rest. */
 	@Inject(method = "extractRenderState", at = @At("TAIL"))
 	private void crystalbound$story(GuiGraphicsExtractor graphics, DeltaTracker delta, CallbackInfo info) {
-		StoryHud.draw(graphics, delta);
+		StoryHud.below(graphics);
 	}
 }

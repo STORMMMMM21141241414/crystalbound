@@ -26,13 +26,13 @@ import net.minecraft.world.level.block.Block;
  * @param glow  parts of the model of the boss that shine, by the beginning of their names
  * @param cloth the banners
  */
-record TemplePalette(Paint stone, Block edge, Block slab, Block plain, Block pillar, Paint inner, Paint floor, Paint path, Block light, Paint statue, List<String> glow, Block cloth) {
+public record TemplePalette(Paint stone, Block edge, Block slab, Block plain, Block pillar, Paint inner, Paint floor, Paint path, Block light, Paint statue, List<String> glow, Block cloth) {
 	/** The gold of all temples. Real gold would be worth more than the boss. */
-	static final Block GOLD = BAMBOO_MOSAIC;
-	static final Block GOLD_STAIRS = BAMBOO_MOSAIC_STAIRS;
-	static final Block GOLD_SLAB = BAMBOO_MOSAIC_SLAB;
+	public static final Block GOLD = BAMBOO_MOSAIC;
+	public static final Block GOLD_STAIRS = BAMBOO_MOSAIC_STAIRS;
+	public static final Block GOLD_SLAB = BAMBOO_MOSAIC_SLAB;
 
-	static TemplePalette of(StoryBoss boss) {
+	public static TemplePalette of(StoryBoss boss) {
 		return switch (boss) {
 			case MORROWICK -> new TemplePalette(Shapes.blend(TUFF_BRICKS, STONE_BRICKS, COBBLESTONE, CRACKED_STONE_BRICKS), TUFF_BRICK_STAIRS, TUFF_BRICK_SLAB, POLISHED_TUFF, STRIPPED_PALE_OAK_LOG,
 					Shapes.blend(DEEPSLATE_TILES, POLISHED_DEEPSLATE, CRACKED_DEEPSLATE_TILES), Shapes.blend(POLISHED_TUFF, TUFF_BRICKS, STONE_BRICKS), Shapes.blend(TUFF_BRICKS, COBBLESTONE, MOSSY_COBBLESTONE),

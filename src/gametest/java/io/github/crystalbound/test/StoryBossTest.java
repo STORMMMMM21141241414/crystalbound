@@ -7,6 +7,7 @@ import io.github.crystalbound.ModItems;
 import io.github.crystalbound.boss.Boss;
 import io.github.crystalbound.boss.BossMove;
 import io.github.crystalbound.boss.BossPart;
+import io.github.crystalbound.boss.PaperCopy;
 import io.github.crystalbound.boss.StoryFight;
 import io.github.crystalbound.story.ArenaLanternBlock;
 import io.github.crystalbound.story.Cosmos;
@@ -65,6 +66,9 @@ public class StoryBossTest extends BeastTest {
 			hitboxes();
 			if (kind == io.github.crystalbound.boss.BossKind.MORROWICK) {
 				light();
+			}
+			if (kind == io.github.crystalbound.boss.BossKind.CALLIGRAVE) {
+				copies();
 			}
 			views();
 			leave();
@@ -232,6 +236,31 @@ public class StoryBossTest extends BeastTest {
 			burning += cosmos(server).getBlockState(BlockPos.containing(LanternArena.lantern(Cosmos.center(story), i))).getValue(ArenaLanternBlock.LIT) ? 1 : 0;
 		}
 		return burning;
+	}
+
+	/** Only for Calligrave. */
+	private void copies() {
+		server(s -> {
+			boss.snapTo(Cosmos.center(story), 0, 0);
+			stand(player(s), new Vec3(0, 0, 14));
+			player(s).setHealth(1024);
+			boss.fight().order(kind.moves().stream().filter(m -> m.id().equals("copies")).findFirst().orElseThrow());
+		});
+		context.waitTicks(50);
+		context.takeScreenshot("calligrave_copies");
+		server(s -> {
+			List<PaperCopy> copies = List.copyOf(cosmos(s).getEntities(EntityTypeTest.forClass(PaperCopy.class), copy -> true));
+			check(copies.size() == 3, "three copies: " + copies.size());
+			copies.getFirst().hurtServer(cosmos(s), boss.damageSources().playerAttack(player(s)), 1);
+			check(copies.getFirst().isRemoved(), "one hit tears a copy");
+		});
+		context.waitTicks(40);
+		check(game.getServer().computeOnServer(s -> player(s).getHealth()) < 1024, "the others cut whoever stands still");
+		server(s -> boss.fight().order(kind.moves().stream().filter(BossMove::helpless).findFirst().orElseThrow()));
+		context.waitTicks(5);
+		server(s -> {
+			check(cosmos(s).getEntities(EntityTypeTest.forClass(PaperCopy.class), copy -> true).isEmpty(), "they tear when he is dazed");
+		});
 	}
 
 	private void views() {

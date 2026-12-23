@@ -24,9 +24,11 @@ final class Marks {
 	private static final int[] FROST = {0xB8ECFF, 0x80C8FF, 0xE8FAFF, 0xFFFFFF};
 	private static final int[] HOLLOW = {0xA858FF, 0x7830D8, 0xD0A0FF, 0xF4E4FF};
 	private static final int[] LANTERN = {0xFFB03C, 0xE8781C, 0xFFD878, 0xFFF4C0};
+	private static final int[] PAPER = {0xFFFFFF, 0xF4EEDC, 0xFFF4C8, 0xD8D0BC};
+	private static final int[] SPIRIT = {0x6FC8FF, 0x3C8CF0, 0xB8ECFF, 0xF0FCFF};
 	private static final int[] HERALD = {0xFFE49A, 0xD9A83C, 0xFFF4C8, 0xFFFFFF};
 	/** Not to be blocked, only to be left. The same for every boss. */
-	private static final int[] RED = {0xFF1E1E, 0xFF4A3A, 0xD80A18, 0xFF8A7A};
+	static final int[] RED = {0xFF1E1E, 0xFF4A3A, 0xD80A18, 0xFF8A7A};
 	private static final double FLOOR = 0.12;
 	/** Particles for each block of an edge and tick. */
 	private static final double EDGE = 1.3;
@@ -81,6 +83,7 @@ final class Marks {
 			}
 			case RING -> ring(at, 4 * (1 - t) + 0.75, EDGE, Math.min(4, left), colors);
 			case LINE -> line(effect, at, t, edge, left, colors);
+			case HERD -> herd(effect, at, left, colors);
 			case JET -> sector(effect, at, t, edge, left, colors);
 			default -> { }
 		}
@@ -103,6 +106,8 @@ final class Marks {
 			case HRIMGARD -> FROST;
 			case NIHILEX -> HOLLOW;
 			case MORROWICK -> LANTERN;
+			case CALLIGRAVE -> PAPER;
+			case CERVANE -> SPIRIT;
 			case HERALD -> HERALD;
 		};
 	}
@@ -174,6 +179,25 @@ final class Marks {
 		for (int i = count(effect.size() * FRONT * 2); i > 0; i--) {
 			double across = (RANDOM.nextDouble() * 2 - 1) * half;
 			add(at.x + x * effect.length() * t + z * across, at.y, at.z + z * effect.length() * t - x * across, Math.min(3, left), colors);
+		}
+	}
+
+	/** Nine of these are there at once, so they need far fewer particles than a {@link #line}. */
+	private static void herd(BossEffect effect, Vec3 at, int left, int[] colors) {
+		double x = EffectMath.directionX(effect.yaw());
+		double z = EffectMath.directionZ(effect.yaw());
+		double half = effect.size() / 2;
+		for (int i = count(effect.length() * 0.6 * (effect.tickCount <= 1 ? 4 : 1)); i > 0; i--) {
+			double along = RANDOM.nextDouble() * effect.length();
+			double across = RANDOM.nextBoolean() ? half : -half;
+			add(at.x + x * along + z * across, at.y, at.z + z * along - x * across, left, colors);
+		}
+		for (double tip = effect.tickCount * 0.6 % 9; tip < effect.length(); tip += 9) {
+			for (int i = 0; i < 4; i++) {
+				double across = (RANDOM.nextDouble() * 2 - 1) * half * 0.8;
+				double along = Math.max(0, tip - Math.abs(across));
+				add(at.x + x * along + z * across, at.y, at.z + z * along - x * across, Math.min(4, left), colors);
+			}
 		}
 	}
 

@@ -1,0 +1,26 @@
+{
+  "variants": {
+    "open=false": [
+      {
+        "model": "crystalbound:block/star_gate_0"
+      },
+      {
+        "model": "crystalbound:block/star_gate_1"
+      },
+      {
+        "model": "crystalbound:block/star_gate_2"
+      }
+    ],
+    "open=true": [
+      {
+        "model": "crystalbound:block/star_door_open_0"
+      },
+      {
+        "model": "crystalbound:block/star_door_open_1"
+      },
+      {
+        "model": "crystalbound:block/star_door_open_2"
+      }
+    ]
+  }
+}

@@ -11,15 +11,17 @@ import java.io.InputStreamReader;
 import java.io.Reader;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import net.minecraft.core.BlockPos;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
-/** Turns the model of a boss into a statue of blocks. It looks north and stands on the height 0. */
-final class TempleStatue {
+/** Turns the model of a boss into a statue of blocks, which stands on the height 0. */
+public final class TempleStatue {
 	/** In blocks. */
 	private static final float HEIGHT = 21;
 	private static final int FLOOR = 24;
@@ -35,26 +37,54 @@ final class TempleStatue {
 	private TempleStatue() {
 	}
 
-	/** Places of the statue, true where it shines. Empty if the boss has no model yet. */
+	/** Places of the statue, true where it shines. It looks north. Empty if the boss has no model yet. */
 	static Map<BlockPos, Boolean> build(StoryBoss boss, List<String> glow) {
-		List<Box> boxes = new java.util.ArrayList<>();
+		return blocks(model(boss, glow, new Matrix4f()), HEIGHT, Float.MAX_VALUE);
+	}
+
+	/**
+	 * A statue without any light in it, from {@link StatueFigure a simple figure} as long as the boss has no model.
+	 *
+	 * @param wide how far it may reach from its middle
+	 * @param dx   where it looks
+	 */
+	public static Set<BlockPos> stone(StoryBoss boss, float height, float wide, double dx, double dz) {
+		Matrix4f turn = new Matrix4f().rotateY((float) Math.atan2(-dx, -dz));
+		List<Box> boxes = model(boss, List.of(), turn);
+		if (boxes.isEmpty()) {
+			for (StatueFigure.Part part : StatueFigure.of(boss)) {
+				boxes.add(new Box(new Matrix4f(turn).mul(part.matrix()), new Vector3f(part.half()).negate(), part.half(), false));
+			}
+		}
+		return blocks(boxes, height, wide).keySet();
+	}
+
+	private static List<Box> model(StoryBoss boss, List<String> glow, Matrix4f turn) {
+		List<Box> boxes = new ArrayList<>();
 		try (InputStream stream = TempleStatue.class.getResourceAsStream("/assets/crystalbound/pal_models/" + boss.id() + ".json")) {
 			if (stream == null) {
-				return Map.of();
+				return boxes;
 			}
 			try (Reader reader = new InputStreamReader(stream, StandardCharsets.UTF_8)) {
-				read(JsonParser.parseReader(reader).getAsJsonObject().getAsJsonArray("parts"), glow, boxes);
+				read(JsonParser.parseReader(reader).getAsJsonObject().getAsJsonArray("parts"), glow, turn, boxes);
 			}
 		} catch (IOException e) {
 			throw new UncheckedIOException(e);
 		}
+		return boxes;
+	}
+
+	private static Map<BlockPos, Boolean> blocks(List<Box> boxes, float height, float wide) {
 		float top = 0;
+		float side = 0;
 		for (Box box : boxes) {
 			for (int corner = 0; corner < 8; corner++) {
-				top = Math.max(top, corner(box, corner).y);
+				Vector3f at = corner(box, corner);
+				top = Math.max(top, at.y);
+				side = Math.max(side, Math.max(Math.abs(at.x), Math.abs(at.z)));
 			}
 		}
-		float scale = HEIGHT / top;
+		float scale = Math.min(height / top, wide / side);
 		Map<BlockPos, Integer> filled = new HashMap<>();
 		Map<BlockPos, Integer> shining = new HashMap<>();
 		for (Box box : boxes) {
@@ -70,7 +100,7 @@ final class TempleStatue {
 		return statue;
 	}
 
-	private static void read(JsonArray parts, List<String> glow, List<Box> boxes) {
+	private static void read(JsonArray parts, List<String> glow, Matrix4f base, List<Box> boxes) {
 		Map<String, Matrix4f> poses = new HashMap<>();
 		for (JsonElement element : parts) {
 			JsonObject part = element.getAsJsonObject();
@@ -78,7 +108,7 @@ final class TempleStatue {
 			Vector3f pivot = vector(part.getAsJsonArray("pivot"));
 			Vector3f turn = part.has("rotation") ? vector(part.getAsJsonArray("rotation")) : new Vector3f();
 			// The model stands upside down on y = 24.
-			Matrix4f pose = part.has("parent") ? new Matrix4f(poses.get(part.get("parent").getAsString())) : new Matrix4f().translate(0, FLOOR, 0).scale(1, -1, 1);
+			Matrix4f pose = part.has("parent") ? new Matrix4f(poses.get(part.get("parent").getAsString())) : new Matrix4f(base).translate(0, FLOOR, 0).scale(1, -1, 1);
 			pose.translate(pivot).rotateZYX(turn.z, turn.y, turn.x).scale(part.has("scale") ? part.get("scale").getAsFloat() : 1);
 			poses.put(name, pose);
 			if (name.startsWith(HIDDEN) || !part.has("boxes")) {

@@ -1,6 +1,8 @@
 package io.github.crystalbound.mixin;
 
+import io.github.crystalbound.cult.CampStructure;
 import io.github.crystalbound.story.last.LastTemple;
+import io.github.crystalbound.story.last.LastTempleStructure;
 import io.github.crystalbound.story.temple.StoryTempleStructure;
 import io.github.crystalbound.worldgen.ArenaStructure;
 import net.minecraft.core.RegistryAccess;
@@ -27,7 +29,8 @@ abstract class ChunkGeneratorMixin {
 	private void crystalbound$keepArenasFree(StructureSet.StructureSelectionEntry selected, StructureManager manager, RegistryAccess registries, RandomState random,
 			StructureTemplateManager templates, long seed, ChunkAccess center, ChunkPos chunk, SectionPos section, ResourceKey<Level> level, CallbackInfoReturnable<Boolean> info) {
 		var structure = selected.structure().value();
-		if (level == Level.OVERWORLD && structure.step() == GenerationStep.Decoration.SURFACE_STRUCTURES && !(structure instanceof ArenaStructure)
+		if (level == Level.OVERWORLD && structure.step() == GenerationStep.Decoration.SURFACE_STRUCTURES && !(structure instanceof ArenaStructure) && !(structure instanceof CampStructure)
+				&& !(structure instanceof LastTempleStructure)
 				&& (LastTemple.near(chunk) || ArenaStructure.near((ChunkGenerator) (Object) this, registries, random, seed, chunk)
 						|| !(structure instanceof StoryTempleStructure) && StoryTempleStructure.near((ChunkGenerator) (Object) this, registries, random, templates, seed, chunk, center))) {
 			info.setReturnValue(false);

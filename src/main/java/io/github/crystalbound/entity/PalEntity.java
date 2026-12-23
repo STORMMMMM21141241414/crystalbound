@@ -232,9 +232,18 @@ public class PalEntity extends PathfinderMob implements Enemy {
 	/** Whether what it does right now is an ability. */
 	boolean casting;
 
+	/** Whether its slam is marked red and goes through a shield. */
+	public boolean breaksShields() {
+		return false;
+	}
+
 	/** {@code factor} scales the attack value. */
 	public boolean strike(ServerLevel level, LivingEntity target, double factor) {
-		return target.hurtServer(level, damageSources().mobAttack(this), (float) (getAttributeValue(Attributes.ATTACK_DAMAGE) * factor * (casting ? RealmEffectsB.ability(target) : 1)));
+		return strike(level, target, factor, damageSources().mobAttack(this));
+	}
+
+	boolean strike(ServerLevel level, LivingEntity target, double factor, DamageSource source) {
+		return target.hurtServer(level, source, (float) (getAttributeValue(Attributes.ATTACK_DAMAGE) * factor * (casting ? RealmEffectsB.ability(target) : 1)));
 	}
 
 	@Override

@@ -23,7 +23,7 @@ import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.util.Mth;
 
 /** Model of any species, read from assets/crystalbound/pal_models. Those files come from tools/pal_models.py. */
-final class PalModel extends EntityModel<PalRenderState> {
+class PalModel extends EntityModel<PalRenderState> {
 	/** Models turn around this height while swimming up or down. */
 	private static final float SWIM_CENTER = 17;
 

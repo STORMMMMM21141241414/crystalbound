@@ -1,0 +1,11 @@
+{
+  "placement": {
+    "type": "crystalbound:last_temple"
+  },
+  "structures": [
+    {
+      "structure": "crystalbound:last_temple",
+      "weight": 1
+    }
+  ]
+}

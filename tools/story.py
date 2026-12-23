@@ -47,6 +47,8 @@ TEXTS = {
     "boss.crystalbound.herald.words": "of the Cosmos",
     "block.crystalbound.keystone_frame": "Keystone Frame",
     "block.crystalbound.star_door": "Star Curtain",
+    "block.crystalbound.star_gate": "Gate of Stars",
+    "block.crystalbound.story_lamp": "Lamp of the Twelve",
     "block.crystalbound.rest_stone": "Rest Stone",
     "block.crystalbound.cosmos_portal": "Cosmos Portal",
     "item.crystalbound.unknown_compass": "Compass to ???",
@@ -81,6 +83,15 @@ TEXTS = {
     "screen.crystalbound.heart.yes": "Begin again",
     "screen.crystalbound.heart.no": "Not now",
     "entity.crystalbound.morrowick": "Morrowick, the Last Lantern",
+    "item.crystalbound.calligrave_spawn_egg": "Calligrave Spawn Egg",
+    "entity.crystalbound.calligrave": "Calligrave, the Unwritten King",
+    "entity.crystalbound.paper_copy": "Paper Copy",
+    "item.crystalbound.cervane_spawn_egg": "Cervane Spawn Egg",
+    "entity.crystalbound.cervane": "Cervane, the Crownless Stag",
+    "boss.crystalbound.cervane.title": "Cervane",
+    "boss.crystalbound.cervane.words": "the Crownless Stag",
+    "boss.crystalbound.calligrave.title": "Calligrave",
+    "boss.crystalbound.calligrave.words": "the Unwritten King",
     "entity.crystalbound.boss_part": "Boss",
     "boss.crystalbound.morrowick.title": "Morrowick",
     "boss.crystalbound.morrowick.words": "the Last Lantern",
@@ -294,6 +305,27 @@ def temple(assets):
                                                                  cube([6, 13, 6], [10, 15, 10], "#light", 15, True)]})
     write(assets / "blockstates/rest_stone.json", {"variants": {"": {"model": "crystalbound:block/rest_stone"}}})
 
+    # The gate is made of the same stars, but from the front to the back. Open, only a veil is left.
+    write(assets / "models/block/star_gate.json", {"parent": "minecraft:block/block", "textures": {"particle": "#all"}, "elements": [cube([0, 0, 4], [16, 16, 12], "#all", 10)]})
+    for number in range(3):
+        write(assets / f"models/block/star_gate_{number}.json", {"parent": "crystalbound:block/star_gate", "textures": {"all": f"crystalbound:block/star_door_{number}"}})
+    write(assets / "blockstates/star_gate.json", {"variants": {
+        f"open={str(opened).lower()}": [{"model": f"crystalbound:block/{'star_door_open' if opened else 'star_gate'}_{i}"} for i in range(3)] for opened in (False, True)}})
+
+    for lit in (True, False):
+        img = Image.new("RGBA", (16, 16))
+        for y in range(16):
+            for x in range(16):
+                f = 1 - math.hypot(x - 7.5, y - 7.5) / 13
+                pixel = mix((70, 190, 226), (236, 255, 255), f) if lit else mix((30, 40, 52), (62, 78, 92), f)
+                img.putpixel((x, y), shade(pixel, rng.uniform(0.94, 1.04)))
+        name = "story_lamp" + ("" if lit else "_off")
+        save(img, f"block/{name}.png")
+        write(assets / f"models/block/{name}.json", {"parent": "minecraft:block/block", "textures": {"particle": "#light", "light": f"crystalbound:block/{name}", "base": "crystalbound:block/story_altar_base"},
+                                                     "elements": [cube([3, 0, 3], [13, 2, 13], "#base"), cube([4, 2, 4], [12, 12, 12], "#light", 15 if lit else 0), cube([3, 12, 3], [13, 14, 13], "#base"),
+                                                                  cube([6, 14, 6], [10, 15, 10], "#base")]})
+    write(assets / "blockstates/story_lamp.json", {"variants": {f"lit={str(lit).lower()}": {"model": f"crystalbound:block/story_lamp{'' if lit else '_off'}"} for lit in (True, False)}})
+
     # The stars of the portal are drawn by its block entity.
     write(assets / "models/block/cosmos_portal.json", {"textures": {"particle": "minecraft:block/obsidian"}})
     write(assets / "blockstates/cosmos_portal.json", {"variants": {"": {"model": "crystalbound:block/cosmos_portal"}}})
@@ -389,6 +421,10 @@ def main():
     base = (58, 42, 40)
     sprite("item/morrowick_spawn_egg.png", EGG, dict(o=shade(base, .5)[:3], b=base, h=shade(base, 1.35)[:3], d=shade(base, .75)[:3], s=(255, 182, 72)))
     item(assets, "morrowick_spawn_egg")
+    for boss, base, spots in (("calligrave", (206, 202, 190), (38, 37, 44)), ("cervane", (107, 74, 52), (111, 200, 255))):
+        sprite(f"item/{boss}_spawn_egg.png", EGG, dict(o=shade(base, .5)[:3], b=base, h=shade(base, 1.2)[:3], d=shade(base, .75)[:3], s=spots))
+        item(assets, boss + "_spawn_egg")
+        write(data / f"loot_table/entities/{boss}.json", {"type": "minecraft:entity", "random_sequence": f"crystalbound:entities/{boss}", "pools": []})
     base = (224, 218, 204)
     sprite("item/herald_spawn_egg.png", EGG, dict(o=shade(base, .5)[:3], b=base, h=shade(base, 1.12)[:3], d=shade(base, .8)[:3], s=(217, 168, 60)))
     item(assets, "herald_spawn_egg")

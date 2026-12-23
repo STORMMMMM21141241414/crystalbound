@@ -60,7 +60,9 @@ public class BossEffect extends Entity {
 		/** yaw: first, extra: last direction, length: duration. The rest is {@link EffectMath#jet}. */
 		JET,
 		/** Something that stands there and does nothing. extra: 0 for a mirror, 1 for a shadow, length: how long it stays. */
-		PROP
+		PROP,
+		/** Ghosts that run along a lane, size: width, length, yaw, extra: ticks from the first one at its beginning to the last one at its end. */
+		HERD
 	}
 
 	/** Called on the client when something hits: where, and how strong (1 is a lightning bolt). Set by the renderer. */
@@ -144,6 +146,11 @@ public class BossEffect extends Entity {
 
 	public static BossEffect prop(Boss owner, Vec3 ground, int kind, int stay) {
 		return spawn(owner, Kind.PROP, ground, 0, 0, 1, stay, 0, kind);
+	}
+
+	/** @param run how many ticks it takes until all of them are through */
+	public static BossEffect herd(Boss owner, Vec3 ground, float yaw, float length, float width, int delay, int run, float damage) {
+		return spawn(owner, Kind.HERD, ground, delay, damage, width, length, yaw, run);
 	}
 
 	/** A blow of the boss with the small wave that runs out from it. */
@@ -281,6 +288,20 @@ public class BossEffect extends Entity {
 		return size() * 0.6F;
 	}
 
+	/** From the first ghost to the last one. */
+	public static final float HERD_DEPTH = 12;
+
+	/** How far the first ghost of a herd has come. */
+	public float herdFront(float age) {
+		return (age - delay()) / Math.max(1, extra()) * (length() + HERD_DEPTH);
+	}
+
+	private boolean trampled(double x, double y, double z, double half, int age) {
+		double along = x * EffectMath.directionX(yaw()) + z * EffectMath.directionZ(yaw());
+		double front = herdFront(age);
+		return age >= delay() && along < front + 1 && along > front - HERD_DEPTH && EffectMath.line(x, y, z, half, yaw(), length(), size());
+	}
+
 	/** For tests: whether somebody with these feet would be hit {@code ahead} ticks from now by what is already announced. */
 	public boolean threatens(Vec3 feet, double half, int ahead) {
 		if (harmless()) {
@@ -296,6 +317,7 @@ public class BossEffect extends Entity {
 			case LINE -> strikes && EffectMath.line(x, y, z, half, yaw(), length(), size());
 			case DONUT -> strikes && EffectMath.donut(x, y, z, size(), length());
 			case JET -> age >= delay() - 1 && age <= delay() + length() + 1 && EffectMath.jet(EffectMath.jet(style()), x, y, z, half + 0.4, beamYaw(age), jetReach(beamYaw(age)));
+			case HERD -> trampled(x, y, z, half, age - 1) || trampled(x, y, z, half, age + 1);
 			case RING -> age >= delay() - 1 && waveRadius(age) <= length() + size() && EffectMath.wave(x, y, z, half + 0.3, waveRadius(age), y);
 			case PILLAR -> strikes && EffectMath.circle(x, y, z, half, size()) || age > delay() && age <= delay() + length() && EffectMath.circle(x, y, z, half, columnRadius());
 			case TEMPEST -> {
@@ -363,6 +385,7 @@ public class BossEffect extends Entity {
 			case CIRCLE, LINE, DONUT -> harmless() ? 0 : SMOKE_TICKS;
 			case RING -> Math.max(BLAST_TICKS, (int) Math.ceil(length() / Math.max(0.05F, size())) + 1);
 			case BEAM, JET, PROP -> (int) length();
+			case HERD -> (int) extra() + 1;
 			case FEATHER -> burst() >= 0 ? burst() + BURST_TICKS : FEATHER_LIFE;
 			case NOVA -> BLAST_TICKS;
 			case PILLAR -> Math.max(SMOKE_TICKS, (int) length() + 12);
@@ -417,7 +440,7 @@ public class BossEffect extends Entity {
 				}
 			}
 			case TEMPEST -> sound(level, position(), ModSounds.TEMPEST, 7, Math.min(2, 172 / length()));
-			case BEAM, JET, PROP, FEATHER, RING, SPIT -> { }
+			case BEAM, JET, PROP, HERD, FEATHER, RING, SPIT -> { }
 		}
 	}
 
@@ -506,6 +529,13 @@ public class BossEffect extends Entity {
 				}
 			}
 			case PROP -> { }
+			case HERD -> {
+				for (LivingEntity e : near(level, length())) {
+					if (trampled(dx(e), dy(e), dz(e), half(e), tickCount) && lastHits.put(e.getId(), tickCount) == null) {
+						strike(level, e, 1.1);
+					}
+				}
+			}
 			case FEATHER -> fly(level);
 			case NOVA -> {
 				if (strikes) {
@@ -610,6 +640,14 @@ public class BossEffect extends Entity {
 					for (double along = start + random.nextDouble() * 3; along < jetReach(yaw); along += 3.4) {
 						wreckage.burn(position().add(way.scale(along)), 1.1);
 					}
+				}
+			}
+			case HERD -> {
+				// Hoofprints.
+				if (tickCount > delay() && tickCount % 4 == 0 && herdFront(tickCount) < length()) {
+					Vec3 way = new Vec3(EffectMath.directionX(yaw()), 0, EffectMath.directionZ(yaw()));
+					double across = (random.nextDouble() - 0.5) * size();
+					wreckage.burn(position().add(way.scale(herdFront(tickCount))).add(way.z * across, 0, -way.x * across), 0.8);
 				}
 			}
 			case FEATHER, PROP -> { }
@@ -737,7 +775,7 @@ public class BossEffect extends Entity {
 					sound(level, position(), ModSounds.SUN_PILLAR, 5, pitch);
 				}
 			}
-			case FEATHER, TEMPEST, PROP -> { }
+			case FEATHER, TEMPEST, PROP, HERD -> { }
 		}
 	}
 
@@ -848,6 +886,18 @@ public class BossEffect extends Entity {
 					}
 					if (tickCount % 4 == 0) {
 						clientStrike.strike(position().add(way.scale(reach * 0.7)), 0.3F);
+					}
+				}
+			}
+			case HERD -> {
+				if (tickCount >= delay()) {
+					Vec3 way = new Vec3(EffectMath.directionX(yaw()), 0, EffectMath.directionZ(yaw()));
+					for (int i = 0; i < 4; i++) {
+						double along = herdFront(tickCount) - random.nextDouble() * HERD_DEPTH;
+						double across = (random.nextDouble() - 0.5) * size();
+						if (along > 0 && along < length()) {
+							particle(i == 0 ? ParticleTypes.CLOUD : spark(), position().add(way.x * along + way.z * across, 0.2, way.z * along - way.x * across), 0.05, 0.08);
+						}
 					}
 				}
 			}

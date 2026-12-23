@@ -170,18 +170,24 @@ public final class StoryTempleStructure extends Structure implements StoryPlace.
 
 	/** Whether a temple stands so close to a chunk that a village there could reach into it. */
 	public static boolean near(ChunkGenerator generator, RegistryAccess registries, RandomState random, StructureTemplateManager templates, long seed, ChunkPos chunk, LevelHeightAccessor heights) {
+		return near(generator, registries, random, templates, seed, chunk, heights, FREE);
+	}
+
+	/** Whether a temple stands less than so many blocks away. */
+	public static boolean near(ChunkGenerator generator, RegistryAccess registries, RandomState random, StructureTemplateManager templates, long seed, ChunkPos chunk, LevelHeightAccessor heights,
+			int free) {
 		StructureSet temples = registries.lookupOrThrow(Registries.STRUCTURE_SET).getValue(SET);
 		if (temples == null || !(temples.placement() instanceof PatchPlacement placement)) {
 			return false;
 		}
-		for (ChunkPos start : placement.around(seed, chunk, (FREE + SHIFT >> 4) + 1)) {
+		for (ChunkPos start : placement.around(seed, chunk, (free + SHIFT >> 4) + 1)) {
 			for (StructureSet.StructureSelectionEntry entry : temples.structures()) {
 				Structure structure = entry.structure().value();
 				Optional<GenerationStub> found = structure.findValidGenerationPoint(new GenerationContext(registries, generator, generator.getBiomeSource(), random, templates, seed, start, heights,
 						structure.biomes()::contains));
 				if (found.isPresent()) {
 					BlockPos temple = found.get().position();
-					if (Math.hypot(temple.getX() - chunk.getMiddleBlockX(), temple.getZ() - chunk.getMiddleBlockZ()) < FREE) {
+					if (Math.hypot(temple.getX() - chunk.getMiddleBlockX(), temple.getZ() - chunk.getMiddleBlockZ()) < free) {
 						return true;
 					}
 				}

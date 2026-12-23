@@ -11,6 +11,8 @@ import io.github.crystalbound.story.last.CosmosPortalBlock;
 import io.github.crystalbound.story.last.KeystoneFrameBlock;
 import io.github.crystalbound.story.last.RestStoneBlock;
 import io.github.crystalbound.story.last.StarDoorBlock;
+import io.github.crystalbound.story.last.StarGateBlock;
+import io.github.crystalbound.story.last.StoryLampBlock;
 import io.github.crystalbound.village.QuestBoardBlock;
 import java.util.function.Function;
 import net.minecraft.core.Registry;
@@ -49,6 +51,10 @@ public final class ModBlocks {
 			.mapColor(MapColor.COLOR_BLACK).strength(-1, 3600000).noLootTable().noOcclusion().lightLevel(state -> 6).pushReaction(PushReaction.BLOCK));
 	public static final Block REST_STONE = block("rest_stone", RestStoneBlock::new, BlockBehaviour.Properties.of()
 			.mapColor(MapColor.QUARTZ).strength(-1, 3600000).noLootTable().sound(SoundType.AMETHYST).lightLevel(state -> 10).noOcclusion().pushReaction(PushReaction.BLOCK));
+	public static final Block STAR_GATE = block("star_gate", StarGateBlock::new, BlockBehaviour.Properties.of()
+			.mapColor(MapColor.COLOR_BLACK).strength(-1, 3600000).noLootTable().noOcclusion().lightLevel(state -> 7).pushReaction(PushReaction.BLOCK));
+	public static final Block STORY_LAMP = block("story_lamp", StoryLampBlock::new, BlockBehaviour.Properties.of()
+			.mapColor(MapColor.DIAMOND).strength(-1, 3600000).noLootTable().noOcclusion().sound(SoundType.LANTERN).lightLevel(state -> state.getValue(StoryLampBlock.LIT) ? 14 : 0).pushReaction(PushReaction.BLOCK));
 	public static final Block COSMOS_LIGHT = block("cosmos_light", CosmosLightBlock::new, BlockBehaviour.Properties.of()
 			.mapColor(MapColor.NONE).strength(-1, 3600000).noLootTable().noCollision().noOcclusion().lightLevel(state -> 15).pushReaction(PushReaction.BLOCK));
 	public static final MenuType<ForgeMenu> FORGE_MENU = Registry.register(BuiltInRegistries.MENU, Crystalbound.id("reinforcing_forge"),

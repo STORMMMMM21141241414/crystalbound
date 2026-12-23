@@ -59,6 +59,8 @@ public final class BossIntro implements HudElement {
 			case HRIMGARD -> new Style(0x9CD4FF, 0xFFFFFF, 0x0A1830, 0.6F, 0.8F, 1, false);
 			case NIHILEX -> new Style(0xA050F0, 0xF0D0FF, 0x0A0418, -0.3F, -0.2F, 1, true);
 			case MORROWICK -> new Style(0xFFB040, 0xFFF0C0, 0x1C0E06, 0.15F, -0.45F, 1, true);
+			case CALLIGRAVE -> new Style(0xE8E2D0, 0xFFFFFF, 0x14131A, -0.5F, 0.35F, 3, false);
+			case CERVANE -> new Style(0x6FC8FF, 0xE8FBFF, 0x06140F, 0.25F, -0.2F, 2, true);
 			case HERALD -> new Style(0xF0D890, 0xFFFFFF, 0x141008, 0, -0.35F, 1, false);
 		};
 	}

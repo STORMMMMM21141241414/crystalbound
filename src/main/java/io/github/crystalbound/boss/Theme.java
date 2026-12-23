@@ -63,6 +63,10 @@ record Theme(SoundEvent warning, SoundEvent strike, SoundEvent splash, SoundEven
 					List.of(Blocks.OBSIDIAN, Blocks.BLACKSTONE, Blocks.CRYING_OBSIDIAN, Blocks.OBSIDIAN, Blocks.BLACK_CONCRETE), Blocks.CRYING_OBSIDIAN, false);
 			case MORROWICK -> new Theme(ModSounds.LANTERN_WARNING, ModSounds.LANTERN_STRIKE, ModSounds.LANTERN_STRIKE, ModSounds.LANTERN_STRIKE, ParticleTypes.FLAME, bits(Blocks.DARK_OAK_PLANKS),
 					List.of(Blocks.COARSE_DIRT, Blocks.PODZOL, Blocks.ROOTED_DIRT, Blocks.COARSE_DIRT, Blocks.MUD), Blocks.SHROOMLIGHT, false);
+			case CALLIGRAVE -> new Theme(ModSounds.PAPER_WARNING, ModSounds.PAPER_STRIKE, ModSounds.INK, ModSounds.PAPER_STRIKE, ParticleTypes.WHITE_ASH, bits(Blocks.WHITE_WOOL),
+					List.of(Blocks.DIORITE, Blocks.LIGHT_GRAY_CONCRETE, Blocks.GRAY_CONCRETE, Blocks.CALCITE, Blocks.BLACK_CONCRETE), Blocks.SEA_LANTERN, false);
+			case CERVANE -> new Theme(ModSounds.ANTLER_WARNING, ModSounds.ANTLER_STRIKE, ModSounds.WISP, ModSounds.ANTLER_STRIKE, ParticleTypes.SOUL_FIRE_FLAME, bits(Blocks.MOSS_BLOCK),
+					List.of(Blocks.PODZOL, Blocks.COARSE_DIRT, Blocks.ROOTED_DIRT, Blocks.PODZOL, Blocks.STONE), Blocks.VERDANT_FROGLIGHT, false);
 			case HERALD -> new Theme(ModSounds.COSMOS_WARNING, ModSounds.COSMOS_STRIKE, ModSounds.COSMOS_STRIKE, ModSounds.COSMOS_STRIKE, ParticleTypes.END_ROD, bits(Blocks.SMOOTH_QUARTZ),
 					List.of(Blocks.END_STONE, Blocks.END_STONE_BRICKS, Blocks.SANDSTONE, Blocks.END_STONE, Blocks.SMOOTH_SANDSTONE), Blocks.SEA_LANTERN, false);
 		};

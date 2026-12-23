@@ -2,6 +2,8 @@ package io.github.crystalbound;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import io.github.crystalbound.cult.CampKey;
+import io.github.crystalbound.cult.CampState;
 import io.github.crystalbound.combat.EnemyState;
 import io.github.crystalbound.combat.Fighter;
 import io.github.crystalbound.core.PlayerProgress;
@@ -12,6 +14,7 @@ import io.github.crystalbound.story.StoryWorld;
 import io.github.crystalbound.gear.BossLuck;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -105,6 +108,9 @@ public final class ModAttachments {
 
 	/** On the Overworld. */
 	public static final AttachmentType<StoryWorld> STORY_WORLD = AttachmentRegistry.createPersistent(Crystalbound.id("story_world"), StoryWorld.CODEC);
+
+	/** On the Overworld: who is left in the camps of the cult. */
+	public static final AttachmentType<Map<CampKey, CampState>> CAMPS = AttachmentRegistry.createPersistent(Crystalbound.id("camps"), CampState.CODEC);
 
 	/** Where the player was before the cosmos called. */
 	public static final AttachmentType<GlobalPos> ALTAR = AttachmentRegistry.createPersistent(Crystalbound.id("altar"), GlobalPos.CODEC);

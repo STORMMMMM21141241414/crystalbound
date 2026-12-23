@@ -39,13 +39,14 @@ final class BossModel extends EntityModel<BossRenderState> {
 		super(root);
 		animations = BossAnimation.read(kind);
 		hip = switch (kind) {
-			case NIHILEX -> 0;
+			case NIHILEX, CALLIGRAVE -> 0;
 			case PRISMARA -> 4;
 			case GULGRATH, MYCELIA, KARKATHEL -> 5;
 			case VESPERGONG, CINDRAK -> 8;
 			case OSSURON, HRIMGARD -> 22;
 			case SOLARETH, NOCTYRR -> HIP;
 			case MORROWICK -> 12;
+			case CERVANE -> 24;
 			case HERALD -> 10;
 		};
 		for (JsonElement element : json.getAsJsonArray("parts")) {

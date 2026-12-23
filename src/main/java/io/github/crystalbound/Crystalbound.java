@@ -1,5 +1,6 @@
 package io.github.crystalbound;
 
+import io.github.crystalbound.cult.Camps;
 import io.github.crystalbound.combat.Combat;
 import io.github.crystalbound.forge.NoEnchanting;
 import io.github.crystalbound.gear.GearEffects;
@@ -41,6 +42,7 @@ public class Crystalbound implements ModInitializer {
 		Passives.register();
 		Quests.register();
 		Story.register();
+		Camps.register();
 		CompanionSpawner.register();
 		MobScaling.register();
 		ModCommands.register();

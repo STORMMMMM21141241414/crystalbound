@@ -9,18 +9,22 @@ import io.github.crystalbound.story.StoryWorld;
 import io.github.crystalbound.worldgen.ArenaStructure;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Random;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.QuartPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.protocol.game.ClientboundStopSoundPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BiomeTags;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
@@ -45,6 +49,8 @@ public final class LastTemple {
 	/** Villages and other temples stay further away than this. */
 	private static final int FREE = 230;
 	private static final int TRIES = 600;
+	/** Whether the gate waits until the Saint is beaten. There is no Saint yet. */
+	private static final boolean GUARDED = false;
 	/** The ground of the temple in the world that is open right now, or null. World generation asks from many threads. */
 	private static volatile BlockPos place;
 
@@ -57,10 +63,14 @@ public final class LastTemple {
 		ServerLifecycleEvents.SERVER_STARTED.register(LastTemple::settle);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> place = null);
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
-			if (place != null && server.getTickCount() % 20 == 0) {
+			if (place != null && server.getTickCount() % 4 == 0) {
 				ServerLevel level = server.overworld();
-				if (level.players().stream().anyMatch(player -> flat(player.blockPosition(), place) < 128)) {
-					refresh(level);
+				List<ServerPlayer> near = level.players().stream().filter(player -> flat(player.blockPosition(), place) < 128).toList();
+				if (!near.isEmpty()) {
+					walk(level, near);
+					if (server.getTickCount() % 20 == 0) {
+						refresh(level);
+					}
 				}
 			}
 		});
@@ -172,6 +182,46 @@ public final class LastTemple {
 		return DimensionType.getStorageFolder(level.dimension(), level.getServer().getWorldPath(LevelResource.ROOT)).resolve("region");
 	}
 
+	/** Whether something as large as a house would grow into the temple from here. Only the camp is so close to the forest that leaves may hang over it. */
+	public static boolean covers(BlockPos pos) {
+		BlockPos at = place;
+		return at != null && LastTemplePlan.outside(pos.getX() - at.getX(), pos.getZ() - at.getZ()) < 24;
+	}
+
+	// ---- on the way ----
+	/** The lamps go out as somebody walks past, and burn again when everybody has left. The light in the tower carries whoever falls into it. */
+	private static void walk(ServerLevel level, List<ServerPlayer> players) {
+		boolean left = true;
+		for (ServerPlayer player : players) {
+			Vec3 at = player.position().subtract(Vec3.atBottomCenterOf(place));
+			left &= flat(player.blockPosition(), place) > REACH + 10;
+			if (player.isSpectator()) {
+				continue;
+			}
+			if (Math.abs(at.x) < 12) {
+				for (int row = 0; row < LastTemplePlan.ROWS.length; row++) {
+					if (Math.abs(at.z - LastTemplePlan.ROWS[row] - 1) < 2.5) {
+						StoryLampBlock.set(level, at(LastTemplePlan.lamp(row, -1)), false);
+						StoryLampBlock.set(level, at(LastTemplePlan.lamp(row, 1)), false);
+					}
+				}
+			}
+			if (LastTemplePlan.isInLight(at.x, at.y, at.z) && !player.onGround()) {
+				player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 30, 0, true, false));
+			}
+			if (level.getServer().getTickCount() % 20 == 0 && LastTemplePlan.isInHall(at.x, at.y, at.z)) {
+				// It is quiet in the hall.
+				player.connection.send(new ClientboundStopSoundPacket(null, SoundSource.MUSIC));
+			}
+		}
+		if (left) {
+			for (int row = 0; row < LastTemplePlan.ROWS.length; row++) {
+				StoryLampBlock.set(level, at(LastTemplePlan.lamp(row, -1)), true);
+				StoryLampBlock.set(level, at(LastTemplePlan.lamp(row, 1)), true);
+			}
+		}
+	}
+
 	// ---- the portal ----
 	/** A place of the building in the world. */
 	public static BlockPos at(BlockPos plan) {
@@ -197,6 +247,10 @@ public final class LastTemple {
 		}
 		for (BlockPos plan : LastTemplePlan.door()) {
 			change(level, at(plan), ModBlocks.STAR_DOOR, state -> state.setValue(StarDoorBlock.OPEN, world.lit()));
+		}
+		boolean open = !GUARDED || world.saint();
+		for (BlockPos plan : LastTemplePlan.gate()) {
+			change(level, at(plan), ModBlocks.STAR_GATE, state -> state.setValue(StarGateBlock.OPEN, open));
 		}
 	}
 

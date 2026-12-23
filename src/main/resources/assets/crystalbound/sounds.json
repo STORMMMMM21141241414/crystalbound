@@ -728,5 +728,105 @@
       "crystalbound:boss/cosmos_strike2",
       "crystalbound:boss/cosmos_strike3"
     ]
+  },
+  "boss.calligrave_roar": {
+    "subtitle": "subtitles.crystalbound.boss.calligrave_roar",
+    "sounds": [
+      "crystalbound:boss/calligrave_roar1",
+      "crystalbound:boss/calligrave_roar2"
+    ]
+  },
+  "boss.calligrave_hurt": {
+    "subtitle": "subtitles.crystalbound.boss.calligrave_hurt",
+    "sounds": [
+      "crystalbound:boss/calligrave_hurt1",
+      "crystalbound:boss/calligrave_hurt2",
+      "crystalbound:boss/calligrave_hurt3"
+    ]
+  },
+  "boss.calligrave_death": {
+    "subtitle": "subtitles.crystalbound.boss.calligrave_death",
+    "sounds": [
+      "crystalbound:boss/calligrave_death"
+    ]
+  },
+  "boss.paper_warning": {
+    "subtitle": "subtitles.crystalbound.boss.paper_warning",
+    "sounds": [
+      "crystalbound:boss/paper_warning1",
+      "crystalbound:boss/paper_warning2"
+    ]
+  },
+  "boss.paper_strike": {
+    "subtitle": "subtitles.crystalbound.boss.paper_strike",
+    "sounds": [
+      "crystalbound:boss/paper_strike1",
+      "crystalbound:boss/paper_strike2",
+      "crystalbound:boss/paper_strike3"
+    ]
+  },
+  "boss.paper_fold": {
+    "subtitle": "subtitles.crystalbound.boss.paper_fold",
+    "sounds": [
+      "crystalbound:boss/paper_fold1",
+      "crystalbound:boss/paper_fold2"
+    ]
+  },
+  "boss.ink": {
+    "subtitle": "subtitles.crystalbound.boss.ink",
+    "sounds": [
+      "crystalbound:boss/ink1",
+      "crystalbound:boss/ink2"
+    ]
+  },
+  "boss.cervane_roar": {
+    "subtitle": "subtitles.crystalbound.boss.cervane_roar",
+    "sounds": [
+      "crystalbound:boss/cervane_roar1",
+      "crystalbound:boss/cervane_roar2"
+    ]
+  },
+  "boss.cervane_hurt": {
+    "subtitle": "subtitles.crystalbound.boss.cervane_hurt",
+    "sounds": [
+      "crystalbound:boss/cervane_hurt1",
+      "crystalbound:boss/cervane_hurt2",
+      "crystalbound:boss/cervane_hurt3"
+    ]
+  },
+  "boss.cervane_death": {
+    "subtitle": "subtitles.crystalbound.boss.cervane_death",
+    "sounds": [
+      "crystalbound:boss/cervane_death"
+    ]
+  },
+  "boss.antler_warning": {
+    "subtitle": "subtitles.crystalbound.boss.antler_warning",
+    "sounds": [
+      "crystalbound:boss/antler_warning1",
+      "crystalbound:boss/antler_warning2"
+    ]
+  },
+  "boss.antler_strike": {
+    "subtitle": "subtitles.crystalbound.boss.antler_strike",
+    "sounds": [
+      "crystalbound:boss/antler_strike1",
+      "crystalbound:boss/antler_strike2",
+      "crystalbound:boss/antler_strike3"
+    ]
+  },
+  "boss.herd": {
+    "subtitle": "subtitles.crystalbound.boss.herd",
+    "sounds": [
+      "crystalbound:boss/herd1",
+      "crystalbound:boss/herd2"
+    ]
+  },
+  "boss.wisp": {
+    "subtitle": "subtitles.crystalbound.boss.wisp",
+    "sounds": [
+      "crystalbound:boss/wisp1",
+      "crystalbound:boss/wisp2"
+    ]
   }
 }

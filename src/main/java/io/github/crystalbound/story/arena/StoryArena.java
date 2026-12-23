@@ -8,6 +8,7 @@ import java.util.EnumMap;
 import java.util.Map;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 /** One of the twelve arenas between the stars: a round piece of land of about 100 blocks, torn out of its world. */
@@ -25,6 +26,8 @@ public abstract class StoryArena {
 	private static StoryArena create(StoryBoss boss) {
 		return switch (boss) {
 			case MORROWICK -> new LanternArena();
+			case CALLIGRAVE -> new PaperArena();
+			case CERVANE -> new AntlerArena();
 			default -> new StoryArena() {
 				@Override
 				public void build(Land land) {
@@ -82,6 +85,19 @@ public abstract class StoryArena {
 			double size = 1.2 + Shapes.chance(i, 3, 0) * 3.2;
 			Vec at = Vec.polar(radius, angle, y);
 			land.blob(at, size * 1.2, size, size * 1.2, 0.5, (x, by, z) -> by > at.y() + size * 0.35 ? soil.at(x, by, z) : rock.at(x, by, z));
+		}
+	}
+
+	/** A large round disc behind the boss, seen from where players arrive. */
+	protected static void moon(Land land, int radius, Paint light, BlockState shade) {
+		int middle = radius + 2;
+		for (int x = Math.max(land.minX, -radius); x <= Math.min(land.maxX, radius); x++) {
+			for (int y = middle - radius; y <= middle + radius; y++) {
+				double r = Math.hypot(x, y - middle);
+				if (r < radius + 0.4) {
+					land.set(x, y, -74, r > radius - 1.2 || Shapes.noise(x / 6.0, y / 6.0, 4) > 0.66 ? shade : light.at(x, y, 0));
+				}
+			}
 		}
 	}
 

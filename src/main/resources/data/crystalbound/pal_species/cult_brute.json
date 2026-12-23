@@ -1,0 +1,9 @@
+{
+  "element": "neutral",
+  "health": 78,
+  "attack": 11,
+  "speed": 0.21,
+  "role": "breaker",
+  "secondary": "cult_medallion",
+  "abilities": []
+}

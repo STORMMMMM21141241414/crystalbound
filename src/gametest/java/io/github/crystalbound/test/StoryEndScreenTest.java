@@ -5,6 +5,7 @@ import static io.github.crystalbound.test.PlayTest.check;
 import io.github.crystalbound.ModBlocks;
 import io.github.crystalbound.ModItems;
 import io.github.crystalbound.Network;
+import io.github.crystalbound.client.DangerHud;
 import io.github.crystalbound.client.EndSky;
 import io.github.crystalbound.client.HeartScreen;
 import io.github.crystalbound.client.StoryHud;
@@ -24,6 +25,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -52,6 +54,7 @@ public class StoryEndScreenTest implements FabricClientGameTest {
 			game.getServer().runCommand("gamemode creative @a");
 			check(context.computeOnClient(mc -> TEXTS.stream().allMatch(I18n::exists)), "all texts are there");
 			blocks(context, game);
+			danger(context, game);
 			items(context, game);
 			heart(context, game);
 			eyes(context, game);
@@ -101,6 +104,22 @@ public class StoryEndScreenTest implements FabricClientGameTest {
 		game.getServer().runCommand("fill -8 -60 2 8 -55 12 air");
 	}
 
+	private static void danger(ClientGameTestContext context, TestSingleplayerContext game) {
+		game.getServer().runOnServer(s -> {
+			Network.send(player(s), new Network.DangerPayload("biome.minecraft.plains", 12));
+			StoryText.show(player(s), Kind.PLACE, 0xC8B8FF, "structure.crystalbound.last_temple");
+		});
+		context.waitTicks(40);
+		check(context.computeOnClient(mc -> StoryHud.shown() != null && !DangerHud.visible()), "only the title is at the top");
+		context.takeScreenshot("end_title_without_danger");
+		context.waitFor(mc -> StoryHud.shown() == null, 200);
+		context.waitTicks(25);
+		check(context.computeOnClient(mc -> DangerHud.visible()), "the Danger Level comes after it");
+		context.takeScreenshot("end_danger_after_title");
+		context.waitTicks(100);
+		check(context.computeOnClient(mc -> !DangerHud.visible()), "and goes again");
+	}
+
 	private static void items(ClientGameTestContext context, TestSingleplayerContext game) {
 		game.getServer().runOnServer(s -> {
 			ServerPlayer player = player(s);
@@ -131,17 +150,25 @@ public class StoryEndScreenTest implements FabricClientGameTest {
 		check(!asked(context) && Boolean.FALSE.equals(answer), "leaving it is a no");
 		send(game, new HeartPayload(1, 3));
 		context.waitTicks(40);
-		context.clickScreenButton("screen.crystalbound.heart.yes");
+		double[] at = context.computeOnClient(mc -> mc.screen.children().stream().map(child -> (AbstractWidget) child)
+				.filter(button -> button.getMessage().getString().equals(I18n.get("screen.crystalbound.heart.yes")))
+				.map(button -> new double[] {(button.getX() + button.getWidth() / 2.0) * mc.getWindow().getGuiScale(), (button.getY() + button.getHeight() / 2.0) * mc.getWindow().getGuiScale()}).findFirst().orElseThrow());
+		context.getInput().setCursorPos(at[0], at[1]);
+		context.waitTicks(3);
+		context.takeScreenshot("end_heart_pointed");
+		context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
 		context.waitTicks(5);
 		check(Boolean.TRUE.equals(answer), "a yes arrives");
 		send(game, new HeartPayload(2, 3));
 		context.waitTicks(5);
 		context.takeScreenshot("end_heart_several");
-		context.runOnClient(mc -> mc.getWindow().setGuiScale(4));
-		context.runOnClient(mc -> mc.screen.resize(mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight()));
-		context.waitTicks(3);
+		// Minecraft never makes a screen smaller than 320 x 240.
+		context.getInput().resizeWindow(640, 480);
+		context.waitTicks(5);
+		check(context.computeOnClient(mc -> mc.screen.width == 320 && mc.screen.children().stream().allMatch(child -> ((AbstractWidget) child).getBottom() <= mc.screen.height)), "the Heart fits into the smallest window");
 		context.takeScreenshot("end_heart_small_window");
-		context.runOnClient(mc -> mc.resizeGui());
+		context.getInput().resizeWindow(854, 480);
+		context.waitTicks(5);
 		send(game, new HeartPayload(0, 0));
 		context.waitTicks(5);
 		check(!asked(context), "the question is over");
@@ -154,10 +181,11 @@ public class StoryEndScreenTest implements FabricClientGameTest {
 	private static void eyes(ClientGameTestContext context, TestSingleplayerContext game) {
 		game.getServer().runOnServer(s -> {
 			ServerLevel end = s.getLevel(Level.END);
-			for (BlockPos pos : BlockPos.betweenClosed(-12, 100, -12, 12, 100, 12)) {
+			// Far from the island, where the Herald would open and close them.
+			for (BlockPos pos : BlockPos.betweenClosed(288, 100, -12, 312, 100, 12)) {
 				end.setBlockAndUpdate(pos, Blocks.END_STONE.defaultBlockState());
 			}
-			player(s).teleportTo(end, 0.5, 101, 0.5, Set.of(), 180, -20, true);
+			player(s).teleportTo(end, 300.5, 101, 0.5, Set.of(), 180, -20, true);
 		});
 		context.waitTicks(80);
 		game.getClientLevel().waitForChunksRender();

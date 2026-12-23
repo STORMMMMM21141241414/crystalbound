@@ -55,12 +55,17 @@ public final class ArenaStructure extends Structure {
 
 	/** Whether an arena stands so close to a chunk that a village there could reach into it. */
 	public static boolean near(ChunkGenerator generator, RegistryAccess registries, RandomState random, long seed, ChunkPos chunk) {
+		return near(generator, registries, random, seed, chunk, FREE_CHUNKS);
+	}
+
+	/** Whether an arena stands less than so many chunks away. They are never closer than 48 chunks to each other. */
+	public static boolean near(ChunkGenerator generator, RegistryAccess registries, RandomState random, long seed, ChunkPos chunk, int free) {
 		StructureSet arenas = registries.lookupOrThrow(Registries.STRUCTURE_SET).getValueOrThrow(ResourceKey.create(Registries.STRUCTURE_SET, Crystalbound.id("arenas")));
 		RandomSpreadStructurePlacement placement = (RandomSpreadStructurePlacement) arenas.placement();
 		for (int i = -1; i <= 1; i += 2) {
 			for (int j = -1; j <= 1; j += 2) {
-				ChunkPos arena = placement.getPotentialStructureChunk(seed, chunk.x() + i * FREE_CHUNKS, chunk.z() + j * FREE_CHUNKS);
-				if (Math.max(Math.abs(arena.x() - chunk.x()), Math.abs(arena.z() - chunk.z())) > FREE_CHUNKS) {
+				ChunkPos arena = placement.getPotentialStructureChunk(seed, chunk.x() + i * free, chunk.z() + j * free);
+				if (Math.max(Math.abs(arena.x() - chunk.x()), Math.abs(arena.z() - chunk.z())) > free) {
 					continue;
 				}
 				var biome = generator.getBiomeSource().getNoiseBiome(QuartPos.fromBlock(arena.getMiddleBlockX()), QuartPos.fromBlock(LOWEST_FLOOR),

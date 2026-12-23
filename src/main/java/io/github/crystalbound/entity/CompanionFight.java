@@ -2,6 +2,7 @@ package io.github.crystalbound.entity;
 
 import io.github.crystalbound.Network;
 import io.github.crystalbound.combat.Bolt;
+import io.github.crystalbound.boss.BossDamage;
 import io.github.crystalbound.combat.Combat;
 import io.github.crystalbound.core.Element;
 import io.github.crystalbound.core.Role;
@@ -378,7 +379,7 @@ final class CompanionFight extends Goal {
 			}
 			case SLAM -> {
 				for (LivingEntity e : around(pal.position(), slam())) {
-					if (pal.strike(level, e, 1.6)) {
+					if (pal.strike(level, e, 1.6, pal.breaksShields() ? new BossDamage(pal, true) : pal.damageSources().mobAttack(pal))) {
 						e.knockback(1.1, pal.getX() - e.getX(), pal.getZ() - e.getZ());
 					}
 				}
@@ -485,7 +486,8 @@ final class CompanionFight extends Goal {
 
 	private void send(ServerLevel level, Vec3 center, double size, double length, int ticks) {
 		Element element = pal.species().element();
-		Network.MarkPayload mark = new Network.MarkPayload(center, (float) Math.toDegrees(Math.atan2(-way.x, way.z)), (float) size, (float) length, ticks, element.ordinal());
+		Network.MarkPayload mark = new Network.MarkPayload(center, (float) Math.toDegrees(Math.atan2(-way.x, way.z)), (float) size, (float) length, ticks,
+				move == Move.SLAM && pal.breaksShields() ? Network.MarkPayload.UNBLOCKABLE : element.ordinal());
 		for (ServerPlayer player : level.players()) {
 			if (player.distanceToSqr(center) < MARK_RANGE * MARK_RANGE) {
 				Network.send(player, mark);

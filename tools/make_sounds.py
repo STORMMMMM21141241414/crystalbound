@@ -602,7 +602,18 @@ VOICES = {
     "morrowick": ("Morrowick groans", "Morrowick hurts", "Morrowick goes out", 50, 15, 340, 980, 0.5, lambda rng, n: mix((0, 1, crackle(rng, n, 45, 900)), (0, 0.7, creak(rng, n)))),
     # A horn, and somebody who speaks through it.
     "herald": ("The Herald calls", "The Herald hurts", "The Herald falls silent", 146, 6, 520, 1240, 0.12, lambda rng, n: sum(np.sin(2 * np.pi * 146.8 * k * time(n) + 0.3 * np.sin(2 * np.pi * 5 * time(n))) / k for k in (1, 2, 3, 4, 6)) * 0.5),
+    # Sheets that flutter in a draught.
+    "calligrave": ("Calligrave rustles", "Calligrave hurts", "Calligrave tears", 82, 24, 700, 2300, 0.85, lambda rng, n: rustle(rng, n)),
+    # The bellow of a stag, with a cold breath of those who run behind it.
+    "cervane": ("Cervane bellows", "Cervane hurts", "Cervane falls", 104, 19, 460, 1080, 0.3, lambda rng, n: np.sin(sweep(time(n), (0, 620), (n * 0.4, 880), (n, 540)) + 2 * np.sin(2 * np.pi * 5.2 * time(n))) * 0.7 + 0.4 * low(noise(rng, n), (0, 700), (n, 1600))),
 }
+
+
+def rustle(rng, length, speed=26):
+    """Stiff paper that is moved: many short folds, each a little different."""
+    t = time(length)
+    folds = np.interp(t, np.linspace(0, length, int(length * speed) + 2), rng.uniform(0, 1, int(length * speed) + 2)) ** 3
+    return mix((0, 1, high(noise(rng, length), 1800) * folds), (0, 0.6, crackle(rng, length, 60, 2600)))
 
 
 def creak(rng, length):
@@ -633,7 +644,7 @@ def beast_sounds(name):
 
 
 # The seeds of a sound come from its place in the list, so whatever is new comes last.
-STORY = ("morrowick", "herald")
+STORY = ("morrowick", "herald", "calligrave", "cervane")
 for beast_name in VOICES:
     if beast_name not in STORY:
         beast_sounds(beast_name)
@@ -743,6 +754,55 @@ strike("lantern_strike", "Fire bursts from a lantern", lambda rng: mix((0, 1, lo
 beast_sounds("herald")
 warning("cosmos_warning", "Stars hum", lambda rng, t: sum(np.sin(2 * np.pi * f * t + np.sin(2 * np.pi * 3 * t)) for f in (220, 331, 442, 663)) * 0.5)
 strike("cosmos_strike", "A star bursts", lambda rng: mix((0, 1, low(noise(rng, 1.2), (0, 3800), (0.3, 900), (1.2, 160)) * np.exp(-time(1.2) * 3)), (0, 0.6, gong(time(1.2), 330 * rng.uniform(0.95, 1.05), 2.5, 7)), (0.03, 0.35, glass(rng, 0.8, 14, 2800))), 70, 3400)
+beast_sounds("calligrave")
+warning("paper_warning", "Paper rustles", lambda rng, t: rustle(rng, 0.9, 40)[:len(t)] + 0.25 * np.sin(sweep(t, (0, 190), (0.9, 420))))
+strike("paper_strike", "Paper tears", lambda rng: mix((0, 1, high(noise(rng, 0.6), 1500) * np.maximum(0, np.sin(sweep(time(0.6), (0, 120), (0.6, 46)))) ** 2 * np.exp(-time(0.6) * 4)), (0, 0.6, rustle(rng, 0.8, 50)), (0, 0.7, high(noise(rng, 0.08), 900) * np.exp(-time(0.08) * 40))), 125, 5200)
+
+
+@sound("paper_fold", "Paper folds itself", 1, 2)
+def paper_fold(rng):
+    # Three creases, one after the other, the last one is pressed flat.
+    parts = [(0, 0.5, rustle(rng, 0.7, 34))]
+    for n, at in enumerate((0.05, 0.24, 0.46)):
+        t = time(0.2)
+        parts.append((at, 0.6 + 0.2 * n, band(noise(rng, 0.2), 0.7, (0, 1300 + 500 * n), (0.2, 3600)) * np.exp(-t * 20)))
+    return hall(mix(*parts, (0.46, 0.5, boom(rng, 0.4, 170, 60, 2500))), rng, 0.9, 0.3, 4500)
+
+
+@sound("ink", "Ink splashes", 1, 2)
+def ink(rng):
+    return hall(mix((0, 1, splash(rng, 0.7, 2600)), (0, 0.6, bubbles(rng, 0.6, 14, 260)), (0, 0.5, boom(rng, 0.5, 130, 45, 1200))), rng, 0.8, 0.3, 2500)
+
+
+beast_sounds("cervane")
+warning("antler_warning", "Hooves scrape", lambda rng, t: low(noise(rng, 0.9), (0, 900), (0.9, 2200)) * np.maximum(0, np.sin(sweep(t, (0, 5), (0.9, 11)))) ** 4 * 2 + 0.4 * np.sin(sweep(t, (0, 410), (0.9, 830)) + 1.5 * np.sin(2 * np.pi * 6 * t)))
+strike("antler_strike", "Antlers strike", lambda rng: mix((0, 1, rubble(rng, 0.8, 26, 700)), (0, 0.8, np.sin(sweep(time(0.3), (0, 480), (0.3, 170))) * np.exp(-time(0.3) * 18)), (0, 0.35, gong(time(1), 690 * rng.uniform(0.95, 1.05), 5, 4))), 90, 3000)
+
+
+@sound("herd", "A herd gallops", 1, 2)
+def herd(rng):
+    # Many hooves that come closer and run past.
+    length = 3.2
+    t = time(length)
+    near = curve(t, (0, 0.15), (1.2, 1), (2, 0.9), (length, 0))
+    hooves = []
+    for _ in range(13):
+        at = rng.uniform(0, 0.3)
+        pace = rng.uniform(0.36, 0.44)
+        while at < length - 0.4:
+            for step in (0, 0.07, 0.15):
+                k = time(0.16)
+                hooves.append((at + step, rng.uniform(0.4, 1), np.sin(sweep(k, (0, rng.uniform(110, 170)), (0.16, 48))) * np.exp(-k * 30) + 0.25 * noise(rng, 0.16) * np.exp(-k * 60)))
+            at += pace
+    thunder = np.pad(mix(*hooves), (0, len(t)))[:len(t)]
+    wind = band(noise(rng, length), 0.4, (0, 500), (1.4, 1500), (length, 600)) * 0.35
+    return hall(mix((0, 1, (thunder / np.max(np.abs(thunder)) + wind) * near), (0, 0.18, np.sin(sweep(t, (0, 500), (1.4, 760), (length, 430)) + 2 * np.sin(2 * np.pi * 4.5 * t)) * near)), rng, 1.6, 0.4, 3000)
+
+
+@sound("wisp", "A ghost light bursts", 1, 2)
+def wisp(rng):
+    t = time(0.9)
+    return hall(mix((0, 1, np.sin(sweep(t, (0, 1250), (0.12, 640), (0.9, 420)) + 1.5 * np.sin(2 * np.pi * 9 * t)) * np.exp(-t * 6)), (0, 0.6, high(noise(rng, 0.4), 1400) * np.exp(-time(0.4) * 11)), (0, 0.5, boom(rng, 0.5, 140, 50, 1800))), rng, 1.2, 0.4, 4000)
 
 
 # ---------------------------------------------------------------- output

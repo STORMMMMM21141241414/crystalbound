@@ -5,6 +5,7 @@ import io.github.crystalbound.core.DangerMath;
 import io.github.crystalbound.core.PlayerProgress;
 import io.github.crystalbound.core.PlayerStat;
 import io.github.crystalbound.core.RecipePack;
+import io.github.crystalbound.cult.Cultist;
 import io.github.crystalbound.entity.PalEntity;
 import io.github.crystalbound.gear.GearEffects;
 import io.github.crystalbound.skill.Passives;
@@ -74,7 +75,7 @@ public final class Progression {
 		if (killer instanceof ServerPlayer player) {
 			addExperience(player, xp);
 			Quests.killed(player, victim);
-			if (victim instanceof PalEntity pal && !get(player).knownSpecies().contains(pal.speciesId())) {
+			if (victim instanceof PalEntity pal && !(victim instanceof Cultist) && !get(player).knownSpecies().contains(pal.speciesId())) {
 				set(player, get(player).withKnown(pal.speciesId()));
 				addExperience(player, NEW_SPECIES_XP);
 				RecipeLock.awardDish(player, pal);

@@ -36,6 +36,7 @@ public class CrystalboundClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		PalRenderers.register();
+		CultRenderer.register();
 		BossRenderer.register();
 		TownRenderers.register();
 		Marks.register();
