@@ -51,7 +51,7 @@ public final class StoryTempleStructure extends Structure implements StoryPlace.
 	private static final int SHIFT_X = 68;
 	/** and to the north and south, which is less for a temple behind its arena. */
 	private static final int SHIFT_Z = 54;
-	private static final int SHIFT_CAVE = 48;
+	private static final int SHIFT_CAVE = 42;
 	/** No temple is further from its start. */
 	private static final int SHIFT = SOUTH + SHIFT_Z;
 	/** From the ground down to the floor of the arena, with some rock between them. */
