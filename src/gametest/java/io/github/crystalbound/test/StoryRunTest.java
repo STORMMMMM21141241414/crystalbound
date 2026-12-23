@@ -180,6 +180,10 @@ public class StoryRunTest implements FabricClientGameTest {
 
 	private void herald() {
 		until("the Herald is there", 600, s -> Ending.herald(player(s).level()) != null);
+		context.waitTicks(20);
+		context.takeScreenshot("run_end_arrival");
+		server(s -> go(s, player(s).level(), new Vec3(0.5, 63, 14.5)));
+		context.waitTicks(100);
 		// Three bars, and the strands between the second and the third.
 		for (int blow = 0; blow < 400 && !game.getServer().computeOnServer(s -> Story.world(s).finished()); blow++) {
 			server(s -> {
@@ -196,7 +200,7 @@ public class StoryRunTest implements FabricClientGameTest {
 					herald.hurtServer(player(s).level(), player(s).damageSources().playerAttack(player(s)), 100_000);
 				}
 			});
-			context.waitTicks(8);
+			context.waitTicks(11);
 		}
 		server(s -> check(Story.world(s).finished() && Reveal.isRunning(player(s)), "the Herald has fallen"));
 		until("everything was said", 2500, s -> Story.progress(player(s)).reveal());
