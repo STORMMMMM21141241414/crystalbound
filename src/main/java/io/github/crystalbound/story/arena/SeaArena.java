@@ -46,7 +46,6 @@ abstract class SeaArena extends StoryArena {
 			}
 		}
 		ring(PILLARS, 53, -Math.PI / 2 + Math.PI / PILLARS, (i, at) -> pillar(land, i, at));
-		cubes(land);
 	}
 
 	private BlockState mirror(int x, int z, double radius, double angle) {
@@ -64,7 +63,7 @@ abstract class SeaArena extends StoryArena {
 		return (cloud < 0.36 ? Blocks.BLACK_CONCRETE : Blocks.SCULK).defaultBlockState();
 	}
 
-	/** Stands in nothing, and a light floats above it. */
+	/** A light floats above it. */
 	private void pillar(Land land, int i, Vec at) {
 		int cx = (int) Math.round(at.x());
 		int cz = (int) Math.round(at.z());
@@ -75,17 +74,5 @@ abstract class SeaArena extends StoryArena {
 			land.box(cx - 3, band, cz - 3, cx + 3, band + (band == high - 1 ? 1 : 0), cz + 3, metal);
 		}
 		land.box(cx - 1, high + 4, cz - 1, cx + 1, high + 6, cz + 1, (x, y, z) -> light.defaultBlockState());
-	}
-
-	/** Pieces of the sky itself. */
-	private static void cubes(Land land) {
-		for (int i = 0; i < 22; i++) {
-			Vec at = Vec.polar(53 + Shapes.chance(i, 1, 7) * 5, i * 2.399963, -16 + Shapes.chance(i, 2, 7) * 50);
-			int size = 1 + Shapes.hash(i, 3, 7) % 3;
-			int x = (int) at.x();
-			int y = (int) at.y();
-			int z = (int) at.z();
-			land.box(x - size, y - size, z - size, x + size, y + size, z + size, i % 3 == 0 ? (px, py, pz) -> Blocks.SCULK.defaultBlockState() : DARK);
-		}
 	}
 }

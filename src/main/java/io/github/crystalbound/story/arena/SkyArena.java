@@ -138,7 +138,6 @@ public final class SkyArena extends StoryArena {
 				}
 			}
 		}
-		rubble(land, WHITE, ROCK);
 		clouds(land);
 		ring(4, 42, Math.PI / 4, (i, at) -> gate(land, at));
 		ring(12, 38.5, 0.13, (i, at) -> lantern(land, at));

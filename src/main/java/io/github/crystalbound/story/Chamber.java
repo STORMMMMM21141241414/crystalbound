@@ -1,14 +1,17 @@
 package io.github.crystalbound.story;
 
-/** The form of the hollow around an arena below its temple. Coordinates start in the middle of the arena, on the block of its floor. */
+/** The form of the great hall around an arena below its temple. Coordinates start in the middle of the arena, on the block of its floor. */
 public final class Chamber {
 	public static final int RADIUS = 60;
 	public static final int UP = 46;
-	/** Whoever is inside sees only stars from here on. */
-	public static final double SKY = 1;
-	/** Then comes a little air, so that nothing covers the stars, and the wall. */
-	public static final double AIR = 3;
+	/** A little more than the hall, for who stands close to its wall. */
+	public static final double NEAR = 1;
+	/** So thick is the wall. */
 	public static final double WALL = 4.6;
+	/** The round opening in the middle of the dome. The black sun can be seen through it. */
+	public static final int EYE = 14;
+	/** Behind this height there is nothing but sky in it. */
+	public static final int EYE_UP = UP + 2;
 	/** Nothing of it is further out. */
 	public static final int REACH = RADIUS + 5;
 	private static final int DEEPEST = 34;

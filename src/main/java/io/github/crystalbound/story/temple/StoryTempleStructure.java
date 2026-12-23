@@ -259,6 +259,10 @@ public final class StoryTempleStructure extends Structure implements StoryPlace.
 					}
 					for (long packed : entry.getValue()) {
 						ChunkPos at = ChunkPos.unpack(packed);
+						// A neighbour may know a temple that starts too far away to be asked for here.
+						if (!level.hasChunk(at.x(), at.z())) {
+							continue;
+						}
 						StructureStart start = level.getChunk(at.x(), at.z(), ChunkStatus.STRUCTURE_STARTS).getStartForStructure(entry.getKey());
 						if (start != null && start.isValid() && start.getPieces().getFirst() instanceof StoryTemplePiece piece && piece.distance(pos) < LANDMARKS) {
 							return true;
