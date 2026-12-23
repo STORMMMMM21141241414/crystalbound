@@ -10,6 +10,7 @@ import io.github.crystalbound.boss.Boss;
 import io.github.crystalbound.boss.BossEffect;
 import io.github.crystalbound.boss.BossKind;
 import io.github.crystalbound.boss.BossMove;
+import io.github.crystalbound.boss.HeraldFight;
 import io.github.crystalbound.boss.EffectMath;
 import io.github.crystalbound.boss.SigilItem;
 import io.github.crystalbound.boss.StoryFight;
@@ -86,7 +87,10 @@ public class BeastTest implements FabricClientGameTest {
 					kind = beast;
 					run(part, "attacks", this::attacks);
 					run(part, "dodge", this::dodges);
-					run(part, "fight", this::fight);
+					// StoryEndTest plays the three phases of the Herald.
+					if (kind != BossKind.HERALD) {
+						run(part, "fight", this::fight);
+					}
 					run(part, "pictures", this::pictures);
 				}
 			}
@@ -144,7 +148,9 @@ public class BeastTest implements FabricClientGameTest {
 
 	/** Everything it does between two rests. */
 	protected List<BossMove> attackMoves() {
-		return kind.moves().stream().filter(move -> move.ordinal() > BossMove.DEATH && !move.helpless()).toList();
+		return kind.moves().stream().filter(move -> move.ordinal() > BossMove.DEATH && !move.helpless())
+				// He kneels and hangs only in his own fight, which StoryEndTest plays.
+				.filter(move -> move != HeraldFight.Move.KNEEL && move != HeraldFight.Move.HANG).toList();
 	}
 
 	// ---- Attacks ----
@@ -160,7 +166,7 @@ public class BeastTest implements FabricClientGameTest {
 				tried.add(distance + ": " + lost);
 				worst = Math.max(worst, lost);
 			}
-			boolean big = move == attackMoves().getLast();
+			boolean big = move == attackMoves().getLast() || move == HeraldFight.Move.ANNOUNCE;
 			// Children do the damage of their mother's call.
 			check(worst > 0 || move.id().equals("children") || move.id().equals("call"), kind.id() + " " + move.id() + " hits somebody who stands still " + tried);
 			check(worst < most * (big ? 2 : 1), kind.id() + " " + move.id() + " does not kill at once " + tried + " of " + most);
