@@ -52,7 +52,7 @@ TEXTS = {
     "boss.crystalbound.saint.warning": "“You may not enter.”",
     "boss.crystalbound.saint.death": "“But... I was chosen.”",
     "block.crystalbound.saint_halo": "Halo of the Saint",
-    "item.crystalbound.saint_halo.info": "He made it himself",
+    "item.crystalbound.saint_halo.info": "Made with great care, and bent more than once",
     "block.crystalbound.keystone_frame": "Keystone Frame",
     "block.crystalbound.star_door": "Star Curtain",
     "block.crystalbound.star_gate": "Gate of Stars",
@@ -516,6 +516,9 @@ def temples(data):
     write(data / "tags/worldgen/structure/titled.json", {"values": [f"crystalbound:temple_{boss}" for boss in TEMPLES] + ["crystalbound:last_temple"]})
 
 
+AGAIN = {"cervane": "Again.", "tzakuru": "You.", "horolith": "Right on time. As always.", "rosmarrow": "Still standing.", "lethewyn": "Back so soon.", "orrevane": "Once more."}
+
+
 def main():
     assets, data = RES / "assets/crystalbound", RES / "data/crystalbound"
     texts = dict(TEXTS)
@@ -529,6 +532,8 @@ def main():
         texts[f"structure.crystalbound.temple_{boss}"] = "Temple of " + title
         if hint:
             texts[f"boss.crystalbound.{boss}.hint"] = f"“{hint}”"
+            # From the second cycle on they are sure of it.
+            texts[f"boss.crystalbound.{boss}.hint.again"] = f"“{AGAIN[boss]}”"
     blocks(assets)
     temple(assets)
     compass(assets)

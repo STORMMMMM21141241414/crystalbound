@@ -2291,7 +2291,7 @@
   "boss.crystalbound.vespergong.title": "Vespergong, the Canyon Shriek",
   "boss.crystalbound.vespergong.words": "Its Echo Never Left the Canyon",
   "boss.crystalbound.cindrak.title": "Cindrak, the Ash King",
-  "boss.crystalbound.cindrak.words": "He Was Crowned the Day the World Burned",
+  "boss.crystalbound.cindrak.words": "Crowned the Day the World Burned",
   "boss.crystalbound.mycelia.title": "Mycelia, the Spore Matron",
   "boss.crystalbound.mycelia.words": "All That Rots Returns to Her",
   "boss.crystalbound.prismara.title": "Prismara, the Shard Weaver",
@@ -2445,7 +2445,7 @@
   "boss.crystalbound.saint.warning": "“You may not enter.”",
   "boss.crystalbound.saint.death": "“But... I was chosen.”",
   "block.crystalbound.saint_halo": "Halo of the Saint",
-  "item.crystalbound.saint_halo.info": "He made it himself",
+  "item.crystalbound.saint_halo.info": "Made with great care, and bent more than once",
   "subtitles.crystalbound.boss.mournhild_roar": "Mournhild mourns",
   "subtitles.crystalbound.boss.mournhild_hurt": "Mournhild hurts",
   "subtitles.crystalbound.boss.mournhild_death": "Mournhild crumbles",
@@ -2668,5 +2668,11 @@
   "entity.crystalbound.flesh_strand": "Strand of Flesh",
   "subtitles.crystalbound.boss.strand_cut": "Flesh is cut",
   "subtitles.crystalbound.boss.flesh": "Something huge moves",
-  "subtitles.crystalbound.boss.devour": "Teeth close"
+  "subtitles.crystalbound.boss.devour": "Teeth close",
+  "boss.crystalbound.cervane.hint.again": "“Again.”",
+  "boss.crystalbound.tzakuru.hint.again": "“You.”",
+  "boss.crystalbound.horolith.hint.again": "“Right on time. As always.”",
+  "boss.crystalbound.rosmarrow.hint.again": "“Still standing.”",
+  "boss.crystalbound.lethewyn.hint.again": "“Back so soon.”",
+  "boss.crystalbound.orrevane.hint.again": "“Once more.”"
 }

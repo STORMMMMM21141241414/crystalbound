@@ -7,10 +7,12 @@ Work in progress on `claude/umbau`, version 0.14.0. Phases as in the story guide
 | 1 Morrowick, arena, temple, texts | Done and tested. |
 | 2 Temple of “???” | Built. Its test is still running, see below. |
 | 3 Portal and locked End | Written: End portals in the Overworld are blocked, stronghold rooms ruined. Test is part of `LastTempleTest`. |
-| 4 Whole story | Dragon off, Herald (three phases, simple attacks), ending, Heart, next cycle. `StoryEndTest` passes. |
+| 4 Whole story | Dragon off, Herald, ending, Heart, next cycle. |
 | 5 Cult and Saint | Built: three kinds of people, four kinds of camps, guards of the temples, the Saint. Tests: `CultTest`, `SaintTest`, `BeastTest` with `BEAST=saint`. |
-| 6 Hunter Guild, bosses 12 to 29 | Calligrave and Cervane are being tested, the guild is being built. |
-| 7 to 9 | Not begun: bosses 33 to 50, shadow and inside of the Herald, final checks. |
+| 6 Hunter Guild, bosses 12 to 29 | Calligrave, Cervane, Mournhild, Tzakuru and Horolith are built. The guild is written, its test does not pass yet. |
+| 7 Bosses 33 to 50 | Skaelor, Vipressa, Rosmarrow, Lethewyn, Vhoor and Orrevane are built with their arenas. Tests: `StoryBossTest` with `BEAST=<name>` and `PART=attacks, dodge, pictures, journey`. |
+| 8 Herald | His shadow (phase 2) and the inside of him (phase 3) are written: `HeraldFight`, `HeraldInside`, `HeraldSky`. Test: `StoryEndTest`. |
+| 9 Final checks | From the second cycle on the six hint lines are different. Texts searched for spoilers. The full playthrough is missing. |
 
 ## Decisions
 - Temple chance 30 % per biome area: `chance` in `data/crystalbound/worldgen/structure_set/temples.json`.

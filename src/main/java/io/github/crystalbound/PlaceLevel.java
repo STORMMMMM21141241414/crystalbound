@@ -1,6 +1,7 @@
 package io.github.crystalbound;
 
 import io.github.crystalbound.core.WorldLevel;
+import io.github.crystalbound.story.last.LastTemple;
 import io.github.crystalbound.worldgen.WorldBiomes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderSet;
@@ -22,6 +23,10 @@ import net.minecraft.world.level.levelgen.structure.Structure;
 public final class PlaceLevel {
 	/** The highest level inside a village. */
 	public static final int VILLAGE = 10;
+
+	/** Around the temple of the last fight it is never lower than the level of its guards. */
+	public static final int TEMPLE = 47;
+	private static final int TEMPLE_AREA = 140;
 
 	private PlaceLevel() {
 	}
@@ -45,6 +50,12 @@ public final class PlaceLevel {
 	}
 
 	private static int surface(ServerLevelAccessor level, BlockPos pos) {
+		BlockPos temple = level.getLevel().dimension() == Level.OVERWORLD ? LastTemple.place() : null;
+		int ground = ground(level, pos);
+		return temple != null && Math.max(Math.abs(temple.getX() - pos.getX()), Math.abs(temple.getZ() - pos.getZ())) < TEMPLE_AREA ? Math.max(TEMPLE, ground) : ground;
+	}
+
+	private static int ground(ServerLevelAccessor level, BlockPos pos) {
 		ChunkAccess chunk = chunk(level, pos);
 		if (chunk != null && !chunk.hasAttached(ModAttachments.LEVEL_MAP)) {
 			return ModData.danger(chunk.getNoiseBiome(QuartPos.fromBlock(pos.getX()), QuartPos.fromBlock(pos.getY()), QuartPos.fromBlock(pos.getZ())));

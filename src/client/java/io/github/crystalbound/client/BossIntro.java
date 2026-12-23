@@ -1,6 +1,7 @@
 package io.github.crystalbound.client;
 
 import io.github.crystalbound.Crystalbound;
+import io.github.crystalbound.ModAttachments;
 import io.github.crystalbound.ModItems;
 import io.github.crystalbound.boss.Boss;
 import io.github.crystalbound.boss.BossKind;
@@ -8,6 +9,7 @@ import io.github.crystalbound.boss.BossMove;
 import io.github.crystalbound.boss.SigilItem;
 import io.github.crystalbound.boss.StoryFight;
 import io.github.crystalbound.story.StoryBoss;
+import io.github.crystalbound.story.StoryProgress;
 import java.util.Comparator;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
@@ -88,13 +90,18 @@ public final class BossIntro implements HudElement {
 			if (boss == null && last != null && last.isAlive() && last.level() == client.level) {
 				StoryBoss story = StoryBoss.of(last.bossKind());
 				if (story != null && story.hint) {
-					StoryHud.say(story.color, Component.translatable("boss.crystalbound." + story.id() + ".hint"));
+					StoryHud.say(story.color, Component.translatable("boss.crystalbound." + story.id() + (again(client.player) ? ".hint.again" : ".hint")));
 				} else if (last.bossKind() == BossKind.SAINT) {
 					StoryHud.say(style(BossKind.SAINT).main, Component.translatable("boss.crystalbound.saint.warning"));
 				}
 			}
 			last = boss;
 		});
+	}
+
+	/** From the second cycle on they know for sure. */
+	private static boolean again(net.minecraft.client.player.LocalPlayer player) {
+		return player != null && player.getAttachedOrElse(ModAttachments.STORY, StoryProgress.EMPTY).loops() > 0;
 	}
 
 	/** Those of the story stand in the dark for a while before they awaken. */
