@@ -132,6 +132,7 @@ TEXTS = {
     "boss.crystalbound.orrevane.title": "Orrevane",
     "boss.crystalbound.orrevane.words": "the Fallen Star",
     "entity.crystalbound.open_grave": "Open Grave",
+    "entity.crystalbound.flesh_strand": "Strand of Flesh",
     "entity.crystalbound.fallen_knight": "Fallen Knight",
     "item.crystalbound.cervane_spawn_egg": "Cervane Spawn Egg",
     "entity.crystalbound.cervane": "Cervane, the Crownless Stag",

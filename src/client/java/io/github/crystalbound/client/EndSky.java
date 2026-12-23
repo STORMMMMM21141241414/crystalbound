@@ -38,8 +38,8 @@ public final class EndSky {
 	private static final Identifier TEXTURE = Crystalbound.id("textures/environment/eyes.png");
 	private static final float PUPIL = 0.5F;
 	private static final float PUPIL_END = 0.75F;
-	private static final float WHITE_U = 104 / 128F;
-	private static final float WHITE_V = 0.25F;
+	static final float WHITE_U = 104 / 128F;
+	static final float WHITE_V = 0.25F;
 	private static final float FAR = 100;
 	private static final int TEARS = 12;
 	private static final int SMALL = 260;
@@ -154,6 +154,7 @@ public final class EndSky {
 
 	static void reset() {
 		active = staring = false;
+		HeraldSky.reset();
 		target = level = lastLevel = lid = lastLid = stare = lastStare = 0;
 	}
 
@@ -165,6 +166,7 @@ public final class EndSky {
 			reset();
 			return;
 		}
+		HeraldSky.tick(client);
 		lastLevel = level;
 		lastLid = lid;
 		lastStare = stare;
@@ -186,6 +188,11 @@ public final class EndSky {
 		return active && staring && target > 0;
 	}
 
+	/** The sky below them, for tests: the black sun, the shadow of the Herald and his inside. */
+	public static float[] herald() {
+		return HeraldSky.state();
+	}
+
 	/** How many are open right now, for tests. */
 	public static float open() {
 		return level * lid;
@@ -202,7 +209,7 @@ public final class EndSky {
 		float partial = client.getDeltaTracker().getGameTimeDeltaPartialTick(false);
 		float open = Mth.lerp(partial, lastLevel, level) * (1 + OPENING);
 		float all = Mth.lerp(partial, lastLid, lid);
-		if (open * all <= 0) {
+		if (open * all <= 0 && !HeraldSky.visible()) {
 			return;
 		}
 		float still = Mth.lerp(partial, lastStare, stare);
@@ -212,6 +219,9 @@ public final class EndSky {
 			bytes = new ByteBufferBuilder(1 << 18);
 		}
 		BufferBuilder builder = new BufferBuilder(bytes, VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+		if (HeraldSky.visible()) {
+			HeraldSky.draw(builder, partial, time, player.getEyePosition(partial));
+		}
 		for (Tear tear : SKY) {
 			float share = share(open, tear.from) * all;
 			if (share > 0) {

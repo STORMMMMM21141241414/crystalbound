@@ -2664,5 +2664,9 @@
   "subtitles.crystalbound.boss.star_lance": "Light shoots out",
   "subtitles.crystalbound.boss.comet": "A comet comes down",
   "subtitles.crystalbound.boss.star_pull": "Everything is pulled in",
-  "subtitles.crystalbound.boss.star_burst": "A star bursts"
+  "subtitles.crystalbound.boss.star_burst": "A star bursts",
+  "entity.crystalbound.flesh_strand": "Strand of Flesh",
+  "subtitles.crystalbound.boss.strand_cut": "Flesh is cut",
+  "subtitles.crystalbound.boss.flesh": "Something huge moves",
+  "subtitles.crystalbound.boss.devour": "Teeth close"
 }

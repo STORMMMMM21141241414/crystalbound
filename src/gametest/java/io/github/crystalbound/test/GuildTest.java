@@ -385,10 +385,12 @@ public class GuildTest implements FabricClientGameTest {
 		});
 		context.waitTicks(30);
 		context.takeScreenshot("guild_campfire");
+		game.getServer().runOnServer(s -> System.out.println("[guild] will wake up at " + player(s).getRespawnConfig()));
 		game.getServer().runOnServer(s -> player(s).teleportTo(s.overworld(), home.getX() - 7, home.getY(), home.getZ() - 7, Set.of(), 0, 0, true));
 		context.waitTicks(5);
 		die(context, game);
 		context.takeScreenshot("guild_campfire_out");
+		game.getServer().runOnServer(s -> System.out.println("[guild] awake at " + player(s).position() + ", fire at " + fire + " is " + s.overworld().getBlockState(fire) + ", now " + player(s).getRespawnConfig() + ", before " + before.get()));
 		on(game, p -> p.position().distanceTo(Vec3.atBottomCenterOf(fire)) < 2 && !p.level().getBlockState(fire).is(Guild.CAMPFIRE), "after a death the player wakes up there, and the fire is out");
 		on(game, p -> java.util.Objects.equals(p.getRespawnConfig(), before.get()), "then everything is as before");
 		// Somebody takes the campfire away.

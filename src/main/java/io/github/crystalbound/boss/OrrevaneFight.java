@@ -151,7 +151,7 @@ public final class OrrevaneFight extends StoryFight {
 				if (age == 4 || age == 22 || age == 40) {
 					int count = age == 40 || enraged ? 5 : 3;
 					for (int i = 0; i < count; i++) {
-						BossEffect.line(boss, ground(boss.position()), yawTo(spot()) + (i - (count - 1) / 2F) * (age == 22 ? 24 : 17), 42, 2.8F, 20, medium());
+						BossEffect.line(boss, ground(boss.position()), yawTo(spot()) + (i - (count - 1) / 2F) * (age == 22 ? 24 : 17), 42, 2.8F, 20, light() * 1.2F);
 					}
 				}
 				if (age == 24 || age == 42 || age == 60) {

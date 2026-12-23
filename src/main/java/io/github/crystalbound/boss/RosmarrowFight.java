@@ -259,12 +259,9 @@ public final class RosmarrowFight extends StoryFight {
 		if (age > 100 && age < 156) {
 			stroke(level, age, DANCE, light());
 		}
-		if (age > 156 && age < 172) {
-			face(6);
-		}
-		if (age == 160) {
-			BossEffect.circle(boss, ground(ahead(7, 0)), 11, 28, heavy(), true);
-			BossEffect.ring(boss, waveGround(ahead(7, 0)), 0.6F, 42, 28, medium());
+		if (age == 156) {
+			BossEffect.circle(boss, ground(ahead(7, 0)), 7.4F, 32, heavy(), true);
+			BossEffect.ring(boss, waveGround(ahead(7, 0)), 0.6F, 42, 32, medium());
 		}
 	}
 

@@ -1,5 +1,7 @@
 package io.github.crystalbound.test;
 
+import io.github.crystalbound.boss.FleshStrand;
+import io.github.crystalbound.client.EndSky;
 import static io.github.crystalbound.test.PlayTest.check;
 
 import io.github.crystalbound.Crystalbound;
@@ -81,7 +83,7 @@ public class StoryEndTest implements FabricClientGameTest {
 	/** Whoever stands still is hit by everything he does, but not killed at once. */
 	private void attacks() {
 		for (HeraldFight.Move move : HeraldFight.Move.values()) {
-			if (move.ordinal() <= BossMove.DEATH || move.helpless() || move == HeraldFight.Move.KNEEL) {
+			if (move.ordinal() <= BossMove.DEATH || move.helpless() || move == HeraldFight.Move.KNEEL || move == HeraldFight.Move.HANG) {
 				continue;
 			}
 			StringBuilder tried = new StringBuilder();
@@ -109,7 +111,7 @@ public class StoryEndTest implements FabricClientGameTest {
 			}
 			check(worst > 0, move.id() + " hits somebody who stands still: " + tried);
 			// The same as for the other bosses.
-			check(worst < (move == HeraldFight.Move.ANNOUNCE ? 144 : 72), move.id() + " does not do too much: " + tried);
+			check(worst < (move == HeraldFight.Move.ANNOUNCE || move == HeraldFight.Move.DEVOUR ? 144 : 72), move.id() + " does not do too much: " + tried);
 		}
 		server(s -> herald(s).fight().resume());
 	}
@@ -142,6 +144,11 @@ public class StoryEndTest implements FabricClientGameTest {
 			});
 			context.waitTicks(75);
 			server(s -> check(herald(s).getHealth() == 1000 && herald(s).enraged(), "with all of his health"));
+			if (phase == 2) {
+				shadow();
+			} else {
+				inside();
+			}
 			// He fights on his own for a while.
 			for (int i = 0; i < 6; i++) {
 				context.waitTicks(50);
@@ -151,10 +158,110 @@ public class StoryEndTest implements FabricClientGameTest {
 		}
 	}
 
+	/** His shadow stands behind him and lies on the ground, too. */
+	private void shadow() {
+		context.waitTicks(40);
+		context.runOnClient(mc -> check(EndSky.herald()[1] > 0.9F && EndSky.herald()[0] == 0, "his shadow stands behind him instead of the sun"));
+		server(s -> {
+			long dark = BlockPos.betweenClosedStream(-34, 62, -34, 34, 62, 34).filter(pos -> end(s).getBlockState(pos).is(Blocks.BLACK_CONCRETE)).count();
+			check(dark > 700 && dark < 1900, "a part of the ground lies in the shadow, most of it does not: " + dark);
+			herald(s).fight().order(HeraldFight.Move.IDLE);
+		});
+		for (boolean dark : new boolean[] {true, false}) {
+			for (int t = 0; t < 60; t++) {
+				server(s -> {
+					if (place(s, dark) instanceof BlockPos spot) {
+						player(s).teleportTo(end(s), spot.getX() + 0.5, 63, spot.getZ() + 0.5, Set.of(), 180, -10, true);
+					}
+				});
+				context.waitTick();
+			}
+			float lost = game.getServer().computeOnServer(s -> 1024 - player(s).getHealth());
+			server(s -> player(s).setHealth(1024));
+			check(dark ? lost > 0 : lost == 0, (dark ? "hands reach out of the shadow: " : "bright ground is safe: ") + lost);
+		}
+		server(s -> player(s).teleportTo(end(s), 0.5, 63, 24.5, Set.of(), 180, -12, true));
+		context.waitTicks(30);
+		context.takeScreenshot("herald_shadow");
+		server(s -> herald(s).fight().order(HeraldFight.Move.HERD));
+		context.waitTicks(50);
+		context.takeScreenshot("herald_shadow_herd");
+		server(s -> herald(s).fight().resume());
+	}
+
+	/** A place that lies in the shadow, or far away from it, as near to the middle as possible. */
+	private static BlockPos place(MinecraftServer server, boolean dark) {
+		return BlockPos.betweenClosedStream(-26, 62, -26, 26, 62, 26).filter(pos -> pos.distToCenterSqr(0.5, 62, 0.5) > 100)
+				.filter(pos -> BlockPos.betweenClosedStream(pos.offset(-2, 0, -2), pos.offset(2, 0, 2)).allMatch(near -> end(server).getBlockState(near).is(Blocks.BLACK_CONCRETE) == dark))
+				.map(BlockPos::immutable).min(java.util.Comparator.comparingDouble(pos -> pos.distSqr(player(server).blockPosition()))).orElse(null);
+	}
+
+	private static java.util.List<FleshStrand> strands(MinecraftServer server) {
+		return end(server).getEntitiesOfClass(FleshStrand.class, new net.minecraft.world.phys.AABB(-30, 50, -30, 30, 90, 30));
+	}
+
+	/** Ribs instead of a sky, and he hangs in the middle until all strands are cut. */
+	private void inside() {
+		context.waitTicks(15);
+		context.runOnClient(mc -> check(EndSky.herald()[2] == 1 && EndSky.herald()[1] == 0, "there is no sky any more"));
+		server(s -> {
+			check(herald(s).move() == HeraldFight.Move.HANG && herald(s).getY() > 72, "he hangs in the middle: " + herald(s).getY());
+			check(strands(s).size() == 6, "six strands: " + strands(s).size());
+			check(end(s).getBlockState(new BlockPos(0, 107, 0)).isSolid(), "ribs above");
+			player(s).teleportTo(end(s), 0.5, 63, 27.5, Set.of(), 180, -18, true);
+		});
+		context.waitTicks(20);
+		context.takeScreenshot("herald_inside");
+		for (int i = 0; i < 6; i++) {
+			int left = 6 - i;
+			server(s -> {
+				check(strands(s).size() == left && herald(s).move() == HeraldFight.Move.HANG, "still held by " + left);
+				Vec3 at = strands(s).getFirst().position();
+				player(s).setHealth(1024);
+				player(s).teleportTo(end(s), at.x * 1.2, 63, at.z * 1.2, Set.of(), (float) Math.toDegrees(Math.atan2(at.x, -at.z)), 0, true);
+			});
+			for (int blow = 0; blow < 3; blow++) {
+				context.waitTicks(8);
+				server(s -> {
+					FleshStrand strand = strands(s).stream().min(java.util.Comparator.comparingDouble(player(s)::distanceToSqr)).orElseThrow();
+					strand.hurtServer(end(s), player(s).damageSources().playerAttack(player(s)), 5);
+				});
+			}
+			context.waitTicks(3);
+			if (i == 2) {
+				context.takeScreenshot("herald_strands");
+			}
+		}
+		server(s -> check(herald(s).move() == HeraldFight.Move.FALL, "the last one lets him fall"));
+		context.waitTicks(30);
+		context.takeScreenshot("herald_fallen");
+		server(s -> check(herald(s).getY() < 63.5, "he lies on the ground: " + herald(s).getY()));
+		until("he goes on", 200, s -> herald(s).move() != HeraldFight.Move.FALL);
+		int[] closed = new int[1];
+		server(s -> closed[0] = wall(s));
+		for (int i = 0; i < 7; i++) {
+			context.waitTicks(50);
+			server(s -> player(s).setHealth(1024));
+		}
+		server(s -> check(wall(s) < closed[0], "the walls come closer: " + closed[0] + ", " + wall(s)));
+	}
+
+	/** Distance of the first tooth or gum from the middle. */
+	private static int wall(MinecraftServer server) {
+		for (int x = 5; x < 45; x++) {
+			if (!end(server).getBlockState(new BlockPos(x, 63, 0)).isAir()) {
+				return x;
+			}
+		}
+		return 99;
+	}
+
 	private void ending() {
 		server(s -> player(s).teleportTo(end(s), 0.5, 63, 9.5, Set.of(), 180, -10, true));
 		hit(5000);
 		server(s -> check(Story.world(s).finished() && Reveal.isRunning(player(s)), "the last hit begins the ending"));
+		context.waitTicks(3);
+		server(s -> check(wall(s) == 99 && end(s).getBlockState(new BlockPos(0, 107, 0)).isAir() && end(s).getBlockState(new BlockPos(30, 62, 0)).isSolid(), "everything else has fallen away"));
 		Vec3 spot = game.getServer().computeOnServer(s -> player(s).position());
 		context.getInput().holdKeyFor(options -> options.keyUp, 40);
 		server(s -> {

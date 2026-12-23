@@ -127,3 +127,43 @@ PLANT = {"body": ".1 0 0", "chest": ".35 0 0", "head": ".2 0 0", "arm_r": "-1.0 
 add(B, "hands", 80, ("0", {}), ("12", ABOVE), ("18!", PLANT), ("60", plus(PLANT, {"head": ".3 0 0"})), ("80", {}), glow="0 1 | 12 2 | 18 4 | 60 3 | 80 1")
 RAISED = plus(WIDE, {"arm_*": "-1.2 0 1.6", "head": "-.6 0 0", "pos:body": "0 -10 0", "scale:halo": "1.6 1.6 1"})
 add(B, "announce", 150, ("0", {}), ("16", READY), ("34", RAISED), *shake(RAISED, 37, 118), ("128!", {"pos:body": "0 0 0", "body": ".1 0 0", "head": ".3 0 0"}), ("150", {}), glow="0 1 | 34 5 | 118 7 | 130 1 | 150 1")
+# Five blows without a sound.
+STAB = plus(DOWN, {"chest": ".35 .3 0"})
+add(B, "silent", 84, ("0", {}), ("12", ABOVE), *[x for i in range(5) for x in ((f"{25 + i * 12}!", STAB if i % 2 else DOWN), (str(31 + i * 12), ABOVE))][:-1], ("84", {}), glow="0 1 | 12 .3 | 74 .3 | 84 1")
+# The herd comes when the horn sounds.
+add(B, "herd", 110, ("0", {}), ("10", BREATH), ("18!", SOUND), *shake(SOUND, 20, 74), ("110", {}), glow="0 1 | 10 2 | 18 5 | 74 3 | 110 1")
+# In the dark: only his halo can be seen before each blow.
+add(B, "night", 150, ("0", {}), ("14", READY), ("22!", WIDE), ("32", READY), *[x for i in range(3) for x in ((f"{42 + i * 35}!", GONE), (str(50 + i * 35), GONE), (f"{53 + i * 35}!", BACK), (str(58 + i * 35), BACK), (f"{61 + i * 35}!", CUT), (str(66 + i * 35), CUT))], ("150", {}),
+    glow="0 1 | 22 5 | 30 1 | 42 3 | 61 5 | 66 1 | 77 3 | 96 5 | 101 1 | 112 3 | 131 5 | 150 1")
+add(B, "forget", 80, ("0", {}), ("12", READY), ("20!", CALL), *shake(CALL, 22, 64), ("80", {}), glow="0 1 | 20 4 | 64 3 | 80 1")
+# Held by the strands, arms wide open, and pulled a little from all sides.
+HELD = {"head": ".45 0 0", "chest": ".1 0 0", "arm_*": "-.15 0 1.35", "arm_*_fore": "-.1 0 .3", "horn": ".9 0 0", "scale:halo": "1.2 1.2 1", "leg_*": ".25 0 0", "cape": ".3 0 0"}
+UP_HELD = plus(HELD, {"head": "-.4 0 0", "chest": "-.2 0 0", "scale:halo": "1.5 1.5 1"})
+add(B, "hang", 320, ("0", HELD), ("16", HELD), ("24!", UP_HELD), *shake(UP_HELD, 28, 80, step=6), ("100", HELD), ("124!", UP_HELD), ("180", UP_HELD), ("200", HELD), ("216!", UP_HELD), *shake(UP_HELD, 220, 280, step=6), ("300", HELD), ("320", HELD),
+    glow="0 2 | 24 6 | 80 5 | 100 2 | 124 6 | 180 5 | 200 2 | 216 6 | 280 5 | 320 2")
+add(B, "fall", 120, ("0", HELD), ("8", FLINCH), ("16!", KNEEL), ("96", plus(KNEEL, {"head": ".7 0 0"})), ("120", {}), glow="0 2 | 16 .3 | 96 .3 | 120 1")
+SHUT = plus(RAISED, {"arm_*": "-1.4 0 .1", "scale:halo": ".7 .7 1", "head": ".3 0 0"})
+add(B, "devour", 230, ("0", {}), ("16", READY), ("26", RAISED), ("68", RAISED), ("74!", SHUT), ("84", SHUT), ("96", RAISED), ("118", RAISED), ("124!", SHUT), ("134", SHUT), ("146", RAISED), ("168", RAISED), ("174!", SHUT), ("184", SHUT), ("192!", DOWN), ("208", DOWN), ("230", {}),
+    glow="0 1 | 26 4 | 70 7 | 80 2 | 96 4 | 120 8 | 130 2 | 146 4 | 170 10 | 184 2 | 230 1")
+
+
+def flesh_strand():
+    """The root of a strand that holds him: a swollen knot of flesh with a wound that glows."""
+    p = Pal("flesh_strand")
+    flesh = M("7a2a30", "96383e", "5a1c22").spots("a84a4c", 0.25, 2).spots("4a161c", 0.15, 1)
+    vein = M("c04a4a", "dc6a60", "9a3438").spots("f08a70", 0.2, 1)
+    light = M("ffc070", "ffe0a0", "f09048").glow()
+    p.part("body", (0, 24, 0))
+    k = p.part("knot", (0, -12, 0), (0, 0, 0), "body", ("pulse", 0, 0.8))
+    p.box(k, (-9, -8, -9), (18, 18, 18), flesh)
+    p.box(k, (-11, -4, -6), (22, 10, 12), flesh)
+    p.box(k, (-6, -4, -11), (12, 10, 22), flesh)
+    p.box(k, (-6, -16, -6), (12, 9, 12), vein)
+    p.box(k, (-4, -28, -4), (8, 13, 8), flesh)
+    p.box(k, (-3, -5, -11.6), (6, 9, 2), light)
+    for i in range(6):
+        a = i * math.pi / 3
+        r = p.part(f"root{i}", (math.sin(a) * 8, -4, math.cos(a) * 8), (0.9, a, 0), "body", ("twitch", i, 0.4))
+        p.box(r, (-2, -2, -2), (4, 12, 4), vein if i % 2 else flesh)
+    p.paint()
+    return p

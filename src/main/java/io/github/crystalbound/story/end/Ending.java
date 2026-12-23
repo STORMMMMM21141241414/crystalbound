@@ -86,6 +86,8 @@ public final class Ending {
 			calm = 0;
 			Beast herald = (Beast) ModEntities.boss(BossKind.HERALD).create(end, EntitySpawnReason.TRIGGERED);
 			Vec3 middle = middle(fight);
+			// Whatever is left of a fight that was lost.
+			HeraldInside.clear(end, middle);
 			// Next to the pillar of an exit portal that is already there.
 			Vec3 spot = end.getBlockState(BlockPos.containing(middle).above()).isAir() ? middle : middle.add(8, 0, 0);
 			herald.snapTo(spot.x, spot.y, spot.z, -90, 0);

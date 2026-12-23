@@ -192,6 +192,9 @@ public final class ModSounds {
 	public static final SoundEvent COMET = sound("comet");
 	public static final SoundEvent STAR_PULL = sound("star_pull");
 	public static final SoundEvent STAR_BURST = sound("star_burst");
+	public static final SoundEvent STRAND_CUT = sound("strand_cut");
+	public static final SoundEvent FLESH = sound("flesh");
+	public static final SoundEvent DEVOUR = sound("devour");
 
 	private ModSounds() {
 	}

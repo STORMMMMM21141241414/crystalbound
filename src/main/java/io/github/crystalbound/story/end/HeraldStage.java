@@ -11,7 +11,7 @@ import net.minecraft.world.level.block.state.BlockState;
 final class HeraldStage {
 	private static final int FLOOR = 62;
 	/** The black pillars of the island stand from 37 blocks on. */
-	private static final int RADIUS = 34;
+	static final int RADIUS = 34;
 	private static final int SLOPE = 6;
 	private static final int ABOVE = 24;
 	private static final int BELOW = 8;
@@ -56,6 +56,10 @@ final class HeraldStage {
 			}
 		}
 		return FLOOR;
+	}
+
+	static BlockState tile(int x, int z) {
+		return tile(x, z, Math.hypot(x, z));
 	}
 
 	/** Large pale slabs, rings of gold and rays like those of a sun. */

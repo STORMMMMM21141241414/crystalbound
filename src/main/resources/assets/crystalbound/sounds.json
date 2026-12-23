@@ -1304,5 +1304,26 @@
       "crystalbound:boss/star_burst1",
       "crystalbound:boss/star_burst2"
     ]
+  },
+  "boss.strand_cut": {
+    "subtitle": "subtitles.crystalbound.boss.strand_cut",
+    "sounds": [
+      "crystalbound:boss/strand_cut1",
+      "crystalbound:boss/strand_cut2"
+    ]
+  },
+  "boss.flesh": {
+    "subtitle": "subtitles.crystalbound.boss.flesh",
+    "sounds": [
+      "crystalbound:boss/flesh1",
+      "crystalbound:boss/flesh2"
+    ]
+  },
+  "boss.devour": {
+    "subtitle": "subtitles.crystalbound.boss.devour",
+    "sounds": [
+      "crystalbound:boss/devour1",
+      "crystalbound:boss/devour2"
+    ]
   }
 }
