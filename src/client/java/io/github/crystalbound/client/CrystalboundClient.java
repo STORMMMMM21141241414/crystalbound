@@ -63,6 +63,7 @@ public class CrystalboundClient implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(Network.BoardPayload.TYPE, (payload, context) -> context.client().setScreen(new QuestScreen()));
 		ClientPlayNetworking.registerGlobalReceiver(Guild.ShopPayload.TYPE, (payload, context) -> context.client().setScreen(new GuildScreen(payload)));
 		ClientPlayNetworking.registerGlobalReceiver(Guild.NotesPayload.TYPE, (payload, context) -> context.client().setScreen(new NotesScreen(payload.boss())));
+		ClientTickEvents.END_CLIENT_TICK.register(Blackness::tick);
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			while (MENU.consumeClick()) {
 				client.setScreen(new SkillScreen(false));

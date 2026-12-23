@@ -8,6 +8,10 @@
     {
       "structure": "crystalbound:temple_horolith",
       "weight": 1
+    },
+    {
+      "structure": "crystalbound:temple_vhoor",
+      "weight": 1
     }
   ]
 }

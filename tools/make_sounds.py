@@ -614,6 +614,8 @@ VOICES = {
     "rosmarrow": ("Rosmarrow roars", "Rosmarrow hurts", "Rosmarrow falls", 74, 31, 480, 1250, 0.45, lambda rng, n: mix((0, 0.5, bell(time(n), 196, 2.2)), (0, 0.3, bell(time(n), 415, 3)), (0, 0.5, low(noise(rng, n), (0, 700)) * fade(time(n), n * 0.2, n * 0.4)))),
     # A song below the water, sung by more than one.
     "lethewyn": ("Lethewyn wails", "Lethewyn hurts", "Lethewyn falls", 132, 46, 540, 1300, 0.35, lambda rng, n: mix((0, 0.9, choir(rng, n, (196, 233, 294))), (0, 0.5, bubbles(rng, n, int(n * 14), 260)))),
+    # A fire that rings: the light of a star, made audible.
+    "orrevane": ("Orrevane blazes", "Orrevane cracks", "Orrevane goes out", 62, 27, 420, 1500, 0.4, lambda rng, n: mix((0, 0.7, bell(time(n), 523, 2.4)), (0, 0.4, bell(time(n), 784, 3)), (0, 0.6, crackle(rng, n, 40, 0.8)), (0, 0.4, choir(rng, n, (131, 196, 262))))),
     # Hollow stone that sings when it is rubbed.
     "tzakuru": ("Tzakuru judges", "Tzakuru cracks", "Tzakuru falls apart", 74, 3, 420, 980, 0.2, lambda rng, n: mix((0, 0.7, sum(np.sin(2 * np.pi * f * time(n) + 0.8 * np.sin(2 * np.pi * 2.3 * time(n) + f)) for f in (196, 293.7, 392, 466)) * 0.3), (0, 0.6, rubble(rng, n, int(9 * n), 640)))),
     # Clockwork, and a low bell inside.
@@ -672,7 +674,7 @@ def beast_sounds(name):
 
 
 # The seeds of a sound come from its place in the list, so whatever is new comes last.
-STORY = ("morrowick", "herald", "calligrave", "cervane", "saint", "mournhild", "tzakuru", "skaelor", "horolith", "vipressa", "rosmarrow", "lethewyn")
+STORY = ("morrowick", "herald", "calligrave", "cervane", "saint", "mournhild", "tzakuru", "skaelor", "horolith", "vipressa", "rosmarrow", "lethewyn", "orrevane")
 for beast_name in VOICES:
     if beast_name not in STORY:
         beast_sounds(beast_name)
@@ -1004,6 +1006,41 @@ def forget(rng):
     length = 1.8
     t = time(length)
     return hall(mix((0, 1, bell(t, 660, 1.6)[::-1] * fade(t, 0.9, 0.4)), (0, 0.8, choir(rng, length, (330, 311, 494)) * fade(t, 0.6, 0.9)), (0.9, 0.4, high(noise(rng, 0.8), 2600) * fade(time(0.8), 0.1, 0.6))), rng, 1.7, 0.5, 4200)
+
+
+beast_sounds("orrevane")
+warning("star_warning", "A star begins to glow", lambda rng, t: 0.7 * bell(t, 988, 2) * np.interp(t, [0, 0.5, 0.9], [0.2, 1, 0]) + 0.4 * high(noise(rng, 0.9), 3000) * np.interp(t, [0, 0.8, 0.9], [0, 0.7, 0]))
+strike("star_strike", "A star strikes the ground", lambda rng: mix((0, 1, boom(rng, 0.8, 130, 30, 1900)), (0, 0.7, crackle(rng, 0.8, 60, 0.9)), (0.01, 0.4, bell(time(0.8), 659, 4))), 96, 3400)
+
+
+@sound("star_lance", "Light shoots out", 1, 2)
+def star_lance(rng):
+    length = 1.0
+    t = time(length)
+    return hall(mix((0, 1, np.sin(2 * np.pi * np.cumsum(np.interp(t, [0, 0.4, 1], [1900, 520, 300])) / SR) * np.exp(-t * 5)), (0, 0.8, high(noise(rng, length), 2400) * np.exp(-t * 8)), (0, 0.8, boom(rng, length, 120, 40, 1500))), rng, 0.8, 0.3, 4800)
+
+
+@sound("comet", "A comet comes down", 1, 5)
+def comet(rng):
+    length = 2.2
+    t = time(length)
+    rise = np.interp(t, [0, 1.65, 1.72, length], [0.1, 1, 0.3, 0])
+    return hall(mix((0, 1, band(noise(rng, length), 0.6, (0, 700), (1.6, 2600), (length, 300)) * rise), (0, 0.5, np.sin(2 * np.pi * np.cumsum(np.interp(t, [0, 1.65, length], [880, 260, 120])) / SR) * rise), (0, 0.5, crackle(rng, length, 50, 0.8) * rise)), rng, 1.2, 0.35, 4200)
+
+
+@sound("star_pull", "Everything is pulled in", 1, 3)
+def star_pull(rng):
+    length = 2.6
+    t = time(length)
+    swell = np.interp(t, [0, 2.3, 2.45, length], [0, 1, 0.1, 0])
+    return hall(mix((0, 1, band(noise(rng, length), 0.8, (0, 120), (2.3, 1600), (length, 1600)) * swell), (0, 0.6, choir(rng, length, (98, 147, 156)) * swell), (0, 0.5, np.sin(2 * np.pi * np.cumsum(np.interp(t, [0, length], [40, 160])) / SR) * swell)), rng, 1.4, 0.4, 3000)
+
+
+@sound("star_burst", "A star bursts", 1, 6)
+def star_burst(rng):
+    length = 3.0
+    t = time(length)
+    return hall(mix((0, 1, boom(rng, length, 150, 22, 2600)), (0, 0.7, high(noise(rng, length), 1800) * np.exp(-t * 3)), (0.05, 0.6, rubble(rng, 1.8, 16, 500)), (0, 0.5, bell(t, 392, 1.6)), (0.1, 0.4, crackle(rng, 2.2, 40, 0.9))), rng, 2.4, 0.5, 5200)
 
 
 JAVA = '''package io.github.crystalbound;

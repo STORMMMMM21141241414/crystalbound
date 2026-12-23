@@ -61,7 +61,7 @@ abstract class SeaArena extends StoryArena {
 	/** Its small lights move slowly. */
 	private static BlockState stars(int x, int z) {
 		double cloud = Shapes.noise(x / 9.0, 11, z / 9.0);
-		return (cloud > 0.62 ? Blocks.BLUE_CONCRETE : cloud < 0.3 ? Blocks.BLACK_CONCRETE : Blocks.SCULK).defaultBlockState();
+		return (cloud < 0.36 ? Blocks.BLACK_CONCRETE : Blocks.SCULK).defaultBlockState();
 	}
 
 	/** Stands in nothing, and a light floats above it. */

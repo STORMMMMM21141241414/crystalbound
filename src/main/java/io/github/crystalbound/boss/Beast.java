@@ -125,6 +125,7 @@ public final class Beast extends Boss {
 			case ROSMARROW -> new RosmarrowFight(this);
 			case LETHEWYN -> new LethewynFight(this);
 			case VHOOR -> new VhoorFight(this);
+			case ORREVANE -> new OrrevaneFight(this);
 			case SAINT -> new SaintFight(this);
 			case HERALD -> new HeraldFight(this);
 			case SOLARETH, NOCTYRR, GULGRATH -> throw new IllegalArgumentException("No beast: " + bossKind());
@@ -154,6 +155,7 @@ public final class Beast extends Boss {
 			case ROSMARROW -> new Voice(ModSounds.ROSMARROW_ROAR, ModSounds.ROSMARROW_HURT, ModSounds.ROSMARROW_DEATH);
 			case LETHEWYN -> new Voice(ModSounds.LETHEWYN_ROAR, ModSounds.LETHEWYN_HURT, ModSounds.LETHEWYN_DEATH);
 			case VHOOR -> new Voice(SoundEvents.EMPTY, SoundEvents.EMPTY, SoundEvents.EMPTY);
+			case ORREVANE -> new Voice(ModSounds.ORREVANE_ROAR, ModSounds.ORREVANE_HURT, ModSounds.ORREVANE_DEATH);
 			case SAINT -> new Voice(ModSounds.SAINT_ROAR, ModSounds.SAINT_HURT, ModSounds.SAINT_DEATH);
 			case HERALD -> new Voice(ModSounds.HERALD_ROAR, ModSounds.HERALD_HURT, ModSounds.HERALD_DEATH);
 			default -> new Voice(ModSounds.CINDRAK_ROAR, ModSounds.CINDRAK_HURT, ModSounds.CINDRAK_DEATH);

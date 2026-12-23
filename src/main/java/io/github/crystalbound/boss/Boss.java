@@ -153,7 +153,7 @@ public abstract class Boss extends Monster {
 		return entityData.get(ENRAGED);
 	}
 
-	void setEnraged(boolean enraged) {
+	public void setEnraged(boolean enraged) {
 		entityData.set(ENRAGED, enraged);
 	}
 

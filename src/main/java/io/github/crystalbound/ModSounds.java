@@ -183,6 +183,15 @@ public final class ModSounds {
 	public static final SoundEvent SOUL_STRIKE = sound("soul_strike");
 	public static final SoundEvent SOUL_TIDE = sound("soul_tide");
 	public static final SoundEvent FORGET = sound("forget");
+	public static final SoundEvent ORREVANE_ROAR = sound("orrevane_roar");
+	public static final SoundEvent ORREVANE_HURT = sound("orrevane_hurt");
+	public static final SoundEvent ORREVANE_DEATH = sound("orrevane_death");
+	public static final SoundEvent STAR_WARNING = sound("star_warning");
+	public static final SoundEvent STAR_STRIKE = sound("star_strike");
+	public static final SoundEvent STAR_LANCE = sound("star_lance");
+	public static final SoundEvent COMET = sound("comet");
+	public static final SoundEvent STAR_PULL = sound("star_pull");
+	public static final SoundEvent STAR_BURST = sound("star_burst");
 
 	private ModSounds() {
 	}

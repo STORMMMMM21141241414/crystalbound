@@ -51,7 +51,7 @@ public final class CervaneFight extends StoryFight {
 		}
 	}
 
-	private static final List<Attack> OTHERS = List.of(close(Move.GORE, 5, 13), close(Move.STOMP, 4, 11), new Attack(Move.KICK, 4, 0, 9, true), from(Move.CHARGE, 4, 8),
+	private static final List<Attack> OTHERS = List.of(close(Move.GORE, 6, 15), close(Move.STOMP, 4, 11), new Attack(Move.KICK, 4, 0, 11, true), from(Move.CHARGE, 4, 8),
 			from(Move.ANTLERS, 4, 6), from(Move.WISPS, 3, 7));
 	static final List<Attack> ATTACKS = with(from(Move.HERD, 6, 0));
 	private static final List<Attack> ENRAGED = with(from(Move.RUN, 5, 0));
@@ -108,7 +108,7 @@ public final class CervaneFight extends StoryFight {
 
 	@Override
 	protected double walkSpeed() {
-		return boss.enraged() ? 0.24 : 0.18;
+		return boss.enraged() ? 0.29 : 0.23;
 	}
 
 	@Override
@@ -128,7 +128,7 @@ public final class CervaneFight extends StoryFight {
 
 	@Override
 	protected boolean twice(BossMove move) {
-		return move == Move.CHARGE || move == Move.GORE;
+		return move == Move.GORE;
 	}
 
 	// ---- the herd ----

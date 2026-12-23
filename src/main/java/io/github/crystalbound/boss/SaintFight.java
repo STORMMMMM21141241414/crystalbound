@@ -233,9 +233,9 @@ public final class SaintFight extends BeastFight {
 			boss.setPos(spot.x, boss.getY(), spot.z);
 			turn(yawTo(spot()), 360);
 		}
-		if (age == 17) {
+		if (age == 14) {
 			glimmer(level);
-			BossEffect.blow(boss, ground(ahead(2, 0)), 2.9F, 11, strength(medium()));
+			BossEffect.blow(boss, ground(ahead(2, 0)), 2.7F, 14, strength(medium()));
 		}
 		if (age > 10 && age < 22) {
 			face(12);

@@ -127,6 +127,10 @@ TEXTS = {
     "entity.crystalbound.vhoor": "Vhoor, the Voiceless",
     "boss.crystalbound.vhoor.title": "Vhoor",
     "boss.crystalbound.vhoor.words": "the Voiceless",
+    "item.crystalbound.orrevane_spawn_egg": "Orrevane Spawn Egg",
+    "entity.crystalbound.orrevane": "Orrevane, the Fallen Star",
+    "boss.crystalbound.orrevane.title": "Orrevane",
+    "boss.crystalbound.orrevane.words": "the Fallen Star",
     "entity.crystalbound.open_grave": "Open Grave",
     "entity.crystalbound.fallen_knight": "Fallen Knight",
     "item.crystalbound.cervane_spawn_egg": "Cervane Spawn Egg",
@@ -491,9 +495,9 @@ def eyes():
 
 
 # Those that exist as bosses, with the biome of their temple. The order counts for old worlds, so new ones come last.
-TEMPLES = {"morrowick": "lanternwood", "calligrave": "paper_isles", "cervane": "antler_forest", "mournhild": "gravewood", "tzakuru": "idol_jungle", "skaelor": "cloudstep_peaks", "horolith": "clockwork_caves", "vipressa": "serpent_mangroves", "rosmarrow": "bloodrose_thicket", "lethewyn": "soulwillow_valley", "vhoor": "silent_deep"}
+TEMPLES = {"morrowick": "lanternwood", "calligrave": "paper_isles", "cervane": "antler_forest", "mournhild": "gravewood", "tzakuru": "idol_jungle", "skaelor": "cloudstep_peaks", "horolith": "clockwork_caves", "vipressa": "serpent_mangroves", "rosmarrow": "bloodrose_thicket", "lethewyn": "soulwillow_valley", "vhoor": "silent_deep", "orrevane": "starfall_crater"}
 # Below the ground. They have a set of their own, or they would take the places of those above them.
-CAVES = ("horolith",)
+CAVES = ("horolith", "vhoor")
 
 
 def temples(data):
@@ -534,7 +538,7 @@ def main():
     base = (58, 42, 40)
     sprite("item/morrowick_spawn_egg.png", EGG, dict(o=shade(base, .5)[:3], b=base, h=shade(base, 1.35)[:3], d=shade(base, .75)[:3], s=(255, 182, 72)))
     item(assets, "morrowick_spawn_egg")
-    for boss, base, spots in (("saint", (232, 227, 217), (36, 52, 110)), ("calligrave", (206, 202, 190), (38, 37, 44)), ("cervane", (107, 74, 52), (111, 200, 255)), ("mournhild", (111, 115, 112), (159, 228, 255)), ("tzakuru", (47, 138, 92), (232, 188, 80)), ("vhoor", (154, 150, 160), (40, 38, 60)), ("lethewyn", (44, 106, 114), (208, 255, 248)), ("rosmarrow", (168, 28, 48), (200, 152, 46)), ("vipressa", (63, 138, 62), (210, 204, 148)), ("skaelor", (221, 228, 234), (47, 114, 136)), ("horolith", (168, 96, 46), (159, 228, 255))):
+    for boss, base, spots in (("saint", (232, 227, 217), (36, 52, 110)), ("calligrave", (206, 202, 190), (38, 37, 44)), ("cervane", (107, 74, 52), (111, 200, 255)), ("mournhild", (111, 115, 112), (159, 228, 255)), ("tzakuru", (47, 138, 92), (232, 188, 80)), ("orrevane", (74, 67, 76), (255, 192, 72)), ("vhoor", (154, 150, 160), (40, 38, 60)), ("lethewyn", (44, 106, 114), (208, 255, 248)), ("rosmarrow", (168, 28, 48), (200, 152, 46)), ("vipressa", (63, 138, 62), (210, 204, 148)), ("skaelor", (221, 228, 234), (47, 114, 136)), ("horolith", (168, 96, 46), (159, 228, 255))):
         sprite(f"item/{boss}_spawn_egg.png", EGG, dict(o=shade(base, .5)[:3], b=base, h=shade(base, 1.2)[:3], d=shade(base, .75)[:3], s=spots))
         item(assets, boss + "_spawn_egg")
         write(data / f"loot_table/entities/{boss}.json", {"type": "minecraft:entity", "random_sequence": f"crystalbound:entities/{boss}", "pools": []})

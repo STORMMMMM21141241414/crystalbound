@@ -75,6 +75,16 @@ public final class StoryTemplePiece extends StructurePiece {
 		return site.world(plan.getX(), plan.getY(), plan.getZ());
 	}
 
+	/** What the temple has at a place of the plan, or null where it leaves the landscape alone. For tests. */
+	public BlockState planned(BlockPos plan) {
+		BlockState state = TemplePlan.of(site.boss()).get(plan.getX(), plan.getY(), plan.getZ());
+		return state == null ? null : state.rotate(site.turn());
+	}
+
+	public boolean cave() {
+		return site.cave();
+	}
+
 	@Override
 	public BlockPos getLocatorPosition() {
 		return altar();

@@ -46,7 +46,7 @@ final class BossModel extends EntityModel<BossRenderState> {
 		super(root);
 		animations = BossAnimation.read(kind);
 		hip = switch (kind) {
-			case NIHILEX, CALLIGRAVE, MOURNHILD, TZAKURU, SKAELOR, HOROLITH, VIPRESSA, ROSMARROW, LETHEWYN, VHOOR -> 0;
+			case NIHILEX, CALLIGRAVE, MOURNHILD, TZAKURU, SKAELOR, HOROLITH, VIPRESSA, ROSMARROW, LETHEWYN, VHOOR, ORREVANE -> 0;
 			case PRISMARA -> 4;
 			case GULGRATH, MYCELIA, KARKATHEL -> 5;
 			case VESPERGONG, CINDRAK -> 8;
@@ -248,6 +248,7 @@ final class BossModel extends EntityModel<BossRenderState> {
 			case "twitch" -> part.zRot += Mth.sin(time * 0.09F + phase) * 0.07F * amount;
 			// Never slowed down: the angle grows with time, so a change of speed would make it jump.
 			case "spin" -> part.zRot += time * 0.12F * amount;
+			case "spin_y" -> part.yRot += time * 0.08F * amount;
 			default -> throw new IllegalStateException("Unknown animation " + joint.kind);
 		}
 	}

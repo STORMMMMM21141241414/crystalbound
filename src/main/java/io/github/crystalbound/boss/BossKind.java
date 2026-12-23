@@ -30,6 +30,7 @@ public enum BossKind {
 	ROSMARROW(39, RosmarrowFight.Move.values(), 3.3F, BossBarColor.RED, false),
 	LETHEWYN(42, LethewynFight.Move.values(), 3.3F, BossBarColor.BLUE, false),
 	VHOOR(46, VhoorFight.Move.values(), 3.3F, BossBarColor.WHITE, false),
+	ORREVANE(50, OrrevaneFight.Move.values(), 3.3F, BossBarColor.YELLOW, false),
 	/** Guards the last temple. A human, as large as a player. */
 	SAINT(50, SaintFight.Move.values(), 1, BossBarColor.BLUE, false),
 	/** Waits in the End. As large as a player, and always the last one here. */

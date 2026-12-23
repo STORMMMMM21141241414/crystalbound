@@ -96,6 +96,9 @@ public class StoryBossTest extends BeastTest {
 			if (kind == io.github.crystalbound.boss.BossKind.VHOOR) {
 				silence();
 			}
+			if (kind == io.github.crystalbound.boss.BossKind.ORREVANE) {
+				night();
+			}
 			views();
 			leave();
 			travel();
@@ -356,7 +359,12 @@ public class StoryBossTest extends BeastTest {
 		int solid = 0;
 		for (int i = 0; i < SkyArena.PLATFORMS; i++) {
 			Vec3 at = center.add(SkyArena.middle(i));
-			solid += level.getBlockState(BlockPos.containing(at.x, Cosmos.FLOOR - 1, at.z)).isAir() ? 0 : 1;
+			// A blow may have left a hole in the middle, so look at some places of it.
+			boolean there = false;
+			for (int side = -4; side <= 4; side += 4) {
+				there |= !level.getBlockState(BlockPos.containing(at.x + side, Cosmos.FLOOR - 1, at.z + side)).isAir();
+			}
+			solid += there ? 1 : 0;
 		}
 		return solid;
 	}
@@ -375,6 +383,7 @@ public class StoryBossTest extends BeastTest {
 				}
 				boss.snapTo(center, 0, 0);
 				boss.setHealth(boss.getMaxHealth() * 0.45F);
+				boss.setEnraged(true);
 				player(s).setHealth(1024);
 				stand(player(s), new Vec3(on.x, 0, on.z));
 				boss.fight().order(named("sunder"));
@@ -405,6 +414,7 @@ public class StoryBossTest extends BeastTest {
 			server(s -> {
 				boss.snapTo(Cosmos.center(story), 0, 0);
 				boss.setHealth(boss.getMaxHealth() * (enraged ? 0.45F : 1));
+				boss.setEnraged(enraged);
 				player(s).setHealth(1024);
 				stand(player(s), new Vec3(0, 0, 14));
 				boss.fight().order(named("shed"));
@@ -465,6 +475,7 @@ public class StoryBossTest extends BeastTest {
 			server(s -> {
 				check(wet(cosmos(s), 0) == 0, "dry at first");
 				boss.setHealth(boss.getMaxHealth() * (enraged ? 0.45F : 1));
+				boss.setEnraged(enraged);
 				player(s).setHealth(1024);
 				boss.fight().order(named("tide"));
 			});
@@ -502,16 +513,48 @@ public class StoryBossTest extends BeastTest {
 		}
 	}
 
+	/** Only for Orrevane. */
+	private void night() {
+		for (boolean enraged : new boolean[] {false, true}) {
+			server(s -> {
+				boss.snapTo(Cosmos.center(story), 0, 0);
+				boss.setHealth(boss.getMaxHealth() * (enraged ? 0.45F : 1));
+				boss.setEnraged(enraged);
+				player(s).setHealth(1024);
+				stand(player(s), new Vec3(0, 0, 22));
+				boss.fight().order(kind.move(BossMove.IDLE));
+			});
+			context.waitTicks(60);
+			float light = context.computeOnClient(mc -> io.github.crystalbound.client.Blackness.light(1));
+			check(enraged ? light < 0.1F : light == 1, "its arena is dark only when it is enraged: " + light);
+			server(s -> boss.fight().order(named("stars")));
+			context.waitTicks(56);
+			context.takeScreenshot("orrevane_night" + (enraged ? "_enraged" : ""));
+		}
+		server(s -> {
+			stand(player(s), new Vec3(0, 0, 14));
+			boss.fight().order(named("pull"));
+		});
+		context.waitTicks(70);
+		server(s -> {
+			double far = player(s).position().subtract(boss.position()).horizontalDistance();
+			check(far < 12.5, "it pulls the player in: " + far);
+			player(s).setHealth(1024);
+		});
+		context.waitTicks(60);
+	}
+
 	/** Only for Vhoor. What it does itself makes no sound, and it hides only when it is enraged and between its attacks. */
 	private void silence() {
 		for (boolean enraged : new boolean[] {false, true}) {
 			server(s -> {
 				boss.snapTo(Cosmos.center(story), 0, 0);
 				boss.setHealth(boss.getMaxHealth() * (enraged ? 0.45F : 1));
+				boss.setEnraged(enraged);
 				player(s).setHealth(1024);
 				stand(player(s), new Vec3(0, 0, 14));
-				boss.fight().order(kind.move(BossMove.IDLE));
 			});
+			server(s -> boss.fight().order(kind.move(BossMove.IDLE)));
 			context.waitTicks(20);
 			context.takeScreenshot("vhoor_between" + (enraged ? "_enraged" : ""));
 			server(s -> {
@@ -582,6 +625,7 @@ public class StoryBossTest extends BeastTest {
 			server(s -> {
 				boss.snapTo(Cosmos.center(story), 0, 0);
 				boss.setHealth(boss.getMaxHealth() * (enraged ? 0.45F : 1));
+				boss.setEnraged(enraged);
 				boss.fight().order(kind.move(BossMove.IDLE));
 				boss.fight().resume();
 			});

@@ -8,5 +8,6 @@
       "bounding_box": "full",
       "spawns": []
     }
-  }
+  },
+  "cave": true
 }

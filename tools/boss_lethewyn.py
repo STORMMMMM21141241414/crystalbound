@@ -79,10 +79,10 @@ def lethewyn():
             c = p.part(f"finger_{side}{i}", (-1.5 + i * 1.5, 3, -0.5), (-0.1, 0, (i - 1) * -0.12), h)
             p.box(c, (-0.5, 0, -0.5), (1, 4, 1), pale)
     # Faces of those who were forgotten. Only one of them still shines.
-    p.part("gallery", (0, -9, 0), (0, 0, 0), "chest", ("turn", 0, 0.12))
+    p.part("gallery", (0, -9, 0), (0, 0, 0), "chest", ("spin_y", 0, 0.12))
     for i in range(PORTRAITS):
         a = i * 2 * PI / PORTRAITS + 0.3
-        q = p.part(f"portrait{i}", (math.sin(a) * 15, 2 + i % 2 * 8, -math.cos(a) * 15), (0, -a, (i - 2) * 0.1), "gallery", ("bob", i * 1.3, 0.8))
+        q = p.part(f"portrait{i}", (math.sin(a) * 15, 2 + i % 2 * 8, -math.cos(a) * 15), (0, -a, (i - 2) * 0.1), "gallery", ("twitch", i * 1.3, 0.8))
         p.box(q, (-3.5, -4.5, -0.5), (7, 9, 1), frame)
         p.box(q, (-2.5, -3.5, -0.9), (5, 7, 1), light if i == 0 else paint)
         if i != 3:

@@ -145,7 +145,7 @@ public final class VipressaFight extends StoryFight {
 	void burst(ShedSkin skin, int delay) {
 		BossEffect.circle(boss, ground(skin.position()), 6, delay, medium());
 		for (int i = 0; i < 3; i++) {
-			lob(skin.position(), around(skin.position(), 3, 7), 2.6F, delay + 6 * i, POOL, light());
+			lob(skin.position(), i == 0 ? skin.position() : around(skin.position(), 3, 7), i == 0 ? 3.4F : 2.6F, delay + 6 * i, POOL, light());
 		}
 	}
 
@@ -238,7 +238,7 @@ public final class VipressaFight extends StoryFight {
 			boss.sound(ModSounds.SKIN_BREAK, 0.7F);
 		}
 		if (age == UNDER) {
-			way = ground(inside(around(spot(), 6, 9), WALK_RADIUS));
+			way = ground(inside(around(spot(), 3, 5), WALK_RADIUS));
 			BossEffect.circle(boss, way, 6.5F, OUT - UNDER + 2, heavy());
 			boss.sound(ModSounds.BURROW, 1);
 		}

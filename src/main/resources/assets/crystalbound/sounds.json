@@ -1240,5 +1240,69 @@
       "crystalbound:boss/forget1",
       "crystalbound:boss/forget2"
     ]
+  },
+  "boss.orrevane_roar": {
+    "subtitle": "subtitles.crystalbound.boss.orrevane_roar",
+    "sounds": [
+      "crystalbound:boss/orrevane_roar1",
+      "crystalbound:boss/orrevane_roar2"
+    ]
+  },
+  "boss.orrevane_hurt": {
+    "subtitle": "subtitles.crystalbound.boss.orrevane_hurt",
+    "sounds": [
+      "crystalbound:boss/orrevane_hurt1",
+      "crystalbound:boss/orrevane_hurt2",
+      "crystalbound:boss/orrevane_hurt3"
+    ]
+  },
+  "boss.orrevane_death": {
+    "subtitle": "subtitles.crystalbound.boss.orrevane_death",
+    "sounds": [
+      "crystalbound:boss/orrevane_death"
+    ]
+  },
+  "boss.star_warning": {
+    "subtitle": "subtitles.crystalbound.boss.star_warning",
+    "sounds": [
+      "crystalbound:boss/star_warning1",
+      "crystalbound:boss/star_warning2"
+    ]
+  },
+  "boss.star_strike": {
+    "subtitle": "subtitles.crystalbound.boss.star_strike",
+    "sounds": [
+      "crystalbound:boss/star_strike1",
+      "crystalbound:boss/star_strike2",
+      "crystalbound:boss/star_strike3"
+    ]
+  },
+  "boss.star_lance": {
+    "subtitle": "subtitles.crystalbound.boss.star_lance",
+    "sounds": [
+      "crystalbound:boss/star_lance1",
+      "crystalbound:boss/star_lance2"
+    ]
+  },
+  "boss.comet": {
+    "subtitle": "subtitles.crystalbound.boss.comet",
+    "sounds": [
+      "crystalbound:boss/comet1",
+      "crystalbound:boss/comet2"
+    ]
+  },
+  "boss.star_pull": {
+    "subtitle": "subtitles.crystalbound.boss.star_pull",
+    "sounds": [
+      "crystalbound:boss/star_pull1",
+      "crystalbound:boss/star_pull2"
+    ]
+  },
+  "boss.star_burst": {
+    "subtitle": "subtitles.crystalbound.boss.star_burst",
+    "sounds": [
+      "crystalbound:boss/star_burst1",
+      "crystalbound:boss/star_burst2"
+    ]
   }
 }

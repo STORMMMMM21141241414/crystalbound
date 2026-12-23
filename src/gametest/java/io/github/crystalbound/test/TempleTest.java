@@ -33,7 +33,10 @@ import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 
-/** The first temple of the story in its forest. GALLERY=1 instead shows all twelve in a flat world, SEED repeats a world. */
+/**
+ * The first temple of the story in its forest. GALLERY=1 instead shows all twelve in a flat world, SEED repeats a world.
+ * TEMPLE=all or for example vipressa/vhoor visits the temples of these bosses one after the other in the same world.
+ */
 public class TempleTest implements FabricClientGameTest {
 	private static final int SEARCHED = 6;
 	private final List<StoryText.Payload> titles = new CopyOnWriteArrayList<>();
@@ -60,8 +63,27 @@ public class TempleTest implements FabricClientGameTest {
 		System.out.println("[temple] seed " + seed);
 		try (TestSingleplayerContext game = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(s -> s.setSeed(seed)).create()) {
 			prepare(context, game);
+			if (System.getenv("TEMPLE") != null) {
+				List<String> wanted = List.of(System.getenv("TEMPLE").split("/"));
+				List<String> problems = new java.util.ArrayList<>();
+				for (StoryBoss boss : StoryBoss.values()) {
+					if (boss.kind() == null || !wanted.contains("all") && !wanted.contains(boss.id())) {
+						continue;
+					}
+					// One bad temple does not hide the others.
+					try {
+						inWorld(context, game, boss);
+					} catch (AssertionError problem) {
+						System.out.println("[temple] PROBLEM " + boss.id() + ": " + problem.getMessage());
+						problems.add(boss.id() + ": " + problem.getMessage());
+						context.takeScreenshot("problem_" + boss.id());
+					}
+				}
+				check(problems.isEmpty(), "all temples of the world are in order: " + problems);
+				return;
+			}
 			AtomicReference<StoryTemplePiece> temple = new AtomicReference<>();
-			game.getServer().runOnServer(s -> temple.set(find(s.overworld())));
+			game.getServer().runOnServer(s -> temple.set(find(s.overworld(), StoryBoss.MORROWICK, SEARCHED)));
 			StoryTemplePiece piece = temple.get();
 			game.getServer().runOnServer(s -> {
 				ServerLevel level = s.overworld();
@@ -78,6 +100,35 @@ public class TempleTest implements FabricClientGameTest {
 				cavern(context, game, piece.altar().atY(-35));
 			}
 		}
+	}
+
+	private void inWorld(ClientGameTestContext context, TestSingleplayerContext game, StoryBoss boss) {
+		game.getServer().runCommand("gamemode creative @a");
+		AtomicReference<StoryTemplePiece> temple = new AtomicReference<>();
+		game.getServer().runOnServer(s -> temple.set(find(s.overworld(), boss, 2)));
+		StoryTemplePiece piece = temple.get();
+		BlockPos altar = piece.altar();
+		game.getServer().runCommand(piece.cave() ? "effect give @a night_vision infinite" : "effect clear @a");
+		pictures(context, game, piece, boss.id(), piece.cave() ? 1 : 2);
+		game.getServer().runOnServer(s -> {
+			ServerLevel level = s.overworld();
+			var biome = level.getBiome(altar).unwrapKey().orElseThrow().identifier();
+			check(biome.equals(Crystalbound.id(boss.biome)), boss.id() + " has its temple in its own biome: " + biome);
+			int surface = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR, altar.getX(), altar.getZ());
+			check(!piece.cave() || surface > altar.getY() + 40, "below the ground if it belongs there: " + altar.toShortString() + ", surface " + surface);
+			check(level.getBlockState(altar).equals(ModBlocks.STORY_ALTAR.of(boss)), "the stone lies on the altar");
+			check(level.getEntitiesOfClass(net.minecraft.world.entity.Display.BlockDisplay.class, new net.minecraft.world.phys.AABB(altar).inflate(3), d -> d.entityTags().contains(StoryTemplePiece.BEAM)).size() == 1,
+					"light stands above it");
+			walk(level, piece, piece.cave() ? -21 : -26);
+			whole(level, piece);
+		});
+		visit(context, game, piece);
+		touch(context, game, piece);
+		// Whoever leaves the world does not travel on.
+		game.getServer().runCommand("gamemode creative @a");
+		game.getServer().runCommand("execute in minecraft:the_nether run tp @a 0 200 0");
+		context.waitTicks(20);
+		check(!game.getServer().computeOnServer(s -> StoryTravel.isRunning()), "the way to the arena can be broken off");
 	}
 
 	/** A temple in the rock, as the ones of the biomes below the ground will be. */
@@ -110,17 +161,17 @@ public class TempleTest implements FabricClientGameTest {
 	}
 
 	/** Some temples from different places: none may touch another building. Returns the first. */
-	private static StoryTemplePiece find(ServerLevel level) {
-		var structure = level.registryAccess().lookupOrThrow(Registries.STRUCTURE).getOrThrow(ResourceKey.create(Registries.STRUCTURE, Crystalbound.id("temple_morrowick")));
+	private static StoryTemplePiece find(ServerLevel level, StoryBoss boss, int searched) {
+		var structure = level.registryAccess().lookupOrThrow(Registries.STRUCTURE).getOrThrow(ResourceKey.create(Registries.STRUCTURE, Crystalbound.id("temple_" + boss.id())));
 		check(structure.value() instanceof StoryTempleStructure, "the temple is registered");
 		StoryTemplePiece first = null;
 		Set<ChunkPos> seen = new HashSet<>();
-		for (int i = 0; i < SEARCHED; i++) {
+		for (int i = 0; i < searched; i++) {
 			BlockPos from = new BlockPos((i % 3 - 1) * 5000, 64, (i / 3) * 6000);
 			long begin = System.nanoTime();
-			Pair<BlockPos, ?> found = level.getChunkSource().getGenerator().findNearestMapStructure(level, HolderSet.direct(structure), from, 40, false);
+			Pair<BlockPos, ?> found = level.getChunkSource().getGenerator().findNearestMapStructure(level, HolderSet.direct(structure), from, 60, false);
 			long took = (System.nanoTime() - begin) / 1_000_000;
-			check(found != null, "a temple is found from " + from.toShortString() + " after " + took + " ms");
+			check(found != null, "a temple of " + boss.id() + " is found from " + from.toShortString() + " after " + took + " ms");
 			ChunkPos at = ChunkPos.containing(found.getFirst());
 			if (!seen.add(at)) {
 				continue;
@@ -155,7 +206,7 @@ public class TempleTest implements FabricClientGameTest {
 		for (int x = middle.x() - 10; x <= middle.x() + 10; x++) {
 			for (int z = middle.z() - 10; z <= middle.z() + 10; z++) {
 				for (var entry : level.getChunk(x, z, net.minecraft.world.level.chunk.status.ChunkStatus.STRUCTURE_STARTS).getAllStarts().entrySet()) {
-					if (entry.getValue().isValid() && entry.getKey().step() == GenerationStep.Decoration.SURFACE_STRUCTURES && !(entry.getKey() instanceof StoryTempleStructure)) {
+					if (entry.getValue().isValid() && (entry.getKey().step() == GenerationStep.Decoration.SURFACE_STRUCTURES || piece.cave() && !(entry.getKey() instanceof net.minecraft.world.level.levelgen.structure.structures.MineshaftStructure)) && !(entry.getKey() instanceof StoryTempleStructure)) {
 						planned++;
 						if (entry.getValue().getBoundingBox().intersects(box)) {
 							others.add(level.registryAccess().lookupOrThrow(Registries.STRUCTURE).getKey(entry.getKey()).toString());
@@ -204,17 +255,23 @@ public class TempleTest implements FabricClientGameTest {
 		check(nearest < 4.5, "a brute can walk from outside to the altar: " + nearest);
 	}
 
-	/** Nothing has grown in the hall or on the roof. Twigs may hang over the steps. */
+	/** Nothing has grown in the hall or on the roof, and nothing is missing. Twigs may hang over the steps, and snow may lie on the roof. */
 	private static void whole(ServerLevel level, StoryTemplePiece piece) {
-		Set<String> foreign = new HashSet<>();
+		java.util.Map<String, Integer> foreign = new java.util.TreeMap<>();
 		int floating = 0;
 		for (int x = -18; x <= 18; x++) {
 			for (int z = -14; z <= 14; z++) {
 				for (int y = 1; y <= 34; y++) {
-					var state = level.getBlockState(piece.world(new BlockPos(x, y, z)));
-					if (state.getBlock() instanceof LeavesBlock && Math.abs(x) < 17 && Math.abs(z) < 13 || state.is(net.minecraft.tags.BlockTags.DIRT) || state.is(net.minecraft.tags.BlockTags.LOGS) && !state.is(net.minecraft.world.level.block.Blocks.STRIPPED_PALE_OAK_LOG)
-							|| state.is(net.minecraft.world.level.block.Blocks.WATER)) {
-						foreign.add(state.getBlock().getDescriptionId() + " " + x + " " + y + " " + z);
+					BlockPos plan = new BlockPos(x, y, z);
+					var state = level.getBlockState(piece.world(plan));
+					var planned = piece.planned(plan);
+					boolean harmless = planned == null || state.is(planned.getBlock()) || planned.isAir() && (state.is(net.minecraft.world.level.block.Blocks.SNOW)
+							|| state.getBlock() instanceof LeavesBlock && (Math.abs(x) >= 17 || Math.abs(z) >= 13));
+					if (!harmless) {
+						foreign.merge(state.getBlock().getDescriptionId() + " for " + planned.getBlock().getDescriptionId(), 1, Integer::sum);
+						if (foreign.size() == 1 && foreign.values().iterator().next() == 1) {
+							System.out.println("[temple] the first at " + plan.toShortString());
+						}
 					}
 				}
 				if (free(level, piece.world(new BlockPos(x, 0, z))) || free(level, piece.world(new BlockPos(x, -1, z)))) {
@@ -222,7 +279,7 @@ public class TempleTest implements FabricClientGameTest {
 				}
 			}
 		}
-		check(foreign.isEmpty(), "no trees in the temple: " + foreign);
+		check(foreign.isEmpty(), "the temple is as it was built: " + foreign);
 		check(floating == 0, "it stands on the ground: " + floating);
 	}
 
@@ -237,7 +294,7 @@ public class TempleTest implements FabricClientGameTest {
 			context.waitTicks(80);
 			int shown = titles.size();
 			check(shown == 1 && titles.getFirst().kind() == StoryText.Kind.PLACE, "visit " + visit + " shows the title once: " + titles);
-			check(titles.getFirst().big().getString().equals("Temple of the Last Lantern") || titles.getFirst().big().toString().contains("structure.crystalbound.temple_morrowick"),
+			check(titles.getFirst().big().toString().contains("structure.crystalbound.temple_" + piece.boss().id()),
 					"it is the right one: " + titles.getFirst().big().getString());
 		}
 	}
@@ -252,7 +309,7 @@ public class TempleTest implements FabricClientGameTest {
 		context.getInput().pressMouse(1);
 		context.waitTicks(10);
 		boolean travels = game.getServer().computeOnServer(s -> StoryTravel.isRunning());
-		context.takeScreenshot("temple_touched");
+		context.takeScreenshot(piece.boss().id() + "_touched");
 		check(travels, "touching the altar begins the way to the arena");
 	}
 
@@ -281,9 +338,13 @@ public class TempleTest implements FabricClientGameTest {
 	}
 
 	private static void pictures(ClientGameTestContext context, TestSingleplayerContext game, StoryTemplePiece piece, String name) {
+		pictures(context, game, piece, name, 6);
+	}
+
+	private static void pictures(ClientGameTestContext context, TestSingleplayerContext game, StoryTemplePiece piece, String name, int count) {
 		int[][] shots = {{0, 4, -25, 0, 12, 0}, {-22, 18, -26, 0, 10, 0}, {-34, 44, -38, 0, 6, 0}, {0, 3, -7, 0, 6, 9}, {-4, 5, -7, 10, 6, 3}, {30, 34, 36, 0, 10, 0}};
 		String[] names = {"front", "side", "above", "inside", "hall", "back"};
-		for (int i = 0; i < shots.length; i++) {
+		for (int i = 0; i < count; i++) {
 			int[] shot = shots[i];
 			look(game, piece.world(new BlockPos(shot[0], shot[1], shot[2])), piece.world(new BlockPos(shot[3], shot[4], shot[5])), 0);
 			loaded(context);

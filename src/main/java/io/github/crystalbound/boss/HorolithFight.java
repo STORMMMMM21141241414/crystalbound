@@ -231,7 +231,7 @@ public final class HorolithFight extends StoryFight {
 				face(3);
 				for (int n = 0; n < CHIMES.length; n++) {
 					if (age == CHIMES[n] - 20) {
-						BossEffect.ring(boss, waveGround(boss.position()), SPEEDS[n], 44, in(20), medium());
+						BossEffect.ring(boss, waveGround(boss.position()), SPEEDS[n], 44, in(20), n == 2 ? light() : medium());
 					}
 					if (age == CHIMES[n]) {
 						boss.sound(ModSounds.CLOCK_CHIME, 1 + 0.12F * n);
@@ -285,14 +285,14 @@ public final class HorolithFight extends StoryFight {
 	}
 
 	private void skip(int age) {
-		if (age < 10) {
+		if (age < 4) {
 			face(10);
 		}
-		if (age == 10) {
+		if (age == 4) {
 			from = boss.position();
 			to = inside(spot(), WALK_RADIUS);
-			BossEffect.circle(boss, ground(to), 6, in(28), medium());
-			BossEffect.ring(boss, waveGround(to), 0.5F, 24, in(30), light());
+			BossEffect.circle(boss, ground(to), 5.4F, in(34), medium());
+			BossEffect.ring(boss, waveGround(to), 0.5F, 24, in(36), light());
 		}
 		if (age == 20) {
 			boss.sound(ModSounds.REWIND, 1.5F);

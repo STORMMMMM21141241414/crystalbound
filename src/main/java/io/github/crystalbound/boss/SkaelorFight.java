@@ -166,7 +166,7 @@ public final class SkaelorFight extends StoryFight {
 				face(3);
 				if (age == 2) {
 					for (int i = 0; i < 3; i++) {
-						BossEffect.ring(boss, waveGround(boss.position()), 0.5F + i * 0.06F, 42, 20 + i * 20, medium());
+						BossEffect.ring(boss, waveGround(boss.position()), 0.5F + i * 0.06F, 42, 20 + i * 20, medium() * 0.85F);
 					}
 				}
 				if (age == 22 || age == 42 || age == 62) {

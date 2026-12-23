@@ -64,9 +64,8 @@ public final class RosmarrowFight extends StoryFight {
 	private static final int[] CUTS = {22, 38, 56};
 	private static final int[] DUELS = {20, 34, 48, 62, 104};
 	private static final int[] DANCE = {120, 136, 152};
-	private static final int WARNING = 14;
 	/** The marks appear so long before a stroke: enough for a step back, or for the shield. */
-	private static final int MARK = 13;
+	private static final int MARK = 16;
 	/** What a hit gives back, as a part of the damage. */
 	private static final float THIRST = 1.4F;
 	private static final int PARRIES = 5;
@@ -160,11 +159,11 @@ public final class RosmarrowFight extends StoryFight {
 		}
 		for (int i = 0; i < strokes.length; i++) {
 			boolean final_ = i == strokes.length - 1;
-			if (age == strokes[i] - WARNING) {
+			if (age == strokes[i] - MARK) {
 				boss.sound(ModSounds.STEEL, 0.75F);
 			}
 			if (age == strokes[i] - MARK) {
-				BossEffect.circle(boss, ground(ahead(Math.min(SWORD, distance()), 0)), final_ ? 4.8F : 4.2F, MARK - 1, final_ ? last : light());
+				BossEffect.circle(boss, ground(ahead(Math.min(SWORD, distance()), 0)), final_ ? 3.5F : 3.2F, MARK - 1, final_ ? last : light() * 0.8F);
 			}
 			if (age == strokes[i] - 2) {
 				boss.sound(ModSounds.SWIPE, final_ ? 0.6F : 0.8F);
@@ -176,7 +175,7 @@ public final class RosmarrowFight extends StoryFight {
 	protected void attack(ServerLevel level, BossMove move, int age) {
 		switch ((Move) move) {
 			case CUT -> stroke(level, age, CUTS, medium());
-			case DUEL -> stroke(level, age, DUELS, medium() * 1.2F);
+			case DUEL -> stroke(level, age, DUELS, light());
 			case THRUST -> {
 				if (age < 8) {
 					face(9);

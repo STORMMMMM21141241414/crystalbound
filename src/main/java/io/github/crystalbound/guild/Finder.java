@@ -86,7 +86,11 @@ final class Finder {
 			}
 			known.put(found.set + found.start, Optional.empty());
 			return look(level, goals, from, reach, good, known, tries - 1);
-		}, level.getServer());
+		}, level.getServer()).whenComplete((found, problem) -> {
+			if (problem != null) {
+				LOGGER.warn("The look at the found structure failed", problem);
+			}
+		});
 	}
 
 	/** The chunk may be older than the structure. */

@@ -32,6 +32,7 @@ final class Marks {
 	private static final int[] ROSMARROW = {0xFF4058, 0xD02840, 0xFF9090, 0xFFD080};
 	private static final int[] LETHEWYN = {0x40E0D8, 0x2C9C98, 0xC8FFF8, 0x6CB060};
 	private static final int[] VHOOR = {0xD8D4DC, 0xA8A4AC, 0xF0EEF4, 0x8C8894};
+	private static final int[] ORREVANE = {0xFFB040, 0xFFE8A0, 0xE0621C, 0xA8E4FF};
 	private static final int[] JADE = {0x3FE08C, 0x5FCF60, 0xA8F0B0, 0xF0FFD8};
 	private static final int[] CLOCK = {0xFFFFFF, 0xFFD070, 0xFFF0B8, 0xF0A040};
 	private static final int[] SKY = {0xD8ECFF, 0x8CC4F0, 0xFFFFFF, 0xF0D890};
@@ -129,6 +130,7 @@ final class Marks {
 			case ROSMARROW -> ROSMARROW;
 			case LETHEWYN -> LETHEWYN;
 			case VHOOR -> VHOOR;
+			case ORREVANE -> ORREVANE;
 			case SAINT -> SPIRIT;
 			case HERALD -> HERALD;
 		};

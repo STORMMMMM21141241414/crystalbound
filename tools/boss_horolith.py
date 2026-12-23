@@ -116,7 +116,9 @@ def horolith():
         p.box(h, (-1.5, 9, -1), (3, 5, 2), silver)
     # Wheels that have fallen out float above the ground.
     for n, (x, z, r) in enumerate(((-13, -6, 5), (12, -8, 4), (3, 12, 5))):
-        g = p.part(f"cog{n}", (x, -5 - n, z), (PI / 2 + 0.1, 0, 0), "body", ("spin", 0, 0.4 - 0.35 * n))
+        # Lies flat, and turns inside of that.
+        flat = p.part(f"cog{n}", (x, -5 - n, z), (PI / 2 + 0.1, 0, 0), "body")
+        g = p.part(f"cog{n}turn", (0, 0, 0), (0, 0, 0), flat, ("spin", 0, 0.4 - 0.35 * n))
         for k in range(3):
             c = p.part(f"cog{n}bar{k}", (0, 0, 0), (0, 0, k * PI / 3), g)
             p.box(c, (-r, -1.5, -1), (2 * r, 3, 2), rust if k else copper)

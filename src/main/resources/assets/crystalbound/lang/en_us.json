@@ -2651,5 +2651,18 @@
   "item.crystalbound.vhoor_spawn_egg": "Vhoor Spawn Egg",
   "entity.crystalbound.vhoor": "Vhoor, the Voiceless",
   "boss.crystalbound.vhoor.title": "Vhoor",
-  "boss.crystalbound.vhoor.words": "the Voiceless"
+  "boss.crystalbound.vhoor.words": "the Voiceless",
+  "item.crystalbound.orrevane_spawn_egg": "Orrevane Spawn Egg",
+  "entity.crystalbound.orrevane": "Orrevane, the Fallen Star",
+  "boss.crystalbound.orrevane.title": "Orrevane",
+  "boss.crystalbound.orrevane.words": "the Fallen Star",
+  "subtitles.crystalbound.boss.orrevane_roar": "Orrevane blazes",
+  "subtitles.crystalbound.boss.orrevane_hurt": "Orrevane cracks",
+  "subtitles.crystalbound.boss.orrevane_death": "Orrevane goes out",
+  "subtitles.crystalbound.boss.star_warning": "A star begins to glow",
+  "subtitles.crystalbound.boss.star_strike": "A star strikes the ground",
+  "subtitles.crystalbound.boss.star_lance": "Light shoots out",
+  "subtitles.crystalbound.boss.comet": "A comet comes down",
+  "subtitles.crystalbound.boss.star_pull": "Everything is pulled in",
+  "subtitles.crystalbound.boss.star_burst": "A star bursts"
 }

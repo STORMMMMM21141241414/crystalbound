@@ -234,7 +234,7 @@ public final class VhoorFight extends StoryFight {
 				double off = i * 11 + shift;
 				double half = Math.sqrt(Math.max(0, 44 * 44 - off * off));
 				if (half > 6) {
-					BossEffect.line(boss, ground(home.add(across.scale(off)).subtract(along.scale(half))), yaw, (float) half * 2, 5.2F, 22, medium());
+					BossEffect.line(boss, ground(home.add(across.scale(off)).subtract(along.scale(half))), yaw, (float) half * 2, 5.2F, 22, light());
 				}
 			}
 			if (boss.enraged()) {

@@ -9,6 +9,7 @@ import io.github.crystalbound.boss.Boss;
 import io.github.crystalbound.core.Quest;
 import io.github.crystalbound.cult.CampKey;
 import io.github.crystalbound.cult.CampKind;
+import io.github.crystalbound.cult.CampState;
 import io.github.crystalbound.cult.CampStructure;
 import io.github.crystalbound.cult.Camps;
 import io.github.crystalbound.story.Story;
@@ -22,6 +23,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -56,6 +58,7 @@ import net.minecraft.world.item.component.Consumables;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 
@@ -190,7 +193,7 @@ public final class Guild {
 	static StoryBoss next(ServerPlayer player, boolean temple) {
 		StoryProgress progress = Story.progress(player);
 		for (StoryBoss boss : StoryBoss.values()) {
-			if (boss.kind() != null && !progress.hasBeaten(boss) && (!temple || !Finder.structures(player.level().getServer().overworld(), temple(boss)).isEmpty())) {
+			if (boss.kind() != null && !progress.hasBeaten(boss) && (!temple || temple(boss).stream().anyMatch(goal -> !Finder.structures(player.level().getServer().overworld(), goal).isEmpty()))) {
 				return boss;
 			}
 		}
@@ -272,20 +275,24 @@ public final class Guild {
 
 	// ---- the searches ----
 
-	private static Finder.Goal temple(StoryBoss boss) {
-		return new Finder.Goal("temples", structure -> structure instanceof StoryTempleStructure temple && temple.boss() == boss);
+	/** The temples below the ground have a set of their own. */
+	private static List<Finder.Goal> temple(StoryBoss boss) {
+		Predicate<Structure> which = structure -> structure instanceof StoryTempleStructure temple && temple.boss() == boss;
+		return List.of(new Finder.Goal("temples", which), new Finder.Goal("temples_below", which));
 	}
 
 	/** Null while the search goes on. The first call begins it. */
 	static Optional<Finder.Found> temple(ServerLevel level, StoryBoss boss, ServerPlayer player) {
-		return result(player.getUUID() + boss.id(), () -> Finder.nearest(level, List.of(temple(boss)), player.blockPosition(), TEMPLES_REACH, found -> true));
+		return result(player.getUUID() + boss.id(), () -> Finder.nearest(level, temple(boss), player.blockPosition(), TEMPLES_REACH, found -> true));
 	}
 
 	/** The nearest camp that still has somebody in it. Shrines are too small and fortresses too strong for a map. */
 	static Optional<Finder.Found> camp(ServerLevel level, ServerPlayer player) {
 		return result(player.getUUID() + "camp", () -> Finder.nearest(level, List.of(CAMPS, LARGE_CAMPS), player.blockPosition(), CAMPS_REACH, found -> {
 			CampKind kind = ((CampStructure) found.structure()).kind();
-			return Camps.state(level, new CampKey(kind, found.start().pack())).cleared() < 0;
+			CampState state = Camps.state(level, new CampKey(kind, found.start().pack()));
+			// Nobody has been there yet if nothing is known.
+			return state == null || state.cleared() < 0;
 		}));
 	}
 
