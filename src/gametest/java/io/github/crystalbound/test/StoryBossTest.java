@@ -737,6 +737,8 @@ public class StoryBossTest extends BeastTest {
 			List<ItemEntity> lying = List.copyOf(cosmos(s).getEntities(EntityTypeTest.forClass(ItemEntity.class), e -> e.getItem().is(item)));
 			int all = player(s).getInventory().countItem(item) + friend[0].getInventory().countItem(item) + lying.stream().mapToInt(e -> e.getItem().getCount()).sum();
 			check(all == 2, "a Keystone for each of them: " + all);
+			// Else it would be picked up on the way.
+			lying.forEach(Entity::discard);
 			check(cosmos(s).getBlockState(middle).is(ModBlocks.COSMOS_LIGHT), "a light in the middle");
 			cosmos(s).removePlayerImmediately(friend[0], Entity.RemovalReason.DISCARDED);
 			player(s).getInventory().clearContent();
@@ -765,7 +767,7 @@ public class StoryBossTest extends BeastTest {
 		var item = ModItems.byName(story.keystone());
 		context.waitTicks(25);
 		server(s -> {
-			check(player(s).getInventory().countItem(item) == 1, "a Keystone of this cycle stays");
+			check(player(s).getInventory().countItem(item) == 1, "a Keystone of this cycle stays: " + player(s).getInventory().countItem(item));
 			ItemStack old = Story.keystone(s, story);
 			Story.repeat(s);
 			check(!KeystoneItem.fits(old, player(s).level()) && KeystoneItem.fits(Story.keystone(s, story), player(s).level()), "only new ones fit");

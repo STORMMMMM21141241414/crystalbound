@@ -131,7 +131,7 @@ public final class LastTemple {
 				continue;
 			}
 			last = new BlockPos(x, heights[heights.length / 2], z);
-			if (high - low <= 12 + i / 6) {
+			if (high - low <= 12 + i / 6 && (i >= TRIES / 2 || shore(level, x, z) <= 3)) {
 				return last;
 			}
 		}
@@ -168,6 +168,17 @@ public final class LastTemple {
 		}
 		java.util.Arrays.sort(heights);
 		return heights;
+	}
+
+	/** How many places around it lie below the water of a lake or a coast. */
+	private static int shore(ServerLevel level, int x, int z) {
+		int wet = 0;
+		for (int dx = -90; dx <= 90; dx += 30) {
+			for (int dz = -90; dz <= 90; dz += 30) {
+				wet += level.getChunkSource().getGenerator().getFirstOccupiedHeight(x + dx, z + dz, Heightmap.Types.OCEAN_FLOOR_WG, level, level.getChunkSource().randomState()) < SEA_LEVEL - 3 ? 1 : 0;
+			}
+		}
+		return wet;
 	}
 
 	/** Whether somebody has been here before: then the chunks are saved without a temple. */

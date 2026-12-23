@@ -36,7 +36,7 @@ public final class LastTemplePiece extends StructurePiece {
 	private static final int SLOPE = 19;
 	private static final int DEPTH = 32;
 	/** Nothing grows this far around the levelled ground. */
-	private static final double BARE = 8.5;
+	private static final double BARE = 11.5;
 	private static final Paint DARK = Shapes.blend(Blocks.COBBLED_DEEPSLATE, Blocks.GRAVEL, Blocks.PACKED_MUD);
 	private static final Paint TRODDEN = Shapes.stains(4, Blocks.PACKED_MUD, Blocks.GRAVEL, Blocks.PACKED_MUD, Blocks.MOSSY_COBBLESTONE, Blocks.GRAVEL, Blocks.COBBLESTONE);
 

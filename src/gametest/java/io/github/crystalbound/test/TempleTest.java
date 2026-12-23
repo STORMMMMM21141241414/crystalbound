@@ -368,6 +368,10 @@ public class TempleTest implements FabricClientGameTest {
 			for (int z = -14; z <= 14; z++) {
 				for (int y = 1; y <= 50; y++) {
 					BlockPos plan = new BlockPos(x, y, z);
+					if (y <= 3 && Math.hypot(x, z - 2) < 6 || piece.arena().cave() && z >= 9 && Math.abs(x) <= 6 && y <= 9) {
+						// The way to the arena
+						continue;
+					}
 					var state = level.getBlockState(piece.world(plan));
 					var planned = piece.planned(plan);
 					boolean harmless = planned == null || state.is(planned.getBlock()) || planned.isAir() && ((state.canBeReplaced() || state.getCollisionShape(level, piece.world(plan)).isEmpty()) && state.getFluidState().isEmpty()
