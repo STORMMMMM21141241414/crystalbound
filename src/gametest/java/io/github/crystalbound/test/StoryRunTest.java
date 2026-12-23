@@ -167,7 +167,8 @@ public class StoryRunTest implements FabricClientGameTest {
 				if (slot < 0) {
 					slot = java.util.stream.IntStream.range(0, bag.getContainerSize()).filter(i -> bag.getItem(i).is(ModItems.byName(boss.keystone()))).findFirst().orElseThrow();
 				}
-				ItemStack stack = bag.removeItem(slot, 1);
+				ItemStack stack = bag.getItem(slot);
+				bag.setItem(slot, player(s).getMainHandItem());
 				player(s).setItemInHand(InteractionHand.MAIN_HAND, stack);
 				BlockPos frame = LastTemple.at(LastTemplePlan.frame(boss));
 				player(s).gameMode.useItemOn(player(s), s.overworld(), stack, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(frame), Direction.UP, frame, false));
