@@ -155,7 +155,8 @@ final class JadeTemple implements TempleDesign {
 
 	/** The way in leads between its teeth. */
 	private void idol(Mason mason, TemplePalette look) {
-		int front = -17;
+		// The steps before it have to stay where the ground is always flat.
+		int front = -16;
 		mason.box(-8, 1, front, 8, 19, -8, STONE);
 		mason.box(-8, 1, front, 8, 2, -8, look.stone());
 		// Cheeks and forehead are rounded off.
@@ -206,7 +207,7 @@ final class JadeTemple implements TempleDesign {
 
 	private void feathers(Mason mason, TemplePalette look) {
 		Block[] colors = {WAXED_OXIDIZED_CUT_COPPER, RED_TERRACOTTA, PRISMARINE_BRICKS, TemplePalette.GOLD, DARK_PRISMARINE};
-		mason.box(-7, 17, -17, 7, 18, -17, (x, y, z) -> Math.floorMod(x, 3) == 0 && y == 17 ? look.light().defaultBlockState() : TemplePalette.GOLD.defaultBlockState());
+		mason.box(-7, 17, -16, 7, 18, -16, (x, y, z) -> Math.floorMod(x, 3) == 0 && y == 17 ? look.light().defaultBlockState() : TemplePalette.GOLD.defaultBlockState());
 		for (int i = -6; i <= 6; i++) {
 			double angle = i * 0.215;
 			double length = 15.5 - Math.abs(i) * 0.55;
@@ -216,7 +217,7 @@ final class JadeTemple implements TempleDesign {
 				for (double off = -wide; off <= wide; off += 0.5) {
 					int x = (int) Math.rint(Math.sin(angle) * far * 1.12 + Math.cos(angle) * off);
 					int y = (int) Math.rint(15 + Math.cos(angle) * far - Math.sin(angle) * off);
-					int z = -15 + (Math.floorMod(i, 2) == 0 ? 0 : 1);
+					int z = -14 + (Math.floorMod(i, 2) == 0 ? 0 : 1);
 					if (y > 16 || Math.abs(x) > 8) {
 						mason.set(x, y, z, far > length - 3 && far < length - 1.4 && Math.abs(off) < 0.6 ? look.light() : far > length - 4 ? color : far > length - 5 ? TemplePalette.GOLD : color);
 					}
