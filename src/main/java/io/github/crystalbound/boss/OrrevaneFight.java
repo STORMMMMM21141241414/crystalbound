@@ -128,7 +128,7 @@ public final class OrrevaneFight extends StoryFight {
 					face(7);
 				}
 				if (age == 8 || age == 32) {
-					BossEffect.circle(boss, ground(ahead(7, 0)), 5.5F, 18, medium());
+					BossEffect.circle(boss, ground(ahead(7, 0)), 5.5F, 18, medium() * 0.9F);
 					if (enraged || age == 32) {
 						BossEffect.ring(boss, waveGround(ahead(7, 0)), 0.55F, 26, 18, light());
 					}
@@ -169,13 +169,13 @@ public final class OrrevaneFight extends StoryFight {
 					int count = 9 - beat;
 					for (int i = 0; i < count; i++) {
 						double angle = Math.PI * 2 * i / count + beat * 0.5;
-						star(middle.add(Math.cos(angle) * far, 0, Math.sin(angle) * far), 2.5F, 26, light());
+						star(middle.add(Math.cos(angle) * far, 0, Math.sin(angle) * far), 2.5F, 26, light() * 0.8F);
 					}
-					star(middle, 2.6F, 26, light());
+					star(middle, 2.6F, 26, light() * 0.8F);
 					if (enraged) {
 						double angle = random().nextDouble() * Math.PI;
 						for (int i = 0; i < 6; i++) {
-							star(home.add(Math.cos(angle + i * Math.PI / 3) * 24, 0, Math.sin(angle + i * Math.PI / 3) * 24), 3, 26, light());
+							star(home.add(Math.cos(angle + i * Math.PI / 3) * 24, 0, Math.sin(angle + i * Math.PI / 3) * 24), 3, 26, light() * 0.8F);
 						}
 					}
 				}
@@ -263,8 +263,8 @@ public final class OrrevaneFight extends StoryFight {
 				BossEffect.line(boss, ground(boss.position()), i * 60 + (age == 60 ? 0 : 30), 44, 3, 26, light());
 			}
 		}
-		if (age == 164) {
-			BossEffect.circle(boss, ground(boss.position()), 20, 42, heavy(), true);
+		if (age == 150) {
+			BossEffect.circle(boss, ground(boss.position()), 15, 56, heavy(), true);
 			boss.sound(ModSounds.STAR_PULL, 0.7F);
 		}
 		if (age == 206) {
