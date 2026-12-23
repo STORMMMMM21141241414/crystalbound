@@ -67,6 +67,12 @@ public class StoryRunTest implements FabricClientGameTest {
 			// In a mixed order.
 			List<StoryBoss> order = new ArrayList<>(List.of(StoryBoss.values()));
 			Collections.shuffle(order, new Random(seed.hashCode()));
+			// SKIP=1 only plays what comes after the twelve.
+			if (System.getenv("SKIP") != null) {
+				world.getServer().runCommand("crystalbound story keystones");
+				server(s -> Story.setProgress(player(s), new StoryProgress(0, StoryProgress.ALL, true, false, 0)));
+				order.clear();
+			}
 			for (StoryBoss boss : order) {
 				beat(boss, order.indexOf(boss) + 1);
 			}

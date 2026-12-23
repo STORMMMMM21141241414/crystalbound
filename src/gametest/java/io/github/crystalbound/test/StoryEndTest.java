@@ -246,9 +246,9 @@ public class StoryEndTest implements FabricClientGameTest {
 		server(s -> check(wall(s) < closed[0], "the walls come closer: " + closed[0] + ", " + wall(s)));
 	}
 
-	/** Distance of the first tooth or gum from the middle. */
+	/** Distance of the first tooth or gum from the middle. Further out stand the towers of the End. */
 	private static int wall(MinecraftServer server) {
-		for (int x = 5; x < 45; x++) {
+		for (int x = 5; x < 38; x++) {
 			if (!end(server).getBlockState(new BlockPos(x, 63, 0)).isAir()) {
 				return x;
 			}
@@ -261,7 +261,7 @@ public class StoryEndTest implements FabricClientGameTest {
 		hit(5000);
 		server(s -> check(Story.world(s).finished() && Reveal.isRunning(player(s)), "the last hit begins the ending"));
 		context.waitTicks(3);
-		server(s -> check(wall(s) == 99 && end(s).getBlockState(new BlockPos(0, 107, 0)).isAir() && end(s).getBlockState(new BlockPos(30, 62, 0)).isSolid(), "everything else has fallen away"));
+		server(s -> check(wall(s) == 99 && end(s).getBlockState(new BlockPos(0, 107, 0)).isAir() && end(s).getBlockState(new BlockPos(30, 62, 0)).isSolid(), "everything else has fallen away: " + wall(s)));
 		Vec3 spot = game.getServer().computeOnServer(s -> player(s).position());
 		context.getInput().holdKeyFor(options -> options.keyUp, 40);
 		server(s -> {
