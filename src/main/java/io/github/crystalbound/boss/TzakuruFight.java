@@ -186,7 +186,7 @@ public final class TzakuruFight extends StoryFight {
 		turns++;
 		List<Attack> attacks = new ArrayList<>(HANDS);
 		worn().forEach(mask -> attacks.add(from(MAGIC.get(mask.ordinal()), 7, 0)));
-		return attacks;
+		return varied(attacks);
 	}
 
 	@Override

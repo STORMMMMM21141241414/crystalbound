@@ -312,7 +312,8 @@ public class BeastTest implements FabricClientGameTest {
 		check(game.getServer().computeOnServer(s -> boss.move().ordinal() == BossMove.AWAKEN && !hit(s, 10)), kind.id() + " cannot be hurt while it awakens");
 		check(game.getServer().computeOnServer(s -> boss.getMaxHealth()) == 150 + 17 * kind.level, kind.id() + " has the health of its level");
 		until("begins", 300, () -> boss.move().ordinal() > BossMove.DEATH);
-		server(s -> boss.setHealth(boss.getMaxHealth() * 0.48F));
+		// Far enough below it, because some of them heal with every hit.
+		server(s -> boss.setHealth(boss.getMaxHealth() * 0.4F));
 		until("roars at half health", 500, () -> boss.move().ordinal() == BossMove.ROAR);
 		context.waitTicks(28);
 		check(game.getServer().computeOnServer(s -> boss.enraged()), kind.id() + " is enraged");
