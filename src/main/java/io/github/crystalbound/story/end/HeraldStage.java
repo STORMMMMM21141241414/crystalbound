@@ -2,9 +2,11 @@ package io.github.crystalbound.story.end;
 
 import io.github.crystalbound.worldgen.arena.Shapes;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 /** The pale round floor on which the Herald waits. It replaces the hills in the middle of the island. */
@@ -15,6 +17,10 @@ final class HeraldStage {
 	private static final int SLOPE = 6;
 	private static final int ABOVE = 24;
 	private static final int BELOW = 8;
+	/** Next to the platform, and its height. */
+	private static final int ARRIVAL_X = 97;
+	private static final int ARRIVAL_Y = 48;
+	private static final int ROAD = 2;
 
 	private HeraldStage() {
 	}
@@ -45,6 +51,43 @@ final class HeraldStage {
 						set(end, pos.set(x, y, z), y == height && out == 0 ? tile(x, z, radius) : Blocks.END_STONE.defaultBlockState());
 					}
 				}
+			}
+		}
+	}
+
+	/** Stairs and a road from the platform on which everybody arrives. By nature it often floats beside the island. It leads between two pillars. */
+	static void road(ServerLevel end) {
+		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+		BlockState stair = Blocks.END_STONE_BRICK_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.WEST);
+		int top = ARRIVAL_X - (FLOOR - ARRIVAL_Y);
+		for (int x = ARRIVAL_X; x > top; x--) {
+			int y = ARRIVAL_Y + 1 + ARRIVAL_X - x;
+			for (int z = -ROAD; z <= ROAD; z++) {
+				open(end, pos, x, y, z);
+				set(end, pos.set(x, y, z), Math.abs(z) == ROAD ? Blocks.BAMBOO_MOSAIC.defaultBlockState() : stair);
+				set(end, pos.set(x, y - 1, z), Blocks.END_STONE_BRICKS.defaultBlockState());
+			}
+		}
+		for (int x = top; x > RADIUS - 6; x--) {
+			double middle = (top - x) * 0.2;
+			for (int z = (int) Math.floor(middle) - ROAD; z <= Math.ceil(middle) + ROAD; z++) {
+				if (Math.hypot(x, z) <= RADIUS) {
+					continue;
+				}
+				open(end, pos, x, FLOOR, z);
+				set(end, pos.set(x, FLOOR, z), Math.abs(z - middle) > ROAD - 0.5 ? Blocks.BAMBOO_MOSAIC.defaultBlockState() : tile(x, z, 0));
+				if (end.getBlockState(pos.set(x, FLOOR - 1, z)).isAir()) {
+					set(end, pos, Blocks.END_STONE_BRICKS.defaultBlockState());
+				}
+			}
+		}
+	}
+
+	/** Room to walk, but no pillar loses anything. */
+	private static void open(ServerLevel end, BlockPos.MutableBlockPos pos, int x, int floor, int z) {
+		for (int y = floor + 1; y <= floor + 5; y++) {
+			if (end.getBlockState(pos.set(x, y, z)).is(Blocks.END_STONE)) {
+				set(end, pos, Blocks.AIR.defaultBlockState());
 			}
 		}
 	}

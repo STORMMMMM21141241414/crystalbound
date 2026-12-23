@@ -30,7 +30,7 @@ public final class Ending {
 	/** Ticks between the first player on the island and the Herald. */
 	private static final int CALM = 60;
 	/** The island is loaded this many chunks around the middle while somebody is there. */
-	private static final int LOADED = 5;
+	private static final int LOADED = 7;
 	private static int calm;
 	private static float open = -1;
 
@@ -97,9 +97,10 @@ public final class Ending {
 	}
 
 	private static boolean isLoaded(ServerLevel end) {
-		for (int x = -3; x <= 3; x++) {
+		// Up to the platform on which everybody arrives.
+		for (int x = -3; x <= 6; x++) {
 			for (int z = -3; z <= 3; z++) {
-				if (!end.hasChunk(x, z)) {
+				if ((x <= 3 || Math.abs(z) <= 1) && !end.hasChunk(x, z)) {
 					return false;
 				}
 			}
@@ -119,6 +120,7 @@ public final class Ending {
 			// Without the dragon the crystals heal nobody.
 			end.getEntities(EntityTypeTest.forClass(EndCrystal.class), crystal -> true).forEach(crystal -> crystal.discard());
 			HeraldStage.build(end);
+			HeraldStage.road(end);
 			fight.crystalbound$setPortal(new BlockPos(0, HeraldStage.floor() + 1, 0));
 		}
 		fight.crystalbound$setNew(false);

@@ -250,10 +250,10 @@ public final class RosmarrowFight extends StoryFight {
 			int beat = (age - 14) / 22;
 			int rows = boss.enraged() ? 7 : 6;
 			for (int i = 0; i < rows; i++) {
-				BossEffect.line(boss, ground(boss.position()), beat * 26 + i * 360F / rows, 42, 4, 26, medium() * 0.7F);
+				BossEffect.line(boss, ground(boss.position()), beat * 26 + i * 360F / rows, 42, 4, 26, medium() * 0.6F);
 			}
 			for (LivingEntity victim : victims(level)) {
-				BossEffect.circle(boss, ground(inside(victim.position(), CHARGE_RADIUS)), 3, 26, medium() * 0.7F);
+				BossEffect.circle(boss, ground(inside(victim.position(), CHARGE_RADIUS)), 3, 26, medium() * 0.6F);
 			}
 		}
 		if (age > 100 && age < 156) {

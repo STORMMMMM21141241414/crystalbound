@@ -182,6 +182,20 @@ public class StoryRunTest implements FabricClientGameTest {
 		until("the Herald is there", 600, s -> Ending.herald(player(s).level()) != null);
 		context.waitTicks(20);
 		context.takeScreenshot("run_end_arrival");
+		// On foot from the platform to him.
+		until("the Herald's road is there", 200, s -> !player(s).level().getBlockState(new BlockPos(90, 55, 0)).isAir());
+		context.waitTicks(20);
+		server(s -> player(s).teleportTo(player(s).level(), 100.5, 49, 0.5, Set.of(), 90, 0, true));
+		context.waitTicks(5);
+		context.getInput().holdKeyFor(options -> options.keyUp, 90);
+		server(s -> {
+			check(player(s).getX() < 84 && player(s).getY() > 62, "the stairs lead up without a jump: " + player(s).position());
+			player(s).teleportTo(player(s).level(), 82.5, 63, 0.5, Set.of(), 78.7F, 5, true);
+		});
+		context.waitTicks(5);
+		context.takeScreenshot("run_end_road");
+		context.getInput().holdKeyFor(options -> options.keyUp, 280);
+		server(s -> check(player(s).position().horizontalDistance() < 36 && player(s).getY() > 62, "and the road to the stage: " + player(s).position()));
 		server(s -> go(s, player(s).level(), new Vec3(0.5, 63, 14.5)));
 		context.waitTicks(100);
 		// Three bars, and the strands between the second and the third.
