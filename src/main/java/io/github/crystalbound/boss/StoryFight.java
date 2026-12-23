@@ -1,5 +1,6 @@
 package io.github.crystalbound.boss;
 
+import io.github.crystalbound.story.ArenaSite;
 import io.github.crystalbound.story.Cosmos;
 import io.github.crystalbound.story.StoryBoss;
 import java.util.HashMap;
@@ -10,7 +11,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * What the twelve bosses of the story share. They are far taller than all others, so they have hitboxes on their limbs, turn slowly and
- * stand in the dark for a while before they awaken. Their arenas lie in {@link Cosmos} and have no altar in the middle.
+ * stand in the dark for a while before they awaken. Their arenas lie below their temples, see {@link Cosmos}, and have no altar in the middle.
  */
 public abstract class StoryFight extends BeastFight {
 	/** So long the boss only stands there, dark and still. */
@@ -54,7 +55,7 @@ public abstract class StoryFight extends BeastFight {
 
 	/** Whether this is the fight in its own arena, with everything that belongs to it. */
 	protected final boolean staged() {
-		return arena && Cosmos.is(boss.level()) && Cosmos.arena(home.x) == StoryBoss.of(boss.bossKind());
+		return arena && Cosmos.at(boss.level(), home) instanceof ArenaSite site && site.boss() == StoryBoss.of(boss.bossKind());
 	}
 
 	/** Where a part of its body is right now. */

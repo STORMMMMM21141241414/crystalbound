@@ -21,7 +21,7 @@ public final class StarArena extends SeaArena {
 	@Override
 	public void build(Land land) {
 		super.build(land);
-		ring(WRECKS, 71, -Math.PI / 2, (i, at) -> wreck(land, at.add(0, -6 + Shapes.hash(i, 1, 111) % 34, 0), i == 0 ? 12 : 6 + Shapes.hash(i, 2, 111) % 4, i));
+		ring(WRECKS, 53, -Math.PI / 2, (i, at) -> wreck(land, at.add(0, -6 + Shapes.hash(i, 1, 111) % 30, 0), i == 0 ? 9 : 5 + Shapes.hash(i, 2, 111) % 4, i));
 		for (int i = 0; i < COMETS; i++) {
 			comet(land, i);
 		}
@@ -67,7 +67,7 @@ public final class StarArena extends SeaArena {
 
 	/** Hangs still in the middle of its fall, with a tail behind it. */
 	private static void comet(Land land, int i) {
-		Vec head = Vec.polar(60 + Shapes.chance(i, 1, 112) * 20, i * 2.399963 + 0.4, 18 + Shapes.chance(i, 2, 112) * 30);
+		Vec head = Vec.polar(46 + Shapes.chance(i, 1, 112) * 9, i * 2.399963 + 0.4, 16 + Shapes.chance(i, 2, 112) * 16);
 		double turn = Shapes.chance(i, 3, 112) * Math.PI * 2;
 		double length = 10 + Shapes.chance(i, 4, 112) * 10;
 		Vec tail = head.add(Math.cos(turn) * length, length * 0.8, Math.sin(turn) * length);

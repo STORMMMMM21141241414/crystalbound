@@ -7,6 +7,7 @@ import io.github.crystalbound.core.Role;
 import java.util.List;
 import io.github.crystalbound.gear.RealmEffectsD;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import io.github.crystalbound.story.Cosmos;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
@@ -55,7 +56,7 @@ public final class CompanionSpawner {
 			double angle = random.nextDouble() * Mth.TWO_PI;
 			double distance = Mth.lerp(random.nextDouble(), MIN_DISTANCE, MAX_DISTANCE);
 			BlockPos pos = height(level, player, Mth.floor(player.getX() + Math.cos(angle) * distance), Mth.floor(player.getZ() + Math.sin(angle) * distance));
-			if (pos != null && group(level, pos, random)) {
+			if (pos != null && !Cosmos.isProtected(level, pos) && group(level, pos, random)) {
 				return true;
 			}
 		}

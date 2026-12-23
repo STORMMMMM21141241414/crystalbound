@@ -17,9 +17,9 @@ public final class ClockArena extends SeaArena {
 	}
 
 	private static final Wheel[] WHEELS = {
-			new Wheel(-1.57, 72, 20, 17, 18, 0, 0.12, COPPER), new Wheel(-1.18, 67, 6, 8, 10, 0.2, -0.1, OLD), new Wheel(-2.05, 66, 33, 9, 11, -0.3, 0.2, GOLD),
-			new Wheel(0.1, 70, 12, 12, 14, 0.4, 0.3, OLD), new Wheel(0.75, 68, -14, 9, 11, 0, 1.2, COPPER), new Wheel(1.9, 72, 24, 8, 10, 0.7, -0.4, GOLD),
-			new Wheel(2.6, 68, -8, 12, 14, -0.2, 0.9, COPPER), new Wheel(3.35, 70, 16, 10, 12, -0.5, 0.15, OLD)};
+			new Wheel(-1.57, 55, 18, 14, 15, 0, 0.12, COPPER), new Wheel(-1.12, 55, 6, 8, 10, 0.2, -0.1, OLD), new Wheel(-2.1, 52, 27, 8, 10, -0.3, 0.2, GOLD),
+			new Wheel(0.1, 56, 12, 12, 14, 0.4, 0.3, OLD), new Wheel(0.75, 53, -14, 9, 11, 0, 1.2, COPPER), new Wheel(2.05, 54, 24, 8, 10, 0.7, -0.4, GOLD),
+			new Wheel(2.6, 53, -8, 12, 14, -0.2, 0.9, COPPER), new Wheel(3.35, 56, 16, 10, 12, -0.5, 0.15, OLD)};
 
 	ClockArena() {
 		super(Blocks.SEA_LANTERN, GOLD);

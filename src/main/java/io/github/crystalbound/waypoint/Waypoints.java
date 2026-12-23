@@ -5,8 +5,8 @@ import io.github.crystalbound.ModItems;
 import io.github.crystalbound.Network;
 import io.github.crystalbound.boss.Boss;
 import io.github.crystalbound.guild.Guild;
+import io.github.crystalbound.story.ArenaSite;
 import io.github.crystalbound.story.Cosmos;
-import io.github.crystalbound.story.StoryTravel;
 import io.github.crystalbound.story.end.Reveal;
 import java.util.ArrayList;
 import java.util.List;
@@ -93,6 +93,17 @@ public final class Waypoints {
 		}
 	}
 
+	/** The screen fills with stars for this many ticks, or with 0 empties again. */
+	public record StarsPayload(int ticks) implements CustomPacketPayload {
+		public static final Type<StarsPayload> TYPE = new Type<>(Crystalbound.id("waypoint_stars"));
+		static final StreamCodec<RegistryFriendlyByteBuf, StarsPayload> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, StarsPayload::ticks, StarsPayload::new);
+
+		@Override
+		public Type<StarsPayload> type() {
+			return TYPE;
+		}
+	}
+
 	private Waypoints() {
 	}
 
@@ -106,6 +117,7 @@ public final class Waypoints {
 		ModItems.item("waypoint", p -> new WaypointBlock.WaypointItem(BLOCK, p), new Item.Properties().useBlockDescriptionPrefix());
 		PayloadTypeRegistry.clientboundPlay().register(ListPayload.TYPE, ListPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(OpenPayload.TYPE, OpenPayload.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(StarsPayload.TYPE, StarsPayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(EditPayload.TYPE, EditPayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(TravelPayload.TYPE, TravelPayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(EditPayload.TYPE, (payload, context) -> edit(context.server(), payload.changed()));
@@ -214,14 +226,15 @@ public final class Waypoints {
 	}
 
 	/** Why the player cannot travel now, or null. */
-	static String problem(ServerPlayer player) {
-		if (Cosmos.is(player.level()) || Reveal.isRunning(player) || StoryTravel.travels(player) || Guild.isStoryPlace(player.level(), player.blockPosition())) {
-			return "silent";
-		}
-		return inBossFight(player) ? "in_fight" : null;
+	public static String problem(ServerPlayer player) {
+		return inBossFight(player) ? "in_fight" : Reveal.isRunning(player) || Guild.isStoryPlace(player.level(), player.blockPosition()) ? "silent" : null;
 	}
 
 	static boolean inBossFight(ServerPlayer player) {
+		ArenaSite site = Cosmos.near(player.level(), player.blockPosition());
+		if (site != null && Cosmos.fighting(player.level(), site) != null) {
+			return true;
+		}
 		return player.level().getEntitiesOfClass(Boss.class, player.getBoundingBox().inflate(160), Boss::isAlive).stream()
 				.anyMatch(boss -> boss.distanceTo(player) < 80 || boss.fight().participants().contains(player));
 	}

@@ -3,8 +3,8 @@
   "textures": {
     "particle": "#stone",
     "stone": "crystalbound:block/rest_stone",
-    "base": "crystalbound:block/story_altar_base",
-    "light": "crystalbound:block/story_altar_skaelor"
+    "base": "crystalbound:block/gilded_stone",
+    "light": "crystalbound:block/cut_crystal"
   },
   "elements": [
     {

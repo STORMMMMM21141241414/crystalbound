@@ -155,7 +155,10 @@ public class LastTempleTest implements FabricClientGameTest {
 				for (int y = -3; y <= 24; y++) {
 					var state = state(server, new BlockPos(x, y, z));
 					boolean strip = Math.abs(x) > 37 || z < -99;
-					trees += state.is(BlockTags.LOGS) && !state.is(Blocks.STRIPPED_DARK_OAK_LOG) || state.getBlock() instanceof LeavesBlock && !strip ? 1 : 0;
+					if (state.is(BlockTags.LOGS) && !state.is(Blocks.STRIPPED_DARK_OAK_LOG) || state.getBlock() instanceof LeavesBlock && !strip) {
+						System.out.println("[last temple] " + state.getBlock() + " at " + x + ", " + y + ", " + z);
+						trees++;
+					}
 				}
 			}
 		}

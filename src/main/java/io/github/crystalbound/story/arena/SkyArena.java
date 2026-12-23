@@ -1,6 +1,5 @@
 package io.github.crystalbound.story.arena;
 
-import io.github.crystalbound.story.Cosmos;
 import io.github.crystalbound.worldgen.arena.Shapes;
 import io.github.crystalbound.worldgen.arena.Shapes.Paint;
 import io.github.crystalbound.worldgen.arena.Shapes.Vec;
@@ -87,7 +86,7 @@ public final class SkyArena extends StoryArena {
 
 	/** Every place of a platform that is filled, in the arena around {@code center}. */
 	private static List<BlockPos> places(Vec3 center, int platform) {
-		BlockPos origin = BlockPos.containing(center.x, Cosmos.FLOOR - 1, center.z);
+		BlockPos origin = BlockPos.containing(center.x, (int) center.y - 1, center.z);
 		List<BlockPos> places = new ArrayList<>();
 		int far = (int) OUTER + 1;
 		for (int x = -far; x <= far; x++) {
@@ -105,7 +104,7 @@ public final class SkyArena extends StoryArena {
 
 	/** Takes a platform away or puts it back. */
 	public static void set(ServerLevel level, Vec3 center, int platform, boolean there) {
-		BlockPos origin = BlockPos.containing(center.x, Cosmos.FLOOR - 1, center.z);
+		BlockPos origin = BlockPos.containing(center.x, (int) center.y - 1, center.z);
 		for (BlockPos pos : places(center, platform)) {
 			BlockPos at = pos.subtract(origin);
 			BlockState state = there ? tile(at.getX(), at.getY(), at.getZ()) : Blocks.AIR.defaultBlockState();
@@ -139,7 +138,6 @@ public final class SkyArena extends StoryArena {
 				}
 			}
 		}
-		rubble(land, WHITE, ROCK);
 		clouds(land);
 		ring(4, 42, Math.PI / 4, (i, at) -> gate(land, at));
 		ring(12, 38.5, 0.13, (i, at) -> lantern(land, at));
@@ -149,7 +147,7 @@ public final class SkyArena extends StoryArena {
 			}
 		});
 		undergrowth(land);
-		moon(land, 25, Shapes.blend(Blocks.PEARLESCENT_FROGLIGHT, Blocks.SEA_LANTERN, Blocks.QUARTZ_BLOCK, Blocks.SEA_LANTERN), Blocks.SMOOTH_QUARTZ.defaultBlockState());
+		moon(land, Shapes.blend(Blocks.PEARLESCENT_FROGLIGHT, Blocks.SEA_LANTERN, Blocks.QUARTZ_BLOCK, Blocks.SEA_LANTERN), Blocks.SMOOTH_QUARTZ.defaultBlockState());
 	}
 
 	private static void middle(Land land, int x, int z, double radius) {

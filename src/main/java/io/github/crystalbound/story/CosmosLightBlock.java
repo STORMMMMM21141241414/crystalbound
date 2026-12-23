@@ -11,7 +11,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** Shines in the middle of an arena after the win and leads back to the altar. */
+/** Shines in the middle of an arena after the win and leads back to the hall of the temple. */
 public final class CosmosLightBlock extends Block {
 	private static final MapCodec<CosmosLightBlock> CODEC = simpleCodec(CosmosLightBlock::new);
 
@@ -26,11 +26,9 @@ public final class CosmosLightBlock extends Block {
 
 	@Override
 	protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effects, boolean precise) {
-		if (entity instanceof ServerPlayer player && !player.isSpectator() && Cosmos.is(level)) {
+		if (entity instanceof ServerPlayer player && !player.isSpectator() && Cosmos.near(level, pos) != null) {
 			level.getServer().schedule(new net.minecraft.server.TickTask(level.getServer().getTickCount(), () -> {
-				if (Cosmos.is(player.level())) {
-					Cosmos.home(player);
-				}
+				Cosmos.home(player);
 			}));
 		}
 	}

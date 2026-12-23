@@ -120,7 +120,7 @@ public final class LastTemple {
 			double radius = NEAREST + random.nextDouble() * (FARTHEST - NEAREST);
 			int x = spawn.getX() + (int) (Math.cos(angle) * radius);
 			int z = spawn.getZ() + (int) (Math.sin(angle) * radius);
-			if (!dry(level, x, z) || explored(level, x, z)
+			if (!dry(level, x, z, i < TRIES / 2 ? 3 : 1) || explored(level, x, z)
 					|| ArenaStructure.near(level.getChunkSource().getGenerator(), level.registryAccess(), level.getChunkSource().randomState(), level.getSeed(), new ChunkPos(x >> 4, z >> 4))) {
 				continue;
 			}
@@ -144,13 +144,14 @@ public final class LastTemple {
 		return last;
 	}
 
-	/** No sea and no river under any corner. */
-	private static boolean dry(ServerLevel level, int x, int z) {
+	/** No sea and no river under any corner. {@code steps}: how many places are looked at from the middle to each side. */
+	private static boolean dry(ServerLevel level, int x, int z, int steps) {
+		int step = (steps == 1 ? REACH : 90) / steps;
 		var source = level.getChunkSource().getGenerator().getBiomeSource();
 		var sampler = level.getChunkSource().randomState().sampler();
-		for (int i = -1; i <= 1; i++) {
-			for (int j = -1; j <= 1; j++) {
-				var biome = source.getNoiseBiome(QuartPos.fromBlock(x + i * REACH), QuartPos.fromBlock(SEA_LEVEL + 5), QuartPos.fromBlock(z + j * REACH), sampler);
+		for (int i = -steps; i <= steps; i++) {
+			for (int j = -steps; j <= steps; j++) {
+				var biome = source.getNoiseBiome(QuartPos.fromBlock(x + i * step), QuartPos.fromBlock(SEA_LEVEL + 5), QuartPos.fromBlock(z + j * step), sampler);
 				if (biome.is(BiomeTags.IS_OCEAN) || biome.is(BiomeTags.IS_DEEP_OCEAN) || biome.is(BiomeTags.IS_RIVER)) {
 					return false;
 				}

@@ -11,13 +11,11 @@ import io.github.crystalbound.boss.BossKind;
 import io.github.crystalbound.client.BossIntro;
 import io.github.crystalbound.client.StoryHud;
 import io.github.crystalbound.story.ArenaLanternBlock;
-import io.github.crystalbound.story.Cosmos;
 import io.github.crystalbound.story.Story;
 import io.github.crystalbound.story.StoryBoss;
 import io.github.crystalbound.story.StoryProgress;
 import io.github.crystalbound.story.StoryText;
 import io.github.crystalbound.story.StoryText.Kind;
-import io.github.crystalbound.story.StoryTravel;
 import java.util.List;
 import java.util.Set;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -45,7 +43,7 @@ public class StoryScreenTest implements FabricClientGameTest {
 			game.getServer().runCommand("gamemode creative @a");
 			names(context);
 			texts(context, game);
-			stars(context, game);
+			calling(context, game);
 			keystones(context, game);
 			blocks(context, game);
 			intro(context, game);
@@ -116,19 +114,11 @@ public class StoryScreenTest implements FabricClientGameTest {
 		check(shown(context) == null, name + " is over");
 	}
 
-	private static void stars(ClientGameTestContext context, TestSingleplayerContext game) {
-		game.getServer().runOnServer(s -> {
-			Network.send(player(s), new StoryTravel.Payload(StoryTravel.TICKS));
-			StoryText.show(player(s), Kind.CALL, 0xCFE8FF, "story.crystalbound.calling");
-		});
-		for (int i = 1; i <= 3; i++) {
-			context.waitTicks(28);
-			context.takeScreenshot("story_travel_" + i);
-		}
-		game.getServer().runOnServer(s -> Network.send(player(s), new StoryTravel.Payload(0)));
-		context.waitTicks(15);
-		context.takeScreenshot("story_travel_over");
-		context.waitTicks(30);
+	private static void calling(ClientGameTestContext context, TestSingleplayerContext game) {
+		game.getServer().runOnServer(s -> StoryText.show(player(s), Kind.CALL, 0xCFE8FF, "story.crystalbound.calling"));
+		context.waitTicks(40);
+		context.takeScreenshot("story_calling");
+		context.waitTicks(100);
 	}
 
 	private static void keystones(ClientGameTestContext context, TestSingleplayerContext game) {
@@ -153,9 +143,7 @@ public class StoryScreenTest implements FabricClientGameTest {
 		game.getServer().runOnServer(s -> {
 			ServerPlayer player = player(s);
 			ServerLevel level = player.level();
-			for (StoryBoss story : StoryBoss.values()) {
-				level.setBlockAndUpdate(new BlockPos(story.ordinal() * 2 - 11, -59, 8), ModBlocks.STORY_ALTAR.of(story));
-			}
+			level.setBlockAndUpdate(new BlockPos(3, -60, 12), ModBlocks.NIGHT_STONE.defaultBlockState());
 			for (BlockPos pos : BlockPos.betweenClosed(-7, -60, 13, -5, -58, 15)) {
 				level.setBlockAndUpdate(pos, ModBlocks.ARENA_LANTERN.defaultBlockState());
 				level.setBlockAndUpdate(pos.offset(12, 0, 0), ModBlocks.ARENA_LANTERN.defaultBlockState().setValue(ArenaLanternBlock.LIT, false));
@@ -193,10 +181,10 @@ public class StoryScreenTest implements FabricClientGameTest {
 	private static void sky(ClientGameTestContext context, TestSingleplayerContext game) {
 		game.getServer().runOnServer(s -> {
 			ServerPlayer player = player(s);
-			Vec3 center = Cosmos.center(StoryBoss.MORROWICK);
+			Vec3 center = Arenas.build(s.overworld(), StoryBoss.MORROWICK).middle();
 			player.getAbilities().flying = true;
 			player.onUpdateAbilities();
-			player.teleportTo(s.getLevel(Cosmos.LEVEL), center.x, center.y + 0.2, center.z + 36, Set.of(), 180, -8, true);
+			player.teleportTo(s.overworld(), center.x, center.y + 0.2, center.z + 36, Set.of(), 180, -8, true);
 		});
 		context.waitTicks(100);
 		game.getClientLevel().waitForChunksRender();

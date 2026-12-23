@@ -2,7 +2,6 @@ package io.github.crystalbound.client;
 
 import io.github.crystalbound.story.StoryText;
 import io.github.crystalbound.story.StoryText.Kind;
-import io.github.crystalbound.story.StoryTravel;
 import io.github.crystalbound.story.last.BlackoutPayload;
 import io.github.crystalbound.story.last.EyesPayload;
 import io.github.crystalbound.story.last.HeartPayload;
@@ -28,9 +27,8 @@ public final class StoryHud {
 	/** The big line of the ending stands alone for so long, then the small one takes its time. */
 	private static final int ALONE = 60;
 	private static final int SLOW = 40;
+	private static final int CALL = 90;
 	private static final int DARK = 0x080814;
-	private static final int STARS = 320;
-	private static final int EMPTYING = 30;
 	/** Ticks until it is black, and until everything can be seen again. */
 	private static final int DARKENING = 10;
 	private static final int DAWN = 30;
@@ -42,11 +40,6 @@ public final class StoryHud {
 	private static StoryText.Payload shown;
 	private static int age;
 	private static int end;
-	/** Ticks until the screen is full of stars, or 0 without them. */
-	private static int filling;
-	private static int filled;
-	/** Counts down while they go. */
-	private static int emptying;
 	private static int alone;
 	/** Told to stop: then everything comes back at once. */
 	private static boolean stopped;
@@ -59,11 +52,10 @@ public final class StoryHud {
 			clear();
 			stopped = true;
 		});
-		ClientPlayNetworking.registerGlobalReceiver(StoryTravel.Payload.TYPE, (payload, context) -> travel(payload.ticks()));
 		ClientPlayConnectionEvents.DISCONNECT.register((listener, client) -> {
 			clear();
 			shown = null;
-			filling = emptying = alone = night = nightEnd = 0;
+			alone = night = nightEnd = 0;
 			EndSky.reset();
 		});
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
@@ -104,16 +96,6 @@ public final class StoryHud {
 		end = Math.min(end, age + OUT);
 	}
 
-	private static void travel(int ticks) {
-		if (ticks > 0) {
-			filling = ticks;
-			filled = 0;
-			emptying = 0;
-		} else if (filling > 0) {
-			emptying = EMPTYING;
-		}
-	}
-
 	private static void blackout(Minecraft client, int ticks) {
 		HeartScreen.close(client);
 		if (ticks > 0) {
@@ -137,16 +119,6 @@ public final class StoryHud {
 			// While all eyes look at the player the first words are about to come.
 			alone = Math.max(EndSky.stares() ? LAST_PAUSE : 0, alone - 1);
 		}
-		if (filling > 0) {
-			filled++;
-			// Whoever stays behind must not be blind for ever.
-			if (emptying == 0 && filled > filling + 60) {
-				emptying = EMPTYING;
-			}
-			if (emptying > 0 && --emptying == 0) {
-				filling = 0;
-			}
-		}
 		boolean boss = BossIntro.current() != null;
 		if (shown != null) {
 			if (boss) {
@@ -167,7 +139,7 @@ public final class StoryHud {
 		int big = text.big().getString().length();
 		int small = text.small().getString().length();
 		if (text.kind() == Kind.CALL) {
-			return IN + StoryTravel.TICKS + OUT;
+			return IN + CALL + OUT;
 		}
 		return text.kind() == Kind.ENDING && small > 0 ? IN + ALONE + SLOW + StoryText.ticks(small) + OUT : IN + StoryText.ticks(big + small) + OUT;
 	}
@@ -199,7 +171,6 @@ public final class StoryHud {
 	/** With the HUD, behind an open screen. */
 	public static void below(GuiGraphicsExtractor graphics) {
 		if (!isFree()) {
-			stars(graphics);
 			text(graphics);
 		}
 	}
@@ -208,7 +179,6 @@ public final class StoryHud {
 	public static void above(GuiGraphicsExtractor graphics) {
 		graphics.nextStratum();
 		if (isFree()) {
-			stars(graphics);
 			night(graphics);
 			text(graphics);
 		} else {
@@ -222,12 +192,6 @@ public final class StoryHud {
 
 	private static float partial() {
 		return Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
-	}
-
-	private static void stars(GuiGraphicsExtractor graphics) {
-		if (filling > 0) {
-			stars(graphics, filled + partial(), emptying == 0 ? 1 : Math.max(0, emptying - partial()) / EMPTYING);
-		}
 	}
 
 	private static void text(GuiGraphicsExtractor graphics) {
@@ -314,33 +278,5 @@ public final class StoryHud {
 		graphics.pose().scale(scale, scale);
 		graphics.text(font, text, -font.width(text) / 2, -4, BossIntro.color(color, alpha));
 		graphics.pose().popMatrix();
-	}
-
-	/** They fly past from the middle, more and more of them, and at last there is nothing else. */
-	private static void stars(GuiGraphicsExtractor graphics, float time, float left) {
-		int width = graphics.guiWidth();
-		int height = graphics.guiHeight();
-		float share = Math.min(1, time / filling);
-		graphics.fill(0, 0, width, height, BossIntro.color(DARK, (0.35F * BossIntro.during(share, 0, 0.4F) + 0.65F * BossIntro.during(share, 0.55F, 0.4F)) * left));
-		float reach = Mth.sqrt(width * width + height * height) / 2;
-		// Faster and faster.
-		float way = 0.004F * time + 0.007F * time * time / filling;
-		int count = Math.round(STARS * share);
-		for (int i = 0; i < count; i++) {
-			float far = Mth.frac(i * 0.7548777F + way * (0.6F + i % 7 * 0.13F));
-			float angle = i * 2.399963F + time * 0.004F;
-			float distance = (0.05F + far * far) * reach;
-			int x = Math.round(width / 2F + Mth.cos(angle) * distance);
-			int y = Math.round(height / 2F + Mth.sin(angle) * distance);
-			float shine = Math.min(1, far * 5) * (0.65F + 0.35F * Mth.sin(time * 0.3F + i)) * left * Math.min(1, (count - i) / 20F);
-			int color = i % 9 == 0 ? 0xFFE6A8 : i % 3 == 0 ? 0xA8D8FF : 0xFFFFFF;
-			int size = far < 0.45F ? 1 : 2;
-			graphics.fill(x, y, x + size, y + size, BossIntro.color(color, shine));
-			if (far > 0.6F && i % 4 == 0) {
-				int arm = 1 + Math.round(far * 3);
-				graphics.fill(x - arm, y, x + size + arm, y + size, BossIntro.color(color, shine * 0.4F));
-				graphics.fill(x, y - arm, x + size, y + size + arm, BossIntro.color(color, shine * 0.4F));
-			}
-		}
 	}
 }

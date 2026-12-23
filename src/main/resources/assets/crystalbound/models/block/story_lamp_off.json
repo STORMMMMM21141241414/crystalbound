@@ -3,7 +3,7 @@
   "textures": {
     "particle": "#light",
     "light": "crystalbound:block/story_lamp_off",
-    "base": "crystalbound:block/story_altar_base"
+    "base": "crystalbound:block/gilded_stone"
   },
   "elements": [
     {

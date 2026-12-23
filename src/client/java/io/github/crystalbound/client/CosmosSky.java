@@ -15,12 +15,10 @@ import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import io.github.crystalbound.Crystalbound;
 import io.github.crystalbound.ModAttachments;
-import io.github.crystalbound.story.Cosmos;
+import io.github.crystalbound.story.ArenaSite;
+import io.github.crystalbound.story.Chamber;
 import io.github.crystalbound.story.StoryBoss;
 import io.github.crystalbound.story.StoryProgress;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
 import java.util.OptionalDouble;
 import java.util.OptionalInt;
 import java.util.function.Consumer;
@@ -32,14 +30,15 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The sky over the arenas of the story: stars and faint clouds, a black sun that grows with every beaten boss, and the other arenas far away,
- * each with a light in the colour of its boss until that one is beaten. All of it is drawn in colours only, from the back to the front.
+ * The sky in the eye of the arenas' halls: stars, faint clouds and a black sun that grows with every beaten boss. All of it is drawn in colours
+ * only, from the back to the front.
  */
 public final class CosmosSky {
 	private static final RenderPipeline PIPELINE = RenderPipelines.register(RenderPipeline.builder(RenderPipelines.MATRICES_PROJECTION_SNIPPET)
@@ -47,8 +46,9 @@ public final class CosmosSky {
 			.withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT)).withCull(false)
 			.withVertexFormat(DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS).build());
 	private static final float FAR = 100;
-	/** Players arrive in the south and look to the north. The sun stands beside the boss, not behind it. */
-	private static final Vector3f SUN = towards(27, 33);
+	private static final Vector3f SUN = new Vector3f(0, 1, 0);
+	private static final float SUN_UP = 14;
+	private static final float SUN_SIZE = 0.5F;
 	/** Tangents of the angle it covers, for no and for all beaten bosses. */
 	private static final float SMALL = 0.11F;
 	private static final float LARGE = 0.24F;
@@ -56,21 +56,35 @@ public final class CosmosSky {
 	private static final int CREAM = 0xFFE9BE;
 
 	private static Mesh backdrop;
+	/** Around the hall, instead of stars where chunks are not there yet. */
+	private static Mesh shade;
 	private static Mesh rays;
 	private static Mesh scene;
 	/** What {@link #scene} shows. */
 	private static int beaten;
-	private static StoryBoss here;
 
-	private record Mesh(GpuBuffer buffer, int indices) {
-		static Mesh of(String name, Consumer<Painter> paint) {
+	/** Quads that stay as they are. */
+	record Mesh(GpuBuffer buffer, int indices) {
+		private static Mesh of(String name, Consumer<Painter> paint) {
+			return build(name, builder -> paint.accept(new Painter(builder)));
+		}
+
+		static Mesh build(String name, Consumer<BufferBuilder> paint) {
 			try (ByteBufferBuilder bytes = new ByteBufferBuilder(1 << 16)) {
 				BufferBuilder builder = new BufferBuilder(bytes, VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
-				paint.accept(new Painter(builder));
+				paint.accept(builder);
 				try (MeshData mesh = builder.buildOrThrow()) {
 					return new Mesh(RenderSystem.getDevice().createBuffer(() -> name, GpuBuffer.USAGE_VERTEX, mesh.vertexBuffer()), mesh.drawState().indexCount());
 				}
 			}
+		}
+
+		void draw(RenderPipeline pipeline, Matrix4f view) {
+			CosmosSky.draw("Cosmos sky", pipeline, buffer, indices, view, null);
+		}
+
+		void close() {
+			buffer.close();
 		}
 	}
 
@@ -85,35 +99,40 @@ public final class CosmosSky {
 	public static boolean render() {
 		Minecraft client = Minecraft.getInstance();
 		LocalPlayer player = client.player;
-		if (client.level == null || player == null || !Cosmos.is(client.level)) {
+		ArenaSite site = ArenaView.site();
+		if (player == null || site == null) {
 			return false;
 		}
 		StoryProgress progress = player.getAttachedOrElse(ModAttachments.STORY, StoryProgress.EMPTY);
-		StoryBoss arena = Cosmos.arena(player.getX());
 		if (backdrop == null) {
 			backdrop = Mesh.of("Cosmos backdrop", CosmosSky::backdrop);
+			shade = Mesh.of("Cosmos shade", CosmosSky::shade);
 		}
-		if (scene == null || beaten != progress.beaten() || here != arena) {
+		if (scene == null || beaten != progress.beaten()) {
 			if (scene != null) {
-				scene.buffer.close();
-				rays.buffer.close();
+				scene.close();
+				rays.close();
 			}
 			beaten = progress.beaten();
-			here = arena;
 			float size = FAR * Mth.lerp(progress.count() / (float) StoryBoss.values().length, SMALL, LARGE);
 			rays = Mesh.of("Cosmos rays", painter -> rays(painter, size));
-			scene = Mesh.of("Cosmos arenas", painter -> scene(painter, size, progress));
+			scene = Mesh.of("Cosmos sun", painter -> scene(painter, size));
 		}
 		Matrix4f view = new Matrix4f(RenderSystem.getModelViewMatrix());
 		draw(backdrop, view);
 		float turn = (client.level.getGameTime() % 24000 + client.getDeltaTracker().getGameTimeDeltaPartialTick(false)) * Mth.TWO_PI / 24000;
+		// The sun hangs a little above the eye of the hall, so that it can be seen from everywhere below.
+		Vec3 above = ArenaView.eye(site).add(0, SUN_UP, 0).subtract(client.gameRenderer.getMainCamera().position());
+		view.translate((float) above.x, (float) above.y, (float) above.z).scale(SUN_SIZE).translate(0, -FAR, 0);
 		draw(rays, new Matrix4f(view).rotate(turn, SUN));
 		draw(scene, view);
+		ArenaView.hideRock(site);
+		shade.draw(PIPELINE, ArenaView.at(site.middle()));
 		return true;
 	}
 
 	private static void draw(Mesh mesh, Matrix4f view) {
-		draw("Cosmos sky", PIPELINE, mesh.buffer, mesh.indices, view, null);
+		mesh.draw(PIPELINE, view);
 	}
 
 	/** Draws quads onto the sky. {@code texture} may be null. */
@@ -208,9 +227,27 @@ public final class CosmosSky {
 		return sum;
 	}
 
+	private static void shade(Painter painter) {
+		for (int i = 0; i < ROUND; i++) {
+			Dot[][] rows = new Dot[4][2];
+			for (int k = 0; k < 2; k++) {
+				float angle = (i + k) * Mth.TWO_PI / ROUND;
+				float x = Mth.cos(angle);
+				float z = Mth.sin(angle);
+				rows[0][k] = new Dot(new Vector3f(x * (Chamber.EYE + 1), Chamber.EYE_UP, z * (Chamber.EYE + 1)), ArenaView.DARK);
+				rows[1][k] = new Dot(new Vector3f(x * Chamber.REACH, Chamber.EYE_UP, z * Chamber.REACH), ArenaView.DARK);
+				rows[2][k] = new Dot(new Vector3f(x * Chamber.REACH, -40, z * Chamber.REACH), ArenaView.DARK);
+				rows[3][k] = new Dot(new Vector3f(0, -40, 0), ArenaView.DARK);
+			}
+			for (int row = 0; row < 3; row++) {
+				painter.quad(rows[row][0], rows[row][1], rows[row + 1][1], rows[row + 1][0]);
+			}
+		}
+	}
+
 	// ---- the black sun ----
 	private static Vector3f sun(float angle, float radius) {
-		Vector3f side = new Vector3f(SUN).cross(0, 1, 0).normalize();
+		Vector3f side = new Vector3f(SUN).cross(0, 0, 1).normalize();
 		Vector3f up = new Vector3f(side).cross(SUN);
 		return new Vector3f(SUN).mul(FAR).add(side.mul(Mth.cos(angle) * radius)).add(up.mul(Mth.sin(angle) * radius));
 	}
@@ -240,92 +277,11 @@ public final class CosmosSky {
 		}
 	}
 
-	private static void scene(Painter painter, float size, StoryProgress progress) {
+	private static void scene(Painter painter, float size) {
 		ring(painter, size * 0.95F, argb(0xE8B878, 0.4F), size * 2.3F, argb(0x8A6AA8, 0));
 		ring(painter, size * 0.95F, argb(CREAM, 0.95F), size * 1.16F, argb(CREAM, 0));
 		ring(painter, 0, 0xFF000000, size * 0.985F, 0xFF000000);
 		ring(painter, size * 0.985F, 0xFF000000, size * 1.01F, 0);
-		RandomSource random = RandomSource.create(5);
-		for (int i = 0; i < 46; i++) {
-			// Torn off with the land.
-			Vector3f at = towards(random.nextFloat() * 360, 4 + random.nextFloat() * 50);
-			float half = 0.35F + random.nextFloat() * random.nextFloat() * 1.5F;
-			Box stone = new Box(new Vector3f(at).mul(FAR), new Vector3f(half), random.nextFloat() * 3, random.nextFloat() * 3, ARGB.srgbLerp(random.nextFloat(), 0xFF2A3350, 0xFF4A5478));
-			if (at.dot(SUN) < 0.93F) {
-				painter.box(stone);
-			}
-		}
-		for (StoryBoss boss : StoryBoss.values()) {
-			if (boss != here) {
-				island(painter, boss, progress.hasBeaten(boss));
-			}
-		}
-	}
-
-	/** An arena far away, seen from below. */
-	private static void island(Painter painter, StoryBoss boss, boolean beaten) {
-		int i = boss.ordinal();
-		float azimuth = i * 30 - 13;
-		// Those beside the sun hang lower.
-		float height = i == 1 ? 13 : i == 2 ? 17 : 15 + i * 7 % 5 * 3.6F;
-		Island island = new Island(new ArrayList<>(), towards(azimuth, height).mul(FAR), 0.8F + i * 5 % 4 * 0.12F, -azimuth * Mth.DEG_TO_RAD + (i % 3 - 1) * 0.35F);
-		int color = 0xFF000000 | boss.color;
-		int land = ARGB.srgbLerp(0.3F, boss.cosmos ? 0xFF2C2A56 : 0xFF3E5248, color);
-		int rock = boss.cosmos ? 0xFF25234A : 0xFF39415F;
-		island.add(0, 0, 0, 8.5F, 0.55F, 6.5F, land);
-		island.add(0.6F, -1.2F, 0.3F, 6.6F, 0.75F, 5, rock);
-		island.add(-0.8F, -2.5F, 0, 4.4F, 0.65F, 3.2F, ARGB.scaleRGB(rock, 0.86F));
-		island.add(0.4F, -3.9F, 0.4F, 2, 0.9F, 1.6F, ARGB.scaleRGB(rock, 0.72F));
-		RandomSource random = RandomSource.create(i * 31L + 3);
-		for (int k = 0; k < 7; k++) {
-			// Pillars on the sea of stars, trees and stones on torn-off land.
-			float angle = k * Mth.TWO_PI / 7 + random.nextFloat() * 0.5F;
-			float high = boss.cosmos ? 1.6F + random.nextFloat() * 1.2F : 0.5F + random.nextFloat() * 0.7F;
-			float half = boss.cosmos ? 0.35F : 0.5F + random.nextFloat() * 0.6F;
-			float x = Mth.cos(angle) * 6.9F;
-			float z = Mth.sin(angle) * 5;
-			island.add(x, 0.5F + high, z, half, high, half, boss.cosmos ? rock : ARGB.scaleRGB(land, 0.7F));
-			if (boss.cosmos) {
-				island.add(x, 0.7F + high * 2, z, 0.5F, 0.2F, 0.5F, 0xFF8A7348);
-			}
-		}
-		island.add(0, 2.3F, 0, 0.4F, 1.8F, 0.4F, ARGB.scaleRGB(rock, 1.3F));
-		island.boxes.sort(Comparator.comparingDouble(box -> -box.middle.lengthSquared()));
-		island.boxes.forEach(painter::box);
-		Vector3f lamp = island.place(0, 5.4F, 0);
-		if (!beaten) {
-			glow(painter, lamp, 9, argb(boss.color, 0.42F));
-			glow(painter, lamp, 3.6F, argb(boss.color, 0.8F));
-		}
-		painter.box(new Box(lamp, new Vector3f(1.15F * island.size), island.turn + 0.6F, 0, beaten ? 0xFF1B1B2A : ARGB.srgbLerp(0.35F, color, -1)));
-	}
-
-	private record Island(List<Box> boxes, Vector3f middle, float size, float turn) {
-		Vector3f place(float x, float y, float z) {
-			return new Vector3f(x, y, z).mul(size).rotateY(turn).add(middle);
-		}
-
-		void add(float x, float y, float z, float halfX, float halfY, float halfZ, int color) {
-			boxes.add(new Box(place(x, y, z), new Vector3f(halfX, halfY, halfZ).mul(size), turn, 0, color));
-		}
-	}
-
-	private static void glow(Painter painter, Vector3f at, float radius, int color) {
-		Vector3f side = new Vector3f(at).cross(0, 1, 0).normalize();
-		Vector3f up = new Vector3f(side).cross(at).normalize();
-		int parts = 24;
-		Dot center = new Dot(at, color);
-		for (int i = 0; i < parts; i++) {
-			Dot[] rim = new Dot[2];
-			for (int k = 0; k < 2; k++) {
-				float a = (i + k) * Mth.TWO_PI / parts;
-				rim[k] = new Dot(new Vector3f(side).mul(Mth.cos(a) * radius).add(new Vector3f(up).mul(Mth.sin(a) * radius)).add(at), color & 0xFFFFFF);
-			}
-			painter.quad(center, rim[0], rim[1], center);
-		}
-	}
-
-	private record Box(Vector3f middle, Vector3f half, float turn, float tilt, int color) {
 	}
 
 	private record Painter(BufferBuilder builder) {
@@ -343,26 +299,6 @@ public final class CosmosSky {
 				dots[i] = new Dot(new Vector3f(side).mul(x).add(new Vector3f(up).mul(y)).add(at), color);
 			}
 			quad(dots);
-		}
-
-		/** Only the sides that can be seen from the middle of the sky. The light comes from the sun. */
-		void box(Box box) {
-			Vector3f[] axes = {new Vector3f(1, 0, 0), new Vector3f(0, 1, 0), new Vector3f(0, 0, 1)};
-			float[] halves = {box.half.x, box.half.y, box.half.z};
-			for (Vector3f axis : axes) {
-				axis.rotateX(box.tilt).rotateY(box.turn);
-			}
-			for (int i = 0; i < 6; i++) {
-				int a = i / 2;
-				int b = (a + 1) % 3;
-				int c = (a + 2) % 3;
-				Vector3f normal = new Vector3f(axes[a]).mul(i % 2 == 0 ? 1 : -1);
-				Vector3f at = new Vector3f(normal).mul(halves[a]).add(box.middle);
-				if (normal.dot(at) < 0) {
-					float light = 0.62F + 0.3F * normal.dot(SUN) + 0.22F * normal.y;
-					square(at, axes[b], axes[c], halves[b], halves[c], ARGB.scaleRGB(box.color, Mth.clamp(light, 0.3F, 1)));
-				}
-			}
 		}
 	}
 }

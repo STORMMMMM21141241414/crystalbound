@@ -47,9 +47,9 @@ record Campsite(GlobalPos fire, BlockPos spot, Optional<ServerPlayer.RespawnConf
 		});
 	}
 
-	/** An arena, a temple, the cosmos or the middle of the End. */
+	/** An arena, a temple or the middle of the End. */
 	static boolean isStoryPlace(ServerLevel level, BlockPos pos) {
-		return Cosmos.is(level) || level.dimension() == Level.END && Math.hypot(pos.getX(), pos.getZ()) < END_ISLAND || level.dimension() == Level.OVERWORLD && LastTemple.covers(pos)
+		return Cosmos.isProtected(level, pos) || level.dimension() == Level.END && Math.hypot(pos.getX(), pos.getZ()) < END_ISLAND || level.dimension() == Level.OVERWORLD && LastTemple.covers(pos)
 				|| level.structureManager().getStructureWithPieceAt(pos, structure -> structure.value() instanceof ArenaStructure || structure.value() instanceof StoryTempleStructure).isValid();
 	}
 

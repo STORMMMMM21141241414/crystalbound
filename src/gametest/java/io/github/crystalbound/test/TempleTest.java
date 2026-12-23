@@ -5,9 +5,11 @@ import static io.github.crystalbound.test.PlayTest.check;
 import com.mojang.datafixers.util.Pair;
 import io.github.crystalbound.Crystalbound;
 import io.github.crystalbound.ModBlocks;
+import io.github.crystalbound.story.ArenaSite;
+import io.github.crystalbound.story.Chamber;
+import io.github.crystalbound.story.Cosmos;
 import io.github.crystalbound.story.StoryBoss;
 import io.github.crystalbound.story.StoryText;
-import io.github.crystalbound.story.StoryTravel;
 import io.github.crystalbound.story.temple.StoryTemplePiece;
 import io.github.crystalbound.story.temple.StoryTempleStructure;
 import io.github.crystalbound.worldgen.WorldBiomes;
@@ -34,6 +36,7 @@ import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * The first temple of the story in its forest. GALLERY=1 instead shows all twelve in a flat world, SEED repeats a world.
@@ -108,17 +111,16 @@ public class TempleTest implements FabricClientGameTest {
 			StoryTemplePiece piece = temple.get();
 			game.getServer().runOnServer(s -> {
 				ServerLevel level = s.overworld();
-				check(level.getBlockState(piece.altar()).equals(ModBlocks.STORY_ALTAR.of(StoryBoss.MORROWICK)), "the stone lies on the altar");
-				check(level.getEntitiesOfClass(net.minecraft.world.entity.Display.BlockDisplay.class, new net.minecraft.world.phys.AABB(piece.altar()).inflate(3), d -> d.entityTags().contains(StoryTemplePiece.BEAM)).size() == 1,
-						"light stands above it");
+				check(level.getEntitiesOfClass(net.minecraft.world.entity.Display.BlockDisplay.class, new net.minecraft.world.phys.AABB(piece.middle()).inflate(3), d -> d.entityTags().contains(StoryTemplePiece.BEAM)).size() == 1,
+						"light stands in it");
 				walk(level, piece, -26);
 				whole(level, piece);
 			});
 			visit(context, game, piece);
 			pictures(context, game, piece, "temple");
-			touch(context, game, piece);
+			descend(context, game, piece);
 			if (System.getenv("CAVE") != null) {
-				cavern(context, game, piece.altar().atY(-35));
+				cavern(context, game, piece.middle().atY(-35));
 			}
 		}
 	}
@@ -148,7 +150,7 @@ public class TempleTest implements FabricClientGameTest {
 			}
 			for (StoryBoss boss : StoryBoss.values()) {
 				if (here.contains(boss.biome)) {
-					patches.computeIfAbsent(boss, b -> new java.util.ArrayList<>()).add(new ChunkPos(middle[0] >> 4, middle[1] >> 4));
+					patches.computeIfAbsent(boss, b -> new java.util.ArrayList<>()).add(new ChunkPos(middle[0] >> 4, middle[1] - StoryTempleStructure.SOUTH >> 4));
 				}
 			}
 		}
@@ -199,7 +201,7 @@ public class TempleTest implements FabricClientGameTest {
 		int inside = 0;
 		for (int i = 0; i < 9; i++) {
 			int x = at.getMiddleBlockX() + (i % 3 - 1) * 15;
-			int z = at.getMiddleBlockZ() + (i / 3 - 1) * 15;
+			int z = at.getMiddleBlockZ() + StoryTempleStructure.SOUTH + (i / 3 - 1) * 15;
 			int height = generator.getFirstOccupiedHeight(x, z, net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR_WG, level, random);
 			least = Math.min(least, height);
 			most = Math.max(most, height);
@@ -213,28 +215,22 @@ public class TempleTest implements FabricClientGameTest {
 		AtomicReference<StoryTemplePiece> temple = new AtomicReference<>();
 		game.getServer().runOnServer(s -> temple.set(find(s.overworld(), boss, 2)));
 		StoryTemplePiece piece = temple.get();
-		BlockPos altar = piece.altar();
+		BlockPos middle = piece.middle();
 		game.getServer().runCommand(piece.cave() ? "effect give @a night_vision infinite" : "effect clear @a");
 		pictures(context, game, piece, boss.id(), 2);
 		game.getServer().runOnServer(s -> {
 			ServerLevel level = s.overworld();
-			var biome = level.getBiome(altar).unwrapKey().orElseThrow().identifier();
+			var biome = level.getBiome(middle).unwrapKey().orElseThrow().identifier();
 			check(biome.equals(Crystalbound.id(boss.biome)), boss.id() + " has its temple in its own biome: " + biome);
-			int surface = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR, altar.getX(), altar.getZ());
-			check(!piece.cave() || surface > altar.getY() + 40, "below the ground if it belongs there: " + altar.toShortString() + ", surface " + surface);
-			check(level.getBlockState(altar).equals(ModBlocks.STORY_ALTAR.of(boss)), "the stone lies on the altar");
-			check(level.getEntitiesOfClass(net.minecraft.world.entity.Display.BlockDisplay.class, new net.minecraft.world.phys.AABB(altar).inflate(3), d -> d.entityTags().contains(StoryTemplePiece.BEAM)).size() == 1,
-					"light stands above it");
+			int surface = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR, middle.getX(), middle.getZ());
+			check(!piece.cave() || surface > middle.getY() + 48, "below the ground if it belongs there: " + middle.toShortString() + ", surface " + surface);
+			check(level.getEntitiesOfClass(net.minecraft.world.entity.Display.BlockDisplay.class, new net.minecraft.world.phys.AABB(middle).inflate(3), d -> d.entityTags().contains(StoryTemplePiece.BEAM)).size() == 1,
+					"light stands in it");
 			walk(level, piece, piece.cave() ? -21 : -26);
 			whole(level, piece);
 		});
 		visit(context, game, piece);
-		touch(context, game, piece);
-		// Whoever leaves the world does not travel on.
-		game.getServer().runCommand("gamemode creative @a");
-		game.getServer().runCommand("execute in minecraft:the_nether run tp @a 0 200 0");
-		context.waitTicks(20);
-		check(!game.getServer().computeOnServer(s -> StoryTravel.isRunning()), "the way to the arena can be broken off");
+		descend(context, game, piece);
 	}
 
 	/** A temple in the rock, as the ones of the biomes below the ground will be. */
@@ -284,11 +280,11 @@ public class TempleTest implements FabricClientGameTest {
 			}
 			StructureStart start = level.getChunk(at.x(), at.z(), net.minecraft.world.level.chunk.status.ChunkStatus.STRUCTURE_STARTS).getStartForStructure(structure.value());
 			StoryTemplePiece piece = (StoryTemplePiece) start.getPieces().getFirst();
-			System.out.println("[temple] at " + piece.altar().toShortString() + ", " + (int) Math.sqrt(found.getFirst().atY(0).distSqr(from.atY(0))) + " blocks away");
+			System.out.println("[temple] at " + piece.middle().toShortString() + ", " + (int) Math.sqrt(found.getFirst().atY(0).distSqr(from.atY(0))) + " blocks away");
 			alone(level, piece);
 			if (first == null) {
 				first = piece;
-				load(level, ChunkPos.containing(piece.altar()));
+				load(level, ChunkPos.containing(piece.middle()));
 			}
 		}
 		return first;
@@ -309,7 +305,7 @@ public class TempleTest implements FabricClientGameTest {
 	/** No village and no arena may reach into the temple. */
 	private static void alone(ServerLevel level, StoryTemplePiece piece) {
 		var box = piece.getBoundingBox();
-		ChunkPos middle = ChunkPos.containing(piece.altar());
+		ChunkPos middle = ChunkPos.containing(piece.middle());
 		Set<String> others = new HashSet<>();
 		int planned = 0;
 		for (int x = middle.x() - 10; x <= middle.x() + 10; x++) {
@@ -351,10 +347,10 @@ public class TempleTest implements FabricClientGameTest {
 			for (int y = 0; y < 3; y++) {
 				room &= free(level, at.above(y)) && free(level, at.offset(side).above(y));
 			}
-			if (!room || free(level, at.below()) || piece.altar().distManhattan(at) > 60 || !seen.add(at)) {
+			if (!room || free(level, at.below()) || piece.middle().distManhattan(at) > 60 || !seen.add(at)) {
 				continue;
 			}
-			nearest = Math.min(nearest, Math.sqrt(at.distSqr(piece.altar())));
+			nearest = Math.min(nearest, Math.sqrt(at.distSqr(piece.middle())));
 			for (Direction way : Direction.Plane.HORIZONTAL) {
 				for (int y = 1; y >= -3; y--) {
 					next.add(at.relative(way).above(y));
@@ -370,7 +366,7 @@ public class TempleTest implements FabricClientGameTest {
 		int floating = 0;
 		for (int x = -18; x <= 18; x++) {
 			for (int z = -14; z <= 14; z++) {
-				for (int y = 1; y <= 34; y++) {
+				for (int y = 1; y <= 50; y++) {
 					BlockPos plan = new BlockPos(x, y, z);
 					var state = level.getBlockState(piece.world(plan));
 					var planned = piece.planned(plan);
@@ -409,21 +405,74 @@ public class TempleTest implements FabricClientGameTest {
 		}
 	}
 
-	private void touch(ClientGameTestContext context, TestSingleplayerContext game, StoryTemplePiece piece) {
+	/** Down the stairs or through the passage on foot, then the boss awakens. */
+	private void descend(ClientGameTestContext context, TestSingleplayerContext game, StoryTemplePiece piece) {
 		// The guards of the cult are quicker than the test.
-		game.getServer().runOnServer(s -> s.overworld().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new net.minecraft.world.phys.AABB(piece.altar()).inflate(80))
-				.forEach(net.minecraft.world.entity.Entity::discard));
+		game.getServer().runOnServer(s -> {
+			ServerLevel level = s.overworld();
+			level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new net.minecraft.world.phys.AABB(piece.middle()).inflate(80)).forEach(net.minecraft.world.entity.Entity::discard);
+			ArenaSite arena = piece.arena();
+			load(level, ChunkPos.containing(arena.center()));
+			int foreign = 0;
+			for (BlockPos pos : BlockPos.betweenClosed(arena.center().offset(-65, -arena.depth() - 5, -65), arena.center().offset(65, 50, 65))) {
+				BlockPos at = pos.subtract(arena.center());
+				double x = at.getX();
+				double y = at.getY() + 1;
+				double z = at.getZ();
+				boolean wall = !Chamber.inside(x, y, z, arena.depth(), 1) && Chamber.inside(x, y, z, arena.depth(), Chamber.WALL) && (z < 40 || Math.abs(x) > 8)
+						&& (y < 40 || Math.hypot(x, z) > Chamber.EYE + 2);
+				var state = level.getBlockState(pos);
+				if (wall && !state.isSolidRender()) {
+					if (foreign++ < 3) {
+						System.out.println("[temple] " + "wall is " + state + " at " + at.toShortString());
+					}
+				}
+			}
+			check(foreign == 0, "the wall around the arena is whole: " + foreign);
+			// Half steps at most, so that nobody has to jump.
+			Set<BlockPos> seen = new HashSet<>();
+			ArrayDeque<BlockPos> next = new ArrayDeque<>(List.of(arena.exit()));
+			boolean there = false;
+			while (!next.isEmpty() && !there) {
+				BlockPos at = next.poll();
+				if (!seen.add(at)) {
+					continue;
+				}
+				there = at.getY() <= arena.center().getY() + 1 && arena.distance(Vec3.atBottomCenterOf(at)) < 44;
+				double height = top(level, at);
+				for (Direction way : Direction.Plane.HORIZONTAL) {
+					for (int y = 1; y >= -1; y--) {
+						BlockPos to = at.relative(way).above(y);
+						double step = top(level, to) - height;
+						if (step <= 0.6 && step >= -1 && free(level, to.above()) && free(level, to.above(2))) {
+							next.add(to);
+						}
+					}
+				}
+			}
+			check(there, "one can walk from the hall of " + piece.boss().id() + " to the arena: " + seen.size());
+			var player = s.getPlayerList().getPlayers().getFirst();
+			player.teleportTo(level, arena.center().getX() + 0.5, arena.center().getY() + 0.2, arena.center().getZ() + 47.5, Set.of(), 180, 0, true);
+		});
 		game.getServer().runCommand("gamemode survival @a");
 		game.getServer().runCommand("difficulty normal");
-		BlockPos altar = piece.altar();
-		BlockPos before = piece.world(new BlockPos(0, 4, 2));
-		look(game, before, altar, 0.5);
-		context.waitTicks(20);
-		context.getInput().pressMouse(1);
+		context.waitTicks(60);
+		context.takeScreenshot(piece.boss().id() + "_arena");
+		context.getInput().holdKeyFor(options -> options.keyUp, 40);
 		context.waitTicks(10);
-		boolean travels = game.getServer().computeOnServer(s -> StoryTravel.isRunning());
-		context.takeScreenshot(piece.boss().id() + "_touched");
-		check(travels, "touching the altar begins the way to the arena");
+		check(game.getServer().computeOnServer(s -> Cosmos.fighting(s.overworld(), piece.arena()) != null), "the boss awakens");
+		context.takeScreenshot(piece.boss().id() + "_awakens");
+		game.getServer().runCommand("gamemode creative @a");
+		game.getServer().runCommand("kill @e[type=crystalbound:" + piece.boss().id() + "]");
+	}
+
+	/** Height on which one stands in a block, or far away if one cannot. */
+	private static double top(ServerLevel level, BlockPos pos) {
+		var shape = level.getBlockState(pos).getCollisionShape(level, pos);
+		if (!shape.isEmpty()) {
+			return shape.max(Direction.Axis.Y) < 0.6 ? pos.getY() + shape.max(Direction.Axis.Y) : 9999;
+		}
+		return free(level, pos.below()) || level.getBlockState(pos.below()).getCollisionShape(level, pos.below()).max(Direction.Axis.Y) < 1 ? 9999 : pos.getY();
 	}
 
 	private static void place(TestSingleplayerContext game, BlockPos to, float yaw, float pitch) {

@@ -39,7 +39,7 @@ public final class GraveArena extends StoryArena {
 			lamp(land, Vec.polar(33.5, (i + 0.5) * Math.PI / 4, 0));
 		}
 		undergrowth(land);
-		moon(land, 24, Shapes.blend(Blocks.WHITE_CONCRETE, Blocks.SEA_LANTERN, Blocks.CALCITE, Blocks.SEA_LANTERN), Blocks.LIGHT_GRAY_CONCRETE.defaultBlockState());
+		moon(land, Shapes.blend(Blocks.WHITE_CONCRETE, Blocks.SEA_LANTERN, Blocks.CALCITE, Blocks.SEA_LANTERN), Blocks.LIGHT_GRAY_CONCRETE.defaultBlockState());
 	}
 
 	private static boolean nearCrypt(Vec at, double within) {

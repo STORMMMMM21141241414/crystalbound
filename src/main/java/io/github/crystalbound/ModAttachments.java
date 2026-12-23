@@ -9,6 +9,8 @@ import io.github.crystalbound.combat.Fighter;
 import io.github.crystalbound.core.PlayerProgress;
 import io.github.crystalbound.core.Skill;
 import io.github.crystalbound.core.SkillBook;
+import io.github.crystalbound.story.ArenaSite;
+import io.github.crystalbound.story.Cosmos;
 import io.github.crystalbound.story.StoryProgress;
 import io.github.crystalbound.story.StoryWorld;
 import io.github.crystalbound.gear.BossLuck;
@@ -21,7 +23,7 @@ import java.util.stream.Collectors;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
-import net.minecraft.core.GlobalPos;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.world.item.ItemStack;
 
@@ -118,8 +120,12 @@ public final class ModAttachments {
 	/** On the Overworld: who is left in the camps of the cult. */
 	public static final AttachmentType<Map<CampKey, CampState>> CAMPS = AttachmentRegistry.createPersistent(Crystalbound.id("camps"), CampState.CODEC);
 
-	/** Where the player was before the cosmos called. */
-	public static final AttachmentType<GlobalPos> ALTAR = AttachmentRegistry.createPersistent(Crystalbound.id("altar"), GlobalPos.CODEC);
+	/** On all chunks with a part of an arena of the story. */
+	public static final AttachmentType<ArenaSite> ARENA = AttachmentRegistry.create(Crystalbound.id("arena"), b -> b
+			.persistent(ArenaSite.CODEC).syncWith(ByteBufCodecs.fromCodec(ArenaSite.CODEC), AttachmentSyncPredicate.all()));
+
+	/** On the Overworld: the arenas of beaten bosses. */
+	public static final AttachmentType<Map<BlockPos, Cosmos.Rest>> ARENAS = AttachmentRegistry.createPersistent(Crystalbound.id("arenas"), Cosmos.Rest.CODEC);
 
 	private ModAttachments() {
 	}

@@ -1,16 +1,17 @@
 package io.github.crystalbound.story.arena;
 
-import io.github.crystalbound.story.Cosmos;
+import io.github.crystalbound.story.Chamber;
 import io.github.crystalbound.worldgen.arena.Shapes;
 import io.github.crystalbound.worldgen.arena.Shapes.Curve;
 import io.github.crystalbound.worldgen.arena.Shapes.Paint;
 import io.github.crystalbound.worldgen.arena.Shapes.Vec;
 import java.util.function.DoubleUnaryOperator;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 /** The part of a story arena in one chunk. Coordinates start in the middle of the arena, on the block of its floor. */
 public final class Land {
@@ -18,20 +19,22 @@ public final class Land {
 	final int maxX;
 	final int minZ;
 	final int maxZ;
-	private final ChunkAccess chunk;
-	private final int left;
-	private final int front;
+	/** Nobody is told, and nothing begins to flow or to fall. */
+	public static final int QUIET = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SKIP_ON_PLACE;
+	private final WorldGenLevel level;
+	private final BlockPos center;
+	private final int depth;
 	private final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 
-	/** @param x and {@code z}: the corner of the chunk as seen from the middle of the arena */
-	public Land(ChunkAccess chunk, int x, int z) {
-		this.chunk = chunk;
-		minX = x;
-		minZ = z;
-		maxX = x + 15;
-		maxZ = z + 15;
-		left = chunk.getPos().getMinBlockX() - x;
-		front = chunk.getPos().getMinBlockZ() - z;
+	/** @param center where the feet of the boss stand in the middle */
+	public Land(WorldGenLevel level, BoundingBox chunk, BlockPos center) {
+		this.level = level;
+		this.center = center;
+		depth = Chamber.depth(center.getY());
+		minX = chunk.minX() - center.getX();
+		minZ = chunk.minZ() - center.getZ();
+		maxX = chunk.maxX() - center.getX();
+		maxZ = chunk.maxZ() - center.getZ();
 	}
 
 	boolean has(int x, int z) {
@@ -39,10 +42,13 @@ public final class Land {
 	}
 
 	void set(int x, int y, int z, BlockState state) {
-		int height = Cosmos.FLOOR - 1 + y;
-		if (state != null && has(x, z) && height > 0 && height < 255) {
-			chunk.setBlockState(pos.set(left + x, height, front + z), state, 0);
+		if (state != null && has(x, z) && Chamber.inside(x, y, z, depth, 0)) {
+			level.setBlock(at(x, y, z), state, QUIET);
 		}
+	}
+
+	private BlockPos at(int x, int y, int z) {
+		return pos.set(center.getX() + x, center.getY() - 1 + y, center.getZ() + z);
 	}
 
 	void set(int x, int y, int z, Block block) {
@@ -50,7 +56,7 @@ public final class Land {
 	}
 
 	BlockState get(int x, int y, int z) {
-		return has(x, z) ? chunk.getBlockState(pos.set(left + x, Cosmos.FLOOR - 1 + y, front + z)) : Blocks.AIR.defaultBlockState();
+		return has(x, z) && Chamber.inside(x, y, z, depth, 0) ? level.getBlockState(at(x, y, z)) : Blocks.AIR.defaultBlockState();
 	}
 
 	// ---- forms ----

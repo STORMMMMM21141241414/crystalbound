@@ -52,6 +52,7 @@ public class CrystalboundClient implements ClientModInitializer {
 		BackpackSlots.register();
 		BackpackLayer.register();
 		WaypointHud.register();
+		WaypointStars.register();
 		LevelBar.register();
 		BossIntro.register();
 		HudElementRegistry.addLast(Crystalbound.id("danger"), new DangerHud());
@@ -59,6 +60,7 @@ public class CrystalboundClient implements ClientModInitializer {
 		StoryHud.register();
 		StoryHud.registerEnd();
 		CosmosSky.register();
+		ArenaView.register();
 		EndSky.register();
 		ClientPlayNetworking.registerGlobalReceiver(Network.PacksPayload.TYPE, (payload, context) -> packs = payload.packs());
 		ClientPlayNetworking.registerGlobalReceiver(Network.DangerPayload.TYPE, (payload, context) -> DangerHud.show(payload));

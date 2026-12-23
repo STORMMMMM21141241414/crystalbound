@@ -26,11 +26,15 @@ public final class AntlerArena extends StoryArena {
 			double radius = 44.4 + Shapes.chance(i, 1, 30) * 3.4;
 			// The moon can be seen between the trees behind the stag.
 			boolean open = Math.sin(angle) < -0.9;
-			fir(land, i, Vec.polar(radius, angle, 0), open ? 7 : 13 + Shapes.chance(i, 2, 30) * 12);
+			Vec at = Vec.polar(radius, angle, 0);
+			if (blocks(at)) {
+				continue;
+			}
+			fir(land, i, at, open ? 7 : 13 + Shapes.chance(i, 2, 30) * 12);
 		}
 		ring(4, 42, 0.62, (i, at) -> antler(land, i, at));
 		undergrowth(land);
-		moon(land, 24, Shapes.blend(Blocks.LIGHT_BLUE_STAINED_GLASS, Blocks.SEA_LANTERN, Blocks.PACKED_ICE, Blocks.SEA_LANTERN), Blocks.PRISMARINE_BRICKS.defaultBlockState());
+		moon(land, Shapes.blend(Blocks.LIGHT_BLUE_STAINED_GLASS, Blocks.SEA_LANTERN, Blocks.PACKED_ICE, Blocks.SEA_LANTERN), Blocks.PRISMARINE_BRICKS.defaultBlockState());
 	}
 
 	/** Grass with patches of moss, snow in the shade of the firs, and tracks where the herd has run for ever. */

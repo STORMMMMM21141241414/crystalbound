@@ -35,6 +35,7 @@
 			"io.github.crystalbound.test.StoryScreenTest",
 			"io.github.crystalbound.test.StoryEndScreenTest",
 			"io.github.crystalbound.test.TempleTest",
+			"io.github.crystalbound.test.ArenaTest",
 			"io.github.crystalbound.test.LastTemplePlaceTest",
 			"io.github.crystalbound.test.LastTempleTest",
 			"io.github.crystalbound.test.SaintTest",

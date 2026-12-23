@@ -41,7 +41,7 @@ public final class Camps {
 	public static final long RETURN = 7 * 24000L;
 
 	/** The guards of a temple around which somebody is right now. */
-	private record Guarded(BlockPos altar, List<Cultist> guards) {
+	private record Guarded(BlockPos middle, List<Cultist> guards) {
 	}
 
 	private static final Map<Long, Guarded> TEMPLES = new HashMap<>();
@@ -81,7 +81,7 @@ public final class Camps {
 						}
 						if (start.getPieces().getFirst() instanceof CampPiece camp && camp.distance(player.blockPosition()) < NEAR && seen.add(chunk.getPos())) {
 							enter(level, new CampKey(camp.kind(), chunk.getPos().pack()), camp);
-						} else if (start.getPieces().getFirst() instanceof StoryTemplePiece temple && temple.altar().closerThan(player.blockPosition(), TEMPLE_NEAR)) {
+						} else if (start.getPieces().getFirst() instanceof StoryTemplePiece temple && temple.middle().closerThan(player.blockPosition(), TEMPLE_NEAR)) {
 							guard(level, chunk.getPos().pack(), temple);
 						}
 					}
@@ -174,7 +174,7 @@ public final class Camps {
 	/** Ends the watch where nobody is any more. */
 	private static void leave(ServerLevel level) {
 		TEMPLES.values().removeIf(temple -> {
-			if (level.players().stream().anyMatch(player -> player.blockPosition().closerThan(temple.altar, TEMPLE_FAR))) {
+			if (level.players().stream().anyMatch(player -> player.blockPosition().closerThan(temple.middle, TEMPLE_FAR))) {
 				return false;
 			}
 			temple.guards.forEach(Cultist::discard);
@@ -184,29 +184,29 @@ public final class Camps {
 
 	private static void guard(ServerLevel level, long key, StoryTemplePiece temple) {
 		StoryBoss boss = temple.boss();
-		BlockPos altar = temple.altar();
-		if (TEMPLES.containsKey(key) || beaten(level, boss, altar) || !level.isLoaded(temple.world(new BlockPos(-20, 0, -20))) || !level.isLoaded(temple.world(new BlockPos(20, 0, 12)))) {
+		BlockPos middle = temple.middle();
+		if (TEMPLES.containsKey(key) || beaten(level, boss, middle) || !level.isLoaded(temple.world(new BlockPos(-20, 0, -20))) || !level.isLoaded(temple.world(new BlockPos(20, 0, 12)))) {
 			return;
 		}
 		// Even where everything else is weak they prepare for the boss.
-		int around = Math.max(boss.level - 2, PlaceLevel.at(level, altar));
+		int around = Math.max(boss.level - 2, PlaceLevel.at(level, middle));
 		List<Cultist> guards = new ArrayList<>();
-		// Two in front, two at the door, the others around the altar
+		// Two in front, two at the door, the others around the middle
 		BlockPos[] places = {new BlockPos(-6, 1, -19), new BlockPos(6, 1, -19), new BlockPos(-4, 3, -7), new BlockPos(4, 3, -7), new BlockPos(-8, 3, 0), new BlockPos(8, 3, 0),
-				new BlockPos(-9, 3, 5), new BlockPos(9, 3, 5), new BlockPos(0, 3, -2), new BlockPos(-2, 3, -12)};
+				new BlockPos(-9, 3, 5), new BlockPos(9, 3, 5), new BlockPos(0, 3, -6), new BlockPos(-2, 3, -12)};
 		int count = 6 + Math.min(4, boss.ordinal() / 2);
 		for (int i = 0; i < count; i++) {
 			EntityType<Cultist> type = i == 8 || i == 4 ? ModEntities.CULT_BRUTE : i < 2 || i == 7 ? ModEntities.CULT_ARCHER : ModEntities.CULTIST;
 			Cultist guard = guard(level, type, temple.world(places[i]), around, Cultist.Rank.MEMBER, 30);
-			guard.guard(altar, 30);
+			guard.guard(middle, 30);
 			guards.add(guard);
 		}
-		TEMPLES.put(key, new Guarded(altar, guards));
+		TEMPLES.put(key, new Guarded(middle, guards));
 	}
 
 	/** Beaten by everybody who is here. */
-	private static boolean beaten(ServerLevel level, StoryBoss boss, BlockPos altar) {
-		return level.players().stream().filter(player -> !player.isSpectator() && player.blockPosition().closerThan(altar, TEMPLE_FAR)).allMatch(player -> Story.progress(player).hasBeaten(boss));
+	private static boolean beaten(ServerLevel level, StoryBoss boss, BlockPos middle) {
+		return level.players().stream().filter(player -> !player.isSpectator() && player.blockPosition().closerThan(middle, TEMPLE_FAR)).allMatch(player -> Story.progress(player).hasBeaten(boss));
 	}
 
 	/** The nearest place with a floor and enough room, because trees may have grown there. */
@@ -226,6 +226,6 @@ public final class Camps {
 
 	/** The guards that stand around a temple now. */
 	public static List<Cultist> guards(StoryTemplePiece temple) {
-		return TEMPLES.values().stream().filter(guarded -> guarded.altar.equals(temple.altar())).findFirst().map(Guarded::guards).orElse(List.of());
+		return TEMPLES.values().stream().filter(guarded -> guarded.middle.equals(temple.middle())).findFirst().map(Guarded::guards).orElse(List.of());
 	}
 }

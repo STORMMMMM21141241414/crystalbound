@@ -329,7 +329,7 @@ public final class Guild {
 		}
 	}
 
-	/** Where nobody can settle: an arena, a temple, the cosmos or the middle of the End. */
+	/** Where nobody can settle: an arena, a temple or the middle of the End. */
 	public static boolean isStoryPlace(ServerLevel level, BlockPos pos) {
 		return Campsite.isStoryPlace(level, pos);
 	}

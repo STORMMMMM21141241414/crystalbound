@@ -1,6 +1,5 @@
 package io.github.crystalbound.story.temple;
 
-import io.github.crystalbound.ModBlocks;
 import io.github.crystalbound.story.StoryBoss;
 import io.github.crystalbound.worldgen.arena.Shapes;
 import io.github.crystalbound.worldgen.arena.Shapes.Paint;
@@ -24,23 +23,25 @@ final class TemplePlan {
 	static final int DEEP = 14;
 	/** The braziers stand further out. */
 	static final int REACH = 21;
-	static final int HEIGHT = 38;
-	/** Where the stone of the altar lies. */
-	static final BlockPos ALTAR = new BlockPos(0, 5, 4);
+	static final int HEIGHT = 52;
+	/** Here a beam of light stands, and the stairs go down around it. */
+	static final BlockPos MIDDLE = new BlockPos(0, 3, 2);
 	/** The hall below the ceiling. */
 	static final int CEILING = 12;
 	private static final int SIZE = REACH * 2 + 1;
 	private static final int HALL_X = 13;
-	private static final int HALL_Z = 9;
+	static final int HALL_Z = 9;
 	private static final int COLUMNS_X = 15;
 	private static final int COLUMNS_Z = 11;
 	private static final int STATUE_Z = -4;
-	private static final BlockState AIR = Blocks.AIR.defaultBlockState();
+	static final BlockState AIR = Blocks.AIR.defaultBlockState();
 	private static final Map<StoryBoss, TemplePlan> PLANS = new EnumMap<>(StoryBoss.class);
 
 	private final BlockState[] blocks = new BlockState[SIZE * SIZE * (HEIGHT + 1)];
 	private final TemplePalette look;
-	/** The tiles of the door and of the wall behind the altar look like the night. */
+	/** Height of the light in the hall. */
+	int beam = 9;
+	/** The tiles of the door and of the wall of the hall look like the night. */
 	private final Paint stars = Shapes.speck(Shapes.blend(Blocks.LAPIS_BLOCK, Blocks.SCULK, Blocks.BLUE_TERRACOTTA, Blocks.BLUE_CONCRETE), Blocks.SEA_LANTERN, 19);
 
 	static synchronized TemplePlan of(StoryBoss boss) {
@@ -49,18 +50,30 @@ final class TemplePlan {
 
 	private TemplePlan(StoryBoss boss) {
 		look = TemplePalette.of(boss);
+		design(boss).build(this, look);
+	}
+
+	/** One building. It has to keep to the rules of {@link TempleDesign}. */
+	private static TempleDesign design(StoryBoss boss) {
+		return switch (boss) {
+			default -> (plan, look) -> plan.classic(boss);
+		};
+	}
+
+	private void classic(StoryBoss boss) {
 		base();
 		hall();
 		columns();
 		door();
 		roof();
 		banners();
-		altar(boss);
+		lamps();
 		braziers();
 		statue(boss);
 		if (boss.cosmos) {
 			tear();
 		}
+		beam = boss.cosmos ? 60 : CEILING - MIDDLE.getY();
 	}
 
 	/** Null where the landscape stays. */
@@ -72,15 +85,15 @@ final class TemplePlan {
 		return ((z + REACH) * SIZE + x + REACH) * (HEIGHT + 1) + y;
 	}
 
-	private void set(int x, int y, int z, BlockState state) {
+	void set(int x, int y, int z, BlockState state) {
 		blocks[index(x, y, z)] = state;
 	}
 
-	private void set(int x, int y, int z, Block block) {
+	void set(int x, int y, int z, Block block) {
 		set(x, y, z, block.defaultBlockState());
 	}
 
-	private void fill(int x1, int y1, int z1, int x2, int y2, int z2, Paint paint) {
+	void fill(int x1, int y1, int z1, int x2, int y2, int z2, Paint paint) {
 		for (int x = x1; x <= x2; x++) {
 			for (int y = y1; y <= y2; y++) {
 				for (int z = z1; z <= z2; z++) {
@@ -90,17 +103,17 @@ final class TemplePlan {
 		}
 	}
 
-	private static Paint only(Block block) {
+	static Paint only(Block block) {
 		BlockState state = block.defaultBlockState();
 		return (x, y, z) -> state;
 	}
 
-	private static BlockState upper(Block slab) {
+	static BlockState upper(Block slab) {
 		return slab.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP);
 	}
 
 	/** Stairs around a rectangle that rise towards its middle, or hang below an edge. */
-	private void ring(int x1, int z1, int x2, int z2, int y, Block stairs, boolean hanging) {
+	void ring(int x1, int z1, int x2, int z2, int y, Block stairs, boolean hanging) {
 		BlockState state = stairs.defaultBlockState().setValue(StairBlock.HALF, hanging ? Half.TOP : Half.BOTTOM);
 		for (int x = x1 + 1; x < x2; x++) {
 			set(x, y, z1, state.setValue(StairBlock.FACING, Direction.SOUTH));
@@ -118,7 +131,7 @@ final class TemplePlan {
 	}
 
 	/** Two steps on all sides. */
-	private void base() {
+	void base() {
 		fill(-WIDE, 1, -DEEP, WIDE, HEIGHT, DEEP, only(Blocks.AIR));
 		fill(-WIDE, 0, -DEEP, WIDE, 0, DEEP, look.stone());
 		fill(-WIDE + 1, 1, -DEEP + 1, WIDE - 1, 1, DEEP - 1, look.stone());
@@ -132,8 +145,8 @@ final class TemplePlan {
 		fill(-HALL_X, 3, -HALL_Z, HALL_X, 3, HALL_Z, look.stone());
 		fill(-HALL_X + 1, 3, -HALL_Z + 1, HALL_X - 1, CEILING - 1, HALL_Z - 1, only(Blocks.AIR));
 		fill(-HALL_X + 1, 2, -HALL_Z + 1, HALL_X - 1, 2, HALL_Z - 1, look.floor());
-		// A bright way from the door to the altar
-		for (int z = -DEEP + 2; z <= ALTAR.getZ() - 4; z++) {
+		// A bright way from the door to the stairs
+		for (int z = -DEEP + 2; z <= MIDDLE.getZ() - 5; z++) {
 			set(-2, 2, z, TemplePalette.GOLD);
 			set(2, 2, z, TemplePalette.GOLD);
 			for (int x = -1; x <= 1; x++) {
@@ -243,7 +256,7 @@ final class TemplePlan {
 				fill(side * (HALL_X - 1), 3, z, side * (HALL_X - 1), 4, z, only(look.plain()));
 				set(side * (HALL_X - 1), 5, z, look.light());
 			}
-			// Beside the stars behind the altar
+			// Beside the stars
 			int x = side < 0 ? -11 : 10;
 			fill(x, 5, HALL_Z - 1, x + 1, CEILING - 2, HALL_Z - 1, only(look.cloth()));
 			fill(x, 4, HALL_Z - 1, x + 1, 4, HALL_Z - 1, only(TemplePalette.GOLD));
@@ -251,25 +264,14 @@ final class TemplePlan {
 		}
 	}
 
-	/** Three low steps, half a block each. */
-	private void altar(StoryBoss boss) {
-		int z = ALTAR.getZ();
-		fill(-5, 3, z - 4, 5, 3, z + 4, only(TemplePalette.GOLD_SLAB));
-		fill(-4, 3, z - 3, 4, 3, z + 3, only(look.slab()));
-		fill(-3, 3, z - 3, 3, 3, z + 3, only(look.plain()));
-		fill(-2, 4, z - 2, 2, 4, z + 2, only(TemplePalette.GOLD_SLAB));
-		fill(-1, 4, z - 1, 1, 4, z + 1, only(look.slab()));
-		set(-1, 4, z, TemplePalette.GOLD);
-		set(1, 4, z, TemplePalette.GOLD);
-		set(0, 4, z, Blocks.SMOOTH_QUARTZ);
-		set(-1, 5, z, TemplePalette.GOLD_SLAB);
-		set(1, 5, z, TemplePalette.GOLD_SLAB);
-		set(0, 5, z, ModBlocks.STORY_ALTAR.of(boss));
+	/** Four lamps around the light in the middle. */
+	private void lamps() {
+		int z = MIDDLE.getZ();
 		for (int side = -1; side <= 1; side += 2) {
-			fill(side * 4, 3, z - 3, side * 4, 5, z - 3, only(look.plain()));
-			set(side * 4, 6, z - 3, look.light());
-			fill(side * 4, 3, z + 3, side * 4, 5, z + 3, only(look.plain()));
-			set(side * 4, 6, z + 3, look.light());
+			for (int k = z - 5; k <= z + 5; k += 10) {
+				fill(side * 5, 3, k, side * 5, 5, k, only(look.plain()));
+				set(side * 5, 6, k, look.light());
+			}
 		}
 		// Where the beam ends
 		fill(-1, CEILING, z - 1, 1, CEILING, z + 1, only(TemplePalette.GOLD));
@@ -323,7 +325,7 @@ final class TemplePlan {
 	private void tear() {
 		for (int x = -HALL_X; x <= HALL_X; x++) {
 			for (int z = -HALL_Z; z <= COLUMNS_Z + 2; z++) {
-				double far = Math.hypot(x / 1.35, z - ALTAR.getZ()) + Shapes.noise(x / 2.3, 5, z / 2.3) * 4 - 2;
+				double far = Math.hypot(x / 1.35, z - MIDDLE.getZ()) + Shapes.noise(x / 2.3, 5, z / 2.3) * 4 - 2;
 				for (int y = CEILING - 2; y <= CEILING + 2; y++) {
 					BlockState state = get(x, y, z);
 					if (far < 7 + (y - CEILING) * 0.5 && !state.isAir() && (y >= CEILING || Math.abs(x) < 6 && z < HALL_Z) && z > STATUE_Z + 5) {
@@ -336,14 +338,14 @@ final class TemplePlan {
 			double angle = i * 2.4;
 			double far = 2.5 + i % 9;
 			int x = (int) Math.rint(Math.cos(angle) * far * 1.3);
-			int z = (int) Math.rint(ALTAR.getZ() + 1 + Math.sin(angle) * far * 0.8);
+			int z = (int) Math.rint(MIDDLE.getZ() + 1 + Math.sin(angle) * far * 0.8);
 			int y = CEILING + 3 + Shapes.hash(i, 3, 9) % 12;
 			int size = 1 + Shapes.hash(i, 5, 2) % 2;
 			for (int part = 0; part < size * 3; part++) {
 				int px = x + (part & 1);
 				int py = y + (part >> 1 & 1);
 				int pz = z + (part >> 2);
-				if (Math.abs(px) + Math.abs(pz - ALTAR.getZ()) > 2 && Math.abs(pz) <= DEEP && get(px, py, pz).isAir()) {
+				if (Math.abs(px) + Math.abs(pz - MIDDLE.getZ()) > 2 && Math.abs(pz) <= DEEP && get(px, py, pz).isAir()) {
 					set(px, py, pz, part == 2 ? TemplePalette.GOLD.defaultBlockState() : look.stone().at(px, py, pz));
 				}
 			}

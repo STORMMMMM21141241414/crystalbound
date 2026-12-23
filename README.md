@@ -89,13 +89,13 @@ Es gibt einen Stab für jedes Element. Schilde schützen nur nach vorne und kost
 
 ## Die Geschichte
 
-Zwölf neue Bosse warten zwischen den Sternen. Wer alle besiegt hat, bekommt einen Kompass zu einem letzten Tempel.
+Zwölf neue Bosse warten in riesigen Hallen unter ihren Tempeln. Wer alle besiegt hat, bekommt einen Kompass zu einem letzten Tempel.
 
 - Jeder Boss hat ein eigenes Biom. In etwa jedem dritten Gebiet dieses Bioms steht sein **Tempel**. Je nach Welt sind das vom Spawn aus etwa 2.000 bis 17.000 Blöcke. Kommt man hinein, erscheint sein Name.
-- Wer den **Altar** im Tempel berührt, wird mit allen Spielern im Umkreis von 10 Blöcken in die Arena geholt. Solange dort gekämpft wird, bleibt der Altar zu.
+- Im Tempel führt eine **Wendeltreppe** hinunter in die Arena, bei den beiden Höhlentempeln (Horolith und Vhoor) ein Gang. Wer in die offene Mitte der Treppe springt, wird vom Licht getragen. Betritt man die Arena, erwacht der Boss und das Tor schließt sich.
 - Diese Bosse sind viel größer als die anderen. Arme, Beine und Körper haben eigene Trefferflächen.
-- In der Arena kann man nichts abbauen oder bauen. Wer hinunterfällt, kommt leicht verletzt an den Rand zurück. Sind alle tot, ist der Boss nach 10 Sekunden weg und der Altar wieder offen.
-- Jeder, der mitgekämpft hat, bekommt einen eigenen **Keystone**. Ein Licht in der Mitte führt zurück zum Altar.
+- In der Arena kann man nichts abbauen oder bauen. Wer hinunterfällt, kommt leicht verletzt an den Rand zurück. Stirbst du, ist der Boss nach 10 Sekunden weg und das Tor wieder offen. Beim nächsten Betreten kämpft man von vorn.
+- Jeder, der mitgekämpft hat, bekommt einen eigenen **Keystone**. Ein Licht in der Mitte führt zurück in den Tempel. Nach etwa 3 Minecraft-Tagen (1 Stunde Spielzeit) kommt der Boss wieder.
 
 | Boss | Level | Biom | Besonderheit |
 |---|---|---|---|
@@ -192,7 +192,7 @@ Der **Waypoint** (Rezept ab Level 3, 1 Punkt; 2 Essenzen und 5 Bruchsteine ergeb
 
 - **Travel** bringt dich nach zwei Sekunden zu jedem anderen, auch in andere Dimensionen. Ein Treffer oder Weggehen bricht ab.
 - **Marker** zeigt Kristall, Name und Entfernung im Bild, am Rand mit Pfeil, wenn der Wegpunkt nicht im Blick ist. Für jeden einzeln abschaltbar.
-- Kein Reisen im Bosskampf. In Arenen, Tempeln, im Kosmos und auf der Hauptinsel des Endes lässt sich keiner setzen.
+- Kein Reisen im Bosskampf. In Arenen, Tempeln und auf der Hauptinsel des Endes lässt sich keiner setzen.
 - Abbauen entfernt den Wegpunkt, der Block fällt heraus.
 
 ## Welt nach Level

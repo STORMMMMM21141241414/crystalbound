@@ -1,7 +1,6 @@
 package io.github.crystalbound.waypoint;
 
 import io.github.crystalbound.Network;
-import io.github.crystalbound.story.StoryTravel;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -60,7 +59,7 @@ final class WaypointTravel {
 		// The world has to be there on arrival.
 		level.getChunkSource().addTicketWithRadius(TicketType.PORTAL, ChunkPos.containing(goal.at().pos()), 3);
 		RUNNING.add(new WaypointTravel(player, goal, level));
-		Network.send(player, new StoryTravel.Payload(TICKS));
+		Network.send(player, new Waypoints.StarsPayload(TICKS));
 		player.level().playSound(null, player.blockPosition(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 0.8F, 1.7F);
 	}
 
@@ -120,7 +119,7 @@ final class WaypointTravel {
 
 	private void end(String message) {
 		RUNNING.remove(this);
-		Network.send(player, new StoryTravel.Payload(0));
+		Network.send(player, new Waypoints.StarsPayload(0));
 		if (message != null) {
 			Waypoints.tell(player, message);
 		}

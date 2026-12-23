@@ -9,6 +9,7 @@ import io.github.crystalbound.boss.BossKind;
 import io.github.crystalbound.client.WaypointHud;
 import io.github.crystalbound.client.WaypointScreen;
 import io.github.crystalbound.story.Cosmos;
+import io.github.crystalbound.story.StoryBoss;
 import io.github.crystalbound.waypoint.Waypoint;
 import io.github.crystalbound.waypoint.WaypointBlock;
 import io.github.crystalbound.waypoint.WaypointColor;
@@ -36,6 +37,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.BlockHitResult;
@@ -109,6 +111,7 @@ public class WaypointTest implements FabricClientGameTest {
 			travelling(context, game);
 			markers(context, game);
 			forbidden(context, game);
+			arena(context, game);
 			gone(context, game);
 			save = game.getWorldSave();
 		}
@@ -351,18 +354,13 @@ public class WaypointTest implements FabricClientGameTest {
 			s.overworld().setBlockAndUpdate(home.pos().offset(0, 0, -8), Blocks.AIR.defaultBlockState());
 		});
 		context.waitTicks(15);
-		for (ResourceKey<Level> dimension : List.of(Cosmos.LEVEL, Level.END)) {
-			game.getServer().runOnServer(s -> {
-				ServerLevel level = s.getLevel(dimension);
-				BlockPos.betweenClosed(20, 99, 20, 26, 99, 26).forEach(pos -> level.setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState()));
-				player(s).teleportTo(level, 23.5, 100, 23.5, Set.of(), 0, 0, true);
-			});
-			context.waitTicks(30);
-			game.getServer().runOnServer(s -> {
-				ServerPlayer p = player(s);
-				check(!place(p, p.level(), new BlockPos(24, 100, 25)) && p.getMainHandItem().getCount() == 1 && all(p).size() == 3, "nothing can be placed in " + dimension.identifier());
-			});
-		}
+		game.getServer().runOnServer(s -> {
+			ServerLevel level = s.getLevel(Level.END);
+			BlockPos.betweenClosed(20, 99, 20, 26, 99, 26).forEach(pos -> level.setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState()));
+			player(s).teleportTo(level, 23.5, 100, 23.5, Set.of(), 0, 0, true);
+		});
+		context.waitTicks(30);
+		on(game, p -> !place(p, p.level(), new BlockPos(24, 100, 25)) && p.getMainHandItem().getCount() == 1 && all(p).size() == 3, "nothing can be placed in the middle of the End");
 		context.runOnClient(mc -> mc.setScreen(null));
 		// Even if one stood there, by a command, nobody could leave with it.
 		GlobalPos wrong = put(game, Level.END, new BlockPos(24, 100, 25));
@@ -374,6 +372,50 @@ public class WaypointTest implements FabricClientGameTest {
 		on(game, p -> near(p, home), "or gets there");
 		game.getServer().runOnServer(s -> s.getLevel(Level.END).setBlockAndUpdate(wrong.pos(), Blocks.AIR.defaultBlockState()));
 		on(game, p -> all(p).size() == 3, "it goes with its block at once, even far away");
+	}
+
+	/** An arena of the story below its temple. */
+	private void arena(ClientGameTestContext context, TestSingleplayerContext game) {
+		BlockPos center = Arenas.site(StoryBoss.MORROWICK).center();
+		BlockPos south = center.offset(0, 0, 38);
+		game.getServer().runCommand("gamemode creative @a");
+		game.getServer().runOnServer(s -> {
+			Arenas.build(s.overworld(), StoryBoss.MORROWICK);
+			player(s).teleportTo(s.overworld(), south.getX() + 0.5, south.getY(), south.getZ() - 1.5, Set.of(), 180, 0, true);
+		});
+		context.waitTicks(20);
+		game.getServer().runCommand("gamemode survival @a");
+		game.getServer().runOnServer(s -> {
+			ServerPlayer p = player(s);
+			Boss boss = Cosmos.awaken(s.overworld(), Arenas.site(StoryBoss.MORROWICK));
+			check(Cosmos.fighting(s.overworld(), Arenas.site(StoryBoss.MORROWICK)) == boss, "a boss of the story is awake");
+			check("in_fight".equals(Waypoints.problem(p)), "nobody travels out of its fight");
+			ItemStack stack = new ItemStack(ModItems.byName("waypoint"));
+			p.setItemInHand(InteractionHand.MAIN_HAND, stack);
+			stack.useOn(new net.minecraft.world.item.context.UseOnContext(s.overworld(), p, InteractionHand.MAIN_HAND, stack, new BlockHitResult(Vec3.atBottomCenterOf(south), Direction.UP, south.below(), false)));
+			check(!s.overworld().getBlockState(south).is(Waypoints.BLOCK) && stack.getCount() == 1 && all(p).size() == 3, "nothing can be placed in the arena");
+			// By a command one could stand there.
+			s.overworld().setBlockAndUpdate(south, Waypoints.BLOCK.defaultBlockState());
+			Waypoints.BLOCK.setPlacedBy(s.overworld(), south, s.overworld().getBlockState(south), null, ItemStack.EMPTY);
+		});
+		GlobalPos wrong = GlobalPos.of(Level.OVERWORLD, south);
+		travel(context, wrong, home, 60);
+		on(game, p -> p.position().distanceTo(Vec3.atBottomCenterOf(center)) < 60, "even a waypoint in the arena leads nobody out of the fight");
+		game.getServer().runOnServer(s -> {
+			player(s).setGameMode(GameType.CREATIVE);
+			Cosmos.fighting(s.overworld(), Arenas.site(StoryBoss.MORROWICK)).discard();
+			check("silent".equals(Waypoints.problem(player(s))), "without a boss it is silent there");
+		});
+		go(game, home);
+		context.waitTicks(30);
+		travel(context, home, wrong, 60);
+		on(game, p -> near(p, home), "nobody travels into an arena");
+		game.getServer().runOnServer(s -> {
+			s.overworld().setBlockAndUpdate(south, Blocks.AIR.defaultBlockState());
+			player(s).setGameMode(GameType.SURVIVAL);
+			player(s).setHealth(player(s).getMaxHealth());
+			check(all(player(s)).size() == 3, "it is gone again");
+		});
 	}
 
 	private void gone(ClientGameTestContext context, TestSingleplayerContext game) {

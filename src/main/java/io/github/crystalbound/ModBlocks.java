@@ -6,7 +6,7 @@ import io.github.crystalbound.realm.GlowBlock;
 import io.github.crystalbound.realm.HangingWaterBlock;
 import io.github.crystalbound.story.ArenaLanternBlock;
 import io.github.crystalbound.story.CosmosLightBlock;
-import io.github.crystalbound.story.StoryAltarBlock;
+
 import io.github.crystalbound.story.last.CosmosPortalBlock;
 import io.github.crystalbound.story.last.HaloBlock;
 import io.github.crystalbound.story.last.KeystoneFrameBlock;
@@ -39,8 +39,9 @@ public final class ModBlocks {
 	public static final Block HANGING_WATER = block("hanging_water", HangingWaterBlock::new, BlockBehaviour.Properties.of()
 			.mapColor(MapColor.WATER).replaceable().noCollision().noLootTable().strength(100).pushReaction(PushReaction.DESTROY).liquid().sound(SoundType.EMPTY));
 	/** The stone in a temple of the story. */
-	public static final StoryAltarBlock STORY_ALTAR = (StoryAltarBlock) block("story_altar", StoryAltarBlock::new, BlockBehaviour.Properties.of()
-			.mapColor(MapColor.QUARTZ).strength(-1, 3600000).noLootTable().sound(SoundType.AMETHYST).lightLevel(state -> 15).noOcclusion().pushReaction(PushReaction.BLOCK));
+	/** The wall around the arenas of the story. */
+	public static final Block NIGHT_STONE = block("night_stone", Block::new, BlockBehaviour.Properties.of()
+			.mapColor(MapColor.COLOR_BLACK).strength(-1, 3600000).noLootTable().sound(SoundType.DEEPSLATE).pushReaction(PushReaction.BLOCK));
 	public static final Block ARENA_LANTERN = block("arena_lantern", ArenaLanternBlock::new, BlockBehaviour.Properties.of()
 			.mapColor(MapColor.GOLD).strength(-1, 3600000).noLootTable().sound(SoundType.LANTERN).lightLevel(state -> state.getValue(ArenaLanternBlock.LIT) ? 15 : 0));
 	/** In the last temple. */

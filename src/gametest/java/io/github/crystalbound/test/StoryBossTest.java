@@ -17,7 +17,7 @@ import io.github.crystalbound.story.Cosmos;
 import io.github.crystalbound.story.KeystoneItem;
 import io.github.crystalbound.story.Story;
 import io.github.crystalbound.story.StoryBoss;
-import io.github.crystalbound.story.StoryTravel;
+import io.github.crystalbound.story.last.StarGateBlock;
 import io.github.crystalbound.story.arena.LanternArena;
 import io.github.crystalbound.story.arena.SkyArena;
 import io.github.crystalbound.story.arena.SoulArena;
@@ -47,7 +47,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The bosses of the story: the same checks as for the {@link BeastTest beasts}, and the way from the altar into the arena and back.
+ * The bosses of the story: the same checks as for the {@link BeastTest beasts}, and the way through the gate into the arena and back.
  * BEAST=morrowick chooses one, PART=attacks, dodge, fight, pictures or journey only a part.
  */
 public class StoryBossTest extends BeastTest {
@@ -114,33 +114,41 @@ public class StoryBossTest extends BeastTest {
 	}
 
 	private ServerLevel cosmos(MinecraftServer server) {
-		return server.getLevel(Cosmos.LEVEL);
+		return server.overworld();
 	}
 
-	/** Touches an altar and waits until everybody is in the arena. */
+	private boolean inside(MinecraftServer server) {
+		return Cosmos.at(server.overworld(), player(server).position()) != null;
+	}
+
+	private boolean open(MinecraftServer server) {
+		return server.overworld().getBlockState(Arenas.site(story).gate()).getValue(StarGateBlock.OPEN);
+	}
+
+	/** Goes through the gate, which awakens the boss. */
 	private void travel() {
-		BlockPos[] altar = new BlockPos[1];
 		server(s -> {
-			ServerPlayer player = player(s);
-			player.setHealth(1024);
-			altar[0] = player.blockPosition().offset(3, 0, 0);
-			player.level().setBlockAndUpdate(altar[0], ModBlocks.STORY_ALTAR.of(story));
-			var hit = new BlockHitResult(Vec3.atCenterOf(altar[0]), Direction.WEST, altar[0], false);
-			check(player.gameMode.useItemOn(player, player.level(), ItemStack.EMPTY, InteractionHand.MAIN_HAND, hit).consumesAction() | StoryTravel.isRunning(), "the altar answers");
-			check(StoryTravel.travels(player), "whoever touches it is on the way");
+			if (Cosmos.near(s.overworld(), Arenas.site(story).center()) == null) {
+				Arenas.build(s.overworld(), story);
+			}
+			middle = Arenas.site(story).center();
+			player(s).setHealth(1024);
+			stand(player(s), new Vec3(0, 0, 47));
 		});
-		context.waitTicks(45);
-		context.takeScreenshot(story.id() + "_travel");
-		check(game.getServer().computeOnServer(s -> player(s).getY() > altar[0].getY() + 1), "and floats up");
-		for (int t = 0; t < 200 && !game.getServer().computeOnServer(s -> Cosmos.is(player(s).level())); t++) {
+		context.waitTicks(20);
+		server(s -> {
+			check(Cosmos.fighting(s.overworld(), Arenas.site(story)) == null && open(s), "it sleeps until somebody comes closer, and the gate is open");
+			stand(player(s), new Vec3(0, 0, 38));
+		});
+		for (int t = 0; t < 40 && !game.getServer().computeOnServer(s -> Cosmos.fighting(s.overworld(), Arenas.site(story)) != null); t++) {
 			context.waitTick();
 		}
 		server(s -> {
-			boss = Cosmos.fighting(cosmos(s), story);
-			check(Cosmos.is(player(s).level()) && boss != null, "then the arena with its boss");
-			check(player(s).position().distanceTo(Cosmos.center(story)) < Cosmos.EDGE, "at the edge: " + player(s).position());
-			middle = BlockPos.containing(Cosmos.center(story));
+			boss = Cosmos.fighting(s.overworld(), Arenas.site(story));
+			check(inside(s) && boss != null, "then the boss stands there");
 		});
+		context.waitTicks(3);
+		check(!game.getServer().computeOnServer(this::open), "and the gate is closed");
 		context.waitTicks(20);
 		check(game.getServer().computeOnServer(s -> boss.move().ordinal() == BossMove.AWAKEN && boss.moveTime(0) < StoryFight.STILL), "it stands still at first");
 		context.takeScreenshot(story.id() + "_arrival");
@@ -155,14 +163,14 @@ public class StoryBossTest extends BeastTest {
 			ServerPlayer player = player(s);
 			BlockPos ground = player.blockPosition().below();
 			check(!player.gameMode.destroyBlock(ground) && !cosmos(s).getBlockState(ground).isAir(), "nothing can be broken here");
-			check(!StoryTravel.begin(story, s.overworld(), BlockPos.ZERO, player), "the altar is closed during the fight");
+			check(!open(s), "the gate is closed during the fight");
 			player.setHealth(20);
-			player.teleportTo(cosmos(s), middle.getX() + 70, Cosmos.FLOOR - 40, middle.getZ(), java.util.Set.of(), 0, 0, true);
+			player.teleportTo(cosmos(s), middle.getX() + 52, Arenas.FLOOR - 26, middle.getZ(), java.util.Set.of(), 0, 0, true);
 		});
 		context.waitTicks(5);
 		server(s -> {
 			ServerPlayer player = player(s);
-			check(player.isAlive() && player.getHealth() < 20 && player.getY() > Cosmos.FLOOR - 1 && player.position().distanceTo(Cosmos.center(story)) < Cosmos.EDGE,
+			check(player.isAlive() && player.getHealth() < 20 && player.getY() > Arenas.FLOOR - 1 && player.position().distanceTo(Arenas.site(story).middle()) < Cosmos.EDGE,
 					"whoever falls comes back to the edge a little hurt: " + player.getHealth() + " at " + player.position());
 			player.setHealth(1024);
 		});
@@ -173,7 +181,7 @@ public class StoryBossTest extends BeastTest {
 		until("is awake", 200, () -> boss.move().ordinal() > BossMove.AWAKEN);
 		server(s -> {
 			boss.fight().order(kind.move(BossMove.IDLE));
-			boss.snapTo(Cosmos.center(story), 0, 0);
+			boss.snapTo(Arenas.site(story).middle(), 0, 0);
 			boss.setHealth(boss.getMaxHealth());
 			// Right in front of it, so that it neither turns nor walks out of the way of the arrow.
 			stand(player(s), new Vec3(0, 0, 8.5));
@@ -183,9 +191,9 @@ public class StoryBossTest extends BeastTest {
 			for (BossPart part : boss.body().parts()) {
 				check(part.getBoundingBox().getSize() > 0.2, "a box for " + part.name + ": " + part.getBoundingBox());
 			}
-			check(boss.body().parts().stream().anyMatch(part -> part.getBoundingBox().minY < Cosmos.FLOOR + 1.5), "its feet can be reached from the ground");
+			check(boss.body().parts().stream().anyMatch(part -> part.getBoundingBox().minY < Arenas.FLOOR + 1.5), "its feet can be reached from the ground");
 			BossPart top = boss.body().parts().stream().max(java.util.Comparator.comparingDouble(part -> part.getBoundingBox().maxY)).orElseThrow();
-			check(top.getBoundingBox().maxY > Cosmos.FLOOR + 9, "its head is far above: " + top.getBoundingBox().maxY);
+			check(top.getBoundingBox().maxY > Arenas.FLOOR + 9, "its head is far above: " + top.getBoundingBox().maxY);
 			boss.invulnerableTime = 0;
 			Arrow arrow = EntityType.ARROW.create(cosmos(s), EntitySpawnReason.COMMAND);
 			Vec3 aim = top.getBoundingBox().getCenter();
@@ -199,16 +207,16 @@ public class StoryBossTest extends BeastTest {
 		check(game.getServer().computeOnServer(s -> boss.getHealth() < boss.getMaxHealth()), "an arrow hits its " + "highest part");
 		float before = game.getServer().computeOnServer(s -> {
 			boss.fight().order(kind.move(BossMove.IDLE));
-			boss.snapTo(Cosmos.center(story), 0, 0);
+			boss.snapTo(Arenas.site(story).middle(), 0, 0);
 			boss.invulnerableTime = 0;
 			player(s).setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
 			return boss.getHealth();
 		});
 		context.waitTicks(3);
 		server(s -> {
-			BossPart foot = boss.body().parts().stream().filter(part -> part.getBoundingBox().minY < Cosmos.FLOOR + 1.5).findFirst().orElseThrow();
+			BossPart foot = boss.body().parts().stream().filter(part -> part.getBoundingBox().minY < Arenas.FLOOR + 1.5).findFirst().orElseThrow();
 			Vec3 at = foot.getBoundingBox().getCenter();
-			Vec3 spot = new Vec3(at.x, Cosmos.FLOOR, foot.getBoundingBox().maxZ + 1.6);
+			Vec3 spot = new Vec3(at.x, Arenas.FLOOR, foot.getBoundingBox().maxZ + 1.6);
 			Vec3 way = at.subtract(spot.add(0, 1.62, 0));
 			player(s).teleportTo(cosmos(s), spot.x, spot.y, spot.z, java.util.Set.of(), 180, (float) -Math.toDegrees(Math.atan2(way.y, way.horizontalDistance())), true);
 		});
@@ -226,12 +234,12 @@ public class StoryBossTest extends BeastTest {
 			boss.fight().order(kind.move(BossMove.IDLE));
 			stand(player(s), new Vec3(0, 0, 8));
 			// Dark in the middle, bright next to a lantern.
-			boss.snapTo(Cosmos.center(story), 0, 0);
+			boss.snapTo(Arenas.site(story).middle(), 0, 0);
 		});
 		float dark = game.getServer().computeOnServer(this::damage);
 		float bright = game.getServer().computeOnServer(s -> {
-			Vec3 lantern = LanternArena.lantern(Cosmos.center(story), 0);
-			player(s).teleportTo(cosmos(s), lantern.x, Cosmos.FLOOR, lantern.z + 4, java.util.Set.of(), 0, 0, true);
+			Vec3 lantern = LanternArena.lantern(Arenas.site(story).middle(), 0);
+			player(s).teleportTo(cosmos(s), lantern.x, Arenas.FLOOR, lantern.z + 4, java.util.Set.of(), 0, 0, true);
 			return damage(s);
 		});
 		check(bright > dark * 2, "hits count in the light: " + bright + ", in the dark " + dark);
@@ -243,9 +251,9 @@ public class StoryBossTest extends BeastTest {
 		server(s -> {
 			ServerPlayer player = player(s);
 			for (int i = 0; i < LanternArena.LANTERNS; i++) {
-				BlockPos pos = BlockPos.containing(LanternArena.lantern(Cosmos.center(story), i)).below();
+				BlockPos pos = BlockPos.containing(LanternArena.lantern(Arenas.site(story).middle(), i)).below();
 				if (!cosmos(s).getBlockState(pos).getValue(ArenaLanternBlock.LIT)) {
-					player.teleportTo(cosmos(s), pos.getX() + 0.5, Cosmos.FLOOR, pos.getZ() + 2.5, java.util.Set.of(), 180, 0, true);
+					player.teleportTo(cosmos(s), pos.getX() + 0.5, Arenas.FLOOR, pos.getZ() + 2.5, java.util.Set.of(), 180, 0, true);
 					player.gameMode.useItemOn(player, cosmos(s), player.getMainHandItem(), InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(pos), Direction.SOUTH, pos, false));
 				}
 			}
@@ -258,13 +266,13 @@ public class StoryBossTest extends BeastTest {
 		context.waitTicks(20);
 		check(game.getServer().computeOnServer(this::burning) == 0, "it steals all light");
 		context.takeScreenshot("morrowick_carries");
-		server(s -> LanternArena.of(story).prepare(cosmos(s), Cosmos.center(story)));
+		server(s -> LanternArena.of(story).prepare(cosmos(s), Arenas.site(story).middle()));
 	}
 
 	private int burning(MinecraftServer server) {
 		int burning = 0;
 		for (int i = 0; i < LanternArena.LANTERNS; i++) {
-			burning += cosmos(server).getBlockState(BlockPos.containing(LanternArena.lantern(Cosmos.center(story), i))).getValue(ArenaLanternBlock.LIT) ? 1 : 0;
+			burning += cosmos(server).getBlockState(BlockPos.containing(LanternArena.lantern(Arenas.site(story).middle(), i))).getValue(ArenaLanternBlock.LIT) ? 1 : 0;
 		}
 		return burning;
 	}
@@ -272,7 +280,7 @@ public class StoryBossTest extends BeastTest {
 	/** Only for Calligrave. */
 	private void copies() {
 		server(s -> {
-			boss.snapTo(Cosmos.center(story), 0, 0);
+			boss.snapTo(Arenas.site(story).middle(), 0, 0);
 			stand(player(s), new Vec3(0, 0, 14));
 			player(s).setHealth(1024);
 			boss.fight().order(kind.moves().stream().filter(m -> m.id().equals("copies")).findFirst().orElseThrow());
@@ -299,7 +307,7 @@ public class StoryBossTest extends BeastTest {
 		BossMove change = kind.moves().stream().filter(m -> m.id().equals("change")).findFirst().orElseThrow();
 		int[] form = new int[1];
 		server(s -> {
-			boss.snapTo(Cosmos.center(story), 0, 0);
+			boss.snapTo(Arenas.site(story).middle(), 0, 0);
 			stand(player(s), new Vec3(0, 0, 14));
 			player(s).setHealth(1024);
 			form[0] = boss.form();
@@ -362,7 +370,7 @@ public class StoryBossTest extends BeastTest {
 			// A blow may have left a hole in the middle, so look at some places of it.
 			boolean there = false;
 			for (int side = -4; side <= 4; side += 4) {
-				there |= !level.getBlockState(BlockPos.containing(at.x + side, Cosmos.FLOOR - 1, at.z + side)).isAir();
+				there |= !level.getBlockState(BlockPos.containing(at.x + side, Arenas.FLOOR - 1, at.z + side)).isAir();
 			}
 			solid += there ? 1 : 0;
 		}
@@ -371,13 +379,13 @@ public class StoryBossTest extends BeastTest {
 
 	/** Only for Skaelor. */
 	private void platforms() {
-		Vec3 center = Cosmos.center(story);
+		Vec3 center = Arenas.site(story).middle();
 		for (int round = 1; round <= 4; round++) {
 			server(s -> {
 				Vec3 on = SkyArena.middle(0);
 				for (int i = 0; i < SkyArena.PLATFORMS; i++) {
 					Vec3 at = center.add(SkyArena.middle(i));
-					if (!cosmos(s).getBlockState(BlockPos.containing(at.x, Cosmos.FLOOR - 1, at.z)).isAir()) {
+					if (!cosmos(s).getBlockState(BlockPos.containing(at.x, Arenas.FLOOR - 1, at.z)).isAir()) {
 						on = SkyArena.middle(i);
 					}
 				}
@@ -412,7 +420,7 @@ public class StoryBossTest extends BeastTest {
 	private void skins() {
 		for (boolean enraged : new boolean[] {false, true}) {
 			server(s -> {
-				boss.snapTo(Cosmos.center(story), 0, 0);
+				boss.snapTo(Arenas.site(story).middle(), 0, 0);
 				boss.setHealth(boss.getMaxHealth() * (enraged ? 0.45F : 1));
 				boss.setEnraged(enraged);
 				player(s).setHealth(1024);
@@ -431,7 +439,7 @@ public class StoryBossTest extends BeastTest {
 				boss.fight().order(kind.move(BossMove.IDLE));
 				ShedSkin skin = skinsThere(s).getFirst();
 				check(skin.moves() == enraged && (skin.position().distanceTo(first[0]) > 0.5) == enraged, "it moves only when she is enraged: " + skin.position().distanceTo(first[0]));
-				Vec3 at = skin.position().subtract(Cosmos.center(story));
+				Vec3 at = skin.position().subtract(Arenas.site(story).middle());
 				stand(player(s), new Vec3(at.x, 0, at.z + 2));
 				player(s).setHealth(1024);
 				skin.hurtServer(cosmos(s), boss.damageSources().playerAttack(player(s)), 1);
@@ -448,7 +456,7 @@ public class StoryBossTest extends BeastTest {
 	private int wet(ServerLevel level, int layer) {
 		int wet = 0;
 		for (int i = 0; i < 40; i++) {
-			Vec3 at = Cosmos.center(story).add(Math.cos(i * 2.4) * (4 + i), layer + 0.5, Math.sin(i * 2.4) * (4 + i));
+			Vec3 at = Arenas.site(story).middle().add(Math.cos(i * 2.4) * (4 + i), layer + 0.5, Math.sin(i * 2.4) * (4 + i));
 			wet += level.getFluidState(BlockPos.containing(at)).isEmpty() ? 0 : 1;
 		}
 		return wet;
@@ -459,7 +467,7 @@ public class StoryBossTest extends BeastTest {
 		server(s -> {
 			var book = io.github.crystalbound.core.SkillBook.EMPTY.learn(io.github.crystalbound.core.Skill.FIRE_BOLT).assign(0, io.github.crystalbound.core.Skill.FIRE_BOLT);
 			io.github.crystalbound.Progression.set(player(s), io.github.crystalbound.Progression.get(player(s)).withSkills(book));
-			boss.snapTo(Cosmos.center(story), 0, 0);
+			boss.snapTo(Arenas.site(story).middle(), 0, 0);
 			boss.setHealth(boss.getMaxHealth());
 			player(s).setHealth(1024);
 			stand(player(s), new Vec3(0, 0, 14));
@@ -490,7 +498,7 @@ public class StoryBossTest extends BeastTest {
 			context.takeScreenshot("lethewyn_water" + (enraged ? "_deep" : ""));
 			if (enraged) {
 				server(s -> {
-					Vec3 pad = SoulArena.pad(Cosmos.center(story), 0).subtract(Cosmos.center(story));
+					Vec3 pad = SoulArena.pad(Arenas.site(story).middle(), 0).subtract(Arenas.site(story).middle());
 					boss.fight().order(kind.move(BossMove.IDLE));
 					stand(player(s), pad.add(0, 0.1, 0));
 					player(s).setHealth(1024);
@@ -501,7 +509,7 @@ public class StoryBossTest extends BeastTest {
 				context.waitTicks(80);
 				context.takeScreenshot("lethewyn_leaf");
 				server(s -> {
-					check(!player(s).isInWater() && player(s).getHealth() == 1024 && player(s).getY() > Cosmos.FLOOR + 1.9, "a leaf stays dry: " + player(s).position() + ", " + player(s).getHealth());
+					check(!player(s).isInWater() && player(s).getHealth() == 1024 && player(s).getY() > Arenas.FLOOR + 1.9, "a leaf stays dry: " + player(s).position() + ", " + player(s).getHealth());
 					stand(player(s), new Vec3(0, 1, 21));
 				});
 				context.waitTicks(110);
@@ -512,7 +520,7 @@ public class StoryBossTest extends BeastTest {
 				stand(player(s), new Vec3(0, 0, 14));
 			});
 			context.waitTicks(enraged ? 200 : 320);
-			server(s -> check(wet(cosmos(s), 0) == 0 && wet(cosmos(s), 1) == 0 && cosmos(s).getBlockState(BlockPos.containing(SoulArena.pad(Cosmos.center(story), 4).add(0, -0.5, 0))).isAir(), "and it runs off again"));
+			server(s -> check(wet(cosmos(s), 0) == 0 && wet(cosmos(s), 1) == 0 && cosmos(s).getBlockState(BlockPos.containing(SoulArena.pad(Arenas.site(story).middle(), 4).add(0, -0.5, 0))).isAir(), "and it runs off again"));
 		}
 	}
 
@@ -520,7 +528,7 @@ public class StoryBossTest extends BeastTest {
 	private void night() {
 		for (boolean enraged : new boolean[] {false, true}) {
 			server(s -> {
-				boss.snapTo(Cosmos.center(story), 0, 0);
+				boss.snapTo(Arenas.site(story).middle(), 0, 0);
 				boss.setHealth(boss.getMaxHealth() * (enraged ? 0.45F : 1));
 				boss.setEnraged(enraged);
 				player(s).setHealth(1024);
@@ -551,7 +559,7 @@ public class StoryBossTest extends BeastTest {
 	private void silence() {
 		for (boolean enraged : new boolean[] {false, true}) {
 			server(s -> {
-				boss.snapTo(Cosmos.center(story), 0, 0);
+				boss.snapTo(Arenas.site(story).middle(), 0, 0);
 				boss.setHealth(boss.getMaxHealth() * (enraged ? 0.45F : 1));
 				boss.setEnraged(enraged);
 				player(s).setHealth(1024);
@@ -576,14 +584,14 @@ public class StoryBossTest extends BeastTest {
 		context.waitTicks(40);
 		check(game.getServer().computeOnServer(s -> boss.form()) == io.github.crystalbound.boss.VhoorFight.HIDDEN, "it is gone");
 		context.waitTicks(18);
-		server(s -> check(boss.form() == 0 && boss.position().subtract(Cosmos.center(story)).z > 16, "and stands behind the player: " + boss.position().subtract(Cosmos.center(story))));
+		server(s -> check(boss.form() == 0 && boss.position().subtract(Arenas.site(story).middle()).z > 16, "and stands behind the player: " + boss.position().subtract(Arenas.site(story).middle())));
 		context.waitTicks(40);
 	}
 
 	/** Only for Rosmarrow. */
 	private void duel() {
 		server(s -> {
-			boss.snapTo(Cosmos.center(story), 0, 0);
+			boss.snapTo(Arenas.site(story).middle(), 0, 0);
 			boss.setHealth(boss.getMaxHealth() * 0.8F);
 			stand(player(s), new Vec3(0, 0, 7));
 			player(s).setHealth(1024);
@@ -601,7 +609,7 @@ public class StoryBossTest extends BeastTest {
 			context.waitTicks(28);
 			server(s -> {
 				boss.fight().order(kind.move(BossMove.IDLE));
-				boss.snapTo(Cosmos.center(story), 0, 0);
+				boss.snapTo(Arenas.site(story).middle(), 0, 0);
 				stand(player(s), new Vec3(0, 0, 7));
 			});
 			context.getInput().holdKey(options -> options.keyUse);
@@ -626,7 +634,7 @@ public class StoryBossTest extends BeastTest {
 	private void echoes() {
 		for (boolean enraged : new boolean[] {false, true}) {
 			server(s -> {
-				boss.snapTo(Cosmos.center(story), 0, 0);
+				boss.snapTo(Arenas.site(story).middle(), 0, 0);
 				boss.setHealth(boss.getMaxHealth() * (enraged ? 0.45F : 1));
 				boss.setEnraged(enraged);
 				boss.fight().order(kind.move(BossMove.IDLE));
@@ -670,7 +678,7 @@ public class StoryBossTest extends BeastTest {
 		server(s -> {
 			player(s).setGameMode(GameType.CREATIVE);
 			boss.fight().order(kind.move(BossMove.IDLE));
-			boss.snapTo(Cosmos.center(story), 0, 0);
+			boss.snapTo(Arenas.site(story).middle(), 0, 0);
 			look(player(s), new Vec3(0, 34, 74), new Vec3(0, 0, 0));
 		});
 		context.waitTicks(40);
@@ -690,20 +698,17 @@ public class StoryBossTest extends BeastTest {
 		context.waitTicks(5);
 	}
 
-	/** Everybody has died: ten seconds later the boss is gone and the altar open. */
+	/** Everybody has died: ten seconds later the boss is gone and the gate open. */
 	private void leave() {
 		server(s -> player(s).setGameMode(GameType.SPECTATOR));
 		until("leaves when nobody is there", 260, () -> boss.isRemoved());
 		server(s -> {
 			check(!Story.progress(player(s)).hasBeaten(story), "which is no win");
 			player(s).setGameMode(GameType.SURVIVAL);
-			stand(player(s), new Vec3(0, 0, 30));
+			stand(player(s), new Vec3(0, 0, 49));
 		});
-		for (int t = 0; t < 160 && game.getServer().computeOnServer(s -> Cosmos.is(player(s).level())); t++) {
-			context.waitTick();
-		}
-		server(s -> check(!Cosmos.is(player(s).level()), "whoever is left alone comes home"));
-		context.waitTicks(20);
+		context.waitTicks(5);
+		server(s -> check(open(s), "and the gate opens"));
 	}
 
 	/** Two players, each with a Keystone of their own. */
@@ -713,7 +718,7 @@ public class StoryBossTest extends BeastTest {
 		server(s -> {
 			friend[0] = FakePlayer.get(cosmos(s), new GameProfile(UUID.nameUUIDFromBytes("friend".getBytes()), "Friend"));
 			friend[0].setGameMode(GameType.SURVIVAL);
-			Vec3 spot = Cosmos.center(story).add(12, 0, 20);
+			Vec3 spot = Arenas.site(story).middle().add(12, 0, 20);
 			friend[0].snapTo(spot.x, spot.y, spot.z);
 			cosmos(s).addNewPlayer(friend[0]);
 			player(s).getInventory().clearContent();
@@ -742,7 +747,16 @@ public class StoryBossTest extends BeastTest {
 		context.takeScreenshot(story.id() + "_light");
 		server(s -> stand(player(s), Vec3.ZERO));
 		context.waitTicks(20);
-		server(s -> check(!Cosmos.is(player(s).level()), "which leads home"));
+		server(s -> {
+			check(!inside(s) && player(s).blockPosition().closerThan(Arenas.site(story).exit(), 3), "which leads home");
+			stand(player(s), new Vec3(0, 0, 30));
+		});
+		context.waitTicks(20);
+		server(s -> {
+			check(Cosmos.fighting(s.overworld(), Arenas.site(story)) == null && open(s), "the boss rests now");
+			check(Cosmos.rest(s.overworld(), Arenas.site(story)) > Cosmos.REST - 2000, "for three days");
+			player(s).teleportTo(s.overworld(), 0.5, -60, 0.5, java.util.Set.of(), 0, 0, true);
+		});
 		context.waitTicks(20);
 	}
 
@@ -758,6 +772,9 @@ public class StoryBossTest extends BeastTest {
 			check(Story.progress(player(s)).count() == 0 && Story.progress(player(s)).loops() == 1, "the story begins again");
 		});
 		context.waitTicks(25);
-		server(s -> check(player(s).getInventory().countItem(item) == 0, "the old one crumbles"));
+		server(s -> {
+			check(player(s).getInventory().countItem(item) == 0, "the old one crumbles");
+			check(Cosmos.rest(s.overworld(), Arenas.site(story)) == 0, "and the boss is back at once");
+		});
 	}
 }
