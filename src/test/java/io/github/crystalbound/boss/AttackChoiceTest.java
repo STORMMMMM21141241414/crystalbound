@@ -25,7 +25,7 @@ class AttackChoiceTest {
 
 	@Test
 	void bossesOfTheStoryNeverRepeatThemselves() {
-		for (var attacks : java.util.List.of(MorrowickFight.ATTACKS, CalligraveFight.ATTACKS, CervaneFight.ATTACKS)) {
+		for (var attacks : java.util.List.of(MorrowickFight.ATTACKS, CalligraveFight.ATTACKS, CervaneFight.ATTACKS, HorolithFight.ATTACKS)) {
 			for (var last : attacks) {
 				for (double distance = 0; distance < 90; distance += 0.5) {
 					for (double roll = 0; roll <= 1; roll += 0.1) {

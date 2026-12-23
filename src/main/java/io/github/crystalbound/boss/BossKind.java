@@ -25,6 +25,9 @@ public enum BossKind {
 	MOURNHILD(22, MournhildFight.Move.values(), 3.3F, BossBarColor.GREEN, false),
 	TZAKURU(26, TzakuruFight.Move.values(), 3.3F, BossBarColor.GREEN, false),
 	SKAELOR(33, SkaelorFight.Move.values(), 3.3F, BossBarColor.WHITE, false),
+	HOROLITH(29, HorolithFight.Move.values(), 3.3F, BossBarColor.YELLOW, false),
+	VIPRESSA(36, VipressaFight.Move.values(), 3.3F, BossBarColor.GREEN, false),
+	ROSMARROW(39, RosmarrowFight.Move.values(), 3.3F, BossBarColor.RED, false),
 	/** Guards the last temple. A human, as large as a player. */
 	SAINT(50, SaintFight.Move.values(), 1, BossBarColor.BLUE, false),
 	/** Waits in the End. As large as a player, and always the last one here. */

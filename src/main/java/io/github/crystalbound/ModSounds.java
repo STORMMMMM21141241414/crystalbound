@@ -152,6 +152,30 @@ public final class ModSounds {
 	public static final SoundEvent SKY_BELL = sound("sky_bell");
 	public static final SoundEvent PLATFORM_CRACK = sound("platform_crack");
 	public static final SoundEvent PLATFORM_BREAK = sound("platform_break");
+	public static final SoundEvent HOROLITH_ROAR = sound("horolith_roar");
+	public static final SoundEvent HOROLITH_HURT = sound("horolith_hurt");
+	public static final SoundEvent HOROLITH_DEATH = sound("horolith_death");
+	public static final SoundEvent CLOCK_WARNING = sound("clock_warning");
+	public static final SoundEvent CLOCK_STRIKE = sound("clock_strike");
+	public static final SoundEvent CLOCK_TICK = sound("clock_tick");
+	public static final SoundEvent CLOCK_CHIME = sound("clock_chime");
+	public static final SoundEvent REWIND = sound("rewind");
+	public static final SoundEvent VIPRESSA_ROAR = sound("vipressa_roar");
+	public static final SoundEvent VIPRESSA_HURT = sound("vipressa_hurt");
+	public static final SoundEvent VIPRESSA_DEATH = sound("vipressa_death");
+	public static final SoundEvent VENOM_WARNING = sound("venom_warning");
+	public static final SoundEvent VENOM_STRIKE = sound("venom_strike");
+	public static final SoundEvent HISS = sound("hiss");
+	public static final SoundEvent VENOM = sound("venom");
+	public static final SoundEvent SKIN_BREAK = sound("skin_break");
+	public static final SoundEvent ROSMARROW_ROAR = sound("rosmarrow_roar");
+	public static final SoundEvent ROSMARROW_HURT = sound("rosmarrow_hurt");
+	public static final SoundEvent ROSMARROW_DEATH = sound("rosmarrow_death");
+	public static final SoundEvent ROSE_WARNING = sound("rose_warning");
+	public static final SoundEvent ROSE_STRIKE = sound("rose_strike");
+	public static final SoundEvent STEEL = sound("steel");
+	public static final SoundEvent PETALS = sound("petals");
+	public static final SoundEvent THORNS = sound("thorns");
 
 	private ModSounds() {
 	}

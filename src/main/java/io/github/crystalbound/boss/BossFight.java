@@ -93,6 +93,11 @@ public abstract class BossFight {
 		return false;
 	}
 
+	/** Whether it does this faster than usual right now. */
+	protected boolean quick(BossMove move) {
+		return false;
+	}
+
 	/** Called right before an attack is chosen. */
 	protected void prepare() {
 		repeats = boss.enraged() ? 1 : 0;
@@ -114,6 +119,10 @@ public abstract class BossFight {
 
 	/** After every hit of a player that has hurt it. */
 	protected void struck(Element element) {
+	}
+
+	/** After a perfect block against it or one of its effects. */
+	public void parried(ServerPlayer player) {
 	}
 
 	/** Whose colours and sounds its attacks have. */
@@ -239,7 +248,12 @@ public abstract class BossFight {
 				act(level, move, age);
 			}
 			case BossMove.DEATH -> { }
-			default -> act(level, move, age);
+			default -> {
+				// A move that is played faster has some ticks at once.
+				for (int part = (int) (boss.moveTime(0) - boss.pace()); part <= age && boss.move() == move; part++) {
+					act(level, move, part);
+				}
+			}
 		}
 		if (!move.loops() && boss.move() == move && age >= move.length(boss.bossKind()) - 1) {
 			finish(move);
@@ -330,7 +344,7 @@ public abstract class BossFight {
 
 	protected final void start(BossMove move) {
 		rushed.clear();
-		boss.play(move, mirrors(move) && random().nextBoolean());
+		boss.play(move, mirrors(move) && random().nextBoolean(), quick(move));
 	}
 
 	/** An enraged boss does some attacks twice. */

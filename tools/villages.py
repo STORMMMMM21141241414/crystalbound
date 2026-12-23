@@ -607,7 +607,7 @@ def street(h):
 # ---- people ----
 PEOPLE = {
     # skin, hair, shirt, trousers, boots, what is special
-    "hunter": ((206, 154, 118), (92, 58, 34), (88, 104, 56), (92, 70, 48), (52, 38, 28), "hood"),
+    "hunter": ((206, 154, 118), (120, 110, 100), (74, 104, 52), (92, 70, 48), (52, 38, 28), "hood"),
     "essence_trader": ((232, 190, 158), (228, 226, 236), (96, 62, 148), (62, 42, 104), (40, 30, 62), "robe"),
     "trainer": ((178, 124, 90), (38, 30, 30), (166, 54, 48), (58, 54, 66), (34, 32, 40), "band"),
     "healer": ((240, 204, 178), (186, 98, 54), (240, 236, 228), (206, 196, 190), (120, 92, 80), "apron"),
@@ -663,7 +663,14 @@ def person(name, skin, hair, shirt, trousers, boots, extra):
         d.line((40, 8, 40, 15), fill=dark)
         d.line((47, 8, 47, 15), fill=dark)
         d.line((20, 20, 27, 28), fill=(112, 76, 44), width=2)
-        fill(9, 14, 6, 2, hair)
+        # The master of the Hunter Guild: a grey beard, fur on the shoulders and the golden antlers of the guild.
+        fill(9, 13, 6, 3, (176, 168, 156))
+        d.line((11, 14, 12, 14), fill=shade(skin, .66))
+        for x in [*range(16, 40), *range(40, 56)]:
+            for y in range(20, 22 + x % 2):
+                img.putpixel((x, y), shade((134, 104, 74), rng.uniform(.8, 1.2)))
+        d.point([(21, 23), (22, 24), (23, 25), (24, 25), (25, 24), (26, 23), (23, 26), (24, 26)], fill=gold)
+        d.line((16, 28, 39, 28), fill=gold)
     elif extra == "robe":
         fill(0, 20, 16, 11, shirt)
         for x in (23, 24):

@@ -548,6 +548,9 @@ public final class Combat {
 		if (fighter.fresh && player.tickCount - fighter.raisedAt <= kind.perfectTicks) {
 			addFocus(player, CombatMath.FOCUS_PERFECT_BLOCK);
 			GearEffects.parried(player, source);
+			if (source instanceof BossDamage && source.getEntity() instanceof Boss boss) {
+				boss.fight().parried(player);
+			}
 			if (kind == ShieldKind.BUCKLER) {
 				player.getCooldowns().addCooldown(player.getUseItem(), kind.perfectTicks + CombatMath.PARRY_AGAIN);
 			}

@@ -28,6 +28,14 @@
     {
       "structure": "crystalbound:temple_skaelor",
       "weight": 1
+    },
+    {
+      "structure": "crystalbound:temple_vipressa",
+      "weight": 1
+    },
+    {
+      "structure": "crystalbound:temple_rosmarrow",
+      "weight": 1
     }
   ]
 }

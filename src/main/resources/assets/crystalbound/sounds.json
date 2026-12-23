@@ -1020,5 +1020,175 @@
       "crystalbound:boss/platform_break1",
       "crystalbound:boss/platform_break2"
     ]
+  },
+  "boss.horolith_roar": {
+    "subtitle": "subtitles.crystalbound.boss.horolith_roar",
+    "sounds": [
+      "crystalbound:boss/horolith_roar1",
+      "crystalbound:boss/horolith_roar2"
+    ]
+  },
+  "boss.horolith_hurt": {
+    "subtitle": "subtitles.crystalbound.boss.horolith_hurt",
+    "sounds": [
+      "crystalbound:boss/horolith_hurt1",
+      "crystalbound:boss/horolith_hurt2",
+      "crystalbound:boss/horolith_hurt3"
+    ]
+  },
+  "boss.horolith_death": {
+    "subtitle": "subtitles.crystalbound.boss.horolith_death",
+    "sounds": [
+      "crystalbound:boss/horolith_death"
+    ]
+  },
+  "boss.clock_warning": {
+    "subtitle": "subtitles.crystalbound.boss.clock_warning",
+    "sounds": [
+      "crystalbound:boss/clock_warning1",
+      "crystalbound:boss/clock_warning2"
+    ]
+  },
+  "boss.clock_strike": {
+    "subtitle": "subtitles.crystalbound.boss.clock_strike",
+    "sounds": [
+      "crystalbound:boss/clock_strike1",
+      "crystalbound:boss/clock_strike2",
+      "crystalbound:boss/clock_strike3"
+    ]
+  },
+  "boss.clock_tick": {
+    "subtitle": "subtitles.crystalbound.boss.clock_tick",
+    "sounds": [
+      "crystalbound:boss/clock_tick1",
+      "crystalbound:boss/clock_tick2"
+    ]
+  },
+  "boss.clock_chime": {
+    "subtitle": "subtitles.crystalbound.boss.clock_chime",
+    "sounds": [
+      "crystalbound:boss/clock_chime1",
+      "crystalbound:boss/clock_chime2"
+    ]
+  },
+  "boss.rewind": {
+    "subtitle": "subtitles.crystalbound.boss.rewind",
+    "sounds": [
+      "crystalbound:boss/rewind"
+    ]
+  },
+  "boss.vipressa_roar": {
+    "subtitle": "subtitles.crystalbound.boss.vipressa_roar",
+    "sounds": [
+      "crystalbound:boss/vipressa_roar1",
+      "crystalbound:boss/vipressa_roar2"
+    ]
+  },
+  "boss.vipressa_hurt": {
+    "subtitle": "subtitles.crystalbound.boss.vipressa_hurt",
+    "sounds": [
+      "crystalbound:boss/vipressa_hurt1",
+      "crystalbound:boss/vipressa_hurt2",
+      "crystalbound:boss/vipressa_hurt3"
+    ]
+  },
+  "boss.vipressa_death": {
+    "subtitle": "subtitles.crystalbound.boss.vipressa_death",
+    "sounds": [
+      "crystalbound:boss/vipressa_death"
+    ]
+  },
+  "boss.venom_warning": {
+    "subtitle": "subtitles.crystalbound.boss.venom_warning",
+    "sounds": [
+      "crystalbound:boss/venom_warning1",
+      "crystalbound:boss/venom_warning2"
+    ]
+  },
+  "boss.venom_strike": {
+    "subtitle": "subtitles.crystalbound.boss.venom_strike",
+    "sounds": [
+      "crystalbound:boss/venom_strike1",
+      "crystalbound:boss/venom_strike2",
+      "crystalbound:boss/venom_strike3"
+    ]
+  },
+  "boss.hiss": {
+    "subtitle": "subtitles.crystalbound.boss.hiss",
+    "sounds": [
+      "crystalbound:boss/hiss1",
+      "crystalbound:boss/hiss2"
+    ]
+  },
+  "boss.venom": {
+    "subtitle": "subtitles.crystalbound.boss.venom",
+    "sounds": [
+      "crystalbound:boss/venom1",
+      "crystalbound:boss/venom2"
+    ]
+  },
+  "boss.skin_break": {
+    "subtitle": "subtitles.crystalbound.boss.skin_break",
+    "sounds": [
+      "crystalbound:boss/skin_break1",
+      "crystalbound:boss/skin_break2"
+    ]
+  },
+  "boss.rosmarrow_roar": {
+    "subtitle": "subtitles.crystalbound.boss.rosmarrow_roar",
+    "sounds": [
+      "crystalbound:boss/rosmarrow_roar1",
+      "crystalbound:boss/rosmarrow_roar2"
+    ]
+  },
+  "boss.rosmarrow_hurt": {
+    "subtitle": "subtitles.crystalbound.boss.rosmarrow_hurt",
+    "sounds": [
+      "crystalbound:boss/rosmarrow_hurt1",
+      "crystalbound:boss/rosmarrow_hurt2",
+      "crystalbound:boss/rosmarrow_hurt3"
+    ]
+  },
+  "boss.rosmarrow_death": {
+    "subtitle": "subtitles.crystalbound.boss.rosmarrow_death",
+    "sounds": [
+      "crystalbound:boss/rosmarrow_death"
+    ]
+  },
+  "boss.rose_warning": {
+    "subtitle": "subtitles.crystalbound.boss.rose_warning",
+    "sounds": [
+      "crystalbound:boss/rose_warning1",
+      "crystalbound:boss/rose_warning2"
+    ]
+  },
+  "boss.rose_strike": {
+    "subtitle": "subtitles.crystalbound.boss.rose_strike",
+    "sounds": [
+      "crystalbound:boss/rose_strike1",
+      "crystalbound:boss/rose_strike2",
+      "crystalbound:boss/rose_strike3"
+    ]
+  },
+  "boss.steel": {
+    "subtitle": "subtitles.crystalbound.boss.steel",
+    "sounds": [
+      "crystalbound:boss/steel1",
+      "crystalbound:boss/steel2"
+    ]
+  },
+  "boss.petals": {
+    "subtitle": "subtitles.crystalbound.boss.petals",
+    "sounds": [
+      "crystalbound:boss/petals1",
+      "crystalbound:boss/petals2"
+    ]
+  },
+  "boss.thorns": {
+    "subtitle": "subtitles.crystalbound.boss.thorns",
+    "sounds": [
+      "crystalbound:boss/thorns1",
+      "crystalbound:boss/thorns2"
+    ]
   }
 }

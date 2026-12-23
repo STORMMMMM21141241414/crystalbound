@@ -51,6 +51,9 @@ import net.minecraft.world.phys.Vec3;
  */
 public abstract class Boss extends Monster {
 	private static final int MOVE_BITS = 5;
+	/** Set in a move that is played {@link #PACE} times as fast. Above the counter. */
+	private static final int QUICK = 1 << 24;
+	static final float PACE = 1.35F;
 	/** Number of the move, then one bit for mirrored, then a counter, so that a repeated move starts again. */
 	/** World time at which the move began. Has to come before {@link #MOVE}, so that it is there when the move arrives. */
 	private static final EntityDataAccessor<Integer> MOVE_START = SynchedEntityData.defineId(Boss.class, EntityDataSerializers.INT);
@@ -128,9 +131,9 @@ public abstract class Boss extends Monster {
 		return mirrored(current);
 	}
 
-	/** Ticks since the move began. */
+	/** Ticks since the move began, or more of them if it is played faster. */
 	public float moveTime(float partialTick) {
-		return tickCount - currentStart + partialTick;
+		return (tickCount - currentStart + partialTick) * pace();
 	}
 
 	public BossMove previousMove() {
@@ -143,7 +146,7 @@ public abstract class Boss extends Monster {
 
 	/** Keeps counting after the move has ended. */
 	public float previousMoveTime(float partialTick) {
-		return tickCount - previousStart + partialTick;
+		return (tickCount - previousStart + partialTick) * pace(previous);
 	}
 
 	public boolean enraged() {
@@ -162,10 +165,23 @@ public abstract class Boss extends Monster {
 		return (data >> MOVE_BITS & 1) == 1;
 	}
 
+	private static float pace(int data) {
+		return (data & QUICK) != 0 ? PACE : 1;
+	}
+
+	/** How much of the current move passes in a tick. */
+	float pace() {
+		return pace(current);
+	}
+
 	void play(BossMove move, boolean mirrored) {
+		play(move, mirrored, false);
+	}
+
+	void play(BossMove move, boolean mirrored, boolean quick) {
 		int counter = (entityData.get(MOVE) >> MOVE_BITS + 1) + 1 & 0xFFFF;
 		entityData.set(MOVE_START, (int) level().getGameTime());
-		entityData.set(MOVE, counter << MOVE_BITS + 1 | (mirrored ? 1 << MOVE_BITS : 0) | move.ordinal());
+		entityData.set(MOVE, (quick ? QUICK : 0) | counter << MOVE_BITS + 1 | (mirrored ? 1 << MOVE_BITS : 0) | move.ordinal());
 	}
 
 	@Override
@@ -378,7 +394,9 @@ public abstract class Boss extends Monster {
 				quake(move.ordinal() == BossMove.IDLE ? 0.45F : 1.1F, 12, 0.1);
 			}
 		}
-		feelMove(move, (int) moveTime(0));
+		for (int age = (int) (moveTime(0) - pace()) + 1; age <= (int) moveTime(0); age++) {
+			feelMove(move, age);
+		}
 	}
 
 	/** Distance between two footsteps, or 0 if there are none in this move. */

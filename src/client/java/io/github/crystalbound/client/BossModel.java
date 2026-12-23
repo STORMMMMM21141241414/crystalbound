@@ -32,6 +32,8 @@ final class BossModel extends EntityModel<BossRenderState> {
 	private final List<ModelPart> rageParts = new ArrayList<>();
 	/** Those in the halo of the Saint. */
 	private final List<ModelPart> stones = new ArrayList<>();
+	/** Lamps of Horolith, one for each attack that comes again. */
+	private final List<ModelPart> counts = new ArrayList<>();
 	/** Of the five masks: the right half, the left half and the one on the ring. */
 	private final ModelPart[][] masks;
 	private final Map<String, BossAnimation> animations;
@@ -44,7 +46,7 @@ final class BossModel extends EntityModel<BossRenderState> {
 		super(root);
 		animations = BossAnimation.read(kind);
 		hip = switch (kind) {
-			case NIHILEX, CALLIGRAVE, MOURNHILD, TZAKURU, SKAELOR -> 0;
+			case NIHILEX, CALLIGRAVE, MOURNHILD, TZAKURU, SKAELOR, HOROLITH, VIPRESSA, ROSMARROW -> 0;
 			case PRISMARA -> 4;
 			case GULGRATH, MYCELIA, KARKATHEL -> 5;
 			case VESPERGONG, CINDRAK -> 8;
@@ -64,6 +66,9 @@ final class BossModel extends EntityModel<BossRenderState> {
 			}
 			if (kind == BossKind.SAINT && name.startsWith("stone")) {
 				stones.add(model);
+			}
+			if (kind == BossKind.HOROLITH && name.startsWith("count")) {
+				counts.add(model);
 			}
 			if (name.startsWith("rage_")) {
 				rageParts.add(model);
@@ -97,6 +102,9 @@ final class BossModel extends EntityModel<BossRenderState> {
 			masks[n][0].visible = n == right;
 			masks[n][1].visible = n == left;
 			masks[n][2].visible = n != right && n != left;
+		}
+		for (int i = 0; i < counts.size(); i++) {
+			counts.get(i).visible = i < state.form;
 		}
 		for (int i = 0; i < stones.size(); i++) {
 			// They go out one after another as he loses his health.

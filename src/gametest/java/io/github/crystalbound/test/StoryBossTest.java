@@ -8,6 +8,7 @@ import io.github.crystalbound.boss.Boss;
 import io.github.crystalbound.boss.BossMove;
 import io.github.crystalbound.boss.BossPart;
 import io.github.crystalbound.boss.PaperCopy;
+import io.github.crystalbound.boss.ShedSkin;
 import io.github.crystalbound.boss.StoryFight;
 import io.github.crystalbound.combat.Combat;
 import io.github.crystalbound.core.Element;
@@ -18,6 +19,7 @@ import io.github.crystalbound.story.Story;
 import io.github.crystalbound.story.StoryBoss;
 import io.github.crystalbound.story.StoryTravel;
 import io.github.crystalbound.story.arena.LanternArena;
+import io.github.crystalbound.story.arena.SkyArena;
 import java.util.List;
 import java.util.UUID;
 import com.mojang.authlib.GameProfile;
@@ -74,6 +76,18 @@ public class StoryBossTest extends BeastTest {
 			}
 			if (kind == io.github.crystalbound.boss.BossKind.TZAKURU) {
 				masks();
+			}
+			if (kind == io.github.crystalbound.boss.BossKind.HOROLITH) {
+				echoes();
+			}
+			if (kind == io.github.crystalbound.boss.BossKind.SKAELOR) {
+				platforms();
+			}
+			if (kind == io.github.crystalbound.boss.BossKind.VIPRESSA) {
+				skins();
+			}
+			if (kind == io.github.crystalbound.boss.BossKind.ROSMARROW) {
+				duel();
 			}
 			views();
 			leave();
@@ -325,6 +339,177 @@ public class StoryBossTest extends BeastTest {
 			fighter.spell = null;
 			return boss.getMaxHealth() - boss.getHealth();
 		});
+	}
+
+	private BossMove named(String name) {
+		return kind.moves().stream().filter(m -> m.id().equals(name)).findFirst().orElseThrow();
+	}
+
+	private static int solid(ServerLevel level, Vec3 center) {
+		int solid = 0;
+		for (int i = 0; i < SkyArena.PLATFORMS; i++) {
+			Vec3 at = center.add(SkyArena.middle(i));
+			solid += level.getBlockState(BlockPos.containing(at.x, Cosmos.FLOOR - 1, at.z)).isAir() ? 0 : 1;
+		}
+		return solid;
+	}
+
+	/** Only for Skaelor. */
+	private void platforms() {
+		Vec3 center = Cosmos.center(story);
+		for (int round = 1; round <= 4; round++) {
+			server(s -> {
+				Vec3 on = SkyArena.middle(0);
+				for (int i = 0; i < SkyArena.PLATFORMS; i++) {
+					Vec3 at = center.add(SkyArena.middle(i));
+					if (!cosmos(s).getBlockState(BlockPos.containing(at.x, Cosmos.FLOOR - 1, at.z)).isAir()) {
+						on = SkyArena.middle(i);
+					}
+				}
+				boss.snapTo(center, 0, 0);
+				boss.setHealth(boss.getMaxHealth() * 0.45F);
+				player(s).setHealth(1024);
+				stand(player(s), new Vec3(on.x, 0, on.z));
+				boss.fight().order(named("sunder"));
+			});
+			context.waitTicks(30);
+			context.takeScreenshot("skaelor_crack_" + round);
+			context.waitTicks(22);
+			context.takeScreenshot("skaelor_broken_" + round);
+			int left = game.getServer().computeOnServer(s -> solid(cosmos(s), center));
+			check(left >= SkyArena.PLATFORMS / 2 && left < SkyArena.PLATFORMS, "some platforms fall, half of them always stay: " + left);
+			server(s -> check(player(s).isAlive(), "a fall does not kill"));
+		}
+		server(s -> {
+			boss.fight().order(kind.move(BossMove.IDLE));
+			stand(player(s), new Vec3(0, 0, 9));
+		});
+		context.waitTicks(330);
+		check(game.getServer().computeOnServer(s -> solid(cosmos(s), center)) == SkyArena.PLATFORMS, "they all come back");
+	}
+
+	private List<ShedSkin> skinsThere(MinecraftServer server) {
+		return List.copyOf(cosmos(server).getEntities(EntityTypeTest.forClass(ShedSkin.class), skin -> skin.isAlive()));
+	}
+
+	/** Only for Vipressa. */
+	private void skins() {
+		for (boolean enraged : new boolean[] {false, true}) {
+			server(s -> {
+				boss.snapTo(Cosmos.center(story), 0, 0);
+				boss.setHealth(boss.getMaxHealth() * (enraged ? 0.45F : 1));
+				player(s).setHealth(1024);
+				stand(player(s), new Vec3(0, 0, 14));
+				boss.fight().order(named("shed"));
+			});
+			context.waitTicks(55);
+			context.takeScreenshot("vipressa_skin" + (enraged ? "_enraged" : ""));
+			Vec3[] first = new Vec3[1];
+			server(s -> {
+				check(skinsThere(s).size() == 1, "she leaves a skin: " + skinsThere(s).size());
+				first[0] = skinsThere(s).getFirst().position();
+			});
+			context.waitTicks(50);
+			server(s -> {
+				boss.fight().order(kind.move(BossMove.IDLE));
+				ShedSkin skin = skinsThere(s).getFirst();
+				check(skin.moves() == enraged && (skin.position().distanceTo(first[0]) > 0.5) == enraged, "it moves only when she is enraged: " + skin.position().distanceTo(first[0]));
+				Vec3 at = skin.position().subtract(Cosmos.center(story));
+				stand(player(s), new Vec3(at.x, 0, at.z + 2));
+				player(s).setHealth(1024);
+				skin.hurtServer(cosmos(s), boss.damageSources().playerAttack(player(s)), 1);
+				check(skin.isRemoved(), "one hit bursts it");
+			});
+			context.waitTicks(30);
+			context.takeScreenshot("vipressa_burst" + (enraged ? "_enraged" : ""));
+			server(s -> check(player(s).getHealth() < 1024 && player(s).hasEffect(net.minecraft.world.effect.MobEffects.POISON), "and poisons whoever stays there: " + player(s).getHealth()));
+		}
+		server(s -> player(s).removeAllEffects());
+	}
+
+	/** Only for Rosmarrow. */
+	private void duel() {
+		server(s -> {
+			boss.snapTo(Cosmos.center(story), 0, 0);
+			boss.setHealth(boss.getMaxHealth() * 0.8F);
+			stand(player(s), new Vec3(0, 0, 7));
+			player(s).setHealth(1024);
+			boss.fight().order(kind.move(BossMove.IDLE));
+			float before = boss.getHealth();
+			check(boss.strike(cosmos(s), player(s), 10, 0) && boss.getHealth() > before, "a hit heals the knight: " + before + ", " + boss.getHealth());
+			ItemStack shield = new ItemStack(net.minecraft.world.item.Items.SHIELD);
+			var buckler = io.github.crystalbound.core.ShieldKind.BUCKLER;
+			shield.set(io.github.crystalbound.ModComponents.SHIELD, buckler);
+			shield.set(net.minecraft.core.component.DataComponents.BLOCKS_ATTACKS, io.github.crystalbound.ModComponents.blocking(buckler));
+			player(s).setItemInHand(InteractionHand.OFF_HAND, shield);
+		});
+		int parries = 0;
+		while (!game.getServer().computeOnServer(s -> boss.move().helpless()) && parries < 9) {
+			context.waitTicks(28);
+			server(s -> {
+				boss.fight().order(kind.move(BossMove.IDLE));
+				boss.snapTo(Cosmos.center(story), 0, 0);
+				stand(player(s), new Vec3(0, 0, 7));
+			});
+			context.getInput().holdKey(options -> options.keyUse);
+			context.waitTicks(3);
+			server(s -> {
+				float health = boss.getHealth();
+				player(s).setHealth(1024);
+				boss.strike(cosmos(s), player(s), 10, 0);
+				check(player(s).getHealth() == 1024 && boss.getHealth() <= health, "a perfect block stops the hit, and nothing heals the knight");
+			});
+			context.getInput().releaseKey(options -> options.keyUse);
+			parries++;
+			context.waitTick();
+		}
+		check(parries == 5, "five perfect blocks bring the knight to its knees: " + parries);
+		context.waitTicks(20);
+		context.takeScreenshot("rosmarrow_beaten_guard");
+		server(s -> player(s).setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY));
+	}
+
+	/** Only for Horolith. */
+	private void echoes() {
+		for (boolean enraged : new boolean[] {false, true}) {
+			server(s -> {
+				boss.snapTo(Cosmos.center(story), 0, 0);
+				boss.setHealth(boss.getMaxHealth() * (enraged ? 0.45F : 1));
+				boss.fight().order(kind.move(BossMove.IDLE));
+				boss.fight().resume();
+			});
+			java.util.List<String> moves = new java.util.ArrayList<>();
+			java.util.List<Integer> ticks = new java.util.ArrayList<>();
+			BossMove[] now = {null};
+			int back = -1;
+			for (int t = 0; t < 3000 && (back < 0 || moves.size() < back + 5); t++) {
+				context.waitTick();
+				server(s -> {
+					player(s).setHealth(1024);
+					BossMove move = boss.move();
+					if (move != now[0]) {
+						now[0] = move;
+						if (move.ordinal() > BossMove.DEATH) {
+							moves.add(move.id());
+							ticks.add(0);
+						}
+					}
+					if (move.ordinal() > BossMove.DEATH) {
+						ticks.set(ticks.size() - 1, ticks.getLast() + 1);
+					}
+				});
+				if (back < 0 && !moves.isEmpty() && moves.getLast().equals("rewind") && moves.size() > 3) {
+					back = moves.size() - 1;
+					context.waitTicks(30);
+					context.takeScreenshot("horolith_rewind" + (enraged ? "_enraged" : ""));
+				}
+			}
+			check(back >= 3 && moves.size() > back + 4, "turns its hands back" + (enraged ? " when enraged: " : ": ") + moves);
+			check(moves.subList(back - 3, back).equals(moves.subList(back + 1, back + 4)), "the same three attacks in the same order: " + moves);
+			for (int i = 1; i <= 3; i++) {
+				check(enraged == ticks.get(back + i) < ticks.get(back - 4 + i) * 0.85, "repeats " + moves.get(back + i) + " in " + ticks.get(back + i) + " ticks instead of " + ticks.get(back - 4 + i));
+			}
+		}
 	}
 
 	private void views() {

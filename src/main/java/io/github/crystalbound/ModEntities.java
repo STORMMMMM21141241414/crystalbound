@@ -17,6 +17,7 @@ import io.github.crystalbound.entity.PalEntity;
 import io.github.crystalbound.boss.FallenKnight;
 import io.github.crystalbound.boss.OpenGrave;
 import io.github.crystalbound.boss.PaperCopy;
+import io.github.crystalbound.boss.ShedSkin;
 import io.github.crystalbound.boss.Sporeling;
 import io.github.crystalbound.village.Townsman;
 import io.github.crystalbound.village.TrainingDummy;
@@ -86,6 +87,9 @@ public final class ModEntities {
 		beast(BossKind.MOURNHILD, 5, 10.5F);
 		beast(BossKind.TZAKURU, 5, 11);
 		beast(BossKind.SKAELOR, 5, 11);
+		beast(BossKind.HOROLITH, 5, 11);
+		beast(BossKind.VIPRESSA, 6, 10);
+		beast(BossKind.ROSMARROW, 5, 11);
 		beast(BossKind.SAINT, 0.7F, 1.95F);
 		beast(BossKind.HERALD, 0.8F, 2.1F);
 	}
@@ -104,7 +108,12 @@ public final class ModEntities {
 	public static final EntityType<FallenKnight> FALLEN_KNIGHT = register("fallen_knight",
 			EntityType.Builder.<FallenKnight>of(FallenKnight::new, MobCategory.MONSTER).noLootTable().noSave().sized(0.7F, 2).clientTrackingRange(10));
 
+	/** What Vipressa leaves behind. */
+	public static final EntityType<ShedSkin> SHED_SKIN = register("shed_skin",
+			EntityType.Builder.<ShedSkin>of(ShedSkin::new, MobCategory.MONSTER).noLootTable().noSave().sized(5, 9).clientTrackingRange(10).updateInterval(1));
+
 	static {
+		FabricDefaultAttributeRegistry.register(SHED_SKIN, ShedSkin.createAttributes());
 		FabricDefaultAttributeRegistry.register(OPEN_GRAVE, OpenGrave.createAttributes());
 		FabricDefaultAttributeRegistry.register(FALLEN_KNIGHT, FallenKnight.createAttributes());
 		FabricDefaultAttributeRegistry.register(PAPER_COPY, PaperCopy.createAttributes());

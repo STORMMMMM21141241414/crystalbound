@@ -31,6 +31,9 @@ public abstract class StoryArena {
 			case MOURNHILD -> new GraveArena();
 			case TZAKURU -> new JadeArena();
 			case SKAELOR -> new SkyArena();
+			case HOROLITH -> new ClockArena();
+			case VIPRESSA -> new SerpentArena();
+			case ROSMARROW -> new RoseArena();
 			default -> new StoryArena() {
 				@Override
 				public void build(Land land) {

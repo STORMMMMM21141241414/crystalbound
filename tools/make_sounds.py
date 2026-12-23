@@ -608,8 +608,14 @@ VOICES = {
     "mournhild": ("Mournhild mourns", "Mournhild hurts", "Mournhild crumbles", 62, 8, 360, 860, 0.4, lambda rng, n: mix((0, 0.8, rubble(rng, n, int(18 * n), 420)), (0, 0.5, sum(np.sin(2 * np.pi * f * time(n) + 0.5 * np.sin(2 * np.pi * 3.1 * time(n) + f)) for f in (155.6, 185, 233.1)) * 0.4))),
     # A deep chant in the wind.
     "skaelor": ("Skaelor chants", "Skaelor hurts", "Skaelor falls silent", 88, 4, 340, 760, 0.25, lambda rng, n: mix((0, 0.7, sum(np.sin(2 * np.pi * f * time(n) + 0.5 * np.sin(2 * np.pi * 4 * time(n))) for f in (87.3, 130.8, 174.6, 261.6)) * 0.35), (0, 0.6, band(noise(rng, n), 0.4, (0, 400), (n / 2, 1300), (n, 500))))),
+    # A rattle, and a long hiss above it.
+    "vipressa": ("Vipressa hisses", "Vipressa hurts", "Vipressa falls", 96, 27, 620, 1500, 0.6, lambda rng, n: mix((0, 0.9, high(noise(rng, n), 2200) * fade(time(n), n * 0.25, n * 0.4)), (0, 0.5, crackle(rng, n, 34, 3200)))),
+    # A voice inside a helmet, with ringing steel.
+    "rosmarrow": ("Rosmarrow roars", "Rosmarrow hurts", "Rosmarrow falls", 74, 31, 480, 1250, 0.45, lambda rng, n: mix((0, 0.5, bell(time(n), 196, 2.2)), (0, 0.3, bell(time(n), 415, 3)), (0, 0.5, low(noise(rng, n), (0, 700)) * fade(time(n), n * 0.2, n * 0.4)))),
     # Hollow stone that sings when it is rubbed.
     "tzakuru": ("Tzakuru judges", "Tzakuru cracks", "Tzakuru falls apart", 74, 3, 420, 980, 0.2, lambda rng, n: mix((0, 0.7, sum(np.sin(2 * np.pi * f * time(n) + 0.8 * np.sin(2 * np.pi * 2.3 * time(n) + f)) for f in (196, 293.7, 392, 466)) * 0.3), (0, 0.6, rubble(rng, n, int(9 * n), 640)))),
+    # Clockwork, and a low bell inside.
+    "horolith": ("Horolith strikes", "Horolith jams", "Horolith stops", 66, 11, 380, 1500, 0.15, lambda rng, n: mix((0, 0.7, gong(time(n), 98, 1.3, 3)), (0, 0.6, ticking(rng, n, 11)))),
     # Sheets that flutter in a draught.
     "calligrave": ("Calligrave rustles", "Calligrave hurts", "Calligrave tears", 82, 24, 700, 2300, 0.85, lambda rng, n: rustle(rng, n)),
     # The bellow of a stag, with a cold breath of those who run behind it.
@@ -622,6 +628,18 @@ def rustle(rng, length, speed=26):
     t = time(length)
     folds = np.interp(t, np.linspace(0, length, int(length * speed) + 2), rng.uniform(0, 1, int(length * speed) + 2)) ** 3
     return mix((0, 1, high(noise(rng, length), 1800) * folds), (0, 0.6, crackle(rng, length, 60, 2600)))
+
+
+def ticking(rng, length, speed):
+    """The works of a clock: a hard click and a softer one, always in turn."""
+    parts, at, n = [], 0.0, 0
+    while at < length - 0.06:
+        t = time(0.06)
+        pitch = (2300, 1700)[n % 2] * rng.uniform(0.97, 1.03)
+        parts.append((at, 1 if n % 2 == 0 else 0.65, np.sin(2 * np.pi * pitch * t) * np.exp(-t * 110) + 0.5 * noise(rng, 0.06) * np.exp(-t * 180)))
+        at += 1 / speed
+        n += 1
+    return mix(*parts)
 
 
 def creak(rng, length):
@@ -652,7 +670,7 @@ def beast_sounds(name):
 
 
 # The seeds of a sound come from its place in the list, so whatever is new comes last.
-STORY = ("morrowick", "herald", "calligrave", "cervane", "saint", "mournhild", "tzakuru", "skaelor")
+STORY = ("morrowick", "herald", "calligrave", "cervane", "saint", "mournhild", "tzakuru", "skaelor", "horolith", "vipressa", "rosmarrow")
 for beast_name in VOICES:
     if beast_name not in STORY:
         beast_sounds(beast_name)
@@ -889,6 +907,82 @@ def platform_crack(rng):
 @sound("platform_break", "A platform breaks", 1, 2)
 def platform_break(rng):
     return hall(mix((0, 1, boom(rng, 1.2, 110, 28, 1200)), (0, 1, rubble(rng, 2.4, 44, 480)), (0.4, 0.4, band(noise(rng, 1.8), 0.4, (0, 900), (1.8, 200)))), rng, 2.2, 0.4, 2600)
+
+
+beast_sounds("horolith")
+warning("clock_warning", "Something is wound up", lambda rng, t: 0.5 * np.sin(sweep(t, (0, 180), (0.9, 420))) * (0.5 + 0.5 * np.sin(sweep(t, (0, 14), (0.9, 38)))))
+strike("clock_strike", "Brass strikes the ground", lambda rng: mix((0, 1, gong(time(0.9), 340 * rng.uniform(0.95, 1.05), 8, 5)), (0, 0.8, boom(rng, 0.5, 130, 45, 1800)), (0, 0.4, rubble(rng, 0.5, 12, 1500))), 78, 3200)
+
+
+@sound("clock_tick", "A clock ticks", 1, 2)
+def clock_tick(rng):
+    t = time(0.35)
+    p = rng.uniform(0.97, 1.03)
+    click = (np.sin(2 * np.pi * 920 * p * t) + 0.6 * np.sin(2 * np.pi * 2150 * p * t)) * np.exp(-t * 42) + 0.6 * noise(rng, 0.35) * np.exp(-t * 120)
+    return hall(mix((0, 1, click), (0, 0.6, boom(rng, 0.25, 190, 80, 2600))), rng, 1, 0.35, 3800)
+
+
+@sound("clock_chime", "A great clock strikes", 1, 2)
+def clock_chime(rng):
+    t = time(3)
+    p = rng.uniform(0.99, 1.01)
+    tones = sum(a * np.sin(2 * np.pi * 130.8 * p * k * t) * np.exp(-t * d) for a, k, d in ((0.7, 0.5, 0.8), (1, 1, 1.2), (0.6, 1.2, 1.7), (0.5, 1.5, 2.2), (0.7, 2, 2.5), (0.35, 2.67, 3.6), (0.25, 4, 6)))
+    return hall(mix((0, 1, tones), (0, 0.6, boom(rng, 0.4, 170, 60, 3000)), (0, 0.25, gong(time(0.8), 660, 9, 3))), rng, 2.4, 0.45, 3800)
+
+
+@sound("rewind", "Time runs backwards")
+def rewind(rng):
+    length = 1.9
+    t = time(length)
+    # A bell and the works, both the wrong way round and faster and faster.
+    bell_ = (np.sin(2 * np.pi * 196 * t) + 0.6 * np.sin(2 * np.pi * 294 * t) + 0.4 * np.sin(2 * np.pi * 523 * t)) * np.exp(-t * 2.2)
+    clicks = [(length - 0.12 - x, 0.8, ticking(rng, 0.09, 12)) for x in np.cumsum(np.linspace(0.05, 0.2, 13))]
+    air = band(noise(rng, length), 0.5, (0, 400), (length, 3600)) * curve(t, (0, 0), (length - 0.1, 1), (length, 0)) ** 2
+    return hall(mix((0, 1, bell_[::-1] * fade(t, 0.3, 0.03)), *clicks, (0, 0.5, air)), rng, 1, 0.3, 4200)
+
+
+beast_sounds("vipressa")
+warning("venom_warning", "A snake rattles", lambda rng, t: high(noise(rng, 0.9), 2600) * np.maximum(0, np.sin(sweep(t, (0, 16), (0.9, 34)))) ** 3 * 1.6 + 0.2 * np.sin(sweep(t, (0, 240), (0.9, 420))))
+strike("venom_strike", "Fangs strike", lambda rng: mix((0, 1, high(noise(rng, 0.35), 1500) * np.exp(-time(0.35) * 16)), (0, 0.9, boom(rng, 0.4, 150, 55, 1700)), (0.03, 0.5, bubbles(rng, 0.6, 16, 700))), 90, 2800)
+
+
+@sound("hiss", "A snake hisses", 1, 2)
+def hiss(rng):
+    t = time(1.1)
+    return hall(high(noise(rng, 1.1), 2400) * fade(t, 0.15, 0.5) * (0.85 + 0.15 * np.sin(2 * np.pi * 22 * t)), rng, 0.9, 0.25, 5000)
+
+
+@sound("venom", "Poison streams", 1, 2)
+def venom(rng):
+    length = 3
+    t = time(length)
+    return hall(mix((0, 1, band(noise(rng, length), 0.4, (0, 900), (0.5, 2600), (length, 1200)) * fade(t, 0.15, 0.7)), (0, 0.6, bubbles(rng, length, 70, 500))), rng, 1.1, 0.3, 3600)
+
+
+@sound("skin_break", "Old skin tears", 1, 2)
+def skin_break(rng):
+    return hall(mix((0, 1, rustle(rng, 1, 34)), (0, 0.7, crackle(rng, 0.8, 60, 1800)), (0, 0.4, boom(rng, 0.4, 130, 60, 1200))), rng, 1, 0.3, 3400)
+
+
+beast_sounds("rosmarrow")
+warning("rose_warning", "A sword is raised", lambda rng, t: 0.7 * high(noise(rng, 0.9), 3200) * np.interp(t, [0, 0.7, 0.9], [0, 0.8, 0]) + 0.6 * np.sin(sweep(t, (0, 620), (0.9, 1240))) * np.interp(t, [0, 0.7, 0.9], [0, 0.6, 0]))
+strike("rose_strike", "Heavy steel hits", lambda rng: mix((0, 0.7, bell(time(0.7), 310, 6)), (0, 1, boom(rng, 0.6, 130, 38, 1500)), (0.02, 0.5, crackle(rng, 0.4, 60, 2200))), 84, 2600)
+
+
+@sound("steel", "Steel rings", 1, 2)
+def steel(rng):
+    t = time(1.1)
+    return hall(mix((0, 1, bell(t, 540 * rng.uniform(0.95, 1.05), 4)), (0, 0.5, bell(t, 1270, 7)), (0, 0.5, high(noise(rng, 0.2), 3000) * np.exp(-time(0.2) * 26))), rng, 1, 0.3, 6000)
+
+
+@sound("petals", "Petals fly", 1, 2)
+def petals(rng):
+    return hall(mix((0, 1, high(rustle(rng, 0.9, 46), 900)), (0, 0.8, band(noise(rng, 0.6), 0.5, (0, 700), (0.2, 2600), (0.6, 900)) * fade(time(0.6), 0.05, 0.4))), rng, 0.9, 0.3, 4500)
+
+
+@sound("thorns", "Thorns break out of the ground", 1, 2)
+def thorns(rng):
+    return hall(mix((0, 1, creak(rng, 1.6)), (0, 0.9, rubble(rng, 1.6, 50, 500)), (0, 0.9, boom(rng, 0.9, 90, 28, 1400)), (0.1, 0.6, crackle(rng, 1.4, 50, 1600))), rng, 1.4, 0.35, 3000)
 
 
 JAVA = '''package io.github.crystalbound;

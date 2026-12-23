@@ -553,6 +553,14 @@ public class BossEffect extends Entity {
 					owner.strike(level, e, damage * 0.35F, 0);
 				}
 			}
+			case VIPRESSA -> {
+				if (tickCount % 10 == 0) {
+					owner.strike(level, e, damage * 0.3F, 0);
+				}
+				if (!e.hasEffect(MobEffects.POISON)) {
+					e.addEffect(new MobEffectInstance(MobEffects.POISON, 60, 0, false, true, true));
+				}
+			}
 			// A net holds much tighter than mud.
 			default -> e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 15, style() == BossKind.PRISMARA ? 4 : 2, false, false, true));
 		}

@@ -73,6 +73,12 @@ record Theme(SoundEvent warning, SoundEvent strike, SoundEvent splash, SoundEven
 							List.of(Blocks.ROOTED_DIRT, Blocks.MOSSY_COBBLESTONE, Blocks.STONE, Blocks.ROOTED_DIRT, Blocks.MUD), Blocks.VERDANT_FROGLIGHT, false);
 			case SKAELOR -> new Theme(ModSounds.SKY_WARNING, ModSounds.SKY_STRIKE, ModSounds.SKY_STRIKE, ModSounds.SKY_STRIKE, ParticleTypes.CLOUD, ParticleTypes.WHITE_ASH,
 					List.of(Blocks.CALCITE, Blocks.ANDESITE, Blocks.DIORITE, Blocks.CALCITE, Blocks.STONE), Blocks.PEARLESCENT_FROGLIGHT, false);
+			case HOROLITH -> new Theme(ModSounds.CLOCK_WARNING, ModSounds.CLOCK_STRIKE, ModSounds.CLOCK_STRIKE, ModSounds.CLOCK_STRIKE, ParticleTypes.ELECTRIC_SPARK, bits(Blocks.WAXED_CUT_COPPER),
+					List.of(Blocks.BLACK_CONCRETE, Blocks.OBSIDIAN, Blocks.CRYING_OBSIDIAN, Blocks.BLACK_CONCRETE, Blocks.POLISHED_BLACKSTONE), Blocks.SEA_LANTERN, false);
+			case VIPRESSA -> new Theme(ModSounds.VENOM_WARNING, ModSounds.VENOM_STRIKE, ModSounds.VENOM_STRIKE, ModSounds.VENOM_STRIKE, ParticleTypes.ITEM_SLIME, bits(Blocks.MANGROVE_LEAVES),
+					List.of(Blocks.MUD, Blocks.PACKED_MUD, Blocks.MOSSY_COBBLESTONE, Blocks.MUD, Blocks.MUDDY_MANGROVE_ROOTS), Blocks.VERDANT_FROGLIGHT, false);
+			case ROSMARROW -> new Theme(ModSounds.ROSE_WARNING, ModSounds.ROSE_STRIKE, ModSounds.ROSE_STRIKE, ModSounds.ROSE_STRIKE, ParticleTypes.CRIMSON_SPORE, bits(Blocks.RED_WOOL),
+					List.of(Blocks.MANGROVE_ROOTS, Blocks.DARK_OAK_WOOD, Blocks.RED_WOOL, Blocks.MOSS_BLOCK, Blocks.MANGROVE_ROOTS), Blocks.SHROOMLIGHT, false);
 			case SAINT -> new Theme(ModSounds.COSMOS_WARNING, ModSounds.COSMOS_STRIKE, ModSounds.COSMOS_STRIKE, ModSounds.COSMOS_STRIKE, ParticleTypes.END_ROD, ParticleTypes.REVERSE_PORTAL,
 					List.of(Blocks.POLISHED_ANDESITE, Blocks.STONE_BRICKS, Blocks.ANDESITE, Blocks.POLISHED_ANDESITE, Blocks.STONE_BRICKS), Blocks.SEA_LANTERN, false);
 			case HERALD -> new Theme(ModSounds.COSMOS_WARNING, ModSounds.COSMOS_STRIKE, ModSounds.COSMOS_STRIKE, ModSounds.COSMOS_STRIKE, ParticleTypes.END_ROD, bits(Blocks.SMOOTH_QUARTZ),

@@ -106,6 +106,19 @@ TEXTS = {
     "entity.crystalbound.skaelor": "Skaelor, the Sky Abbot",
     "boss.crystalbound.skaelor.title": "Skaelor",
     "boss.crystalbound.skaelor.words": "the Sky Abbot",
+    "item.crystalbound.horolith_spawn_egg": "Horolith Spawn Egg",
+    "entity.crystalbound.horolith": "Horolith, the Stopped Hour",
+    "boss.crystalbound.horolith.title": "Horolith",
+    "boss.crystalbound.horolith.words": "the Stopped Hour",
+    "item.crystalbound.vipressa_spawn_egg": "Vipressa Spawn Egg",
+    "entity.crystalbound.vipressa": "Vipressa, the Shed Queen",
+    "boss.crystalbound.vipressa.title": "Vipressa",
+    "boss.crystalbound.vipressa.words": "the Shed Queen",
+    "entity.crystalbound.shed_skin": "Shed Skin",
+    "item.crystalbound.rosmarrow_spawn_egg": "Rosmarrow Spawn Egg",
+    "entity.crystalbound.rosmarrow": "Rosmarrow, the Red Knight",
+    "boss.crystalbound.rosmarrow.title": "Rosmarrow",
+    "boss.crystalbound.rosmarrow.words": "the Red Knight",
     "entity.crystalbound.open_grave": "Open Grave",
     "entity.crystalbound.fallen_knight": "Fallen Knight",
     "item.crystalbound.cervane_spawn_egg": "Cervane Spawn Egg",
@@ -470,7 +483,9 @@ def eyes():
 
 
 # Those that exist as bosses, with the biome of their temple. The order counts for old worlds, so new ones come last.
-TEMPLES = {"morrowick": "lanternwood", "calligrave": "paper_isles", "cervane": "antler_forest", "mournhild": "gravewood", "tzakuru": "idol_jungle", "skaelor": "cloudstep_peaks"}
+TEMPLES = {"morrowick": "lanternwood", "calligrave": "paper_isles", "cervane": "antler_forest", "mournhild": "gravewood", "tzakuru": "idol_jungle", "skaelor": "cloudstep_peaks", "horolith": "clockwork_caves", "vipressa": "serpent_mangroves", "rosmarrow": "bloodrose_thicket"}
+# Below the ground. They have a set of their own, or they would take the places of those above them.
+CAVES = ("horolith",)
 
 
 def temples(data):
@@ -478,10 +493,13 @@ def temples(data):
     for boss, biome in TEMPLES.items():
         write(data / f"worldgen/structure/temple_{boss}.json", {
             "type": "crystalbound:story_temple", "boss": boss, "biomes": f"#crystalbound:has_temple_{boss}", "step": "surface_structures",
-            "spawn_overrides": {"monster": {"bounding_box": "full", "spawns": []}}})
+            "spawn_overrides": {"monster": {"bounding_box": "full", "spawns": []}}} | ({"cave": True} if boss in CAVES else {}))
         write(data / f"tags/worldgen/biome/has_temple_{boss}.json", {"values": [f"crystalbound:{biome}"]})
     file = data / "worldgen/structure_set/temples.json"
-    write(file, json.loads(file.read_text()) | {"structures": [{"structure": f"crystalbound:temple_{boss}", "weight": 1} for boss in TEMPLES]})
+    entries = lambda caves: {"structures": [{"structure": f"crystalbound:temple_{boss}", "weight": 1} for boss in TEMPLES if (boss in CAVES) == caves]}
+    above = json.loads(file.read_text())
+    write(file, above | entries(False))
+    write(data / "worldgen/structure_set/temples_below.json", {"placement": above["placement"] | {"salt": 731904417}} | entries(True))
     write(data / "tags/worldgen/structure/titled.json", {"values": [f"crystalbound:temple_{boss}" for boss in TEMPLES] + ["crystalbound:last_temple"]})
 
 
@@ -508,7 +526,7 @@ def main():
     base = (58, 42, 40)
     sprite("item/morrowick_spawn_egg.png", EGG, dict(o=shade(base, .5)[:3], b=base, h=shade(base, 1.35)[:3], d=shade(base, .75)[:3], s=(255, 182, 72)))
     item(assets, "morrowick_spawn_egg")
-    for boss, base, spots in (("saint", (232, 227, 217), (36, 52, 110)), ("calligrave", (206, 202, 190), (38, 37, 44)), ("cervane", (107, 74, 52), (111, 200, 255)), ("mournhild", (111, 115, 112), (159, 228, 255)), ("tzakuru", (47, 138, 92), (232, 188, 80)), ("skaelor", (221, 228, 234), (47, 114, 136))):
+    for boss, base, spots in (("saint", (232, 227, 217), (36, 52, 110)), ("calligrave", (206, 202, 190), (38, 37, 44)), ("cervane", (107, 74, 52), (111, 200, 255)), ("mournhild", (111, 115, 112), (159, 228, 255)), ("tzakuru", (47, 138, 92), (232, 188, 80)), ("rosmarrow", (168, 28, 48), (200, 152, 46)), ("vipressa", (63, 138, 62), (210, 204, 148)), ("skaelor", (221, 228, 234), (47, 114, 136)), ("horolith", (168, 96, 46), (159, 228, 255))):
         sprite(f"item/{boss}_spawn_egg.png", EGG, dict(o=shade(base, .5)[:3], b=base, h=shade(base, 1.2)[:3], d=shade(base, .75)[:3], s=spots))
         item(assets, boss + "_spawn_egg")
         write(data / f"loot_table/entities/{boss}.json", {"type": "minecraft:entity", "random_sequence": f"crystalbound:entities/{boss}", "pools": []})
