@@ -252,10 +252,10 @@ public final class OrrevaneFight extends StoryFight {
 		}
 		if (age >= 24 && age <= 144 && age % 12 == 0) {
 			for (LivingEntity victim : victims(level)) {
-				star(victim.position(), 2.6F, 28, light() * 0.35F);
+				star(victim.position(), 2.6F, 28, light() * 0.25F);
 			}
 			for (int i = 0; i < (boss.enraged() ? 7 : 5); i++) {
-				star(around(home, 6, 40), 3.2F, 28, light() * 0.6F);
+				star(around(home, 6, 40), 3.2F, 28, light() * 0.45F);
 			}
 		}
 		if (age == 60 || age == 104) {
