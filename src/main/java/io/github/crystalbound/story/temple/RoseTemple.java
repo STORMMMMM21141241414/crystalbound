@@ -46,7 +46,7 @@ final class RoseTemple implements TempleDesign {
 			for (int side : new int[] {-1, 1}) {
 				f.box(side * x, y - 1, -10, side * x, y + (i % 4 == 3 ? 1 : 0), BACK + 1, RED);
 			}
-			f.box(-x, y - 1, -9, x, y, BACK, (px, py, pz) -> pz == -9 || pz == BACK || Math.abs(px) >= x - 1 ? stone.at(px, py, pz) : TemplePlan.AIR);
+			f.box(-x, y - 1, -9, x, y, BACK, (px, py, pz) -> Math.abs(px) == x ? null : pz == -9 || pz == BACK || Math.abs(px) == x - 1 ? stone.at(px, py, pz) : TemplePlan.AIR);
 			if (i == NAVE + 2) {
 				for (int z = -9; z <= BACK; z += 2) {
 					f.set(0, y + 2, z, TemplePalette.GOLD);

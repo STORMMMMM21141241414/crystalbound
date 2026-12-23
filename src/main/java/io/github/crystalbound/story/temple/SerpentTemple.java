@@ -29,7 +29,7 @@ final class SerpentTemple implements TempleDesign {
 		f.oval(0, 0, 0.78, 1, 1, y -> 17.8, 99, look.stone());
 		f.oval(0, 0, 0.78, 2, 2, y -> 16.6, 99, look.stone());
 		// Venom around the nest
-		f.oval(0, 0, 0.78, 1, 1, y -> 17.2, 1.2, (x, y, z) -> look.light().defaultBlockState());
+		f.oval(0, 0, 0.78, 1, 1, y -> 16.7, 1, (x, y, z) -> look.light().defaultBlockState());
 		f.oval(0, 0, 0.78, 2, 2, y -> 17.8, 1.5, (x, y, z) -> LIME_STAINED_GLASS.defaultBlockState());
 		f.oval(0, 0, 0.78, 2, 2, y -> 18.4, 0.8, look.stone());
 		f.box(-18, 1, -14, 18, 2, 14, (x, y, z) -> f.empty(x, y, z) && Shapes.noise(x / 3.0, y, z / 3.0) > 0.35 + y * 0.1 ? look.stone().at(x, y, z) : null);
