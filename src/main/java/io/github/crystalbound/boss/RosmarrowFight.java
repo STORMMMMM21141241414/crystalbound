@@ -237,7 +237,7 @@ public final class RosmarrowFight extends StoryFight {
 	private void petals(boolean last) {
 		int count = last || boss.enraged() ? 5 : 3;
 		for (int i = 0; i < count; i++) {
-			BossEffect.line(boss, ground(ahead(4, 0)), yawTo(spot()) + (i - (count - 1) / 2F) * 20, 34, 2.8F, 18, medium());
+			BossEffect.line(boss, ground(ahead(4, 0)), yawTo(spot()) + (i - (count - 1) / 2F) * 20, 34, 2.8F, 18, medium() * 0.85F);
 		}
 	}
 

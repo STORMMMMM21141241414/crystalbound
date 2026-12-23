@@ -459,6 +459,10 @@ public abstract class BossFight {
 		return root < 0 ? 0 : -b + Math.sqrt(root);
 	}
 
+	/** Once, when it dies. After that {@link #always} is not called any more. */
+	protected void ended(ServerLevel level) {
+	}
+
 	/** A boss that dies in the air falls down. */
 	void fall(int ticks) {
 		double floor = floorAt(boss.position());

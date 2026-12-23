@@ -243,19 +243,21 @@ public final class HeraldFight extends BeastFight {
 		if (!staged(level)) {
 			return;
 		}
-		if (boss.move() == Move.DEATH) {
-			if (boss.form() != 0) {
-				// Everything falls away.
-				boss.setForm(0);
-				HeraldInside.clear(level, home);
-			}
-			return;
-		}
 		if (boss.form() == SHADOW) {
 			shadow(level);
 		}
 		if (boss.form() == LOOSE) {
 			closeIn(level);
+		}
+	}
+
+	/** Everything falls away. */
+	@Override
+	protected void ended(ServerLevel level) {
+		boss.setSilent(false);
+		if (staged(level) && boss.form() != 0) {
+			boss.setForm(0);
+			HeraldInside.clear(level, home);
 		}
 	}
 

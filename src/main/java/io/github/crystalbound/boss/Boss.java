@@ -351,6 +351,9 @@ public abstract class Boss extends Monster {
 		deathTime++;
 		if (level() instanceof ServerLevel level) {
 			bar.setProgress(0);
+			if (deathTime == 1) {
+				fight.ended(level);
+			}
 			fight.fall(deathTime);
 			if (move().ordinal() != BossMove.DEATH) {
 				play(bossKind.move(BossMove.DEATH), false);

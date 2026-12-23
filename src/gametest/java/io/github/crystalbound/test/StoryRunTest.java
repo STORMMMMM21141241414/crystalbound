@@ -69,7 +69,7 @@ public class StoryRunTest implements FabricClientGameTest {
 			Collections.shuffle(order, new Random(seed.hashCode()));
 			// SKIP=1 only plays what comes after the twelve.
 			if (System.getenv("SKIP") != null) {
-				world.getServer().runCommand("crystalbound story keystones");
+				world.getServer().runCommand("execute as @a at @s run crystalbound story keystones");
 				server(s -> Story.setProgress(player(s), new StoryProgress(0, StoryProgress.ALL, true, false, 0)));
 				order.clear();
 			}
