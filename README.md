@@ -90,7 +90,7 @@ Es gibt einen Stab für jedes Element. Schilde schützen nur nach vorne und kost
 
 Zwölf neue Bosse warten zwischen den Sternen. Wer alle besiegt hat, bekommt einen Kompass zu einem letzten Tempel.
 
-- Jeder Boss hat ein eigenes Biom. In etwa jedem dritten Gebiet dieses Bioms steht sein **Tempel**. Kommt man hinein, erscheint sein Name.
+- Jeder Boss hat ein eigenes Biom. In etwa jedem dritten Gebiet dieses Bioms steht sein **Tempel**. Je nach Welt sind das vom Spawn aus etwa 2.000 bis 17.000 Blöcke. Kommt man hinein, erscheint sein Name.
 - Wer den **Altar** im Tempel berührt, wird mit allen Spielern im Umkreis von 10 Blöcken in die Arena geholt. Solange dort gekämpft wird, bleibt der Altar zu.
 - Diese Bosse sind viel größer als die anderen. Arme, Beine und Körper haben eigene Trefferflächen.
 - In der Arena kann man nichts abbauen oder bauen. Wer hinunterfällt, kommt leicht verletzt an den Rand zurück. Sind alle tot, ist der Boss nach 10 Sekunden weg und der Altar wieder offen.
