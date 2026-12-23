@@ -601,7 +601,7 @@ VOICES = {
     # Dry wood, and the flame in its lantern.
     "morrowick": ("Morrowick groans", "Morrowick hurts", "Morrowick goes out", 50, 15, 340, 980, 0.5, lambda rng, n: mix((0, 1, crackle(rng, n, 45, 900)), (0, 0.7, creak(rng, n)))),
     # A horn, and somebody who speaks through it.
-    "herald": ("The Herald calls", "The Herald hurts", "The Herald falls silent", 146, 6, 520, 1240, 0.12, lambda rng, n: sum(np.sin(2 * np.pi * 146.8 * k * time(n) + 0.3 * np.sin(2 * np.pi * 5 * time(n))) / k for k in (1, 2, 3, 4, 6)) * 0.5),
+    "herald": ("Herald of the Cosmos calls", "Herald of the Cosmos hurts", "Herald of the Cosmos falls silent", 146, 6, 520, 1240, 0.12, lambda rng, n: sum(np.sin(2 * np.pi * 146.8 * k * time(n) + 0.3 * np.sin(2 * np.pi * 5 * time(n))) / k for k in (1, 2, 3, 4, 6)) * 0.5),
     # A human voice, and somebody else who sings along.
     "saint": ("The Saint cries out", "The Saint hurts", "The Saint falls silent", 128, 4, 640, 1180, 0.1, lambda rng, n: sum(np.sin(2 * np.pi * f * time(n) + 0.4 * np.sin(2 * np.pi * 4.4 * time(n))) for f in (256, 384, 515)) * 0.3),
     # Stone that grinds on stone, and a choir far below.
@@ -1043,25 +1043,11 @@ def star_burst(rng):
     return hall(mix((0, 1, boom(rng, length, 150, 22, 2600)), (0, 0.7, high(noise(rng, length), 1800) * np.exp(-t * 3)), (0.05, 0.6, rubble(rng, 1.8, 16, 500)), (0, 0.5, bell(t, 392, 1.6)), (0.1, 0.4, crackle(rng, 2.2, 40, 0.9))), rng, 2.4, 0.5, 5200)
 
 
-@sound("strand_cut", "Flesh is cut", 2, 1)
-def strand_cut(rng):
-    length = 0.6
-    t = time(length)
-    return hall(mix((0, 1, splash(rng, length, 1500)), (0, 0.8, band(noise(rng, length), 0.7, (0, 900), (0.3, 260), (length, 160)) * np.exp(-t * 7)), (0, 0.5, boom(rng, length, 140, 60, 900))), rng, 0.4, 0.2, 2600)
-
-
 @sound("flesh", "Something huge moves", 1, 4)
 def flesh_moves(rng):
     length = 2.4
     t = time(length)
     return hall(mix((0, 1, creak(rng, length) * fade(t, 0.3, 1.2)), (0, 0.9, low(noise(rng, length), (0, 240), (length, 120)) * fade(t, 0.5, 1.2)), (0.2, 0.5, bubbles(rng, 1.8, 18, 120)), (0, 0.6, np.sin(2 * np.pi * 43 * t) * fade(t, 0.4, 1.4))), rng, 1.6, 0.4, 1800)
-
-
-@sound("devour", "Teeth close", 1, 6)
-def devour(rng):
-    length = 2.0
-    t = time(length)
-    return hall(mix((0, 1, boom(rng, length, 130, 24, 1700)), (0, 0.8, rubble(rng, 0.9, 14, 700)), (0.02, 0.6, high(noise(rng, 0.4), 2000) * np.exp(-time(0.4) * 14)), (0, 0.5, choir(rng, length, (65, 98, 104)) * np.exp(-t * 2))), rng, 1.8, 0.45, 3200)
 
 
 JAVA = '''package io.github.crystalbound;

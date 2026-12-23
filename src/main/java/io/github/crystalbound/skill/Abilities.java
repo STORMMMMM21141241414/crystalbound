@@ -1,5 +1,6 @@
 package io.github.crystalbound.skill;
 
+import io.github.crystalbound.herald.Pieces;
 import io.github.crystalbound.ModComponents;
 import io.github.crystalbound.ModComponents.Weapon;
 import io.github.crystalbound.Progression;
@@ -192,11 +193,14 @@ public final class Abilities {
 				push(player, speed);
 			}
 		} else {
-			BlockHitResult hit = level.clip(new ClipContext(eye, eye.add(player.getLookAngle().scale(AIM)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
-			if (hit.getType() == HitResult.Type.MISS) {
+			Vec3 end = eye.add(player.getLookAngle().scale(AIM));
+			BlockHitResult hit = level.clip(new ClipContext(eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
+			// Also onto what floats in the last fight.
+			Vec3 piece = Pieces.clip(level, eye, end);
+			if (hit.getType() == HitResult.Type.MISS && piece == null) {
 				return false;
 			}
-			goal = hit.getLocation();
+			goal = piece != null && piece.distanceToSqr(eye) < hit.getLocation().distanceToSqr(eye) ? piece : hit.getLocation();
 			Vec3 way = goal.subtract(eye);
 			push(player, way.normalize().scale(Math.min(2.2, 0.5 + way.length() * 0.12)).add(0, 0.35, 0));
 		}
@@ -213,6 +217,8 @@ public final class Abilities {
 		// The farthest free place on the way that is not behind a wall.
 		double reach = level.clip(new ClipContext(player.getEyePosition(), player.getEyePosition().add(look.scale(12)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player))
 				.getLocation().distanceTo(player.getEyePosition());
+		Vec3 piece = Pieces.clip(level, player.getEyePosition(), player.getEyePosition().add(look.scale(12)));
+		reach = piece == null ? reach : Math.min(reach, piece.distanceTo(player.getEyePosition()));
 		for (double d = reach; d > 1.5; d -= 0.5) {
 			Vec3 to = from.add(look.scale(d));
 			for (double up = 0; up <= 1; up += 0.5) {

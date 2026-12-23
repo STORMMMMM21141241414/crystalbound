@@ -15,7 +15,6 @@ import io.github.crystalbound.cult.Cultist;
 import io.github.crystalbound.entity.Habitat;
 import io.github.crystalbound.entity.PalEntity;
 import io.github.crystalbound.boss.FallenKnight;
-import io.github.crystalbound.boss.FleshStrand;
 import io.github.crystalbound.boss.OpenGrave;
 import io.github.crystalbound.boss.PaperCopy;
 import io.github.crystalbound.boss.ShedSkin;
@@ -116,12 +115,7 @@ public final class ModEntities {
 	public static final EntityType<ShedSkin> SHED_SKIN = register("shed_skin",
 			EntityType.Builder.<ShedSkin>of(ShedSkin::new, MobCategory.MONSTER).noLootTable().noSave().sized(5, 9).clientTrackingRange(10).updateInterval(1));
 
-	/** What holds the Herald in the last phase. */
-	public static final EntityType<FleshStrand> FLESH_STRAND = register("flesh_strand",
-			EntityType.Builder.<FleshStrand>of(FleshStrand::new, MobCategory.MONSTER).noLootTable().noSave().sized(2.2F, 3).clientTrackingRange(10));
-
 	static {
-		FabricDefaultAttributeRegistry.register(FLESH_STRAND, FleshStrand.createAttributes());
 		FabricDefaultAttributeRegistry.register(SHED_SKIN, ShedSkin.createAttributes());
 		FabricDefaultAttributeRegistry.register(OPEN_GRAVE, OpenGrave.createAttributes());
 		FabricDefaultAttributeRegistry.register(FALLEN_KNIGHT, FallenKnight.createAttributes());

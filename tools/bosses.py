@@ -15,7 +15,6 @@ from beast_models import BEASTS, sporeling
 from boss_anims import ANIMS, finish
 from boss_calligrave import paper_copy
 from boss_vipressa import shed_skin
-from boss_herald import flesh_strand
 from boss_mournhild import fallen_knight, open_grave
 from boss_models import gulgrath, noctyrr, solareth
 
@@ -31,7 +30,7 @@ def write(path, value):
 def main(*names):
     """All of them, or only those with these names."""
     story = [getattr(importlib.import_module("boss_" + name), name) for name in STORY]
-    for make in (solareth, noctyrr, gulgrath, sporeling, *BEASTS.values(), *story, paper_copy, fallen_knight, open_grave, shed_skin, flesh_strand):
+    for make in (solareth, noctyrr, gulgrath, sporeling, *BEASTS.values(), *story, paper_copy, fallen_knight, open_grave, shed_skin):
         if names and make.__name__ not in names:
             continue
         boss = make()

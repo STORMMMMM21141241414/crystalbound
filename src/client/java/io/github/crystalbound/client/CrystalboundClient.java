@@ -62,6 +62,11 @@ public class CrystalboundClient implements ClientModInitializer {
 		CosmosSky.register();
 		ArenaView.register();
 		EndSky.register();
+		HeraldSky.register();
+		PieceRenderer.register();
+		Debris.register();
+		HeraldScene.register();
+		HeraldView.register();
 		ClientPlayNetworking.registerGlobalReceiver(Network.PacksPayload.TYPE, (payload, context) -> packs = payload.packs());
 		ClientPlayNetworking.registerGlobalReceiver(Network.DangerPayload.TYPE, (payload, context) -> DangerHud.show(payload));
 		ClientPlayNetworking.registerGlobalReceiver(Network.CooldownPayload.TYPE, (payload, context) -> SkillKeys.start(payload));

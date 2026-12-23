@@ -9,6 +9,8 @@ import net.minecraft.world.phys.Vec3;
 public final class CameraShake {
 	private static final double RANGE = 60;
 	private static final float MAX = 4;
+	/** Of it is left with the setting for less shaking. */
+	private static final float LESS = 0.3F;
 	/** Share that is left after one second. */
 	private static final double FADE = 0.06;
 	private static float strength;
@@ -24,6 +26,7 @@ public final class CameraShake {
 			double near = 1 - client.player.position().distanceTo(where) / RANGE;
 			if (near > 0) {
 				// The strongest shake counts: many hits at once must not add up.
+				HeraldView.hit(amount * near * near);
 				strength = Math.min(MAX, Math.max(current(), (float) (amount * near * near)));
 				updated = Util.getMillis();
 			}
@@ -36,7 +39,7 @@ public final class CameraShake {
 
 	/** Offset in degrees for yaw (0) or pitch (1). */
 	public static float offset(int axis) {
-		float now = current() * Minecraft.getInstance().options.screenEffectScale().get().floatValue();
+		float now = current() * Minecraft.getInstance().options.screenEffectScale().get().floatValue() * (ClientSettings.lessShaking() ? LESS : 1);
 		if (now < 0.01F) {
 			return 0;
 		}

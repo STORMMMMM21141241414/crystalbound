@@ -56,14 +56,26 @@ def herald():
         p.box("head", (4 if s > 0 else -5, -7.5, -4.2), (1, 8, 1), gold)
     p.box("head", (-0.5, -4.5, -3.6), (1, 2, 1), star)
     p.box("head", (-1, -4, -3.4), (2, 1, 1), star)
-    # The halo stands behind the head, sixteen short pieces of a ring with rays.
+    # Two rings behind the head, a pale one inside and one of gold outside, held together by rays. White stones sit on the outer one.
     p.part("halo", (0, -4, 6), (0, 0, 0), "head", ("dangle", 0, 0.15))
     for n in range(16):
         a = n * math.pi / 8
         h = p.part(f"halo{n}", (math.sin(a) * 9.5, -math.cos(a) * 9.5, 0), (0, 0, a), "halo")
-        p.box(h, (-2, -0.5, -0.5), (4, 1, 1), shine)
+        p.box(h, (-2, -0.5, -0.5), (4, 1, 1), fold)
         if n not in (7, 8, 9):
-            p.box(h, (-0.5, -3.5 if n % 2 == 0 else -2.5, -0.5), (1, 3 if n % 2 == 0 else 2, 1), gold)
+            p.box(h, (-0.5, -8.5 if n % 2 == 0 else -6, -0.4), (1, 8 if n % 2 == 0 else 5, 1), shine)
+    for n in range(24):
+        a = (n + 0.5) * math.pi / 12
+        if n not in (11, 12):
+            p.box(p.part(f"ring{n}", (math.sin(a) * 15, -math.cos(a) * 15, 0), (0, 0, a), "halo"), (-2, -0.5, -0.5), (4, 1, 1), shine)
+    for n in (0, 2, 4, 6, 10, 12, 14):
+        a = n * math.pi / 8
+        p.box(p.part(f"stone{n}", (math.sin(a) * 15.2, -math.cos(a) * 15.2, -0.6), (0, 0, a + math.pi / 4), "halo"), (-1, -1, -0.5), (2, 2, 1), star)
+    # Shoulders of heavy cloth in layers, and a star on his chest.
+    for side, s in SIDES:
+        for n in range(3):
+            p.box(p.part(f"shoulder{n}_{side}", (s * 4, -9.5 + n * 2.6, 0), (0, 0, s * (0.5 + n * 0.22)), "chest"), (-1 if s > 0 else -5, -1, -3 + n * 0.3), (6, 2, 6), (white, fold, hem)[n])
+    p.box(p.part("jewel", (0, -6, -3), (0, 0, math.pi / 4), "chest"), (-1, -1, -0.5), (2, 2, 1), star)
     # What breaks out of him from the second phase on.
     r = p.part("rage_crown", (0, 0, 0), (0, 0, 0), "head")
     for n, (x, long) in enumerate(((-3.5, 4), (-1.5, 6), (0.5, 7), (2.5, 5))):
@@ -87,83 +99,238 @@ def herald():
     p.box("horn", (-2, -21.4, -2), (4, 1, 4), space)
     p.box("horn", (-1, 2, -1), (2, 1, 2), shine)
     p.box("horn", (-1, -8, -1), (2, 1, 2), shine)
+    unveiled(p, space, star, gold, shine)
     stand(p)
     p.paint()
     return p
 
 
+# ---- the third form ----
+# The wings are nine blocks across, he himself is not larger than a player.
+BIG = 1.36
+# Angle from straight up, length and thickness of the three parts of each wing, then the directions and lengths of its feathers from the tip to the root.
+WINGS = {
+    "u": ((0.72, 19, 7), (0.12, 17, 6), (0.02, 14, 4), (0.05, 1.25), (42, 30), (3, -9, 3)),
+    "m": ((1.28, 22, 7), (1.42, 20, 6), (1.72, 13, 4), (1.72, 2.75), (38, 27), (3.4, -6, 4)),
+    "d": ((2.05, 17, 6), (2.55, 18, 5), (2.8, 13, 4), (2.72, 3.25), (38, 25), (2.6, -2, 2.4)),
+}
+
+
+def wing(p, name, side, s, flesh, tooth, bones, tip):
+    *bend, (first, last), (long, short), root = WINGS[name]
+    parent, before, at = "bare_chest", 0, (s * root[0], root[1], root[2])
+    top = f"wing_{name}_{side}"
+    spots = []
+    for n, (angle, length, thick) in enumerate(bend):
+        part = p.part(top + ("", "_mid", "_end")[n], at, (0, 0, s * (angle - before)), parent, ("twitch", n * 0.9 + "umd".index(name) * 1.7, 0.35), 1 if n else BIG)
+        p.box(part, (-thick / 2, -length - 1, -thick / 2), (thick, length + 2, thick), flesh)
+        for i in range(length // 4):
+            # Teeth in two rows on the side everybody sees.
+            p.box(part, (-thick / 2 + 0.4 + (thick - 3) * (i % 2), -3 - i * 4, -thick / 2 - 0.7), (2, 2, 1), tooth)
+        if thick > 4:
+            p.box(part, (thick / 2 - 0.6 if s < 0 else -thick / 2 - 0.4, -length * 0.6, -1), (1, 2, 2), tooth)
+        spots += [(part, angle, -length * t) for t in ((0.15, 0.45, 0.8) if n == 0 else (0.1, 0.38, 0.66, 0.94))]
+        parent, before, at = part, angle, (0, -length, 0)
+    # A blade of bone at the joint.
+    blade = p.part(top + "_blade", (0, -bend[1][1], 0), (0, 0, s * 0.35), top + "_mid")
+    p.box(blade, (-2, -13, -2.6), (4, 13, 1), bones[0])
+    count = len(spots)
+    for n, (part, angle, y) in enumerate(reversed(spots)):
+        t = n / (count - 1)
+        way, length = first + (last - first) * t, round(long + (short - long) * t)
+        f = p.part(f"feather_{name}{n}_{side}", (0, y, 1), (0.05 * (n % 3 - 1), 0, s * (way - angle)), part, ("twitch", n * 0.8 + "umd".index(name), 0.55))
+        p.box(f, (-1, -length, 0), (2, length, 1), bones[n % 3])
+        p.box(f, (-1.5, -length * 0.62, 0.7), (3, round(length * 0.55), 1), bones[3 + n % 2])
+        p.box(f, (-0.5, -length - 3, 0), (1, 3, 1), tip if n % 3 == 0 else bones[0])
+        if n % 3 == 1:
+            p.box(f, (-1.2, -length * 0.5, -0.5), (2, 3, 1), flesh)
+        # Between two long ones a short one, further back.
+        if n < count - 1:
+            g = p.part(f"down_{name}{n}_{side}", (0, y + 1.5, 2.2), (-0.08, 0, s * (way - angle + (last - first) / count / 2)), part, ("twitch", n * 1.1 + 2, 0.5))
+            p.box(g, (-1, -round(length * 0.72), 0), (2, round(length * 0.72), 1), bones[2 + n % 3])
+    # What is left when it breaks.
+    stump = p.part(f"stump_{name}_{side}", (s * root[0], root[1], root[2]), (0, 0, s * bend[0][0]), "bare_chest", ("twitch", 1, 0.6), BIG)
+    thick = bend[0][2]
+    p.box(stump, (-thick / 2, -8, -thick / 2), (thick, 9, thick), flesh)
+    for i, (x, high) in enumerate(((-2, 5), (0, 8), (1.4, 3))):
+        p.box(stump, (x, -8 - high, -0.5 + i * 0.4), (1, high, 1), bones[0])
+
+
+def unveiled(p, space, star, gold, shine):
+    """A fallen angel: a split mask around a star, a body of open space held by ribs, half a halo, torn cloth, and six wings of bone and flesh."""
+    mask = M("e9e4dc", "f8f5ee", "c8c0b4").spots("d6cec2", 0.08, 2)
+    rib = M("e4ddd0", "f4efe4", "bdb3a2")
+    cloth = M("dcd5c8", "ece6da", "b8ae9c").stripes("c8bfae", 0, 3)
+    void = M("020208", "04040c", "010104")
+    flesh = M("a8323a", "c8484c", "74202a").spots("c9504f", 0.24, 2).spots("7c2028", 0.2, 2).spots("dd6a62", 0.07, 1)
+    tooth = M("e8dfc6", "f6f0dc", "c4b896")
+    bones = [M("d9cfc0", "ece4d6", "a99c88").spots("c6bba8", 0.12, 2), M("cdc1ae", "e0d6c4", "9c8f7a").spots("bcae98", 0.14, 2), M("e2dacd", "f2ecdf", "b3a792").spots("d0c6b4", 0.1, 2),
+             M("a08c78", "b8a48e", "786654").spots("8c7864", 0.2, 2), M("8c7a6a", "a08c7a", "685848").spots("76655a", 0.2, 2)]
+    tip = M("ffffff", "ffffff", "e8e4dc").glow()
+
+    p.part("bare", (0, 10, 0), (0, 0, 0), None, ("nod", 0, 0.3))
+    p.box("bare", (-2.5, 0, -1.5), (5, 9, 3), space)
+    p.box("bare", (-2, 9, -1), (4, 6, 2), space)
+    p.box("bare", (-1.5, 15, -0.5), (1, 3, 1), rib)
+    p.box("bare", (0.5, 15, -0.5), (1, 3, 1), rib)
+    p.part("bare_chest", (0, 0, 0), (0, 0, 0), "bare", ("nod", 0.5, 0.25))
+    p.box("bare_chest", (-3.5, -11, -2), (7, 10, 4), space)
+    p.box("bare_chest", (-4, -1.5, -2.5), (8, 1, 5), gold)
+    p.box("bare_chest", (-4.5, -12, -2.8), (9, 2, 5), mask)
+    for side, s in SIDES:
+        for n in range(4):
+            r = p.part(f"rib{n}_{side}", (s * 3.6, -9 + n * 2, -1), (0, 0, s * (0.35 - n * 0.06)), "bare_chest", ("twitch", n, 0.3))
+            p.box(r, (-2.6 if s > 0 else -0.4, -0.5, -1.7), (3, 1, 1), rib)
+            p.box(r, (-0.4 if s > 0 else -0.6, -0.5, -1.4), (1, 1, 4), rib)
+    # The star shines through his chest.
+    p.part("heart", (0, -6.5, -2.4), (0, 0, math.pi / 4), "bare_chest", ("pulse", 0, 0.8))
+    p.box("heart", (-1.5, -1.5, -0.5), (3, 3, 1), star)
+    for n in range(4):
+        a = n * math.pi / 2 + math.pi / 4
+        p.box("heart", (math.sin(a) * 3 - 0.5, math.cos(a) * 3 - 0.5, -0.3), (1, 1, 1), star)
+
+    p.part("bare_head", (0, -12, 0), (0, 0, 0), "bare_chest", ("look", 0, 1))
+    p.box("bare_head", (-2.5, -8.5, -1.5), (5, 9, 4), void)
+    p.part("core", (0, -4.5, -2.4), (0, 0, 0), "bare_head")
+    p.box("core", (-0.5, -4.5, -0.5), (1, 9, 1), star)
+    p.box("core", (-1, -1.5, -0.3), (2, 3, 1), star)
+    p.box("core", (-1.5, -0.5, -0.2), (3, 1, 1), star)
+    for side, s in SIDES:
+        m = p.part(f"mask_{side}", (s * 1.4, 0, -2), (0, s * -0.18, s * 0.07), "bare_head")
+        x = 0 if s > 0 else -4
+        p.box(m, (x, -9, -1.4), (4, 9, 2), mask)
+        p.box(m, (x + (0.7 if s > 0 else 0.3), -5.4, -1.6), (3, 1, 1), void)
+        p.box(m, (x, -10, -1.4), (4, 1, 2), gold)
+        p.box(m, (x + (3 if s > 0 else 0), -8, 0.4), (1, 7, 3), mask)
+        for n in range(3):
+            c = p.part(f"crown{n}_{side}", (s * (0.5 + n * 1.3), -9.5, -1), (0, 0, s * (0.1 + n * 0.28)), "bare_head")
+            p.box(c, (-0.5, -4 + n * 0.7, -0.5), (1, 5 - n, 1), gold)
+    # Half a halo is left, with rays of gold and light.
+    p.part("bare_halo", (0, -5, 4), (0, 0, 0.1), "bare_head", ("dangle", 1, 0.2))
+    for n in range(-7, 8):
+        a = n * 0.215
+        h = p.part(f"arc{n + 7}", (math.sin(a) * 11, -math.cos(a) * 11, 0), (0, 0, a), "bare_halo")
+        p.box(h, (-1.5, -0.5, -0.5), (3, 1, 1), shine)
+        if n not in (-7, 7):
+            ray = n % 2 == 0
+            p.box(h, (-0.5, -8 if ray else -5, -0.4), (1, 6 if ray else 3, 1), shine if ray else star)
+
+    for side, s in SIDES:
+        a = p.part(f"bare_arm_{side}", (s * 4.6, -9.5, 0), (-0.15, 0, s * -0.42), "bare_chest", ("arm", math.pi if s > 0 else 0, 0.5))
+        p.box(a, (-1.5, -1.5, -1.5), (3, 2, 3), gold)
+        p.box(a, (-1, 0, -1), (2, 7, 2), space)
+        f = p.part(f"bare_arm_{side}_fore", (0, 7, 0), (-0.45, 0, 0), a)
+        p.box(f, (-1, 0, -1), (2, 6, 2), space)
+        p.box(f, (-1.5, 5, -1.5), (3, 1, 3), gold)
+        h = p.part(f"bare_hand_{side}", (0, 6, 0), (0, 0, 0), f)
+        for n in range(5):
+            # Fingers of bone, much too long.
+            q = p.part(f"finger{n}_{side}", ((n - 2) * 0.6, 0, 0), (-0.1, 0, (2 - n) * 0.17), h, ("dangle", n * 0.7, 0.4))
+            p.box(q, (-0.5, 0, -0.5), (1, 5 + (n in (1, 2, 3)) * 2, 1), rib)
+    # Torn strips of what was his robe.
+    for n, (x, z, long) in enumerate(((-4, 0, 11), (-2.6, 2, 14), (0, 2.6, 13), (2.6, 2, 15), (4, 0, 11), (-3.4, -2, 9), (3.4, -2, 10))):
+        c = p.part(f"strip{n}", (x, 0, z), (0.1 if z > 0 else -0.05, 0, -x * 0.045), "bare", ("dangle", n * 1.3, 0.8))
+        p.box(c, (-1, 0, -0.5), (2, long, 1), cloth)
+        e = p.part(f"strip{n}_low", (0, long, 0), (0.05, 0, x * 0.03), c, ("dangle", n * 1.3 + 1.2, 1.2))
+        p.box(e, (-0.8, 0, -0.5), (2 if n % 2 else 1, long - 3, 1), cloth)
+        if n % 2 == 0:
+            p.box(e, (-0.9, long - 3, -0.6), (2, 1, 1), gold)
+    for name in WINGS:
+        for side, s in SIDES:
+            wing(p, name, side, s, flesh, tooth, bones, tip)
+
+
 # ---- animations ----
+# The first two forms move "body" and what hangs on it, the third one "bare". Only one of them can be seen, so an animation for all forms moves both.
 B = "herald"
 READY = {"body": ".05 .25 0", "chest": ".08 .15 0", "arm_r": "-.7 0 .25", "arm_r_fore": "-.5 0 0", "horn": ".9 0 0", "arm_l": "-.2 0 .35"}
 WIDE = {"chest": "-.2 0 0", "head": "-.25 0 0", "arm_*": "-.4 0 1.5", "arm_*_fore": "-.1 0 0", "horn": ".2 0 0", "scale:halo": "1.35 1.35 1", "cape": ".5 0 0"}
 KNEEL = {"body": ".12 0 0", "pos:body": "0 0 0", "chest": ".4 0 0", "head": ".55 0 0", "scale:skirt": "1.12 .55 1.2", "pos:skirt": "0 1 0", "leg_*": "0 0 0", "scale:leg_r": "1 .35 1", "scale:leg_l": "1 .35 1",
          "arm_r": "-1.1 0 .15", "arm_r_fore": "-.3 0 0", "horn": "1.1 0 0", "arm_l": "-.35 0 .1", "arm_l_fore": "-.5 0 0", "cape": ".1 0 0"}
 FLINCH = {"body": "-.12 .15 0", "chest": "-.25 .2 0", "head": "-.3 .2 .1", "arm_*": "-.2 0 .7"}
-beast_anims.common(B, READY, WIDE, KNEEL, FLINCH, KNEEL, KNEEL, parts=("head",), sink=0)
-# He dies quietly: on his knees, and there he stays until everything has been said.
+
+# x tilts a wing forward, z raises it.
+GAP = {"pos:mask_*": "-1.6 0 0", "mask_*": "0 0 .12", "scale:core": "1.6 1.1 1.6"}
+SPREAD = {"wing_u_*": "-.15 0 .1", "wing_m_*": "-.2 0 .22", "wing_d_*": "-.15 0 .2", "wing_u_*_mid": "0 0 .1", "wing_m_*_mid": "0 0 .1"}
+B_READY = {"bare_chest": ".1 0 0", "bare_arm_*": "-.5 0 .5", "bare_arm_*_fore": "-.6 0 0", "wing_u_*": ".15 0 -.2", "wing_m_*": ".2 0 -.12", "wing_d_*": ".1 0 -.1"}
+B_WIDE = plus(SPREAD, GAP, {"bare_chest": "-.25 0 0", "bare_head": "-.25 0 0", "bare_arm_*": "-.3 0 1.5", "bare_arm_*_fore": "-.2 0 0", "scale:bare_halo": "1.25 1.25 1"})
+B_SLUMP = {"bare": ".3 0 0", "bare_chest": ".35 0 0", "bare_head": ".4 0 0", "bare_arm_*": "-.4 0 -.1", "wing_u_*": ".5 0 -.75", "wing_m_*": ".35 0 -.55", "wing_d_*": ".2 0 -.25", "wing_u_*_mid": ".3 0 -.3", "wing_m_*_mid": ".3 0 -.3"}
+B_KNEEL = plus(B_SLUMP, {"pos:bare": "0 7 0", "scale:bare": "1 .8 1", "bare_head": ".6 0 0"})
+B_FLINCH = {"bare": "-.15 .15 0", "bare_chest": "-.25 .15 0", "bare_head": "-.3 .2 .1", "bare_arm_*": "-.3 0 .8", "wing_*": "0 0 0", "wing_u_*": "-.2 0 .25", "wing_m_*": "-.3 0 .2", "wing_d_*": "-.2 0 .1"}
+del B_FLINCH["wing_*"]
+beast_anims.common(B, plus(READY, B_READY), plus(WIDE, B_WIDE), plus(KNEEL, B_SLUMP), plus(FLINCH, B_FLINCH), plus(KNEEL, B_KNEEL), KNEEL, parts=("head", "bare_head"), sink=0)
+# He dies quietly. His wings break one by one (HeraldFight.BREAKS), the halo goes out, and he kneels, as small as anybody else.
 del ANIMS[B]["death"]
-add(B, "death", 200, ("0", {}), ("6", FLINCH), ("40", plus(READY, {"head": ".3 0 0"})), ("70", KNEEL), ("200", plus(KNEEL, {"head": ".7 0 0"})), glow="0 2 | 10 .6 | 70 .5 | 180 .15 | 200 0")
-add(B, "kneel", 120, ("0", {}), ("8", FLINCH), ("26!", KNEEL), ("80", plus(KNEEL, {"head": ".7 0 0"})), ("96!", WIDE), ("108", WIDE), ("120", {}), glow="0 1 | 26 .2 | 78 .1 | 96 6 | 120 1")
+OUT = {"scale:bare_halo": ".01 .01 .01"}
+add(B, "death", 200, ("0", {}), ("6", plus(FLINCH, B_FLINCH)), ("20", B_READY), ("24!", plus(B_FLINCH, {"bare": "-.1 .3 .15"})), ("44", B_READY), ("48!", plus(B_FLINCH, {"bare": "-.1 -.3 -.15"})), ("70", B_READY), ("74!", B_FLINCH),
+    ("96", plus(READY, B_READY)), ("104!", plus(KNEEL, B_KNEEL, OUT)), ("140", plus(KNEEL, B_KNEEL, OUT)), ("200", plus(KNEEL, B_KNEEL, OUT, {"head": ".7 0 0", "bare_head": ".85 0 0"})), glow="0 2 | 10 .8 | 70 .7 | 96 1.2 | 104 .4 | 180 .15 | 200 0")
 
 BACK = {"body": "0 .5 0", "chest": "-.05 .45 0", "head": "0 -.8 0", "arm_r": "-1.5 .4 1.0", "arm_r_fore": "-.7 0 0", "horn": ".3 0 0", "arm_l": "-.6 0 .3"}
 CUT = {"body": "0 -.4 0", "chest": ".2 -.6 0", "head": "-.1 .8 0", "arm_r": "-1.45 -.7 0", "arm_r_fore": "-.1 0 0", "horn": "2.4 0 0", "arm_l": ".5 0 .5", "cape": ".6 0 0"}
 RETURN = {"body": "0 .35 0", "chest": ".1 .6 0", "head": "0 -.8 0", "arm_r": "-1.4 .8 .7", "arm_r_fore": "-.1 0 0", "horn": "2.3 0 0", "arm_l": "-.5 0 .4", "cape": ".6 0 0"}
 ABOVE = {"body": "0 0 0", "chest": "-.35 0 0", "head": "-.1 0 0", "arm_r": "-2.9 0 .1", "arm_r_fore": "-.4 0 0", "horn": ".5 0 0", "arm_l": "-2.5 0 .2", "arm_l_fore": "-.5 0 0"}
 DOWN = {"body": ".2 0 0", "chest": ".65 0 0", "head": "-.5 0 0", "arm_r": "-1.0 0 0", "arm_r_fore": "0 0 0", "horn": "1.5 0 0", "arm_l": "-.9 0 .1", "cape": ".7 0 0"}
-# Three blows, the last one comes late.
+# Three blows, the last one comes late. A slow warning, a very fast strike and a short pause, as in everything he does.
 add(B, "combo", 72, ("0", {}), ("9", BACK), ("14!", CUT), ("20", CUT), ("26!", RETURN), ("30", RETURN), ("36", ABOVE), ("47", plus(ABOVE, {"chest": "-.42 0 0"})), ("52!", DOWN), ("60", DOWN), ("72", {}),
     glow="0 1 | 14 2 | 26 2 | 47 3.5 | 52 4 | 72 1")
 DRAWN = {"body": "0 .7 0", "chest": ".1 .4 0", "head": "0 -1.0 0", "arm_r": "-.7 .5 .5", "arm_r_fore": "-1.3 0 0", "horn": "2.0 0 0", "arm_l": "-1.4 -.2 .1"}
 PIERCE = {"body": ".25 -.3 0", "chest": ".3 -.3 0", "head": "-.4 .5 0", "arm_r": "-1.7 -.1 0", "arm_r_fore": "0 0 0", "horn": "2.7 0 0", "arm_l": ".7 0 .5", "cape": "1.1 0 0", "cape_low": ".3 0 0"}
 add(B, "thrust", 50, ("0", {}), ("12", DRAWN), ("20", plus(DRAWN, {"chest": ".12 .5 0"})), ("23!", PIERCE), ("32", PIERCE), ("50", {}), glow="0 1 | 20 3 | 23 4 | 50 1")
 GONE = {"scale:body": ".05 1.6 .05"}
-add(B, "blink", 48, ("0", {}), ("8", READY), ("12!", GONE), ("20", GONE), ("23!", BACK), ("28", BACK), ("31!", CUT), ("36", CUT), ("48", {}), glow="0 1 | 12 6 | 20 6 | 28 2 | 48 1")
+add(B, "mirror", 60, ("0", {}), ("8", READY), ("12!", GONE), ("20", GONE), ("23!", BACK), ("37", BACK), ("40!", CUT), ("46", CUT), ("60", {}), glow="0 1 | 12 6 | 20 6 | 28 2 | 40 4 | 60 1")
 BREATH = {"chest": "-.15 0 0", "head": "-.1 0 0", "arm_r": "-1.2 0 .3", "arm_r_fore": "-1.0 0 0", "horn": ".6 0 0", "arm_l": "-1.2 0 .3", "arm_l_fore": "-1.0 0 0"}
 SOUND = {"chest": "-.3 0 0", "head": "-.45 0 0", "arm_r": "-2.1 -.4 0", "arm_r_fore": "-.7 0 0", "horn": "2.1 0 0", "arm_l": "-2.1 -.4 0", "arm_l_fore": "-.7 0 0", "scale:halo": "1.25 1.25 1", "cape": ".5 0 0"}
-add(B, "horn", 90, ("0", {}), ("16", BREATH), ("24!", SOUND), *shake(SOUND, 26, 72), ("90", {}), glow="0 1 | 16 2 | 24 5 | 72 4 | 90 1")
+add(B, "horn", 90, ("0", {}), ("16", BREATH), ("24!", SOUND), *shake(SOUND, 26, 66), ("90", {}), glow="0 1 | 16 2 | 24 5 | 66 4 | 90 1")
 CALL = {"chest": "-.25 0 0", "head": "-.5 0 0", "arm_r": "-3.0 0 .3", "arm_r_fore": "-.1 0 0", "horn": ".1 0 0", "arm_l": "-.6 0 1.2", "scale:halo": "1.3 1.3 1"}
-add(B, "stars", 90, ("0", {}), ("14", READY), ("22!", CALL), *shake(CALL, 25, 70), ("90", {}), glow="0 1 | 22 5 | 70 4 | 90 1")
 PLANT = {"body": ".1 0 0", "chest": ".35 0 0", "head": ".2 0 0", "arm_r": "-1.0 0 .1", "arm_r_fore": "-.3 0 0", "horn": "1.0 0 0", "arm_l": "-1.0 0 .3", "arm_l_fore": "-.3 0 0"}
-add(B, "hands", 80, ("0", {}), ("12", ABOVE), ("18!", PLANT), ("60", plus(PLANT, {"head": ".3 0 0"})), ("80", {}), glow="0 1 | 12 2 | 18 4 | 60 3 | 80 1")
 RAISED = plus(WIDE, {"arm_*": "-1.2 0 1.6", "head": "-.6 0 0", "pos:body": "0 -10 0", "scale:halo": "1.6 1.6 1"})
-add(B, "announce", 150, ("0", {}), ("16", READY), ("34", RAISED), *shake(RAISED, 37, 118), ("128!", {"pos:body": "0 0 0", "body": ".1 0 0", "head": ".3 0 0"}), ("150", {}), glow="0 1 | 34 5 | 118 7 | 130 1 | 150 1")
-# Five blows without a sound.
-STAB = plus(DOWN, {"chest": ".35 .3 0"})
-add(B, "silent", 84, ("0", {}), ("12", ABOVE), *[x for i in range(5) for x in ((f"{25 + i * 12}!", STAB if i % 2 else DOWN), (str(31 + i * 12), ABOVE))][:-1], ("84", {}), glow="0 1 | 12 .3 | 74 .3 | 84 1")
-# The herd comes when the horn sounds.
-add(B, "herd", 110, ("0", {}), ("10", BREATH), ("18!", SOUND), *shake(SOUND, 20, 74), ("110", {}), glow="0 1 | 10 2 | 18 5 | 74 3 | 110 1")
-# In the dark: only his halo can be seen before each blow.
-add(B, "night", 150, ("0", {}), ("14", READY), ("22!", WIDE), ("32", READY), *[x for i in range(3) for x in ((f"{42 + i * 35}!", GONE), (str(50 + i * 35), GONE), (f"{53 + i * 35}!", BACK), (str(58 + i * 35), BACK), (f"{61 + i * 35}!", CUT), (str(66 + i * 35), CUT))], ("150", {}),
-    glow="0 1 | 22 5 | 30 1 | 42 3 | 61 5 | 66 1 | 77 3 | 96 5 | 101 1 | 112 3 | 131 5 | 150 1")
-add(B, "forget", 80, ("0", {}), ("12", READY), ("20!", CALL), *shake(CALL, 22, 64), ("80", {}), glow="0 1 | 20 4 | 64 3 | 80 1")
-# Held by the strands, arms wide open, and pulled a little from all sides.
-HELD = {"head": ".45 0 0", "chest": ".1 0 0", "arm_*": "-.15 0 1.35", "arm_*_fore": "-.1 0 .3", "horn": ".9 0 0", "scale:halo": "1.2 1.2 1", "leg_*": ".25 0 0", "cape": ".3 0 0"}
-UP_HELD = plus(HELD, {"head": "-.4 0 0", "chest": "-.2 0 0", "scale:halo": "1.5 1.5 1"})
-add(B, "hang", 320, ("0", HELD), ("16", HELD), ("24!", UP_HELD), *shake(UP_HELD, 28, 80, step=6), ("100", HELD), ("124!", UP_HELD), ("180", UP_HELD), ("200", HELD), ("216!", UP_HELD), *shake(UP_HELD, 220, 280, step=6), ("300", HELD), ("320", HELD),
-    glow="0 2 | 24 6 | 80 5 | 100 2 | 124 6 | 180 5 | 200 2 | 216 6 | 280 5 | 320 2")
-add(B, "fall", 120, ("0", HELD), ("8", FLINCH), ("16!", KNEEL), ("96", plus(KNEEL, {"head": ".7 0 0"})), ("120", {}), glow="0 2 | 16 .3 | 96 .3 | 120 1")
-SHUT = plus(RAISED, {"arm_*": "-1.4 0 .1", "scale:halo": ".7 .7 1", "head": ".3 0 0"})
-add(B, "devour", 230, ("0", {}), ("16", READY), ("26", RAISED), ("68", RAISED), ("74!", SHUT), ("84", SHUT), ("96", RAISED), ("118", RAISED), ("124!", SHUT), ("134", SHUT), ("146", RAISED), ("168", RAISED), ("174!", SHUT), ("184", SHUT), ("192!", DOWN), ("208", DOWN), ("230", {}),
-    glow="0 1 | 26 4 | 70 7 | 80 2 | 96 4 | 120 8 | 130 2 | 146 4 | 170 10 | 184 2 | 230 1")
+add(B, "judgement", 130, ("0", {}), ("16", READY), ("30", CALL), ("40", plus(CALL, {"chest": "-.35 0 0"})), ("44!", PLANT), *shake(PLANT, 47, 104), ("130", {}), glow="0 1 | 30 5 | 44 7 | 104 5 | 130 1")
+# What his shadow does with a hand he only shows with his own.
+REACH = {"chest": "-.1 -.2 0", "head": "-.2 .1 0", "arm_l": "-2.6 0 .6", "arm_l_fore": "-.3 0 0", "arm_r": "-.4 0 .3", "horn": ".6 0 0"}
+THROW = {"chest": ".3 .5 0", "head": "-.3 -.3 0", "arm_l": "-1.2 -.3 0", "arm_l_fore": "0 0 0", "arm_r": ".2 0 .5", "horn": ".6 0 0", "cape": ".6 0 0"}
+add(B, "grasp", 110, ("0", {}), ("18", REACH), ("36", plus(REACH, {"arm_l_fore": "-.9 0 0"})), ("52", plus(REACH, {"chest": "-.25 -.4 0", "arm_l": "-3.0 0 .5"})), ("56!", THROW), ("70", THROW), ("110", {}), glow="0 1 | 18 3 | 52 4 | 56 6 | 110 1")
+add(B, "eclipse", 110, ("0", {}), ("16", READY), ("34", RAISED), *shake(RAISED, 37, 76), ("80!", plus(DOWN, {"pos:body": "0 0 0"})), ("92", DOWN), ("110", {}), glow="0 1 | 34 .3 | 76 .1 | 80 8 | 110 1")
+# One raised horn for each of the three that come back.
+add(B, "echo", 220, ("0", {}), ("12", READY), ("20!", CALL), ("40", CALL), ("66", READY), ("80!", SOUND), ("100", SOUND), ("126", READY), ("140!", CALL), ("160", CALL), ("186", READY), ("220", {}),
+    glow="0 1 | 20 5 | 50 2 | 80 5 | 110 2 | 140 5 | 170 2 | 220 1")
+# He falls to his knees, and his shadow gets up instead of him. At 100 he follows.
+add(B, "rise", 140, ("0", {}), ("8", FLINCH), ("26!", KNEEL), ("92", plus(KNEEL, {"head": ".7 0 0"})), ("100!", WIDE), ("122", WIDE), ("140", {}), glow="0 1 | 26 .2 | 88 .1 | 100 6 | 140 1")
+# The robe bursts at 76, and six wings unfold out of it.
+CLENCH = {"body": ".1 0 0", "chest": ".3 0 0", "head": ".4 0 0", "arm_*": "-1.3 0 -.2", "arm_*_fore": "-1.4 0 0", "scale:halo": ".8 .8 1"}
+SMALL = {"scale:wing_u_*": ".12 .12 .12", "scale:wing_m_*": ".12 .12 .12", "scale:wing_d_*": ".12 .12 .12", "scale:bare_halo": ".1 .1 .1", "bare_chest": ".4 0 0", "bare_head": ".5 0 0", "bare_arm_*": "-1.2 0 0"}
+COCOON = {"wing_u_*": "1.05 0 -.3", "wing_u_*_mid": ".75 0 -.35", "wing_u_*_end": ".6 0 0", "wing_m_*": "1.25 0 .1", "wing_m_*_mid": "1.1 0 0", "wing_m_*_end": ".7 0 0", "wing_d_*": "1.0 0 .55", "wing_d_*_mid": ".9 0 0", "wing_d_*_end": ".5 0 0",
+          "bare_chest": ".35 0 0", "bare_head": ".45 0 0", "bare_arm_*": "-1.4 0 -.3", "bare_arm_*_fore": "-1.2 0 0"}
+WHOLE = {"scale:wing_u_*": "1 1 1", "scale:wing_m_*": "1 1 1", "scale:wing_d_*": "1 1 1", "scale:bare_halo": "1 1 1"}
+add(B, "unveil", 160, ("0", SMALL), ("8", plus(FLINCH, SMALL)), ("26!", plus(KNEEL, SMALL)), ("44", plus(KNEEL, SMALL)), ("56", plus(CLENCH, SMALL)), ("74", plus(CLENCH, SMALL)), ("76!", plus(WIDE, SMALL)), ("90", plus(COCOON, WHOLE)), ("104", plus(COCOON, WHOLE)),
+    ("112!", plus(B_WIDE, WHOLE, {"scale:bare_halo": "1.25 1.25 1"})), ("138", plus(B_WIDE, WHOLE, {"scale:bare_halo": "1.25 1.25 1"})), ("160", WHOLE), glow="0 1 | 26 .2 | 56 1 | 74 6 | 78 8 | 96 1.5 | 104 3 | 112 8 | 160 1")
 
+# ---- the end of all things ----
+UPRIGHT = {"bare_head": "-.45 0 0", "bare_chest": "-.15 0 0", "bare_arm_*": "-.2 0 .9", "wing_u_*": "0 0 .1", "wing_m_*": "-.1 0 .3", "wing_d_*": "0 0 -.1"}
+def held(start, end):
+    """Folded, and the star behind the mask grows until it is let go."""
+    out = []
+    for i, tick in enumerate(range(start, end + 1, 6)):
+        f = (tick - start) / (end - start)
+        out.append((str(tick), plus(COCOON, {"pos:mask_*": f"{-0.4 - 2.2 * f:.2f} 0 0", "mask_*": f"0 0 {0.25 * f:.3f}", "scale:core": f"{1 + 5 * f:.2f} {1 + 0.7 * f:.2f} {1 + 4 * f:.2f}", "bare_chest": f"{0.35 + (0.03 + 0.05 * f) * (-1) ** i:.3f} 0 0"})))
+    return out
+add(B, "end", 300, ("0", {}), ("26", UPRIGHT), ("42", UPRIGHT), ("54!", COCOON), *held(60, 168), ("174!", B_WIDE), ("214", B_WIDE), ("250", B_READY), ("300", {}), glow="0 1 | 40 .3 | 54 1 | 166 9 | 174 14 | 214 4 | 300 1")
+add(B, "last", 200, ("0", {}), ("16", UPRIGHT), ("28!", COCOON), *held(34, 94), ("100!", B_WIDE), ("124", B_WIDE), ("200", {}), glow="0 1 | 28 1 | 92 8 | 100 12 | 130 4 | 200 1")
 
-def flesh_strand():
-    """The root of a strand that holds him: a swollen knot of flesh with a wound that glows."""
-    p = Pal("flesh_strand")
-    flesh = M("7a2a30", "96383e", "5a1c22").spots("a84a4c", 0.25, 2).spots("4a161c", 0.15, 1)
-    vein = M("c04a4a", "dc6a60", "9a3438").spots("f08a70", 0.2, 1)
-    light = M("ffc070", "ffe0a0", "f09048").glow()
-    p.part("body", (0, 24, 0))
-    k = p.part("knot", (0, -12, 0), (0, 0, 0), "body", ("pulse", 0, 0.8))
-    p.box(k, (-9, -8, -9), (18, 18, 18), flesh)
-    p.box(k, (-11, -4, -6), (22, 10, 12), flesh)
-    p.box(k, (-6, -4, -11), (12, 10, 22), flesh)
-    p.box(k, (-6, -16, -6), (12, 9, 12), vein)
-    p.box(k, (-4, -28, -4), (8, 13, 8), flesh)
-    p.box(k, (-3, -5, -11.6), (6, 9, 2), light)
-    for i in range(6):
-        a = i * math.pi / 3
-        r = p.part(f"root{i}", (math.sin(a) * 8, -4, math.cos(a) * 8), (0.9, a, 0), "body", ("twitch", i, 0.4))
-        p.box(r, (-2, -2, -2), (4, 12, 4), vein if i % 2 else flesh)
-    p.paint()
-    return p
+# ---- six wings ----
+CLAW_UP = {"bare": "0 .4 0", "bare_chest": "-.15 .4 0", "bare_head": "0 -.6 0", "bare_arm_r": "-2.4 0 .5", "bare_arm_r_fore": "-.7 0 0", "bare_arm_l": "-.5 0 .5", "wing_u_*": "-.2 0 .1", "wing_m_*": "-.35 0 .15"}
+CLAW_DOWN = {"bare": ".15 -.5 0", "bare_chest": ".35 -.6 0", "bare_head": "-.2 .7 0", "bare_arm_r": "-.9 -.4 -.1", "bare_arm_r_fore": "0 0 0", "bare_arm_l": ".3 0 .6", "wing_u_*": ".3 0 0", "wing_m_*": ".3 0 0"}
+CLAW_LEFT = {"bare": ".15 .5 0", "bare_chest": ".3 .6 0", "bare_head": "-.2 -.7 0", "bare_arm_l": "-.9 -.4 -.1", "bare_arm_l_fore": "0 0 0", "bare_arm_r": "-.4 0 .7", "wing_u_*": ".3 0 0", "wing_m_*": ".3 0 0"}
+add(B, "claw", 60, ("0", {}), ("12", CLAW_UP), ("16!", CLAW_DOWN), ("22", CLAW_DOWN), ("30!", CLAW_LEFT), ("38", CLAW_LEFT), ("60", {}), glow="0 1 | 12 2 | 16 3 | 30 3 | 60 1")
+LIFT = plus(GAP, {"wing_u_*": "-.5 0 .35", "wing_u_*_mid": "-.35 0 .1", "wing_u_*_end": "-.2 0 0", "bare_chest": "-.3 0 0", "bare_head": "-.1 0 0", "bare_arm_*": "-.2 0 1.1"})
+CLEAVE = plus(GAP, {"wing_u_*": "1.75 0 .55", "wing_u_*_mid": ".25 0 .1", "wing_u_*_end": ".1 0 0", "bare_chest": ".55 0 0", "bare_head": "-.5 0 0", "bare_arm_*": ".5 0 .6", "wing_m_*": "-.5 0 .2", "wing_d_*": "-.3 0 0"})
+add(B, "blades", 76, ("0", {}), ("14", B_READY), ("30", LIFT), ("36", plus(LIFT, {"wing_u_*": "-.6 0 .4"})), ("40!", CLEAVE), ("52", CLEAVE), ("76", {}), glow="0 1 | 30 3 | 40 6 | 76 1")
+DRAW = plus(GAP, {"wing_m_*": "-.8 0 .2", "wing_m_*_mid": "-.4 0 .1", "bare_chest": "-.2 0 0", "bare_arm_*": "-.4 0 1.2"})
+FLING = plus(GAP, {"wing_m_*": "1.1 0 .25", "wing_m_*_mid": ".3 0 .1", "bare_chest": ".3 0 0", "bare_head": "-.3 0 0", "bare_arm_*": "-1.2 0 .4"})
+add(B, "volley", 96, ("0", {}), ("16", DRAW), ("22!", FLING), ("28", FLING), ("38", DRAW), ("44!", FLING), ("50", FLING), ("60", DRAW), ("66!", FLING), ("74", FLING), ("96", {}), glow="0 1 | 16 2 | 22 4 | 38 2 | 44 4 | 60 2 | 66 5 | 96 1")
+SHUT = {"wing_d_*": "1.35 0 1.15", "wing_d_*_mid": ".75 0 .2", "wing_d_*_end": ".3 0 0", "bare_chest": ".2 0 0", "bare_head": ".15 0 0", "bare_arm_*": "-1.2 0 -.2", "wing_u_*": "-.1 0 .15", "wing_m_*": "-.2 0 .1"}
+BURST = plus(GAP, {"wing_d_*": "-.4 0 .5", "wing_d_*_mid": "-.2 0 .1", "bare_chest": "-.35 0 0", "bare_head": "-.3 0 0", "bare_arm_*": "-.3 0 1.5", "wing_u_*": "-.3 0 .1", "wing_m_*": "-.4 0 .2"})
+add(B, "guard", 140, ("0", {}), ("10!", SHUT), *shake(SHUT, 16, 94, step=6, parts=("bare_head",), amount=0.03), ("104", plus(SHUT, {"bare_chest": ".35 0 0"})), ("108!", BURST), ("118", BURST), ("140", {}), glow="0 1 | 10 1 | 94 2 | 104 4 | 108 6 | 140 1")
+add(B, "six", 170, ("0", {}), ("12", B_READY), ("26", LIFT), ("30!", CLEAVE), ("40", CLEAVE), ("60", DRAW), ("66!", FLING), ("74", FLING), ("86", SHUT), ("112", plus(SHUT, {"bare_chest": ".35 0 0"})), ("116!", BURST), ("130", BURST), ("170", {}),
+    glow="0 1 | 26 3 | 30 6 | 50 2 | 66 5 | 86 2 | 112 5 | 116 9 | 170 1")
+DRAG = plus(GAP, {"pos:mask_*": "-2.4 0 0", "scale:core": "3.4 1.4 3", "bare_chest": "-.35 0 0", "bare_head": "-.1 0 0", "bare_arm_*": "-1.5 0 .7", "wing_u_*": "-.3 0 .2", "wing_m_*": "-.4 0 .3", "wing_d_*": "-.3 0 .3", "scale:heart": "1.7 1.7 1.7"})
+add(B, "pull", 130, ("0", {}), ("20", B_READY), ("28!", DRAG), *shake(DRAG, 32, 92, step=4, parts=("bare_head", "bare_chest")), ("100!", COCOON), ("108", COCOON), ("130", {}), glow="0 1 | 20 2 | 28 7 | 92 9 | 100 2 | 130 1")

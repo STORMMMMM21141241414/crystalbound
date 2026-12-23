@@ -5,6 +5,7 @@ import io.github.crystalbound.combat.Combat;
 import io.github.crystalbound.forge.NoEnchanting;
 import io.github.crystalbound.gear.GearEffects;
 import io.github.crystalbound.guild.Guild;
+import io.github.crystalbound.herald.HeraldEnd;
 import io.github.crystalbound.entity.CompanionSpawner;
 import io.github.crystalbound.pack.Backpacks;
 import io.github.crystalbound.realm.PileRecipe;
@@ -31,6 +32,7 @@ public class Crystalbound implements ModInitializer {
 		ModSounds.register();
 		ModParticles.register();
 		ModEntities.register();
+		HeraldEnd.register();
 		ModComponents.register();
 		ModBlocks.register();
 		ModItems.register();

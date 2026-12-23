@@ -159,7 +159,8 @@ public final class Beast extends Boss {
 			case VHOOR -> new Voice(SoundEvents.EMPTY, SoundEvents.EMPTY, SoundEvents.EMPTY);
 			case ORREVANE -> new Voice(ModSounds.ORREVANE_ROAR, ModSounds.ORREVANE_HURT, ModSounds.ORREVANE_DEATH);
 			case SAINT -> new Voice(ModSounds.SAINT_ROAR, ModSounds.SAINT_HURT, ModSounds.SAINT_DEATH);
-			case HERALD -> new Voice(ModSounds.HERALD_ROAR, ModSounds.HERALD_HURT, ModSounds.HERALD_DEATH);
+			// The last hit makes no sound.
+			case HERALD -> new Voice(ModSounds.HERALD_ROAR, ModSounds.HERALD_HURT, SoundEvents.EMPTY);
 			default -> new Voice(ModSounds.CINDRAK_ROAR, ModSounds.CINDRAK_HURT, ModSounds.CINDRAK_DEATH);
 		};
 	}

@@ -160,7 +160,7 @@ public final class StoryHud {
 
 	/** Whether nothing else may be on the screen, not even the hand. */
 	public static boolean alone() {
-		return alone > 0;
+		return alone > 0 || HeraldScene.runs();
 	}
 
 	/** What is on the screen now, or null. */
@@ -178,6 +178,7 @@ public final class StoryHud {
 	/** After everything else. The dark also covers screens, and the stars the one that is shown on the way to another world. */
 	public static void above(GuiGraphicsExtractor graphics) {
 		graphics.nextStratum();
+		HeraldScene.bars(graphics, partial());
 		if (isFree()) {
 			night(graphics);
 			text(graphics);

@@ -2,11 +2,16 @@ package io.github.crystalbound.story.end;
 
 import io.github.crystalbound.Crystalbound;
 import io.github.crystalbound.ModItems;
+import io.github.crystalbound.Network;
+import io.github.crystalbound.herald.Island;
+import io.github.crystalbound.herald.Payloads;
 import io.github.crystalbound.mixin.EnderDragonFightAccessor;
 import io.github.crystalbound.story.Story;
 import io.github.crystalbound.story.StoryText;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -32,10 +37,10 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.phys.Vec3;
 
-/** The words after the last fight. Whoever hears them cannot move and cannot be hurt. */
+/** The words after the last fight, once somebody takes the Heart. Whoever hears them can only walk slowly and cannot be hurt. */
 public final class Reveal {
 	private static final int LINES = 8;
-	/** Silence before the first line, and after the last one when all eyes are closed. */
+	/** Silence before the first line and after the last one. */
 	private static final int BEFORE = 70;
 	private static final int AFTER = 80;
 	private static final int BETWEEN = 12;
@@ -46,18 +51,20 @@ public final class Reveal {
 	private static final int WORDS = 0xE8E0FF;
 	private static final int GOLD = 0xFFE9A8;
 	private static final double LOST_HEART = 60;
-	private static final AttributeModifier HOLD = new AttributeModifier(Crystalbound.id("reveal"), -1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+	/** Of the usual speed, less than nothing is left of a jump. */
+	private static final double SLOW = -0.72;
+	/** Those who see all eyes until they leave the End. */
+	private static final Set<UUID> SEEING = new HashSet<>();
+	private static final AttributeModifier HOLD = new AttributeModifier(Crystalbound.id("reveal"), SLOW, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 	private static final Map<UUID, Reveal> RUNNING = new LinkedHashMap<>();
 	private static boolean opens;
 
 	/** Tick at which each line comes. The last one is the ending. */
 	private final int[] times = new int[LINES + 1];
-	private Vec3 spot;
 	private int age;
 	private int sneaked;
 
-	private Reveal(ServerPlayer player) {
-		spot = player.position();
+	private Reveal() {
 		int at = BEFORE;
 		for (int line = 0; line < LINES; line++) {
 			times[line] = at;
@@ -74,6 +81,7 @@ public final class Reveal {
 		ServerTickEvents.END_SERVER_TICK.register(Reveal::tickAll);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			RUNNING.clear();
+			SEEING.clear();
 			opens = false;
 		});
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> !RUNNING.containsKey(entity.getUUID()) || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY));
@@ -90,15 +98,17 @@ public final class Reveal {
 	public static void start(Collection<ServerPlayer> players) {
 		for (ServerPlayer player : players) {
 			if (!player.isSpectator()) {
-				RUNNING.put(player.getUUID(), new Reveal(player));
+				RUNNING.put(player.getUUID(), new Reveal());
+				SEEING.add(player.getUUID());
 				player.stopRiding();
 				player.closeContainer();
 				player.connection.send(new ClientboundStopSoundPacket(null, SoundSource.MUSIC));
+				Network.send(player, new Payloads.Hush(Payloads.Hush.END));
 				hold(player, true);
 			}
 		}
 		opens = true;
-		Ending.look(players, 1, true);
+		Ending.stare(players);
 	}
 
 	public static boolean isRunning() {
@@ -109,9 +119,9 @@ public final class Reveal {
 		return RUNNING.containsKey(player.getUUID());
 	}
 
-	/** All eyes are open until the last line is over. */
-	static float eyes() {
-		return RUNNING.values().stream().anyMatch(reveal -> reveal.age < reveal.times[LINES] - AFTER) ? 1 : 0;
+	/** Whether all eyes are open for this player. Nothing closes them until the player leaves the End. */
+	static boolean sees(ServerPlayer player) {
+		return SEEING.contains(player.getUUID());
 	}
 
 	private static void hold(ServerPlayer player, boolean on) {
@@ -124,6 +134,10 @@ public final class Reveal {
 	}
 
 	private static void tickAll(MinecraftServer server) {
+		SEEING.removeIf(id -> {
+			ServerPlayer player = server.getPlayerList().getPlayer(id);
+			return player == null || player.level().dimension() != Level.END;
+		});
 		for (UUID id : new ArrayList<>(RUNNING.keySet())) {
 			ServerPlayer player = server.getPlayerList().getPlayer(id);
 			if (player == null || !player.isAlive() || RUNNING.get(id).tick(player)) {
@@ -137,26 +151,17 @@ public final class Reveal {
 
 	/** True when it is over for this player. */
 	private boolean tick(ServerPlayer player) {
-		Vec3 now = player.position();
-		if (now.subtract(spot).horizontalDistance() > 0.4) {
-			player.teleportTo(spot.x, now.y, spot.z);
-		}
 		player.resetFallDistance();
 		boolean known = Story.progress(player).reveal();
 		sneaked = known && player.isShiftKeyDown() ? sneaked + 1 : 0;
 		if (sneaked >= SKIP) {
-			io.github.crystalbound.Network.send(player, new StoryText.Clear());
-			Ending.look(List.of(player), 0, false);
+			Network.send(player, new StoryText.Clear());
 			return true;
 		}
 		for (int line = 0; line < LINES; line++) {
 			if (age == times[line]) {
 				StoryText.show(player, StoryText.Kind.NARRATOR, WORDS, key(line));
 			}
-		}
-		if (age == times[LINES] - AFTER) {
-			// All at the same moment.
-			Ending.look(List.of(player), 0, false);
 		}
 		if (age == times[LINES]) {
 			StoryText.show(List.of(player), StoryText.Kind.ENDING, GOLD, Component.translatable("story.crystalbound.saved"), Component.translatable("story.crystalbound.saved.small"));
@@ -171,6 +176,18 @@ public final class Reveal {
 
 	/** On the island, while the Herald is beaten. */
 	static void tick(ServerLevel end, EnderDragonFightAccessor fight) {
+		Island island = Island.of(end);
+		if (island.heartWaits()) {
+			if (end.getServer().getTickCount() % 10 == 0 && island.whole() && Ending.herald(end) == null) {
+				if (end.getPlayers(player -> player.isAlive() && player.getInventory().contains(stack -> stack.is(ModItems.HEART))).isEmpty()) {
+					heart(end, Ending.middle(fight));
+				} else {
+					island.heartWaits(false);
+					start(Ending.here(end));
+				}
+			}
+			return;
+		}
 		if (isRunning()) {
 			return;
 		}

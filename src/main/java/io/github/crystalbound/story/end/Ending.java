@@ -4,6 +4,9 @@ import io.github.crystalbound.ModEntities;
 import io.github.crystalbound.Network;
 import io.github.crystalbound.boss.Beast;
 import io.github.crystalbound.boss.BossKind;
+import io.github.crystalbound.boss.HeraldFight;
+import io.github.crystalbound.herald.Island;
+import io.github.crystalbound.herald.Pieces;
 import io.github.crystalbound.mixin.EnderDragonFightAccessor;
 import io.github.crystalbound.story.Story;
 import io.github.crystalbound.story.last.EyesPayload;
@@ -32,7 +35,10 @@ public final class Ending {
 	/** The island is loaded this many chunks around the middle while somebody is there. */
 	private static final int LOADED = 7;
 	private static int calm;
-	private static float open = -1;
+	private static EyesPayload open;
+	/** Eyes in the third phase, and all there are. */
+	private static final int ALL = 420;
+	private static final int EVERYWHERE = 660;
 
 	private Ending() {
 	}
@@ -42,7 +48,7 @@ public final class Ending {
 		HeartItem.register();
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			calm = 0;
-			open = -1;
+			open = null;
 		});
 	}
 
@@ -69,8 +75,22 @@ public final class Ending {
 		if (!isLoaded(end)) {
 			return;
 		}
-		if (end.getServer().getTickCount() % 20 == 0) {
-			eyes(end, here);
+		Island island = Island.of(end);
+		island.tick(end);
+		Beast herald = herald(end);
+		if (end.getServer().getTickCount() % 5 == 0) {
+			eyes(end, here, herald, island);
+		}
+		HeraldFight fighting = herald == null ? null : (HeraldFight) herald.fight();
+		if (!island.whole()) {
+			here.forEach(player -> HeraldFight.caught(end, middle(fight), player, fighting));
+			if (herald == null && !island.restoring()) {
+				// Everybody has died or left, or the world was closed in the middle of it.
+				island.restore();
+			}
+		}
+		if (herald == null && island.whole()) {
+			Pieces.in(end).forEach(piece -> piece.discard());
 		}
 		if (fight.crystalbound$isNew()) {
 			prepare(end, fight);
@@ -80,19 +100,19 @@ public final class Ending {
 			Reveal.tick(end, fight);
 			return;
 		}
-		if (herald(end) != null || end.getDifficulty() == Difficulty.PEACEFUL) {
+		if (herald != null || !island.whole() || end.getDifficulty() == Difficulty.PEACEFUL) {
 			calm = 0;
 		} else if (here.stream().anyMatch(player -> !player.isSpectator()) && ++calm >= CALM) {
 			calm = 0;
-			Beast herald = (Beast) ModEntities.boss(BossKind.HERALD).create(end, EntitySpawnReason.TRIGGERED);
+			Beast next = (Beast) ModEntities.boss(BossKind.HERALD).create(end, EntitySpawnReason.TRIGGERED);
 			Vec3 middle = middle(fight);
-			// Whatever is left of a fight that was lost.
-			HeraldInside.clear(end, middle);
+			// Whatever is left of a fight from before he broke the island.
+			HeraldLeftovers.clear(end, middle);
 			// Next to the pillar of an exit portal that is already there.
 			Vec3 spot = end.getBlockState(BlockPos.containing(middle).above()).isAir() ? middle : middle.add(8, 0, 0);
-			herald.snapTo(spot.x, spot.y, spot.z, -90, 0);
-			herald.enterArena(middle, false);
-			end.addFreshEntity(herald);
+			next.snapTo(spot.x, spot.y, spot.z, -90, 0);
+			next.enterArena(middle, false);
+			end.addFreshEntity(next);
 		}
 	}
 
@@ -130,31 +150,30 @@ public final class Ending {
 	}
 
 	// ---- eyes ----
-	/** How many of “His” eyes are open, by the phase of the fight. */
-	private static void eyes(ServerLevel end, List<ServerPlayer> here) {
-		Beast herald = herald(end);
-		boolean ends = Reveal.isRunning();
-		float now = ends ? Reveal.eyes() : herald == null || herald.isDeadOrDying() ? 0 : switch (herald.phase()) {
-			case 1 -> 0.12F;
-			case 2 -> 0.6F;
-			default -> 1;
-		};
+	/** How many of “His” eyes are open, by the phase of the fight. They stay until somebody takes the Heart. */
+	private static void eyes(ServerLevel end, List<ServerPlayer> here, Beast herald, Island island) {
+		HeraldFight fight = herald == null ? null : (HeraldFight) herald.fight();
+		boolean won = Story.world(end.getServer()).finished() && island.heartWaits();
+		int count = won ? ALL : fight == null || herald.isDeadOrDying() ? 0 : fight.eyes();
+		EyesPayload now = new EyesPayload(count, false, false, fight != null && fight.hollow());
 		// Again and again, for whoever has just arrived.
-		if (now != open || end.getServer().getTickCount() % 100 == 0) {
+		if (!now.equals(open) || end.getServer().getTickCount() % 100 == 0) {
 			open = now;
-			look(here, now, ends);
+			here.forEach(player -> Network.send(player, Reveal.sees(player) ? new EyesPayload(EVERYWHERE, true, false, false) : now));
 		}
 	}
 
-	static void look(Collection<ServerPlayer> players, float open, boolean stare) {
-		players.forEach(player -> Network.send(player, new EyesPayload(open, stare)));
+	/** Everywhere, all at the same moment, and none of them closes again. */
+	static void stare(Collection<ServerPlayer> players) {
+		players.forEach(player -> Network.send(player, new EyesPayload(EVERYWHERE, true, false, false)));
 	}
 
 	// ---- the end of the fight ----
 	/** The last hit. */
 	public static void won(ServerLevel end) {
 		Story.setWorld(end.getServer(), Story.world(end.getServer()).withFinished(true));
-		Reveal.start(here(end));
+		// The story ends when somebody takes his Heart.
+		Island.of(end).heartWaits(true);
 	}
 
 	/** After the ending the way out and the way to the outer islands are open. */
