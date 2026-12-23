@@ -32,7 +32,7 @@ def herald():
     p.box("hem", (-5.5, 0, -3.5), (11, 5, 7), hem)
     p.box("skirt", (-1.5, 0, -3.4), (3, 10, 1), gold)
     for side, s in SIDES:
-        p.part(f"leg_{side}", (s * 2.2, 4, 0), (0, 0, 0), "body", ("leg", 0 if s > 0 else math.pi, 0.5))
+        p.part(f"leg_{side}", (s * 2.2, 4, 0), (0, 0, 0), "body", ("arm", 0 if s > 0 else math.pi, 0.5))
         p.part(f"leg_{side}_foot", (0, 0, 0), (0, 0, 0), f"leg_{side}")
         p.box(f"leg_{side}_foot", (-1.5, 2, -2), (3, 8, 4), fold)
     p.part("chest", (0, -1, 0), (0, 0, 0), "body", ("nod", 0.5, 0.2))
@@ -71,7 +71,7 @@ def herald():
     p.box(p.part("rage_chest", (0, 0, 0), (0, 0, 0), "chest"), (-2.5, -8, -2.8), (5, 5, 1), space)
 
     for side, s in SIDES:
-        a = p.part(f"arm_{side}", (s * 5, -8.5, 0), (0, 0, s * 0.1), "chest", ("leg", math.pi if s > 0 else 0, 0.25))
+        a = p.part(f"arm_{side}", (s * 5, -8.5, 0), (0, 0, s * 0.1), "chest", ("arm", math.pi if s > 0 else 0, 0.4))
         p.box(a, (-2, -1.5, -2), (4, 6, 4), white)
         f = p.part(f"arm_{side}_fore", (0, 4.5, 0), (-0.25, 0, 0), a)
         p.box(f, (-2.5, 0, -2.5), (5, 5, 5), fold)

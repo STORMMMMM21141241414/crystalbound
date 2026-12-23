@@ -1,5 +1,6 @@
 package io.github.crystalbound.story.temple;
 
+import io.github.crystalbound.ModBlocks;
 import io.github.crystalbound.story.StoryBoss;
 import io.github.crystalbound.worldgen.WorldGen;
 import io.github.crystalbound.worldgen.arena.Shapes;
@@ -28,6 +29,7 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSeriali
 public final class StoryTemplePiece extends StructurePiece {
 	/** On the beam of light above the altar. */
 	public static final String BEAM = "crystalbound_beam";
+	private static final float BEAM_WIDTH = 1.6F;
 	private static final BlockState AIR = Blocks.AIR.defaultBlockState();
 	/** Paved this far around the lowest step. */
 	private static final double PAVED = 5.5;
@@ -45,8 +47,8 @@ public final class StoryTemplePiece extends StructurePiece {
 	}
 
 	/** A temple at any place, for tests. */
-	public static StoryTemplePiece at(StoryBoss boss, BlockPos ground) {
-		return new StoryTemplePiece(new TempleSite(boss, ground.getX(), ground.getY(), ground.getZ(), Rotation.NONE, false));
+	public static StoryTemplePiece at(StoryBoss boss, BlockPos ground, boolean cave) {
+		return new StoryTemplePiece(new TempleSite(boss, ground.getX(), ground.getY(), ground.getZ(), Rotation.NONE, cave));
 	}
 
 	@Override
@@ -134,8 +136,8 @@ public final class StoryTemplePiece extends StructurePiece {
 			return;
 		}
 		int ground = level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x, z) - 1 - floor;
-		// Flat beside the steps, then ever steeper until it meets the landscape.
-		double free = out <= 4 ? 0 : (out - 4) * 0.45 + Math.pow(Math.max(0, out - 8), 2) * 0.35;
+		// Flat beside the steps, then a slope that one can still walk until it meets the landscape.
+		double free = Math.max(0, out - 4) * 0.95;
 		int height = (int) Math.rint(Math.clamp(ground, -free, free));
 		BlockState top = level.getBlockState(pos.set(x, floor + ground, z));
 		if (!top.isSolidRender()) {
@@ -169,18 +171,14 @@ public final class StoryTemplePiece extends StructurePiece {
 		}
 	}
 
-	/** A bright core in a wider shine, up to the ceiling or, where the roof is torn open, up to the sky. */
+	/** Up to the ceiling or, where the roof is torn open, up to the sky. */
 	private void beam(WorldGenLevel level) {
 		float height = site.boss().cosmos ? site.cave() ? 28 : 60 : TemplePlan.CEILING - TemplePlan.ALTAR.getY() - 1;
-		glass(level, Blocks.WHITE_CONCRETE, 0.32F, height);
-		glass(level, Blocks.WHITE_STAINED_GLASS, 0.6F, height);
-	}
-
-	private void glass(WorldGenLevel level, Block block, float wide, float height) {
 		Display.BlockDisplay beam = EntityType.BLOCK_DISPLAY.create(level.getLevel(), EntitySpawnReason.STRUCTURE);
-		beam.setBlockState(block.defaultBlockState());
-		beam.setTransformation(new com.mojang.math.Transformation(new org.joml.Vector3f(-wide / 2, 0, -wide / 2), new org.joml.Quaternionf(), new org.joml.Vector3f(wide, height, wide),
-				new org.joml.Quaternionf()));
+		// The light of the arenas is two blocks high.
+		beam.setBlockState(ModBlocks.COSMOS_LIGHT.defaultBlockState());
+		beam.setTransformation(new com.mojang.math.Transformation(new org.joml.Vector3f(-BEAM_WIDTH / 2, 0, -BEAM_WIDTH / 2), new org.joml.Quaternionf(),
+				new org.joml.Vector3f(BEAM_WIDTH, height / 2, BEAM_WIDTH), new org.joml.Quaternionf()));
 		beam.setBrightnessOverride(Brightness.FULL_BRIGHT);
 		BlockPos altar = altar();
 		beam.setPos(altar.getX() + 0.5, altar.getY() + 1, altar.getZ() + 0.5);

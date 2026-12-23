@@ -66,15 +66,35 @@ public class TempleTest implements FabricClientGameTest {
 			game.getServer().runOnServer(s -> {
 				ServerLevel level = s.overworld();
 				check(level.getBlockState(piece.altar()).equals(ModBlocks.STORY_ALTAR.of(StoryBoss.MORROWICK)), "the stone lies on the altar");
-				check(level.getEntitiesOfClass(net.minecraft.world.entity.Display.BlockDisplay.class, new net.minecraft.world.phys.AABB(piece.altar()).inflate(3), d -> d.entityTags().contains(StoryTemplePiece.BEAM)).size() == 2,
+				check(level.getEntitiesOfClass(net.minecraft.world.entity.Display.BlockDisplay.class, new net.minecraft.world.phys.AABB(piece.altar()).inflate(3), d -> d.entityTags().contains(StoryTemplePiece.BEAM)).size() == 1,
 						"light stands above it");
-				walk(level, piece);
+				walk(level, piece, -26);
 				whole(level, piece);
 			});
 			visit(context, game, piece);
 			pictures(context, game, piece, "temple");
 			touch(context, game, piece);
+			if (System.getenv("CAVE") != null) {
+				cavern(context, game, piece.altar().atY(-35));
+			}
 		}
+	}
+
+	/** A temple in the rock, as the ones of the biomes below the ground will be. */
+	private static void cavern(ClientGameTestContext context, TestSingleplayerContext game, BlockPos at) {
+		AtomicReference<StoryTemplePiece> temple = new AtomicReference<>();
+		context.waitTicks(200);
+		game.getServer().runOnServer(s -> {
+			ServerLevel level = s.overworld();
+			StoryTemplePiece piece = StoryTemplePiece.at(StoryBoss.HOROLITH, at, true);
+			piece.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), level.getRandom(), piece.getBoundingBox(), ChunkPos.containing(at), at);
+			temple.set(piece);
+			walk(level, piece, -21);
+			whole(level, piece);
+		});
+		game.getServer().runCommand("execute in overworld run gamemode spectator @a");
+		game.getServer().runCommand("effect give @a night_vision infinite");
+		pictures(context, game, temple.get(), "cave");
 	}
 
 	private static void prepare(ClientGameTestContext context, TestSingleplayerContext game) {
@@ -153,15 +173,14 @@ public class TempleTest implements FabricClientGameTest {
 	}
 
 	/** Two blocks wide and three high all the way from the landscape to the altar, because of the brutes. */
-	private static void walk(ServerLevel level, StoryTemplePiece piece) {
+	private static void walk(ServerLevel level, StoryTemplePiece piece, int from) {
 		ArrayDeque<BlockPos> next = new ArrayDeque<>();
 		Set<BlockPos> seen = new HashSet<>();
-		for (int x = -4; x <= 4; x++) {
+		for (int x = -12; x <= 12; x++) {
 			for (int y = 14; y > -14; y--) {
-				BlockPos pos = piece.world(new BlockPos(x, y, -26));
+				BlockPos pos = piece.world(new BlockPos(x, y, from));
 				if (!free(level, pos.below()) && free(level, pos)) {
 					next.add(pos);
-					break;
 				}
 			}
 		}
@@ -183,7 +202,7 @@ public class TempleTest implements FabricClientGameTest {
 				}
 			}
 		}
-		check(nearest < 4.5, "a brute can walk from the forest to the altar: " + nearest);
+		check(nearest < 4.5, "a brute can walk from outside to the altar: " + nearest);
 	}
 
 	/** Nothing has grown in the hall or on the roof. Twigs may hang over the steps. */
@@ -263,7 +282,7 @@ public class TempleTest implements FabricClientGameTest {
 	}
 
 	private static void pictures(ClientGameTestContext context, TestSingleplayerContext game, StoryTemplePiece piece, String name) {
-		int[][] shots = {{0, 4, -25, 0, 12, 0}, {-26, 14, -34, 0, 10, 0}, {-34, 44, -38, 0, 6, 0}, {0, 3, -7, 0, 6, 9}, {-4, 5, -7, 10, 6, 3}, {30, 34, 36, 0, 10, 0}};
+		int[][] shots = {{0, 4, -25, 0, 12, 0}, {-22, 18, -26, 0, 10, 0}, {-34, 44, -38, 0, 6, 0}, {0, 3, -7, 0, 6, 9}, {-4, 5, -7, 10, 6, 3}, {30, 34, 36, 0, 10, 0}};
 		String[] names = {"front", "side", "above", "inside", "hall", "back"};
 		for (int i = 0; i < shots.length; i++) {
 			int[] shot = shots[i];
@@ -286,7 +305,7 @@ public class TempleTest implements FabricClientGameTest {
 					ServerLevel level = s.overworld();
 					BlockPos at = new BlockPos(200 + boss.ordinal() * 160, level.getMinY() + 3, 200);
 					load(level, ChunkPos.containing(at));
-					StoryTemplePiece piece = StoryTemplePiece.at(boss, at);
+					StoryTemplePiece piece = StoryTemplePiece.at(boss, at, false);
 					piece.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), level.getRandom(), piece.getBoundingBox(), ChunkPos.containing(at), at);
 					temple.set(piece);
 				});

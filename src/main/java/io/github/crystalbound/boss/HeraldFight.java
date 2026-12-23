@@ -173,7 +173,7 @@ public final class HeraldFight extends BeastFight {
 			BossEffect.blow(boss, ground(ahead(2.2, 0)), 2.8F, 10, light());
 		}
 		if (age == 38) {
-			BossEffect.circle(boss, ground(ahead(2.6, 0)), 3.4F, 14, heavy());
+			BossEffect.circle(boss, ground(ahead(2.6, 0)), 3.4F, 14, medium());
 		}
 	}
 
@@ -220,22 +220,22 @@ public final class HeraldFight extends BeastFight {
 	}
 
 	private void hands(ServerLevel level, int age) {
-		if (age >= 6 && age <= 54 && age % 12 == 6) {
+		if (age >= 6 && age <= 54 && age % 16 == 6) {
 			// Where somebody stands, and where the way out would be.
 			victims(level).forEach(victim -> {
-				BossEffect.pillar(boss, ground(inside(victim.position(), CHARGE_RADIUS)), 1.8F, 22, 26, medium(), false);
+				BossEffect.pillar(boss, ground(inside(victim.position(), CHARGE_RADIUS)), 1.8F, 22, 14, light(), false);
 				for (int i = 0; i < 2; i++) {
-					BossEffect.pillar(boss, ground(inside(around(victim.position(), 4, 9), CHARGE_RADIUS)), 1.8F, 22, 26, medium(), false);
+					BossEffect.pillar(boss, ground(inside(around(victim.position(), 4, 9), CHARGE_RADIUS)), 1.8F, 22, 14, light(), false);
 				}
 			});
 		}
 	}
 
 	private void stars(ServerLevel level, int age, int start, int every) {
-		if (age >= start && age <= start + 48 && age % every == 0) {
+		if (age >= start && age <= start + 36 && age % every == 0) {
 			victims(level).forEach(victim -> {
 				boolean onto = age % (every * 2) == 0;
-				lob(boss.position(), onto ? victim.position() : around(victim.position(), 3, 11), 2.6F, 30, 0, medium());
+				lob(boss.position(), onto ? victim.position() : around(victim.position(), 3, 11), 2.6F, 30, 0, light());
 			});
 		}
 	}

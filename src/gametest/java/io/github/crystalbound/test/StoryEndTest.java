@@ -107,8 +107,8 @@ public class StoryEndTest implements FabricClientGameTest {
 				worst = Math.max(worst, lost);
 			}
 			check(worst > 0, move.id() + " hits somebody who stands still: " + tried);
-			// A naked player at level 50 has 60 health.
-			check(worst < (move == HeraldFight.Move.ANNOUNCE ? 160 : 90), move.id() + " does not do too much: " + tried);
+			// The same as for the other bosses.
+			check(worst < (move == HeraldFight.Move.ANNOUNCE ? 144 : 72), move.id() + " does not do too much: " + tried);
 		}
 		server(s -> herald(s).fight().resume());
 	}
