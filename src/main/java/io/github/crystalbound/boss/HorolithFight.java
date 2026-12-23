@@ -50,7 +50,7 @@ public final class HorolithFight extends StoryFight {
 		}
 	}
 
-	static final List<Attack> ATTACKS = List.of(close(Move.SWEEP, 5, 11), close(Move.TOLL, 5, 13), from(Move.HANDS, 4, 0), from(Move.COGS, 4, 6), from(Move.CHIME, 4, 0), from(Move.SKIP, 4, 9));
+	static final List<Attack> ATTACKS = List.of(close(Move.SWEEP, 6, 16), close(Move.TOLL, 5, 16), from(Move.HANDS, 4, 0), from(Move.COGS, 4, 6), from(Move.CHIME, 4, 0), from(Move.SKIP, 4, 9));
 	/** So many attacks come again. */
 	public static final int REPEATED = 3;
 
