@@ -103,10 +103,18 @@ public abstract class StoryArena {
 		}
 	}
 
+	/** Whether something large would stand in front of the gate. */
+	protected static boolean blocks(Vec at) {
+		return at.z() > 0 && Math.abs(at.x()) < 5.5;
+	}
+
 	/** Calls something for each of {@code count} places on a circle. */
 	protected static void ring(int count, double radius, double first, java.util.function.BiConsumer<Integer, Vec> each) {
 		for (int i = 0; i < count; i++) {
-			each.accept(i, Vec.polar(radius, first + i * Math.PI * 2 / count, 0));
+			Vec at = Vec.polar(radius, first + i * Math.PI * 2 / count, 0);
+			if (radius < 35 || !blocks(at)) {
+				each.accept(i, at);
+			}
 		}
 	}
 }
