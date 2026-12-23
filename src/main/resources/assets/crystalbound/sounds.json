@@ -692,5 +692,41 @@
       "crystalbound:boss/lantern_strike2",
       "crystalbound:boss/lantern_strike3"
     ]
+  },
+  "boss.herald_roar": {
+    "subtitle": "subtitles.crystalbound.boss.herald_roar",
+    "sounds": [
+      "crystalbound:boss/herald_roar1",
+      "crystalbound:boss/herald_roar2"
+    ]
+  },
+  "boss.herald_hurt": {
+    "subtitle": "subtitles.crystalbound.boss.herald_hurt",
+    "sounds": [
+      "crystalbound:boss/herald_hurt1",
+      "crystalbound:boss/herald_hurt2",
+      "crystalbound:boss/herald_hurt3"
+    ]
+  },
+  "boss.herald_death": {
+    "subtitle": "subtitles.crystalbound.boss.herald_death",
+    "sounds": [
+      "crystalbound:boss/herald_death"
+    ]
+  },
+  "boss.cosmos_warning": {
+    "subtitle": "subtitles.crystalbound.boss.cosmos_warning",
+    "sounds": [
+      "crystalbound:boss/cosmos_warning1",
+      "crystalbound:boss/cosmos_warning2"
+    ]
+  },
+  "boss.cosmos_strike": {
+    "subtitle": "subtitles.crystalbound.boss.cosmos_strike",
+    "sounds": [
+      "crystalbound:boss/cosmos_strike1",
+      "crystalbound:boss/cosmos_strike2",
+      "crystalbound:boss/cosmos_strike3"
+    ]
   }
 }

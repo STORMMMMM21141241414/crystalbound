@@ -165,6 +165,11 @@ public abstract class Boss extends Monster {
 		}
 	}
 
+	/** From 1. Only known on the server. */
+	public int phase() {
+		return fight.phase();
+	}
+
 	/** The hitboxes of its limbs, or null if it only has the one of its own. */
 	public BossBody body() {
 		return null;
@@ -205,7 +210,7 @@ public abstract class Boss extends Monster {
 		if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
 			return super.isInvulnerableTo(level, source);
 		}
-		return move().ordinal() == BossMove.AWAKEN || !(source.getEntity() instanceof LivingEntity) || source.getEntity() == this || super.isInvulnerableTo(level, source);
+		return move().ordinal() == BossMove.AWAKEN || fight.untouchable() || !(source.getEntity() instanceof LivingEntity) || source.getEntity() == this || super.isInvulnerableTo(level, source);
 	}
 
 	private record Hit(int tick, float damage) {
@@ -235,6 +240,9 @@ public abstract class Boss extends Monster {
 
 	@Override
 	public void die(DamageSource source) {
+		if (level() instanceof ServerLevel && !dead && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) && fight.survives()) {
+			return;
+		}
 		if (level() instanceof ServerLevel && !dead) {
 			killedBy = source;
 			play(bossKind.move(BossMove.DEATH), false);

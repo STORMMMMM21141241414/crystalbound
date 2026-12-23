@@ -19,7 +19,9 @@ public enum BossKind {
 	HRIMGARD(40, HrimgardFight.Move.values(), 2.5F, BossBarColor.WHITE, false),
 	NIHILEX(45, NihilexFight.Move.values(), 2.5F, BossBarColor.PURPLE, true),
 	// Those of the story, see StoryBoss. They wait in the temples.
-	MORROWICK(6, MorrowickFight.Move.values(), 3.3F, BossBarColor.YELLOW, false);
+	MORROWICK(6, MorrowickFight.Move.values(), 3.3F, BossBarColor.YELLOW, false),
+	/** Waits in the End. As large as a player, and always the last one here. */
+	HERALD(50, HeraldFight.Move.values(), 1, BossBarColor.WHITE, false);
 
 	public final int level;
 	/** The model is drawn this much larger than companions. */
@@ -38,7 +40,7 @@ public enum BossKind {
 
 	/** One of the twelve bosses of the story: no sigil and no gear, but a Keystone. */
 	public boolean story() {
-		return ordinal() > NIHILEX.ordinal();
+		return ordinal() > NIHILEX.ordinal() && this != HERALD;
 	}
 
 	public String id() {

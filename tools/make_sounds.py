@@ -600,6 +600,8 @@ VOICES = {
     "nihilex": ("Nihilex whispers", "Nihilex hurts", "Nihilex collapses", 56, 5, 450, 2100, 0.8, lambda rng, n: np.sin(sweep(time(n), (0, 220), (n, 160)) + 3 * np.sin(2 * np.pi * 3.7 * time(n)))),
     # Dry wood, and the flame in its lantern.
     "morrowick": ("Morrowick groans", "Morrowick hurts", "Morrowick goes out", 50, 15, 340, 980, 0.5, lambda rng, n: mix((0, 1, crackle(rng, n, 45, 900)), (0, 0.7, creak(rng, n)))),
+    # A horn, and somebody who speaks through it.
+    "herald": ("The Herald calls", "The Herald hurts", "The Herald falls silent", 146, 6, 520, 1240, 0.12, lambda rng, n: sum(np.sin(2 * np.pi * 146.8 * k * time(n) + 0.3 * np.sin(2 * np.pi * 5 * time(n))) / k for k in (1, 2, 3, 4, 6)) * 0.5),
 }
 
 
@@ -631,7 +633,7 @@ def beast_sounds(name):
 
 
 # The seeds of a sound come from its place in the list, so whatever is new comes last.
-STORY = ("morrowick",)
+STORY = ("morrowick", "herald")
 for beast_name in VOICES:
     if beast_name not in STORY:
         beast_sounds(beast_name)
@@ -734,11 +736,13 @@ def blizzard(rng):
 
 
 # ---------------------------------------------------------------- the story
-for beast_name in STORY:
-    beast_sounds(beast_name)
+beast_sounds("morrowick")
 warning("lantern_warning", "A flame flickers", lambda rng, t: low(noise(rng, 0.9), (0, 500), (0.9, 1500)) * (0.55 + 0.45 * np.sin(sweep(t, (0, 9), (0.9, 27)))) + 0.5 * gong(t, 620 * rng.uniform(0.95, 1.05), 1.2, 6) + crackle(rng, 0.9, 60, 1600) / 4)
 strike("lantern_strike", "Fire bursts from a lantern", lambda rng: mix((0, 1, low(noise(rng, 1.2), (0, 5200), (0.3, 1300), (1.2, 220)) * np.exp(-time(1.2) * 3.4)), (0, 0.55, gong(time(1.1), 510 * rng.uniform(0.9, 1.1), 4)),
                                                                           (0.04, 0.4, glass(rng, 0.7, 16, 2200)), (0.05, 0.4, crackle(rng, 1, 70, 1500) * np.exp(-time(1) * 2))), 105, 4200)
+beast_sounds("herald")
+warning("cosmos_warning", "Stars hum", lambda rng, t: sum(np.sin(2 * np.pi * f * t + np.sin(2 * np.pi * 3 * t)) for f in (220, 331, 442, 663)) * 0.5)
+strike("cosmos_strike", "A star bursts", lambda rng: mix((0, 1, low(noise(rng, 1.2), (0, 3800), (0.3, 900), (1.2, 160)) * np.exp(-time(1.2) * 3)), (0, 0.6, gong(time(1.2), 330 * rng.uniform(0.95, 1.05), 2.5, 7)), (0.03, 0.35, glass(rng, 0.8, 14, 2800))), 70, 3400)
 
 
 # ---------------------------------------------------------------- output

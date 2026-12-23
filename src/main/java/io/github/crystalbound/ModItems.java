@@ -4,6 +4,7 @@ import com.google.gson.Gson;
 import io.github.crystalbound.boss.BossKind;
 import io.github.crystalbound.boss.SigilItem;
 import io.github.crystalbound.story.KeystoneItem;
+import io.github.crystalbound.story.end.HeartItem;
 import io.github.crystalbound.story.StoryBoss;
 import io.github.crystalbound.core.BossTrophy;
 import io.github.crystalbound.core.Element;
@@ -91,6 +92,8 @@ public final class ModItems {
 
 	/** Leads to the last temple. */
 	public static final Item UNKNOWN_COMPASS = item("unknown_compass", Item::new, new Item.Properties().stacksTo(1).fireResistant().rarity(Rarity.EPIC).component(DataComponents.LORE, info("unknown_compass")));
+	/** Lies in the End after the last fight. It begins the cycle again. */
+	public static final Item HEART = item("heart_of_the_herald", HeartItem::new, new Item.Properties().stacksTo(1).fireResistant().rarity(Rarity.EPIC).component(DataComponents.LORE, info("heart_of_the_herald")));
 	public static final Item SUN_SIGIL = item("sun_sigil", p -> new SigilItem(p, BossKind.SOLARETH, RareBiome.ELDER_GROVE), new Item.Properties().stacksTo(16));
 	public static final Item STORM_SIGIL = item("storm_sigil", p -> new SigilItem(p, BossKind.NOCTYRR, RareBiome.STORM_REEF), new Item.Properties().stacksTo(16));
 	public static final Item BOG_SIGIL = item("bog_sigil", p -> new SigilItem(p, BossKind.GULGRATH, RareBiome.MIST_MARSH), new Item.Properties().stacksTo(16));

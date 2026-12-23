@@ -2,6 +2,11 @@ package io.github.crystalbound.story;
 
 import io.github.crystalbound.ModAttachments;
 import io.github.crystalbound.ModItems;
+import io.github.crystalbound.story.end.Ending;
+import io.github.crystalbound.story.last.BlackoutPayload;
+import io.github.crystalbound.story.last.EyesPayload;
+import io.github.crystalbound.story.last.HeartAnswerPayload;
+import io.github.crystalbound.story.last.HeartPayload;
 import io.github.crystalbound.story.last.LastTemple;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -35,6 +40,10 @@ public final class Story {
 		PayloadTypeRegistry.clientboundPlay().register(StoryText.Payload.TYPE, StoryText.Payload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(StoryText.Clear.TYPE, StoryText.Clear.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(StoryTravel.Payload.TYPE, StoryTravel.Payload.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(EyesPayload.TYPE, EyesPayload.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(HeartPayload.TYPE, HeartPayload.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(BlackoutPayload.TYPE, BlackoutPayload.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(HeartAnswerPayload.TYPE, HeartAnswerPayload.CODEC);
 		// The client needs the progress for the sky of the arenas.
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> progress(handler.player));
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> PLACES.remove(handler.player.getUUID()));
@@ -46,6 +55,7 @@ public final class Story {
 		Cosmos.register();
 		StoryTravel.register();
 		LastTemple.register();
+		Ending.register();
 	}
 
 	// ---- saved data ----

@@ -114,6 +114,21 @@ public abstract class BossFight {
 		return boss.enraged() ? 0.34 : 0.24;
 	}
 
+	/** Which part of the fight this is, from 1. */
+	public int phase() {
+		return 1;
+	}
+
+	/** Called at the last hit. True if the boss goes on fighting after it. */
+	boolean survives() {
+		return false;
+	}
+
+	/** Nothing can hurt it right now. */
+	boolean untouchable() {
+		return false;
+	}
+
 	// ---- Beginning and end ----
 	void enterArena(Vec3 center, boolean paid) {
 		home = center;

@@ -77,6 +77,7 @@ public final class ModEntities {
 		beast(BossKind.HRIMGARD, 5.5F, 9);
 		beast(BossKind.NIHILEX, 5, 6.5F);
 		beast(BossKind.MORROWICK, 4, 9);
+		beast(BossKind.HERALD, 0.8F, 2.1F);
 	}
 
 	/** Mycelia's children. */

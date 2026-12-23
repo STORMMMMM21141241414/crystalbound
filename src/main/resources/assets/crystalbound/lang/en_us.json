@@ -2386,5 +2386,16 @@
   "screen.crystalbound.heart.agreed": "%s of %s have agreed",
   "screen.crystalbound.heart.waiting": "You have agreed. Waiting for the others...",
   "screen.crystalbound.heart.yes": "Begin again",
-  "screen.crystalbound.heart.no": "Not now"
+  "screen.crystalbound.heart.no": "Not now",
+  "message.crystalbound.heart.silent": "The Heart stays silent here",
+  "message.crystalbound.heart.no": "%s does not want to begin again",
+  "subtitles.crystalbound.boss.herald_roar": "The Herald calls",
+  "subtitles.crystalbound.boss.herald_hurt": "The Herald hurts",
+  "subtitles.crystalbound.boss.herald_death": "The Herald falls silent",
+  "subtitles.crystalbound.boss.cosmos_warning": "Stars hum",
+  "subtitles.crystalbound.boss.cosmos_strike": "A star bursts",
+  "item.crystalbound.herald_spawn_egg": "Herald Spawn Egg",
+  "entity.crystalbound.herald": "The Herald of the Cosmos",
+  "boss.crystalbound.herald.title": "The Herald",
+  "boss.crystalbound.herald.words": "of the Cosmos"
 }

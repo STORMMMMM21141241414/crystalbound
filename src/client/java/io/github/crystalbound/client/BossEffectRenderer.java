@@ -79,6 +79,7 @@ public final class BossEffectRenderer extends EntityRenderer<BossEffect, BossEff
 			case HRIMGARD -> new Palette(0xFAFEFF, 0xB4E2FF, 0x5C9CDC);
 			case NIHILEX -> new Palette(0xF2DCFF, 0x8A3AE4, 0x240C42);
 			case MORROWICK -> new Palette(0xFFF4C0, 0xFFB03C, 0x6A3410);
+			case HERALD -> new Palette(0xFFFFFF, 0xFFE49A, 0x2C2A60);
 		};
 	}
 

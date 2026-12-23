@@ -4,6 +4,7 @@ import io.github.crystalbound.ModSounds;
 import io.github.crystalbound.story.Cosmos;
 import io.github.crystalbound.story.Story;
 import io.github.crystalbound.story.StoryBoss;
+import io.github.crystalbound.story.end.Ending;
 import java.util.List;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -54,6 +55,9 @@ public final class Beast extends Boss {
 	// ---- the story ----
 	@Override
 	protected void won(List<ServerPlayer> fighters) {
+		if (bossKind() == BossKind.HERALD && level() instanceof ServerLevel level && level.dimension() == Level.END) {
+			Ending.won(level);
+		}
 		StoryBoss story = StoryBoss.of(bossKind());
 		if (story != null) {
 			Story.win(story, fighters);
@@ -62,6 +66,10 @@ public final class Beast extends Boss {
 
 	@Override
 	protected void dropLoot(ServerLevel level, DamageSource source, List<ServerPlayer> fighters) {
+		if (bossKind() == BossKind.HERALD) {
+			// His Heart, see Reveal.
+			return;
+		}
 		StoryBoss story = StoryBoss.of(bossKind());
 		if (story == null) {
 			super.dropLoot(level, source, fighters);
@@ -88,6 +96,7 @@ public final class Beast extends Boss {
 			case HRIMGARD -> new HrimgardFight(this);
 			case NIHILEX -> new NihilexFight(this);
 			case MORROWICK -> new MorrowickFight(this);
+			case HERALD -> new HeraldFight(this);
 			case SOLARETH, NOCTYRR, GULGRATH -> throw new IllegalArgumentException("No beast: " + bossKind());
 		};
 	}
@@ -105,17 +114,23 @@ public final class Beast extends Boss {
 			case HRIMGARD -> new Voice(ModSounds.HRIMGARD_ROAR, ModSounds.HRIMGARD_HURT, ModSounds.HRIMGARD_DEATH);
 			case NIHILEX -> new Voice(ModSounds.NIHILEX_ROAR, ModSounds.NIHILEX_HURT, ModSounds.NIHILEX_DEATH);
 			case MORROWICK -> new Voice(ModSounds.MORROWICK_ROAR, ModSounds.MORROWICK_HURT, ModSounds.MORROWICK_DEATH);
+			case HERALD -> new Voice(ModSounds.HERALD_ROAR, ModSounds.HERALD_HURT, ModSounds.HERALD_DEATH);
 			default -> new Voice(ModSounds.CINDRAK_ROAR, ModSounds.CINDRAK_HURT, ModSounds.CINDRAK_DEATH);
 		};
 	}
 
 	@Override
 	protected int fallTick() {
-		return BeastFight.FALL;
+		// He only kneels down.
+		return bossKind() == BossKind.HERALD ? -1 : BeastFight.FALL;
 	}
 
 	@Override
 	protected void vanish(ServerLevel level) {
+		if (bossKind() == BossKind.HERALD) {
+			level.sendParticles(ParticleTypes.END_ROD, true, true, getX(), getY() + 0.8, getZ(), 60, 0.3, 0.5, 0.3, 0.03);
+			return;
+		}
 		Theme theme = Theme.of(bossKind());
 		sound(theme.strike(), 0.7F);
 		sound(ModSounds.COLLAPSE, 1.1F);
@@ -147,7 +162,7 @@ public final class Beast extends Boss {
 				}
 			}
 			case BossMove.DEATH -> {
-				if (age == BeastFight.FALL) {
+				if (age == fallTick()) {
 					quake(2.8F, 90, 0.5);
 				}
 			}

@@ -27,12 +27,15 @@ import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.texture.AbstractTexture;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The sky over the arenas of the story: stars and faint clouds, a black sun that grows with every beaten boss, and the other arenas far away,
@@ -110,23 +113,33 @@ public final class CosmosSky {
 	}
 
 	private static void draw(Mesh mesh, Matrix4f view) {
+		draw("Cosmos sky", PIPELINE, mesh.buffer, mesh.indices, view, null);
+	}
+
+	/** Draws quads onto the sky. {@code texture} may be null. */
+	static void draw(String name, RenderPipeline pipeline, GpuBuffer vertices, int count, Matrix4f view, @Nullable Identifier texture) {
 		RenderSystem.AutoStorageIndexBuffer quads = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
-		GpuBuffer indices = quads.getBuffer(mesh.indices);
+		GpuBuffer indices = quads.getBuffer(count);
 		GpuBufferSlice transforms = RenderSystem.getDynamicUniforms().writeTransform(view, new Vector4f(1, 1, 1, 1), new Vector3f(), new Matrix4f());
-		RenderTarget target = Minecraft.getInstance().getMainRenderTarget();
-		try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Cosmos sky", target.getColorTextureView(), OptionalInt.empty(),
+		Minecraft client = Minecraft.getInstance();
+		RenderTarget target = client.getMainRenderTarget();
+		AbstractTexture picture = texture == null ? null : client.getTextureManager().getTexture(texture);
+		try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> name, target.getColorTextureView(), OptionalInt.empty(),
 				target.getDepthTextureView(), OptionalDouble.empty())) {
-			pass.setPipeline(PIPELINE);
+			pass.setPipeline(pipeline);
 			RenderSystem.bindDefaultUniforms(pass);
 			pass.setUniform("DynamicTransforms", transforms);
-			pass.setVertexBuffer(0, mesh.buffer);
+			if (picture != null) {
+				pass.bindTexture("Sampler0", picture.getTextureView(), picture.getSampler());
+			}
+			pass.setVertexBuffer(0, vertices);
 			pass.setIndexBuffer(indices, quads.type());
-			pass.drawIndexed(0, 0, mesh.indices, 1);
+			pass.drawIndexed(0, 0, count, 1);
 		}
 	}
 
 	/** Degrees: 0 is the north, 90 the east. */
-	private static Vector3f towards(float azimuth, float height) {
+	static Vector3f towards(float azimuth, float height) {
 		float a = azimuth * Mth.DEG_TO_RAD;
 		float h = height * Mth.DEG_TO_RAD;
 		return new Vector3f(Mth.sin(a) * Mth.cos(h), Mth.sin(h), -Mth.cos(a) * Mth.cos(h));

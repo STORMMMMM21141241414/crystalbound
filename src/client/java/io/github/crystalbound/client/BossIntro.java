@@ -59,6 +59,7 @@ public final class BossIntro implements HudElement {
 			case HRIMGARD -> new Style(0x9CD4FF, 0xFFFFFF, 0x0A1830, 0.6F, 0.8F, 1, false);
 			case NIHILEX -> new Style(0xA050F0, 0xF0D0FF, 0x0A0418, -0.3F, -0.2F, 1, true);
 			case MORROWICK -> new Style(0xFFB040, 0xFFF0C0, 0x1C0E06, 0.15F, -0.45F, 1, true);
+			case HERALD -> new Style(0xF0D890, 0xFFFFFF, 0x141008, 0, -0.35F, 1, false);
 		};
 	}
 
@@ -181,7 +182,7 @@ public final class BossIntro implements HudElement {
 	/** Its sigil or its Keystone rises out of the upper line. */
 	private static void emblem(GuiGraphicsExtractor graphics, BossKind kind, int middle, float risen) {
 		int y = Math.round(TOP - 17 * risen);
-		Item item = kind.story() ? ModItems.byName(StoryBoss.of(kind).keystone())
+		Item item = kind.story() ? ModItems.byName(StoryBoss.of(kind).keystone()) : kind == BossKind.HERALD ? ModItems.HEART
 				: BuiltInRegistries.ITEM.stream().filter(i -> i instanceof SigilItem sigil && sigil.kind == kind).findFirst().orElse(Items.AIR);
 		graphics.enableScissor(middle - 10, 0, middle + 10, TOP);
 		graphics.item(new ItemStack(item), middle - 8, y);

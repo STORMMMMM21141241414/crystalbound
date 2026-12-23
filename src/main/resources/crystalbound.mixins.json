@@ -19,6 +19,8 @@
     "EnchantmentHelperMixin",
     "EnchantmentMenuMixin",
     "EndPortalBlockMixin",
+    "EnderDragonFightAccessor",
+    "EnderDragonFightMixin",
     "EntityMixin",
     "FoodDataMixin",
     "FurnaceMixin",

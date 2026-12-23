@@ -15,7 +15,7 @@ from beast_models import BEASTS, sporeling
 from boss_anims import ANIMS, finish
 from boss_models import gulgrath, noctyrr, solareth
 
-STORY = ("morrowick",)
+STORY = ("morrowick", "herald")
 ASSETS = Path(__file__).parent.parent / "src/main/resources/assets/crystalbound"
 
 

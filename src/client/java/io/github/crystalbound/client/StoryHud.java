@@ -1,28 +1,30 @@
 package io.github.crystalbound.client;
 
-import io.github.crystalbound.Crystalbound;
 import io.github.crystalbound.story.StoryText;
 import io.github.crystalbound.story.StoryText.Kind;
 import io.github.crystalbound.story.StoryTravel;
+import io.github.crystalbound.story.last.BlackoutPayload;
+import io.github.crystalbound.story.last.EyesPayload;
+import io.github.crystalbound.story.last.HeartPayload;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.List;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
-import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.LevelLoadingScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 
-/** The texts of the story, one after the other and never together with the name of a boss, and the stars that fill the screen on the way to an arena. */
-public final class StoryHud implements HudElement {
+/** The texts of the story, one after the other and never together with the name of a boss, the stars that fill the screen on the way to an arena, and the dark. */
+public final class StoryHud {
 	private static final int IN = 14;
 	private static final int OUT = 14;
 	/** The big line of the ending stands alone for so long, then the small one takes its time. */
@@ -31,6 +33,12 @@ public final class StoryHud implements HudElement {
 	private static final int DARK = 0x080814;
 	private static final int STARS = 320;
 	private static final int EMPTYING = 30;
+	/** Ticks until it is black, and until everything can be seen again. */
+	private static final int DARKENING = 10;
+	private static final int DAWN = 30;
+	/** The hand and the bars do not come back between two lines, nor before the ending. */
+	private static final int PAUSE = 110;
+	private static final int LAST_PAUSE = 20;
 
 	private static final Deque<StoryText.Payload> WAITING = new ArrayDeque<>();
 	private static StoryText.Payload shown;
@@ -41,25 +49,48 @@ public final class StoryHud implements HudElement {
 	private static int filled;
 	/** Counts down while they go. */
 	private static int emptying;
+	private static int alone;
+	/** Told to stop: then everything comes back at once. */
+	private static boolean stopped;
+	private static int night;
+	private static int nightEnd;
 
 	static void register() {
-		HudElementRegistry.addLast(Crystalbound.id("story"), new StoryHud());
 		ClientPlayNetworking.registerGlobalReceiver(StoryText.Payload.TYPE, (payload, context) -> add(payload));
-		ClientPlayNetworking.registerGlobalReceiver(StoryText.Clear.TYPE, (payload, context) -> clear());
+		ClientPlayNetworking.registerGlobalReceiver(StoryText.Clear.TYPE, (payload, context) -> {
+			clear();
+			stopped = true;
+		});
 		ClientPlayNetworking.registerGlobalReceiver(StoryTravel.Payload.TYPE, (payload, context) -> travel(payload.ticks()));
+		// The way to another world shows a screen of its own, which would be bright.
+		ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
+			if (screen instanceof LevelLoadingScreen) {
+				ScreenEvents.afterExtract(screen).register((s, graphics, mouseX, mouseY, partialTick) -> night(graphics, 0));
+			}
+		});
 		ClientPlayConnectionEvents.DISCONNECT.register((listener, client) -> {
 			clear();
 			shown = null;
-			filling = emptying = 0;
+			filling = emptying = alone = night = nightEnd = 0;
+			EndSky.reset();
 		});
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			if (client.level != null && !client.isPaused()) {
 				tick();
+				EndSky.tick(client);
 			}
 		});
 	}
 
+	/** What only happens in the End and with the Heart. */
+	static void registerEnd() {
+		ClientPlayNetworking.registerGlobalReceiver(BlackoutPayload.TYPE, (payload, context) -> blackout(context.client(), payload.ticks()));
+		ClientPlayNetworking.registerGlobalReceiver(EyesPayload.TYPE, (payload, context) -> EndSky.set(payload));
+		ClientPlayNetworking.registerGlobalReceiver(HeartPayload.TYPE, (payload, context) -> HeartScreen.receive(context.client(), payload));
+	}
+
 	private static void add(StoryText.Payload text) {
+		stopped = false;
 		if (text.kind() == Kind.CALL) {
 			// Belongs to what happens right now.
 			clear();
@@ -91,7 +122,29 @@ public final class StoryHud implements HudElement {
 		}
 	}
 
+	private static void blackout(Minecraft client, int ticks) {
+		HeartScreen.close(client);
+		if (ticks > 0) {
+			// Already black: it only lasts longer.
+			night = night > DARKENING && night < nightEnd ? DARKENING : 0;
+			nightEnd = Math.max(ticks, DARKENING);
+		} else {
+			nightEnd = Math.min(nightEnd, night);
+		}
+	}
+
 	private static void tick() {
+		if (nightEnd > 0 && ++night > nightEnd + DAWN) {
+			night = nightEnd = 0;
+		}
+		if (stopped) {
+			alone = narrated(shown) ? 1 : 0;
+		} else if (narrated(shown) || WAITING.stream().anyMatch(StoryHud::narrated)) {
+			alone = shown != null && shown.kind() == Kind.ENDING ? LAST_PAUSE : PAUSE;
+		} else {
+			// While all eyes look at the player the first words are about to come.
+			alone = Math.max(EndSky.stares() ? LAST_PAUSE : 0, alone - 1);
+		}
 		if (filling > 0) {
 			filled++;
 			// Whoever stays behind must not be blind for ever.
@@ -132,19 +185,36 @@ public final class StoryHud implements HudElement {
 		return shown != null && shown.kind() != Kind.CALL;
 	}
 
+	private static boolean narrated(StoryText.Payload text) {
+		return text != null && (text.kind() == Kind.NARRATOR || text.kind() == Kind.ENDING);
+	}
+
+	/** Whether nothing else may be on the screen, not even the hand. */
+	public static boolean alone() {
+		return alone > 0;
+	}
+
 	/** What is on the screen now, or null. */
 	public static StoryText.Payload shown() {
 		return shown;
 	}
 
-	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, DeltaTracker delta) {
+	public static void draw(GuiGraphicsExtractor graphics, DeltaTracker delta) {
 		float partial = delta.getGameTimeDeltaPartialTick(false);
 		if (filling > 0) {
 			stars(graphics, filled + partial, emptying == 0 ? 1 : Math.max(0, emptying - partial) / EMPTYING);
 		}
-		if (shown != null) {
+		night(graphics, partial);
+		// Who hides everything else wants to see the world, but the end of the story is for everybody.
+		if (shown != null && (alone() || !Minecraft.getInstance().options.hideGui)) {
 			text(graphics, shown, age + partial);
+		}
+	}
+
+	private static void night(GuiGraphicsExtractor graphics, float partial) {
+		if (nightEnd > 0) {
+			float time = night + partial;
+			graphics.fill(0, 0, graphics.guiWidth(), graphics.guiHeight(), BossIntro.color(0, BossIntro.during(time, 0, DARKENING) * (1 - BossIntro.during(time, nightEnd, DAWN))));
 		}
 	}
 

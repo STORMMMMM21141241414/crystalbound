@@ -41,6 +41,10 @@ TEXTS = {
     "biome.crystalbound.cosmos": "Cosmos",
     "item.crystalbound.keystone.info": "Belongs in one of twelve frames",
     "item.crystalbound.morrowick_spawn_egg": "Morrowick Spawn Egg",
+    "item.crystalbound.herald_spawn_egg": "Herald Spawn Egg",
+    "entity.crystalbound.herald": "The Herald of the Cosmos",
+    "boss.crystalbound.herald.title": "The Herald",
+    "boss.crystalbound.herald.words": "of the Cosmos",
     "block.crystalbound.keystone_frame": "Keystone Frame",
     "block.crystalbound.star_door": "Star Curtain",
     "block.crystalbound.rest_stone": "Rest Stone",
@@ -51,6 +55,8 @@ TEXTS = {
     "item.crystalbound.heart_of_the_herald.info": "It still beats. Use it where the Herald fell",
     "message.crystalbound.rest_stone": "You will wake up here",
     "message.crystalbound.portal.silent": "The portal stays silent",
+    "message.crystalbound.heart.silent": "The Heart stays silent here",
+    "message.crystalbound.heart.no": "%s does not want to begin again",
     "structure.crystalbound.last_temple": "Temple of “???”",
     "story.crystalbound.reveal.1": "There you are. Again.",
     "story.crystalbound.reveal.2": "You do not remember. You never do.",
@@ -383,6 +389,10 @@ def main():
     base = (58, 42, 40)
     sprite("item/morrowick_spawn_egg.png", EGG, dict(o=shade(base, .5)[:3], b=base, h=shade(base, 1.35)[:3], d=shade(base, .75)[:3], s=(255, 182, 72)))
     item(assets, "morrowick_spawn_egg")
+    base = (224, 218, 204)
+    sprite("item/herald_spawn_egg.png", EGG, dict(o=shade(base, .5)[:3], b=base, h=shade(base, 1.12)[:3], d=shade(base, .8)[:3], s=(217, 168, 60)))
+    item(assets, "herald_spawn_egg")
+    write(data / "loot_table/entities/herald.json", {"type": "minecraft:entity", "random_sequence": "crystalbound:entities/herald", "pools": []})
     # Everything it leaves is counted out to each player on its own.
     write(data / "loot_table/entities/morrowick.json", {"type": "minecraft:entity", "random_sequence": "crystalbound:entities/morrowick", "pools": []})
     file = assets / "lang/en_us.json"

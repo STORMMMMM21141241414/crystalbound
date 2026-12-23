@@ -34,7 +34,8 @@
 			"io.github.crystalbound.test.StoryBossTest",
 			"io.github.crystalbound.test.StoryScreenTest",
 			"io.github.crystalbound.test.TempleTest",
-			"io.github.crystalbound.test.LastTemplePlaceTest"
+			"io.github.crystalbound.test.LastTemplePlaceTest",
+			"io.github.crystalbound.test.StoryEndTest"
     ]
   },
   "depends": { "crystalbound": "*" }

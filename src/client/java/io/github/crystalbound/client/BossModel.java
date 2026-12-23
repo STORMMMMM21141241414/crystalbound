@@ -46,6 +46,7 @@ final class BossModel extends EntityModel<BossRenderState> {
 			case OSSURON, HRIMGARD -> 22;
 			case SOLARETH, NOCTYRR -> HIP;
 			case MORROWICK -> 12;
+			case HERALD -> 10;
 		};
 		for (JsonElement element : json.getAsJsonArray("parts")) {
 			JsonObject part = element.getAsJsonObject();

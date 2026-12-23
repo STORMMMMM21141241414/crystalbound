@@ -106,6 +106,11 @@ public final class ModSounds {
 	public static final SoundEvent MORROWICK_DEATH = sound("morrowick_death");
 	public static final SoundEvent LANTERN_WARNING = sound("lantern_warning");
 	public static final SoundEvent LANTERN_STRIKE = sound("lantern_strike");
+	public static final SoundEvent HERALD_ROAR = sound("herald_roar");
+	public static final SoundEvent HERALD_HURT = sound("herald_hurt");
+	public static final SoundEvent HERALD_DEATH = sound("herald_death");
+	public static final SoundEvent COSMOS_WARNING = sound("cosmos_warning");
+	public static final SoundEvent COSMOS_STRIKE = sound("cosmos_strike");
 
 	private ModSounds() {
 	}
