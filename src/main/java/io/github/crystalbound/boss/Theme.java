@@ -61,6 +61,8 @@ record Theme(SoundEvent warning, SoundEvent strike, SoundEvent splash, SoundEven
 					List.of(Blocks.PACKED_ICE, Blocks.SNOW_BLOCK, Blocks.BLUE_ICE, Blocks.PACKED_ICE, Blocks.DIORITE), Blocks.BLUE_ICE, false);
 			case NIHILEX -> new Theme(ModSounds.VOID_WARNING, ModSounds.VOID_STRIKE, ModSounds.VOID_STRIKE, ModSounds.GAZE, ParticleTypes.REVERSE_PORTAL, ParticleTypes.WITCH,
 					List.of(Blocks.OBSIDIAN, Blocks.BLACKSTONE, Blocks.CRYING_OBSIDIAN, Blocks.OBSIDIAN, Blocks.BLACK_CONCRETE), Blocks.CRYING_OBSIDIAN, false);
+			case MORROWICK -> new Theme(ModSounds.LANTERN_WARNING, ModSounds.LANTERN_STRIKE, ModSounds.LANTERN_STRIKE, ModSounds.LANTERN_STRIKE, ParticleTypes.FLAME, bits(Blocks.DARK_OAK_PLANKS),
+					List.of(Blocks.COARSE_DIRT, Blocks.PODZOL, Blocks.ROOTED_DIRT, Blocks.COARSE_DIRT, Blocks.MUD), Blocks.SHROOMLIGHT, false);
 		};
 	}
 }

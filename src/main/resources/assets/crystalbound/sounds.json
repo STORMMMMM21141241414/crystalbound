@@ -656,5 +656,41 @@
     "sounds": [
       "crystalbound:boss/blizzard"
     ]
+  },
+  "boss.morrowick_roar": {
+    "subtitle": "subtitles.crystalbound.boss.morrowick_roar",
+    "sounds": [
+      "crystalbound:boss/morrowick_roar1",
+      "crystalbound:boss/morrowick_roar2"
+    ]
+  },
+  "boss.morrowick_hurt": {
+    "subtitle": "subtitles.crystalbound.boss.morrowick_hurt",
+    "sounds": [
+      "crystalbound:boss/morrowick_hurt1",
+      "crystalbound:boss/morrowick_hurt2",
+      "crystalbound:boss/morrowick_hurt3"
+    ]
+  },
+  "boss.morrowick_death": {
+    "subtitle": "subtitles.crystalbound.boss.morrowick_death",
+    "sounds": [
+      "crystalbound:boss/morrowick_death"
+    ]
+  },
+  "boss.lantern_warning": {
+    "subtitle": "subtitles.crystalbound.boss.lantern_warning",
+    "sounds": [
+      "crystalbound:boss/lantern_warning1",
+      "crystalbound:boss/lantern_warning2"
+    ]
+  },
+  "boss.lantern_strike": {
+    "subtitle": "subtitles.crystalbound.boss.lantern_strike",
+    "sounds": [
+      "crystalbound:boss/lantern_strike1",
+      "crystalbound:boss/lantern_strike2",
+      "crystalbound:boss/lantern_strike3"
+    ]
   }
 }

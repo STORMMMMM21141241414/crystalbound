@@ -1,0 +1,40 @@
+{
+  "variants": {
+    "boss=0": {
+      "model": "crystalbound:block/story_altar_morrowick"
+    },
+    "boss=1": {
+      "model": "crystalbound:block/story_altar_calligrave"
+    },
+    "boss=2": {
+      "model": "crystalbound:block/story_altar_cervane"
+    },
+    "boss=3": {
+      "model": "crystalbound:block/story_altar_mournhild"
+    },
+    "boss=4": {
+      "model": "crystalbound:block/story_altar_tzakuru"
+    },
+    "boss=5": {
+      "model": "crystalbound:block/story_altar_horolith"
+    },
+    "boss=6": {
+      "model": "crystalbound:block/story_altar_skaelor"
+    },
+    "boss=7": {
+      "model": "crystalbound:block/story_altar_vipressa"
+    },
+    "boss=8": {
+      "model": "crystalbound:block/story_altar_rosmarrow"
+    },
+    "boss=9": {
+      "model": "crystalbound:block/story_altar_lethewyn"
+    },
+    "boss=10": {
+      "model": "crystalbound:block/story_altar_vhoor"
+    },
+    "boss=11": {
+      "model": "crystalbound:block/story_altar_orrevane"
+    }
+  }
+}

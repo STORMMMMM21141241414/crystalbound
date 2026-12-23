@@ -51,6 +51,10 @@ public final class ModComponents {
 	public static final DataComponentType<Integer> STEPS = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, Crystalbound.id("steps"),
 			DataComponentType.<Integer>builder().persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT).build());
 
+	/** The cycle of the story in which a Keystone was won. */
+	public static final DataComponentType<Integer> CYCLE = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, Crystalbound.id("cycle"),
+			DataComponentType.<Integer>builder().persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT).build());
+
 	private static final Map<Item, Integer> SWORDS = Map.of(Items.WOODEN_SWORD, 1, Items.GOLDEN_SWORD, 4, Items.STONE_SWORD, 5, Items.COPPER_SWORD, 8,
 			Items.IRON_SWORD, 15, Items.DIAMOND_SWORD, 30, Items.NETHERITE_SWORD, 45);
 	private static final Map<Item, Integer> SPEARS = Map.of(Items.WOODEN_SPEAR, 1, Items.GOLDEN_SPEAR, 4, Items.STONE_SPEAR, 5, Items.COPPER_SPEAR, 8,

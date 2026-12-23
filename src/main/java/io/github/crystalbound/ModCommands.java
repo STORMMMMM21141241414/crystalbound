@@ -6,6 +6,12 @@ import io.github.crystalbound.boss.Boss;
 import io.github.crystalbound.boss.BossKind;
 import io.github.crystalbound.boss.BossMove;
 import io.github.crystalbound.core.PlayerProgress;
+import io.github.crystalbound.story.Story;
+import io.github.crystalbound.story.StoryBoss;
+import io.github.crystalbound.story.StoryProgress;
+import io.github.crystalbound.story.StoryTravel;
+import io.github.crystalbound.story.StoryWorld;
+import io.github.crystalbound.story.last.LastTemple;
 import java.util.Comparator;
 import java.util.Locale;
 import java.util.stream.Stream;
@@ -15,7 +21,7 @@ import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.phys.AABB;
 
-/** Helpers for testing: /crystalbound xp|reset|resetstats|boss. */
+/** Helpers for testing: /crystalbound xp|reset|resetstats|boss|story. */
 final class ModCommands {
 	private ModCommands() {
 	}
@@ -32,6 +38,38 @@ final class ModCommands {
 					builder.suggest("fight");
 					return builder.buildFuture();
 				}).executes(c -> boss(c.getSource(), StringArgumentType.getString(c, "move")))))
+				.then(Commands.literal("story")
+						.then(Commands.literal("keystones").executes(c -> {
+							var player = c.getSource().getPlayerOrException();
+							for (StoryBoss boss : StoryBoss.values()) {
+								player.getInventory().placeItemBackInInventory(Story.keystone(c.getSource().getServer(), boss));
+							}
+							return StoryBoss.values().length;
+						}))
+						.then(Commands.literal("compass").executes(c -> {
+							c.getSource().getPlayerOrException().getInventory().placeItemBackInInventory(Story.compass(c.getSource().getServer()));
+							return 1;
+						}))
+						.then(Commands.literal("temple").executes(c -> {
+							var player = c.getSource().getPlayerOrException();
+							var at = LastTemple.place();
+							player.teleportTo(c.getSource().getServer().overworld(), at.getX() + 0.5, at.getY() + 30, at.getZ() - 100, java.util.Set.of(), 0, 0, true);
+							return 1;
+						}))
+						.then(Commands.literal("fight").then(Commands.argument("boss", StringArgumentType.word()).suggests((c, builder) -> {
+							Stream.of(StoryBoss.values()).filter(boss -> boss.kind() != null).map(StoryBoss::id).forEach(builder::suggest);
+							return builder.buildFuture();
+						}).executes(c -> {
+							var player = c.getSource().getPlayerOrException();
+							return Stream.of(StoryBoss.values()).filter(boss -> boss.id().equals(StringArgumentType.getString(c, "boss"))).findFirst()
+									.filter(boss -> StoryTravel.begin(boss, player.level(), player.blockPosition(), player)).isPresent() ? 1 : 0;
+						})))
+						.then(Commands.literal("reset").executes(c -> {
+							var player = c.getSource().getPlayerOrException();
+							Story.setWorld(c.getSource().getServer(), StoryWorld.EMPTY);
+							Story.setProgress(player, StoryProgress.EMPTY);
+							return 1;
+						})))
 				.then(Commands.literal("resetstats").executes(c -> {
 					var player = c.getSource().getPlayerOrException();
 					Progression.set(player, Progression.get(player).resetStats());

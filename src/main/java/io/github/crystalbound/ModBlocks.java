@@ -4,6 +4,13 @@ import io.github.crystalbound.forge.ForgeBlock;
 import io.github.crystalbound.forge.ForgeMenu;
 import io.github.crystalbound.realm.GlowBlock;
 import io.github.crystalbound.realm.HangingWaterBlock;
+import io.github.crystalbound.story.ArenaLanternBlock;
+import io.github.crystalbound.story.CosmosLightBlock;
+import io.github.crystalbound.story.StoryAltarBlock;
+import io.github.crystalbound.story.last.CosmosPortalBlock;
+import io.github.crystalbound.story.last.KeystoneFrameBlock;
+import io.github.crystalbound.story.last.RestStoneBlock;
+import io.github.crystalbound.story.last.StarDoorBlock;
 import io.github.crystalbound.village.QuestBoardBlock;
 import java.util.function.Function;
 import net.minecraft.core.Registry;
@@ -28,6 +35,22 @@ public final class ModBlocks {
 	/** The rivers of the Ribbon Rivers, which fly through the air. */
 	public static final Block HANGING_WATER = block("hanging_water", HangingWaterBlock::new, BlockBehaviour.Properties.of()
 			.mapColor(MapColor.WATER).replaceable().noCollision().noLootTable().strength(100).pushReaction(PushReaction.DESTROY).liquid().sound(SoundType.EMPTY));
+	/** The stone in a temple of the story. */
+	public static final StoryAltarBlock STORY_ALTAR = (StoryAltarBlock) block("story_altar", StoryAltarBlock::new, BlockBehaviour.Properties.of()
+			.mapColor(MapColor.QUARTZ).strength(-1, 3600000).noLootTable().sound(SoundType.AMETHYST).lightLevel(state -> 15).noOcclusion().pushReaction(PushReaction.BLOCK));
+	public static final Block ARENA_LANTERN = block("arena_lantern", ArenaLanternBlock::new, BlockBehaviour.Properties.of()
+			.mapColor(MapColor.GOLD).strength(-1, 3600000).noLootTable().sound(SoundType.LANTERN).lightLevel(state -> state.getValue(ArenaLanternBlock.LIT) ? 15 : 0));
+	/** In the last temple. */
+	public static final KeystoneFrameBlock KEYSTONE_FRAME = (KeystoneFrameBlock) block("keystone_frame", KeystoneFrameBlock::new, BlockBehaviour.Properties.of()
+			.mapColor(MapColor.COLOR_BLUE).strength(-1, 3600000).noLootTable().sound(SoundType.GLASS).lightLevel(state -> state.getValue(KeystoneFrameBlock.LIT) ? 12 : 1).pushReaction(PushReaction.BLOCK));
+	public static final Block COSMOS_PORTAL = block("cosmos_portal", CosmosPortalBlock::new, BlockBehaviour.Properties.of()
+			.mapColor(MapColor.COLOR_BLACK).strength(-1, 3600000).noLootTable().noCollision().lightLevel(state -> 15).pushReaction(PushReaction.BLOCK));
+	public static final Block STAR_DOOR = block("star_door", StarDoorBlock::new, BlockBehaviour.Properties.of()
+			.mapColor(MapColor.COLOR_BLACK).strength(-1, 3600000).noLootTable().noOcclusion().lightLevel(state -> 6).pushReaction(PushReaction.BLOCK));
+	public static final Block REST_STONE = block("rest_stone", RestStoneBlock::new, BlockBehaviour.Properties.of()
+			.mapColor(MapColor.QUARTZ).strength(-1, 3600000).noLootTable().sound(SoundType.AMETHYST).lightLevel(state -> 10).noOcclusion().pushReaction(PushReaction.BLOCK));
+	public static final Block COSMOS_LIGHT = block("cosmos_light", CosmosLightBlock::new, BlockBehaviour.Properties.of()
+			.mapColor(MapColor.NONE).strength(-1, 3600000).noLootTable().noCollision().noOcclusion().lightLevel(state -> 15).pushReaction(PushReaction.BLOCK));
 	public static final MenuType<ForgeMenu> FORGE_MENU = Registry.register(BuiltInRegistries.MENU, Crystalbound.id("reinforcing_forge"),
 			new MenuType<>(ForgeMenu::new, FeatureFlags.VANILLA_SET));
 

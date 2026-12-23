@@ -1,5 +1,6 @@
 package io.github.crystalbound.entity;
 
+import io.github.crystalbound.boss.BossKind;
 import io.github.crystalbound.Loot;
 import io.github.crystalbound.MobScaling;
 import io.github.crystalbound.ModData;
@@ -68,6 +69,8 @@ public class PalEntity extends PathfinderMob implements Enemy {
 
 	/** An Alpha is a small boss. */
 	private static final double ALPHA_HEALTH = 2;
+	/** But never more than this share of a real boss of its level. */
+	private static final double ALPHA_MOST = 0.6;
 
 	private int attackAnimation;
 	private CompanionFight fight;
@@ -197,7 +200,8 @@ public class PalEntity extends PathfinderMob implements Enemy {
 		entityData.set(LEVEL, level);
 		PalSpecies species = species();
 		double scale = Leveling.companionScale(level);
-		getAttribute(Attributes.MAX_HEALTH).setBaseValue(species.health() * scale * (species.alpha() ? ALPHA_HEALTH : 1));
+		double health = species.health() * scale;
+		getAttribute(Attributes.MAX_HEALTH).setBaseValue(species.alpha() ? Math.min(health * ALPHA_HEALTH, BossKind.health(level) * ALPHA_MOST) : health);
 		getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(species.attack() * DAMAGE * scale);
 		getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(species.speed());
 		setHealth(getMaxHealth() * share);

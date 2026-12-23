@@ -1,0 +1,13 @@
+{
+  "placement": {
+    "type": "crystalbound:patch",
+    "chance": 0.3,
+    "salt": 503118846
+  },
+  "structures": [
+    {
+      "structure": "crystalbound:temple_morrowick",
+      "weight": 1
+    }
+  ]
+}

@@ -165,6 +165,11 @@ public abstract class Boss extends Monster {
 		}
 	}
 
+	/** The hitboxes of its limbs, or null if it only has the one of its own. */
+	public BossBody body() {
+		return null;
+	}
+
 	// ---- Hitting and being hit ----
 	public boolean canHit(LivingEntity target) {
 		return target.isAlive() && target instanceof Player player && !player.isCreative() && !player.isSpectator();
@@ -236,13 +241,23 @@ public abstract class Boss extends Monster {
 			for (ServerPlayer player : fight.participants()) {
 				Progression.addExperience(player, bossKind.experience());
 			}
+			won(fight.participants());
 		}
 		super.die(source);
+	}
+
+	/** Right after the last hit. */
+	protected void won(List<ServerPlayer> fighters) {
 	}
 
 	/** Everything drops when the boss vanishes, not when it starts to fall. */
 	@Override
 	protected void dropAllDeathLoot(ServerLevel level, DamageSource source) {
+	}
+
+	/** The loot table of the boss, without anything else. */
+	protected final void dropTable(ServerLevel level, DamageSource source) {
+		super.dropAllDeathLoot(level, source);
 	}
 
 	/** What the boss leaves behind when it vanishes. Every player who took part gets a core, material and shards of their own, the rest is there once. */
@@ -269,8 +284,12 @@ public abstract class Boss extends Monster {
 	}
 
 	/** Only this player can pick it up. */
-	private void give(ServerLevel level, ServerPlayer player, Item item, int count) {
-		ItemEntity drop = new ItemEntity(level, getX(), getY() + 0.5, getZ(), new ItemStack(item, count),
+	protected final void give(ServerLevel level, ServerPlayer player, Item item, int count) {
+		give(level, player, new ItemStack(item, count));
+	}
+
+	protected final void give(ServerLevel level, ServerPlayer player, ItemStack stack) {
+		ItemEntity drop = new ItemEntity(level, getX(), getY() + 0.5, getZ(), stack,
 				random.nextGaussian() * 0.12, 0.3, random.nextGaussian() * 0.12);
 		drop.setTarget(player.getUUID());
 		drop.setUnlimitedLifetime();
@@ -374,7 +393,7 @@ public abstract class Boss extends Monster {
 
 	// ---- Fight ----
 	/** Called by the altar. The middle of the arena is {@code center} on the fighting ground. */
-	void enterArena(Vec3 center, boolean paid) {
+	public void enterArena(Vec3 center, boolean paid) {
 		fight.enterArena(center, paid);
 	}
 

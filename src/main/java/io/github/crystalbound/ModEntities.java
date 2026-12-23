@@ -6,6 +6,7 @@ import io.github.crystalbound.boss.Beast;
 import io.github.crystalbound.boss.Boss;
 import io.github.crystalbound.boss.BossEffect;
 import io.github.crystalbound.boss.BossKind;
+import io.github.crystalbound.boss.BossPart;
 import io.github.crystalbound.boss.DragonBoss;
 import io.github.crystalbound.boss.DragonKind;
 import io.github.crystalbound.combat.Bolt;
@@ -56,6 +57,11 @@ public final class ModEntities {
 	public static final EntityType<PalEntity> MOSSBUCK = byName("mossbuck");
 	public static final EntityType<PalEntity> SPARKWEASEL = byName("sparkweasel");
 
+	/** Never in the world on its own. */
+	public static final EntityType<BossPart> BOSS_PART = register("boss_part", EntityType.Builder.<BossPart>of((type, level) -> {
+		throw new IllegalStateException("Only a boss has limbs");
+	}, MobCategory.MISC).noSave().noSummon().sized(1, 1));
+
 	private static final Map<BossKind, EntityType<? extends Boss>> BOSSES = new EnumMap<>(BossKind.class);
 	public static final EntityType<DragonBoss> SOLARETH = dragon(DragonKind.SOLARETH, 5, 9);
 	public static final EntityType<DragonBoss> NOCTYRR = dragon(DragonKind.NOCTYRR, 5, 11);
@@ -70,6 +76,7 @@ public final class ModEntities {
 		beast(BossKind.KARKATHEL, 6, 7);
 		beast(BossKind.HRIMGARD, 5.5F, 9);
 		beast(BossKind.NIHILEX, 5, 6.5F);
+		beast(BossKind.MORROWICK, 4, 9);
 	}
 
 	/** Mycelia's children. */

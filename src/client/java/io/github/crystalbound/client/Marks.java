@@ -23,6 +23,7 @@ final class Marks {
 	private static final int[] TIDE = {0x40C8FF, 0x2890E8, 0x90F0FF, 0xE8FFFF};
 	private static final int[] FROST = {0xB8ECFF, 0x80C8FF, 0xE8FAFF, 0xFFFFFF};
 	private static final int[] HOLLOW = {0xA858FF, 0x7830D8, 0xD0A0FF, 0xF4E4FF};
+	private static final int[] LANTERN = {0xFFB03C, 0xE8781C, 0xFFD878, 0xFFF4C0};
 	/** Not to be blocked, only to be left. The same for every boss. */
 	private static final int[] RED = {0xFF1E1E, 0xFF4A3A, 0xD80A18, 0xFF8A7A};
 	private static final double FLOOR = 0.12;
@@ -100,6 +101,7 @@ final class Marks {
 			case KARKATHEL -> TIDE;
 			case HRIMGARD -> FROST;
 			case NIHILEX -> HOLLOW;
+			case MORROWICK -> LANTERN;
 		};
 	}
 

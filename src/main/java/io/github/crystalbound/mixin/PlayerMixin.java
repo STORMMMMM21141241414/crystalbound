@@ -2,6 +2,7 @@ package io.github.crystalbound.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import io.github.crystalbound.ModAttachments;
+import io.github.crystalbound.boss.BossPart;
 import io.github.crystalbound.gear.GearEffects;
 import io.github.crystalbound.gear.RealmEffectsH;
 import net.minecraft.server.level.ServerPlayer;
@@ -16,6 +17,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(Player.class)
 abstract class PlayerMixin {
+	/** A blow against the arm of a boss is a blow against the boss. */
+	@ModifyVariable(method = "attack", at = @At("HEAD"), argsOnly = true)
+	private Entity crystalbound$whole(Entity target) {
+		return BossPart.whole(target);
+	}
+
 	@ModifyVariable(method = "causeFoodExhaustion", at = @At("HEAD"), argsOnly = true)
 	private float crystalbound$hunger(float amount) {
 		return (Object) this instanceof ServerPlayer player ? amount * GearEffects.hunger(player) : amount;

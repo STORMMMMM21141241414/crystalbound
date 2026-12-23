@@ -1,11 +1,15 @@
 package io.github.crystalbound.client;
 
 import io.github.crystalbound.Crystalbound;
+import io.github.crystalbound.ModItems;
 import io.github.crystalbound.boss.Boss;
 import io.github.crystalbound.boss.BossKind;
 import io.github.crystalbound.boss.BossMove;
 import io.github.crystalbound.boss.SigilItem;
+import io.github.crystalbound.boss.StoryFight;
+import io.github.crystalbound.story.StoryBoss;
 import java.util.Comparator;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
@@ -16,7 +20,9 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 /** The name of a boss between two lines while it awakens, in its own colours and with something of its own drifting around. */
 public final class BossIntro implements HudElement {
@@ -28,9 +34,12 @@ public final class BossIntro implements HudElement {
 	private static final int END = 86;
 	public static final int GONE = 98;
 	private static final int BAR = 22;
-	private static final int TOP = 45;
-	private static final int BETWEEN = 30;
+	static final int TOP = 45;
+	static final int BETWEEN = 30;
 	private static final int MOTES = 34;
+
+	/** Whose name was shown last, until it has said its line. */
+	private static Boss last;
 
 	/** {@code main} for the lines and the sentence, {@code light} for what shines, {@code dark} behind it. The motes fly by {@code x} and {@code y} pixels per tick. */
 	private record Style(int main, int light, int dark, float x, float y, int size, boolean flicker) {
@@ -49,6 +58,7 @@ public final class BossIntro implements HudElement {
 			case KARKATHEL -> new Style(0x40C4D8, 0xFFA078, 0x04182A, 0, -0.5F, 2, false);
 			case HRIMGARD -> new Style(0x9CD4FF, 0xFFFFFF, 0x0A1830, 0.6F, 0.8F, 1, false);
 			case NIHILEX -> new Style(0xA050F0, 0xF0D0FF, 0x0A0418, -0.3F, -0.2F, 1, true);
+			case MORROWICK -> new Style(0xFFB040, 0xFFF0C0, 0x1C0E06, 0.15F, -0.45F, 1, true);
 		};
 	}
 
@@ -56,10 +66,25 @@ public final class BossIntro implements HudElement {
 		HudElementRegistry.attachElementBefore(VanillaHudElements.HOTBAR, Crystalbound.id("boss_intro"), new BossIntro());
 		// The bar of the boss would be in the way. It comes when the name goes.
 		HudElementRegistry.replaceElement(VanillaHudElements.BOSS_BAR, vanilla -> (graphics, delta) -> {
-			if (current() == null) {
+			if (current() == null && !StoryHud.covers()) {
 				vanilla.extractRenderState(graphics, delta);
 			}
 		});
+		ClientTickEvents.END_CLIENT_TICK.register(client -> {
+			Boss boss = current();
+			if (boss == null && last != null && last.isAlive() && last.level() == client.level) {
+				StoryBoss story = StoryBoss.of(last.bossKind());
+				if (story != null && story.hint) {
+					StoryHud.say(story.color, Component.translatable("boss.crystalbound." + story.id() + ".hint"));
+				}
+			}
+			last = boss;
+		});
+	}
+
+	/** Those of the story stand in the dark for a while before they awaken. */
+	private static float time(Boss boss, float partialTick) {
+		return boss.moveTime(partialTick) - (boss.bossKind().story() ? StoryFight.STILL : 0);
 	}
 
 	/** The boss that awakens close by, or null. */
@@ -68,16 +93,16 @@ public final class BossIntro implements HudElement {
 		if (client.player == null || client.level == null || client.options.hideGui) {
 			return null;
 		}
-		return client.level.getEntitiesOfClass(Boss.class, client.player.getBoundingBox().inflate(SIGHT), boss -> boss.move().ordinal() == BossMove.AWAKEN && boss.moveTime(0) < GONE)
+		return client.level.getEntitiesOfClass(Boss.class, client.player.getBoundingBox().inflate(SIGHT), boss -> boss.move().ordinal() == BossMove.AWAKEN && time(boss, 0) >= 0 && time(boss, 0) < GONE)
 				.stream().min(Comparator.comparingDouble(client.player::distanceToSqr)).orElse(null);
 	}
 
-	private static float during(float time, float from, float length) {
+	static float during(float time, float from, float length) {
 		float share = Math.clamp((time - from) / length, 0, 1);
 		return share * share * (3 - 2 * share);
 	}
 
-	private static int color(int rgb, float alpha) {
+	static int color(int rgb, float alpha) {
 		return Math.round(Math.clamp(alpha, 0, 1) * 255) << 24 | rgb;
 	}
 
@@ -87,7 +112,7 @@ public final class BossIntro implements HudElement {
 		if (boss == null) {
 			return;
 		}
-		float time = boss.moveTime(delta.getGameTimeDeltaPartialTick(false));
+		float time = time(boss, delta.getGameTimeDeltaPartialTick(false));
 		Style style = style(boss.bossKind());
 		Font font = Minecraft.getInstance().font;
 		int width = graphics.guiWidth();
@@ -106,22 +131,9 @@ public final class BossIntro implements HudElement {
 		Component words = Component.translatable("boss.crystalbound." + boss.bossKind().id() + ".words");
 		int half = Math.min(width / 2 - 12, 190);
 		float scale = Math.min(2.4F, (half * 2 - 16) / (float) font.width(title));
-		float grown = during(time, LINES, 16);
-		int reach = Math.round(half * grown);
-		if (reach > 0) {
-			for (int y : new int[] {TOP, TOP + BETWEEN}) {
-				graphics.fill(middle - reach, y, middle + reach, y + 1, color(style.main, left));
-				graphics.fill(middle - reach, y + 1, middle + reach, y + 2, color(style.main, 0.35F * left));
-				// Something shines along the line, above to the right and below to the left.
-				int shine = Math.round((time * 5) % (half * 2 + 60)) - 30 - half;
-				int at = y == TOP ? shine : -shine;
-				int from = Math.max(-reach, at - 14);
-				int to = Math.min(reach, at + 14);
-				if (from < to) {
-					graphics.fill(middle + from, y, middle + to, y + 1, color(style.light, left));
-				}
-			}
-			sigil(graphics, boss.bossKind(), middle, during(time, LINES, 10) * left);
+		lines(graphics, middle, half, time - LINES, left, style.main, style.light);
+		if (time > LINES) {
+			emblem(graphics, boss.bossKind(), middle, during(time, LINES, 10) * left);
 		}
 
 		float seen = during(time, TITLE, 10) * left;
@@ -146,12 +158,33 @@ public final class BossIntro implements HudElement {
 		}
 	}
 
-	/** It rises out of the upper line. */
-	private static void sigil(GuiGraphicsExtractor graphics, BossKind kind, int middle, float risen) {
+	/** Two lines that grow from the middle. */
+	static void lines(GuiGraphicsExtractor graphics, int middle, int half, float time, float left, int main, int light) {
+		int reach = Math.round(half * during(time, 0, 16));
+		if (reach <= 0) {
+			return;
+		}
+		for (int y : new int[] {TOP, TOP + BETWEEN}) {
+			graphics.fill(middle - reach, y, middle + reach, y + 1, color(main, left));
+			graphics.fill(middle - reach, y + 1, middle + reach, y + 2, color(main, 0.35F * left));
+			// Something shines along the line, above to the right and below to the left.
+			int shine = Math.round((time * 5) % (half * 2 + 60)) - 30 - half;
+			int at = y == TOP ? shine : -shine;
+			int from = Math.max(-reach, at - 14);
+			int to = Math.min(reach, at + 14);
+			if (from < to) {
+				graphics.fill(middle + from, y, middle + to, y + 1, color(light, left));
+			}
+		}
+	}
+
+	/** Its sigil or its Keystone rises out of the upper line. */
+	private static void emblem(GuiGraphicsExtractor graphics, BossKind kind, int middle, float risen) {
 		int y = Math.round(TOP - 17 * risen);
+		Item item = kind.story() ? ModItems.byName(StoryBoss.of(kind).keystone())
+				: BuiltInRegistries.ITEM.stream().filter(i -> i instanceof SigilItem sigil && sigil.kind == kind).findFirst().orElse(Items.AIR);
 		graphics.enableScissor(middle - 10, 0, middle + 10, TOP);
-		BuiltInRegistries.ITEM.stream().filter(item -> item instanceof SigilItem sigil && sigil.kind == kind).findFirst()
-				.ifPresent(item -> graphics.item(new ItemStack(item), middle - 8, y));
+		graphics.item(new ItemStack(item), middle - 8, y);
 		graphics.disableScissor();
 	}
 

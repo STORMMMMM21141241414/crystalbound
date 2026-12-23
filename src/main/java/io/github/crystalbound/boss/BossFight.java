@@ -324,7 +324,7 @@ public abstract class BossFight {
 	protected final void shove(ServerLevel level, double radius, double strength) {
 		boss.sound(ModSounds.SHOCKWAVE, 0.9F);
 		level.sendParticles(ParticleTypes.GUST_EMITTER_LARGE, boss.getX(), boss.getY() + 2, boss.getZ(), 1, 0, 0, 0, 0);
-		level.getEntitiesOfClass(LivingEntity.class, boss.getBoundingBox().inflate(radius), boss::canHit).forEach(e -> boss.push(e, strength));
+		level.getEntitiesOfClass(LivingEntity.class, AABB.ofSize(boss.position(), radius * 2 + boss.getBbWidth(), radius * 2 + 10, radius * 2 + boss.getBbWidth()), boss::canHit).forEach(e -> boss.push(e, strength));
 	}
 
 	// ---- Helpers ----
@@ -463,11 +463,16 @@ public abstract class BossFight {
 		return new Vec3(ground.x, y, ground.z);
 	}
 
+	/** Height of the ground in an arena, by the distance from the middle: the altar has three steps. */
+	protected double steps(double radius) {
+		return radius < 3.5 ? 3 : radius < 6 ? 2 : radius < 8.5 ? 1 : 0;
+	}
+
 	/** What the boss stands on: the steps of the altar, or the landscape for a boss without an arena. */
 	protected final double floorAt(Vec3 spot) {
 		if (arena) {
 			double radius = flat(spot.subtract(home));
-			return home.y + (radius < 3.5 ? 3 : radius < 6 ? 2 : radius < 8.5 ? 1 : 0);
+			return home.y + steps(radius);
 		}
 		BlockPos.MutableBlockPos pos = BlockPos.containing(spot.x, home.y + 5, spot.z).mutable();
 		for (int i = 0; i < 18; i++, pos.move(0, -1, 0)) {

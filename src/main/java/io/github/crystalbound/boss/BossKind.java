@@ -17,7 +17,9 @@ public enum BossKind {
 	OSSURON(30, OssuronFight.Move.values(), 2.5F, BossBarColor.WHITE, false),
 	KARKATHEL(35, KarkathelFight.Move.values(), 2.5F, BossBarColor.BLUE, false),
 	HRIMGARD(40, HrimgardFight.Move.values(), 2.5F, BossBarColor.WHITE, false),
-	NIHILEX(45, NihilexFight.Move.values(), 2.5F, BossBarColor.PURPLE, true);
+	NIHILEX(45, NihilexFight.Move.values(), 2.5F, BossBarColor.PURPLE, true),
+	// Those of the story, see StoryBoss. They wait in the temples.
+	MORROWICK(6, MorrowickFight.Move.values(), 3.3F, BossBarColor.YELLOW, false);
 
 	public final int level;
 	/** The model is drawn this much larger than companions. */
@@ -34,6 +36,11 @@ public enum BossKind {
 		this.darkSky = darkSky;
 	}
 
+	/** One of the twelve bosses of the story: no sigil and no gear, but a Keystone. */
+	public boolean story() {
+		return ordinal() > NIHILEX.ordinal();
+	}
+
 	public String id() {
 		return name().toLowerCase(Locale.ROOT);
 	}
@@ -48,6 +55,11 @@ public enum BossKind {
 	}
 
 	public double health() {
+		return health(level);
+	}
+
+	/** Of any boss of this level. */
+	public static double health(int level) {
 		return 150 + 17 * level;
 	}
 

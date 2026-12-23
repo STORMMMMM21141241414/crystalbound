@@ -7,6 +7,8 @@ import io.github.crystalbound.combat.Fighter;
 import io.github.crystalbound.core.PlayerProgress;
 import io.github.crystalbound.core.Skill;
 import io.github.crystalbound.core.SkillBook;
+import io.github.crystalbound.story.StoryProgress;
+import io.github.crystalbound.story.StoryWorld;
 import io.github.crystalbound.gear.BossLuck;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -16,6 +18,7 @@ import java.util.stream.Collectors;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.world.item.ItemStack;
 
@@ -95,6 +98,16 @@ public final class ModAttachments {
 
 	public static final AttachmentType<BossLuck> BOSS_LUCK = AttachmentRegistry.create(Crystalbound.id("boss_luck"), b -> b
 			.persistent(BossLuck.CODEC).copyOnDeath());
+
+	/** How far the player is in the story. */
+	public static final AttachmentType<StoryProgress> STORY = AttachmentRegistry.create(Crystalbound.id("story"), b -> b
+			.persistent(StoryProgress.CODEC).copyOnDeath().syncWith(ByteBufCodecs.fromCodec(StoryProgress.CODEC), AttachmentSyncPredicate.targetOnly()));
+
+	/** On the Overworld. */
+	public static final AttachmentType<StoryWorld> STORY_WORLD = AttachmentRegistry.createPersistent(Crystalbound.id("story_world"), StoryWorld.CODEC);
+
+	/** Where the player was before the cosmos called. */
+	public static final AttachmentType<GlobalPos> ALTAR = AttachmentRegistry.createPersistent(Crystalbound.id("altar"), GlobalPos.CODEC);
 
 	private ModAttachments() {
 	}

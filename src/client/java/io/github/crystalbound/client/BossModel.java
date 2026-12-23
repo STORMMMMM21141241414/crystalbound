@@ -2,6 +2,7 @@ package io.github.crystalbound.client;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import io.github.crystalbound.boss.BossAnimation;
 import io.github.crystalbound.boss.BossKind;
 import io.github.crystalbound.boss.BossMove;
 import java.util.ArrayList;
@@ -26,6 +27,8 @@ final class BossModel extends EntityModel<BossRenderState> {
 	private final List<Joint> joints = new ArrayList<>();
 	/** Only there until the boss is enraged. */
 	private final List<ModelPart> calmParts = new ArrayList<>();
+	/** Only there once it is enraged. */
+	private final List<ModelPart> rageParts = new ArrayList<>();
 	private final Map<String, BossAnimation> animations;
 	private final float hip;
 
@@ -42,6 +45,7 @@ final class BossModel extends EntityModel<BossRenderState> {
 			case VESPERGONG, CINDRAK -> 8;
 			case OSSURON, HRIMGARD -> 22;
 			case SOLARETH, NOCTYRR -> HIP;
+			case MORROWICK -> 12;
 		};
 		for (JsonElement element : json.getAsJsonArray("parts")) {
 			JsonObject part = element.getAsJsonObject();
@@ -50,6 +54,9 @@ final class BossModel extends EntityModel<BossRenderState> {
 			parts.put(name, model);
 			if (name.startsWith("calm_")) {
 				calmParts.add(model);
+			}
+			if (name.startsWith("rage_")) {
+				rageParts.add(model);
 			}
 			if (part.has("anim")) {
 				JsonObject anim = part.getAsJsonObject("anim");
@@ -68,6 +75,7 @@ final class BossModel extends EntityModel<BossRenderState> {
 		// Its crust or its house comes off with the roar.
 		boolean calm = !state.enraged || state.move.ordinal() == BossMove.ROAR && state.moveTime < 26;
 		calmParts.forEach(part -> part.visible = calm);
+		rageParts.forEach(part -> part.visible = !calm);
 		float blend = blend(state);
 		// The keyframes are made for a boss that otherwise stands still, or beams and blows would miss their aim.
 		float idle = Mth.lerp(blend, animation(state.previousMove) == null ? 1 : 0, animation(state.move) == null ? 1 : 0);

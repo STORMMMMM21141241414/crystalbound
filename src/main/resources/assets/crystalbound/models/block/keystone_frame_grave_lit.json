@@ -1,0 +1,7 @@
+{
+  "parent": "crystalbound:block/keystone_frame_lit",
+  "textures": {
+    "top": "crystalbound:block/keystone_frame_grave",
+    "stone": "crystalbound:block/keystone_grave"
+  }
+}

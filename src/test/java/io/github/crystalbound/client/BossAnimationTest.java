@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonObject;
 import com.mojang.blaze3d.vertex.PoseStack;
+import io.github.crystalbound.boss.BossAnimation;
 import io.github.crystalbound.boss.BossKind;
 import io.github.crystalbound.boss.BossMove;
 import io.github.crystalbound.boss.DragonMove;

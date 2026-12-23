@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=true": {
+      "model": "crystalbound:block/arena_lantern"
+    },
+    "lit=false": {
+      "model": "crystalbound:block/arena_lantern_off"
+    }
+  }
+}

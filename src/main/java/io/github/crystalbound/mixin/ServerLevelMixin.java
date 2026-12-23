@@ -1,0 +1,29 @@
+package io.github.crystalbound.mixin;
+
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import io.github.crystalbound.boss.BossPart;
+import io.github.crystalbound.story.ArenaTouch;
+import io.github.crystalbound.story.last.LastTemple;
+import io.github.crystalbound.story.Cosmos;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+
+/** Clicks on the limb of a boss, and nobody changes the arenas between the stars. */
+@Mixin(ServerLevel.class)
+abstract class ServerLevelMixin {
+	@ModifyReturnValue(method = "getEntityOrPart", at = @At("RETURN"))
+	private Entity crystalbound$part(Entity found, int id) {
+		return found != null ? found : BossPart.bosses((ServerLevel) (Object) this).stream().flatMap(boss -> boss.body().parts().stream())
+				.filter(part -> part.getId() == id).findFirst().orElse(null);
+	}
+
+	@ModifyReturnValue(method = "mayInteract", at = @At("RETURN"))
+	private boolean crystalbound$protect(boolean may, Entity entity, BlockPos pos) {
+		ServerLevel level = (ServerLevel) (Object) this;
+		return may && (!LastTemple.isProtected(level, pos) || entity instanceof Player builder && builder.isCreative() || level.getBlockState(pos).getBlock() instanceof ArenaTouch) && (!Cosmos.is(level) || entity instanceof Player player && player.isCreative() || level.getBlockState(pos).getBlock() instanceof ArenaTouch);
+	}
+}

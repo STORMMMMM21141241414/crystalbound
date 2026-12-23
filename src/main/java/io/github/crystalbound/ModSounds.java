@@ -101,6 +101,11 @@ public final class ModSounds {
 	public static final SoundEvent ICE_BREATH = sound("ice_breath");
 	public static final SoundEvent GAZE = sound("gaze");
 	public static final SoundEvent BLIZZARD = sound("blizzard");
+	public static final SoundEvent MORROWICK_ROAR = sound("morrowick_roar");
+	public static final SoundEvent MORROWICK_HURT = sound("morrowick_hurt");
+	public static final SoundEvent MORROWICK_DEATH = sound("morrowick_death");
+	public static final SoundEvent LANTERN_WARNING = sound("lantern_warning");
+	public static final SoundEvent LANTERN_STRIKE = sound("lantern_strike");
 
 	private ModSounds() {
 	}

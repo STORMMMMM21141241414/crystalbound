@@ -12,4 +12,6 @@ final class BossRenderState extends LivingEntityRenderState {
 	boolean previousMirrored;
 	float previousMoveTime;
 	boolean enraged;
+	/** 0 while a boss of the story still stands in the dark, 1 as soon as it is awake. */
+	float lit = 1;
 }

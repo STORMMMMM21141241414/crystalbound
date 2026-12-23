@@ -12,6 +12,7 @@ import io.github.crystalbound.boss.BossKind;
 import io.github.crystalbound.boss.BossMove;
 import io.github.crystalbound.boss.EffectMath;
 import io.github.crystalbound.boss.SigilItem;
+import io.github.crystalbound.boss.StoryFight;
 import io.github.crystalbound.boss.Sporeling;
 import io.github.crystalbound.core.PlayerProgress;
 import java.util.ArrayList;
@@ -57,19 +58,19 @@ public class BeastTest implements FabricClientGameTest {
 	/** Where the pillar stands that protects from the blizzard. */
 	private static final Vec3 PILLAR = new Vec3(0, 0, 37);
 
-	private ClientGameTestContext context;
-	private TestSingleplayerContext game;
-	private BlockPos middle;
-	private Boss boss;
-	private BossKind kind;
+	protected ClientGameTestContext context;
+	protected TestSingleplayerContext game;
+	protected BlockPos middle;
+	protected Boss boss;
+	protected BossKind kind;
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
 		this.context = context;
 		String one = System.getenv().getOrDefault("BEAST", "all");
 		String part = System.getenv().getOrDefault("PART", "all");
-		List<BossKind> kinds = List.of(BossKind.values()).stream().filter(k -> k.ordinal() > BossKind.GULGRATH.ordinal() && (one.equals("all") || one.equals(k.id()))).toList();
-		if (!part.equals("altar")) {
+		List<BossKind> kinds = List.of(BossKind.values()).stream().filter(k -> k.ordinal() > BossKind.GULGRATH.ordinal() && k.story() == story() && (one.equals("all") || one.equals(k.id()))).toList();
+		if (!part.equals("altar") && !part.equals("journey")) {
 			try (TestSingleplayerContext world = context.worldBuilder().create()) {
 				game = world;
 				world.getClientLevel().waitForChunksRender();
@@ -89,7 +90,14 @@ public class BeastTest implements FabricClientGameTest {
 				}
 			}
 		}
-		if (part.equals("all") || part.equals("altar")) {
+		if (story()) {
+			if (part.equals("all") || part.equals("journey")) {
+				for (BossKind beast : kinds) {
+					kind = beast;
+					journey();
+				}
+			}
+		} else if (part.equals("all") || part.equals("altar")) {
 			for (BossKind beast : kinds) {
 				kind = beast;
 				try (TestSingleplayerContext world = context.worldBuilder().setUseConsistentSettings(false).create()) {
@@ -101,13 +109,27 @@ public class BeastTest implements FabricClientGameTest {
 		}
 	}
 
-	private static void run(String wanted, String part, Runnable test) {
+	/** Whether this is about the bosses of the story. */
+	protected boolean story() {
+		return false;
+	}
+
+	/** From the altar into the arena and back. */
+	protected void journey() {
+	}
+
+	/** Ticks until it is awake. */
+	private int awake() {
+		return AWAKE + (story() ? StoryFight.STILL : 0);
+	}
+
+	protected static void run(String wanted, String part, Runnable test) {
 		if (wanted.equals("all") || wanted.equals(part)) {
 			test.run();
 		}
 	}
 
-	private void prepare() {
+	protected void prepare() {
 		context.runOnClient(mc -> mc.options.hideGui = true);
 		for (String command : new String[] {"difficulty normal", "gamemode survival @a", "time set 5000", "gamerule minecraft:spawn_mobs false", "gamerule minecraft:natural_health_regeneration false",
 				"gamerule minecraft:fall_damage false"}) {
@@ -120,19 +142,19 @@ public class BeastTest implements FabricClientGameTest {
 	}
 
 	/** Everything it does between two rests. */
-	private List<BossMove> attackMoves() {
+	protected List<BossMove> attackMoves() {
 		return kind.moves().stream().filter(move -> move.ordinal() > BossMove.DEATH && !move.helpless()).toList();
 	}
 
 	// ---- Attacks ----
 	/** Somebody who only stands there is hit by every attack at some distance, and nothing kills at once. */
-	private void attacks() {
+	protected void attacks() {
 		// About what somebody of this level can take, and twice that for the big attack.
 		double most = (20 + kind.level * 0.8) * 1.2;
 		for (BossMove move : attackMoves()) {
 			List<String> tried = new ArrayList<>();
 			float worst = 0;
-			for (int distance : new int[] {5, 10, 17}) {
+			for (int distance : story() ? new int[] {7, 12, 20} : new int[] {5, 10, 17}) {
 				float lost = stand(move, distance, false);
 				tried.add(distance + ": " + lost);
 				worst = Math.max(worst, lost);
@@ -144,7 +166,7 @@ public class BeastTest implements FabricClientGameTest {
 		}
 	}
 
-	private float stand(BossMove move, int distance, boolean enraged) {
+	protected float stand(BossMove move, int distance, boolean enraged) {
 		summon(new Vec3(0, 0, distance), enraged);
 		server(s -> boss.fight().order(move));
 		int length = move.length(kind) + 20;
@@ -158,7 +180,7 @@ public class BeastTest implements FabricClientGameTest {
 
 	// ---- Dodging ----
 	/** Whoever reads the marks, sprints and jumps gets through every attack of the enraged boss unhurt. */
-	private void dodges() {
+	protected void dodges() {
 		for (BossMove move : attackMoves()) {
 			if (move.id().equals("blizzard")) {
 				blizzard(move);
@@ -170,7 +192,7 @@ public class BeastTest implements FabricClientGameTest {
 		}
 	}
 
-	private void blizzard(BossMove move) {
+	protected void blizzard(BossMove move) {
 		summon(new Vec3(0, 0, 17), true);
 		server(s -> boss.fight().order(move));
 		context.waitTicks(100);
@@ -183,7 +205,7 @@ public class BeastTest implements FabricClientGameTest {
 	/** Heights of a jump, tick by tick. */
 	private static final double[] JUMP = {0.42, 0.75, 1, 1.17, 1.25, 1.24, 1.16, 1, 0.77, 0.45, 0.06};
 
-	private float dodge(BossMove move, boolean enraged) {
+	protected float dodge(BossMove move, boolean enraged) {
 		Vec3 start = new Vec3(0, 0, 12);
 		summon(start, enraged);
 		server(s -> boss.fight().order(move));
@@ -250,7 +272,7 @@ public class BeastTest implements FabricClientGameTest {
 		return lost;
 	}
 
-	private static boolean threatens(BossEffect e, Vec3 feet, int ahead) {
+	protected static boolean threatens(BossEffect e, Vec3 feet, int ahead) {
 		int age = e.tickCount + ahead;
 		Vec3 way = feet.subtract(e.position());
 		return switch (e.effectKind()) {
@@ -264,24 +286,24 @@ public class BeastTest implements FabricClientGameTest {
 	}
 
 	/** Around the spinning shell, which follows. */
-	private boolean danger(Vec3 feet, int ahead) {
+	protected boolean danger(Vec3 feet, int ahead) {
 		return boss.move().id().equals("spin") && boss.moveTime(0) < 64
 				&& feet.subtract(boss.position()).horizontalDistance() < 4.6 + 0.4 * (Math.clamp(boss.moveTime(0) + ahead - 26, 0, 36) - Math.clamp(boss.moveTime(0) - 26, 0, 36));
 	}
 
 	// ---- Fight ----
-	private void fight() {
+	protected void fight() {
 		turningPoints();
 		neverStuck();
 		death();
 	}
 
-	private void turningPoints() {
+	protected void turningPoints() {
 		BossMove big = attackMoves().getLast();
 		summon(new Vec3(0, 0, 12), false);
 		check(game.getServer().computeOnServer(s -> boss.move().ordinal() == BossMove.AWAKEN && !hit(s, 10)), kind.id() + " cannot be hurt while it awakens");
 		check(game.getServer().computeOnServer(s -> boss.getMaxHealth()) == 150 + 17 * kind.level, kind.id() + " has the health of its level");
-		until("begins", 240, () -> boss.move().ordinal() > BossMove.DEATH);
+		until("begins", 300, () -> boss.move().ordinal() > BossMove.DEATH);
 		server(s -> boss.setHealth(boss.getMaxHealth() * 0.48F));
 		until("roars at half health", 500, () -> boss.move().ordinal() == BossMove.ROAR);
 		context.waitTicks(28);
@@ -301,7 +323,7 @@ public class BeastTest implements FabricClientGameTest {
 	}
 
 	/** On its own against somebody who walks around: every move ends in time, all attacks are used and it stays in its circle. */
-	private void neverStuck() {
+	protected void neverStuck() {
 		Set<BossMove> seen = new HashSet<>();
 		List<String> stuck = new ArrayList<>();
 		int[] hits = {0};
@@ -339,9 +361,9 @@ public class BeastTest implements FabricClientGameTest {
 		clear();
 	}
 
-	private void death() {
+	protected void death() {
 		summon(new Vec3(0, 0, 14), false);
-		context.waitTicks(AWAKE + 6);
+		context.waitTicks(awake() + 6);
 		server(s -> {
 			Progression.set(player(s), PlayerProgress.EMPTY);
 			player(s).getInventory().clearContent();
@@ -365,7 +387,7 @@ public class BeastTest implements FabricClientGameTest {
 
 	// ---- Pictures ----
 	/** Somebody else is attacked while the camera stands beside them. Each move in six pictures. */
-	private void pictures() {
+	protected void pictures() {
 		server(s -> player(s).setGameMode(GameType.SPECTATOR));
 		FakePlayer[] victim = new FakePlayer[1];
 		server(s -> {
@@ -389,7 +411,7 @@ public class BeastTest implements FabricClientGameTest {
 					victim[0].snapTo(spot.x, spot.y, spot.z);
 					victim[0].setHealth(1024);
 					player(s).level().addNewPlayer(victim[0]);
-					look(player(s), new Vec3(17, 7, 15), new Vec3(0, 3.5, 4));
+					look(player(s), story() ? new Vec3(26, 10, 24) : new Vec3(17, 7, 15), new Vec3(0, story() ? kind.scale * 1.9 : 3.5, 4));
 					if (move.ordinal() == BossMove.DEATH) {
 						hit(s, 100_000);
 					} else if (move.ordinal() != BossMove.AWAKEN) {
@@ -410,7 +432,7 @@ public class BeastTest implements FabricClientGameTest {
 		server(s -> player(s).setGameMode(GameType.SURVIVAL));
 	}
 
-	private void look(ServerPlayer player, Vec3 place, Vec3 at) {
+	protected void look(ServerPlayer player, Vec3 place, Vec3 at) {
 		Vec3 spot = Vec3.atBottomCenterOf(middle).add(place);
 		Vec3 way = at.subtract(place.add(0, 1.6, 0));
 		player.getAbilities().flying = true;
@@ -420,7 +442,7 @@ public class BeastTest implements FabricClientGameTest {
 
 	// ---- Altar ----
 	/** Its sigil works only at the altar of its own arena, where it fights for a while and then leaves. */
-	private void altar() {
+	protected void altar() {
 		SigilItem sigil = (SigilItem) ModItems.sigil(kind);
 		server(s -> {
 			ServerLevel level = s.overworld();
@@ -473,18 +495,18 @@ public class BeastTest implements FabricClientGameTest {
 		server(s -> check(!s.overworld().getEntitiesOfClass(ItemEntity.class, new AABB(middle).inflate(3), e -> e.getItem().is(sigil)).isEmpty(), sigil + " lies on the altar again"));
 	}
 
-	private static InteractionResult use(MinecraftServer server, BlockPos pos) {
+	protected static InteractionResult use(MinecraftServer server, BlockPos pos) {
 		ServerPlayer player = player(server);
 		return player.gameMode.useItemOn(player, player.level(), player.getMainHandItem(), InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(pos).add(0, 0.5, 0), Direction.UP, pos, false));
 	}
 
 	// ---- Helpers ----
-	private void summon(Vec3 place, boolean enraged) {
+	protected void summon(Vec3 place, boolean enraged) {
 		summon(place, enraged, false);
 	}
 
 	/** In the middle, looking to +z. */
-	private void summon(Vec3 place, boolean enraged, boolean awake) {
+	protected void summon(Vec3 place, boolean enraged, boolean awake) {
 		server(s -> {
 			ServerPlayer player = player(s);
 			player.setHealth(1024);
@@ -507,14 +529,14 @@ public class BeastTest implements FabricClientGameTest {
 				stand(player(s), place);
 			});
 		} else if (awake) {
-			context.waitTicks(AWAKE + 6);
+			context.waitTicks(awake() + 6);
 			server(s -> boss.fight().order(kind.move(BossMove.IDLE)));
 			context.waitTicks(6);
 			server(s -> boss.snapTo(Vec3.atBottomCenterOf(middle), 0, 0));
 		}
 	}
 
-	private void clear() {
+	protected void clear() {
 		server(s -> {
 			boss.fight().wreckage(player(s).level()).restore(0);
 			if (!boss.isRemoved()) {
@@ -528,31 +550,31 @@ public class BeastTest implements FabricClientGameTest {
 		context.waitTicks(3);
 	}
 
-	private void stand(ServerPlayer player, Vec3 place) {
+	protected void stand(ServerPlayer player, Vec3 place) {
 		Vec3 spot = Vec3.atBottomCenterOf(middle).add(place);
 		player.teleportTo(player.level(), spot.x, spot.y, spot.z, Set.of(), (float) Math.toDegrees(Math.atan2(place.x, -place.z)), -8, true);
 	}
 
-	private float lost() {
+	protected float lost() {
 		return 1024 - game.getServer().computeOnServer(s -> player(s).getHealth());
 	}
 
-	private boolean hit(MinecraftServer server, float damage) {
+	protected boolean hit(MinecraftServer server, float damage) {
 		boss.invulnerableTime = 0;
 		return boss.hurtServer(player(server).level(), boss.damageSources().playerAttack(player(server)), damage);
 	}
 
-	private float damage(MinecraftServer server) {
+	protected float damage(MinecraftServer server) {
 		float before = boss.getHealth();
 		hit(server, 8);
 		return before - boss.getHealth();
 	}
 
-	private void server(Consumer<MinecraftServer> task) {
+	protected void server(Consumer<MinecraftServer> task) {
 		game.getServer().runOnServer(task::accept);
 	}
 
-	private void until(String what, int ticks, BooleanSupplier condition) {
+	protected void until(String what, int ticks, BooleanSupplier condition) {
 		for (int i = 0; i < ticks; i++) {
 			if (game.getServer().computeOnServer(s -> condition.getAsBoolean())) {
 				check(true, kind.id() + " " + what);
@@ -563,7 +585,7 @@ public class BeastTest implements FabricClientGameTest {
 		check(false, kind.id() + " " + what + ", but it is at " + game.getServer().computeOnServer(s -> boss.move()));
 	}
 
-	private static ServerPlayer player(MinecraftServer server) {
+	static ServerPlayer player(MinecraftServer server) {
 		return server.getPlayerList().getPlayers().getFirst();
 	}
 }

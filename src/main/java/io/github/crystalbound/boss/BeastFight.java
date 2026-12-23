@@ -45,6 +45,16 @@ public abstract class BeastFight extends BossFight {
 		return 0;
 	}
 
+	/** Parts of the model that can be hit one by one. Without any, the boss has one hitbox. */
+	protected List<String> limbs() {
+		return List.of();
+	}
+
+	/** Tick of the awakening at which it shouts. */
+	protected int rise() {
+		return RISE;
+	}
+
 	/** Between two footsteps, 0 for whoever floats. */
 	protected double stride() {
 		return 3.4;
@@ -53,7 +63,7 @@ public abstract class BeastFight extends BossFight {
 	@Override
 	protected final void act(ServerLevel level, BossMove move, int age) {
 		if (move.ordinal() == BossMove.AWAKEN) {
-			if (age == RISE) {
+			if (age == rise()) {
 				boss.roar(1);
 				shove(level, 9, 1.4);
 			}

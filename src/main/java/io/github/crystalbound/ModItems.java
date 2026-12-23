@@ -3,6 +3,8 @@ package io.github.crystalbound;
 import com.google.gson.Gson;
 import io.github.crystalbound.boss.BossKind;
 import io.github.crystalbound.boss.SigilItem;
+import io.github.crystalbound.story.KeystoneItem;
+import io.github.crystalbound.story.StoryBoss;
 import io.github.crystalbound.core.BossTrophy;
 import io.github.crystalbound.core.Element;
 import io.github.crystalbound.core.WeaponKind;
@@ -87,6 +89,8 @@ public final class ModItems {
 		MEMORY_SHARD = item("memory_shard", Item::new, new Item.Properties().rarity(Rarity.UNCOMMON));
 	}
 
+	/** Leads to the last temple. */
+	public static final Item UNKNOWN_COMPASS = item("unknown_compass", Item::new, new Item.Properties().stacksTo(1).fireResistant().rarity(Rarity.EPIC).component(DataComponents.LORE, info("unknown_compass")));
 	public static final Item SUN_SIGIL = item("sun_sigil", p -> new SigilItem(p, BossKind.SOLARETH, RareBiome.ELDER_GROVE), new Item.Properties().stacksTo(16));
 	public static final Item STORM_SIGIL = item("storm_sigil", p -> new SigilItem(p, BossKind.NOCTYRR, RareBiome.STORM_REEF), new Item.Properties().stacksTo(16));
 	public static final Item BOG_SIGIL = item("bog_sigil", p -> new SigilItem(p, BossKind.GULGRATH, RareBiome.MIST_MARSH), new Item.Properties().stacksTo(16));
@@ -100,6 +104,9 @@ public final class ModItems {
 		item("abyss_sigil", p -> new SigilItem(p, BossKind.KARKATHEL, RareBiome.SUNKEN_KINGDOM), new Item.Properties().stacksTo(16));
 		item("glacier_sigil", p -> new SigilItem(p, BossKind.HRIMGARD, RareBiome.GLACIER_CROWN), new Item.Properties().stacksTo(16));
 		item("void_sigil", p -> new SigilItem(p, BossKind.NIHILEX, RareBiome.VOID_RIFT), new Item.Properties().stacksTo(16));
+		for (StoryBoss boss : StoryBoss.values()) {
+			item(boss.keystone(), p -> new KeystoneItem(p, boss), new Item.Properties().stacksTo(16).fireResistant().rarity(Rarity.EPIC).component(DataComponents.LORE, info("keystone")));
+		}
 	}
 
 	private ModItems() {

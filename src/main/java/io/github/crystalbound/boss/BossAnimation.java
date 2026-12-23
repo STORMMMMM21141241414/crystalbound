@@ -1,10 +1,9 @@
-package io.github.crystalbound.client;
+package io.github.crystalbound.boss;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import io.github.crystalbound.boss.BossKind;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.Reader;
@@ -17,14 +16,14 @@ import java.util.Map;
  * One keyframe animation of a boss, read from assets/crystalbound/boss_anims. Those files come from tools/bosses.py, and
  * the calculation is the same as "sample" in tools/boss_anims.py.
  */
-record BossAnimation(int length, boolean loop, Map<String, Tracks> parts, Track glow) {
+public record BossAnimation(int length, boolean loop, Map<String, Tracks> parts, Track glow) {
 	/** Changes of one part of the model. Rotation and position are added to the model, the scale multiplies it. Any may be null. */
-	record Tracks(Track rotation, Track position, Track scale) {
+	public record Tracks(Track rotation, Track position, Track scale) {
 	}
 
 	/** Values at certain ticks. The easing of a key describes the way from the key before to it. */
-	record Track(float[] ticks, char[] easings, float[][] values) {
-		float at(float time, int axis) {
+	public record Track(float[] ticks, char[] easings, float[][] values) {
+		public float at(float time, int axis) {
 			if (time <= ticks[0]) {
 				return values[0][axis];
 			}
@@ -38,7 +37,7 @@ record BossAnimation(int length, boolean loop, Map<String, Tracks> parts, Track 
 		}
 	}
 
-	static Map<String, BossAnimation> read(BossKind kind) {
+	public static Map<String, BossAnimation> read(BossKind kind) {
 		String path = "/assets/crystalbound/boss_anims/" + kind.id() + ".json";
 		Map<String, BossAnimation> animations = new HashMap<>();
 		try (Reader reader = new InputStreamReader(BossAnimation.class.getResourceAsStream(path), StandardCharsets.UTF_8)) {
@@ -81,15 +80,15 @@ record BossAnimation(int length, boolean loop, Map<String, Tracks> parts, Track 
 	}
 
 	/** Loops start again at their end, everything else keeps its last pose. */
-	float wrap(float time) {
+	public float wrap(float time) {
 		return loop ? time % length : Math.min(time, length);
 	}
 
-	float glow(float time) {
+	public float glow(float time) {
 		return glow == null ? 1 : glow.at(wrap(time), 0);
 	}
 
-	static float ease(char easing, float t) {
+	public static float ease(char easing, float t) {
 		return switch (easing) {
 			case ' ' -> t * t * (3 - 2 * t);
 			case '!' -> t * t * t;
@@ -101,7 +100,7 @@ record BossAnimation(int length, boolean loop, Map<String, Tracks> parts, Track 
 	}
 
 	/** Name of the same part on the other side of the body: wing_r0 and wing_l0. */
-	static String mirror(String part) {
+	public static String mirror(String part) {
 		return part.matches(".*_r(\\d.*|_.*|)") ? part.replaceFirst("_r(?=\\d|_|$)", "_l") : part.replaceFirst("_l(?=\\d|_|$)", "_r");
 	}
 }

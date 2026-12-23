@@ -7,12 +7,14 @@ import io.github.crystalbound.ModEntities;
 import io.github.crystalbound.boss.Boss;
 import io.github.crystalbound.boss.BossKind;
 import io.github.crystalbound.boss.BossMove;
+import io.github.crystalbound.boss.StoryFight;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
+import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -27,6 +29,10 @@ import net.minecraft.world.phys.AABB;
 final class BossRenderer extends MobRenderer<Boss, BossRenderState, BossModel> {
 	/** Wings, tail and the sun reach far beyond the hitbox. */
 	private static final double REACH = 14;
+	/** Those of the story are 14 to 31 blocks tall. */
+	private static final double STORY_REACH = 32;
+	/** Ticks until such a boss shines after it stood in the dark. */
+	private static final float LIGHTING = 25;
 
 	private final Identifier texture;
 	private final float scale;
@@ -35,6 +41,7 @@ final class BossRenderer extends MobRenderer<Boss, BossRenderState, BossModel> {
 		for (BossKind kind : BossKind.values()) {
 			register(kind);
 		}
+		EntityRendererRegistry.register(ModEntities.BOSS_PART, NoopRenderer::new);
 	}
 
 	private static void register(BossKind kind) {
@@ -66,6 +73,7 @@ final class BossRenderer extends MobRenderer<Boss, BossRenderState, BossModel> {
 		state.previousMirrored = boss.previousMirrored();
 		state.previousMoveTime = boss.previousMoveTime(partialTick);
 		state.enraged = boss.enraged();
+		state.lit = boss.bossKind().story() && state.move.ordinal() == BossMove.AWAKEN ? BossIntro.during(state.moveTime, StoryFight.STILL, LIGHTING) : 1;
 		// It dies in its own animation, without tipping over and without turning red.
 		state.hasRedOverlay = boss.hurtTime > 0 && boss.deathTime == 0 && state.move.ordinal() != BossMove.DEATH;
 		state.deathTime = 0;
@@ -81,6 +89,13 @@ final class BossRenderer extends MobRenderer<Boss, BossRenderState, BossModel> {
 		poseStack.scale(scale, scale, scale);
 	}
 
+	/** Only an outline against the stars until it awakens. */
+	@Override
+	protected int getModelTint(BossRenderState state) {
+		float light = 0.1F + 0.9F * state.lit;
+		return ARGB.colorFromFloat(1, light, light, light);
+	}
+
 	@Override
 	public Identifier getTextureLocation(BossRenderState state) {
 		return texture;
@@ -88,7 +103,7 @@ final class BossRenderer extends MobRenderer<Boss, BossRenderState, BossModel> {
 
 	@Override
 	protected AABB getBoundingBoxForCulling(Boss boss) {
-		return boss.getBoundingBox().inflate(REACH);
+		return boss.getBoundingBox().inflate(boss.bossKind().story() ? STORY_REACH : REACH);
 	}
 
 	/** The boss bar shows the name. */
@@ -115,7 +130,7 @@ final class BossRenderer extends MobRenderer<Boss, BossRenderState, BossModel> {
 			if (state.isInvisible) {
 				return;
 			}
-			float glow = getParentModel().glow(state);
+			float glow = getParentModel().glow(state) * state.lit;
 			float alpha = Mth.clamp(glow * NORMAL, 0, 1);
 			if (alpha > 0.01F) {
 				submit(poseStack, collector, 1, shine, light, state, ARGB.colorFromFloat(alpha, 1, 1, 1));

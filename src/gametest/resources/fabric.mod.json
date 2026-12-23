@@ -30,7 +30,11 @@
 			"io.github.crystalbound.test.RealmGTest",
 			"io.github.crystalbound.test.RealmHTest",
 			"io.github.crystalbound.test.IntroTest",
-			"io.github.crystalbound.test.OffhandTest"
+			"io.github.crystalbound.test.OffhandTest",
+			"io.github.crystalbound.test.StoryBossTest",
+			"io.github.crystalbound.test.StoryScreenTest",
+			"io.github.crystalbound.test.TempleTest",
+			"io.github.crystalbound.test.LastTemplePlaceTest"
     ]
   },
   "depends": { "crystalbound": "*" }

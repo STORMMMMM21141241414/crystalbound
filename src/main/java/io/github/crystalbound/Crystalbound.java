@@ -5,6 +5,7 @@ import io.github.crystalbound.forge.NoEnchanting;
 import io.github.crystalbound.gear.GearEffects;
 import io.github.crystalbound.entity.CompanionSpawner;
 import io.github.crystalbound.realm.PileRecipe;
+import io.github.crystalbound.story.Story;
 import io.github.crystalbound.village.Quests;
 import io.github.crystalbound.skill.Passives;
 import io.github.crystalbound.worldgen.WorldGen;
@@ -39,6 +40,7 @@ public class Crystalbound implements ModInitializer {
 		Combat.register();
 		Passives.register();
 		Quests.register();
+		Story.register();
 		CompanionSpawner.register();
 		MobScaling.register();
 		ModCommands.register();

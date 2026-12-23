@@ -5,6 +5,7 @@ import static io.github.crystalbound.test.PlayTest.check;
 import io.github.crystalbound.ModEntities;
 import io.github.crystalbound.boss.Boss;
 import io.github.crystalbound.boss.BossKind;
+import io.github.crystalbound.boss.StoryFight;
 import io.github.crystalbound.client.BossIntro;
 import java.util.Set;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -35,6 +36,9 @@ public class IntroTest implements FabricClientGameTest {
 					boss.snapTo(0.5, -60, 18.5, 180, 0);
 					player.level().addFreshEntity(boss);
 				});
+				if (kind.story()) {
+					context.waitTicks(StoryFight.STILL);
+				}
 				context.waitTicks(22);
 				if (kind == BossKind.SOLARETH || kind == BossKind.MYCELIA) {
 					context.takeScreenshot("intro_" + kind.id() + "_begins");

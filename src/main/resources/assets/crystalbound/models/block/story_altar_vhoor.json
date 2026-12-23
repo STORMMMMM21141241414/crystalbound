@@ -1,0 +1,6 @@
+{
+  "parent": "crystalbound:block/story_altar",
+  "textures": {
+    "stone": "crystalbound:block/story_altar_vhoor"
+  }
+}

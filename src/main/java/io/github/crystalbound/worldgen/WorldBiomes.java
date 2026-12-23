@@ -5,7 +5,10 @@ import net.minecraft.world.level.biome.Climate;
 
 /** Everything that decides about the biomes of one world. Minecraft carries it in the climate sampler. */
 public final class WorldBiomes {
-	private static final int PATCH = 560;
+	/** On average a patch of one biome is this wide. */
+	public static final int PATCH = 560;
+	/** The borders of the patches are bent by this many blocks at most. */
+	public static final int BENT = 85;
 
 	public final WorldLevel level;
 	public final RareBiomeMap rare;
@@ -107,9 +110,9 @@ public final class WorldBiomes {
 	}
 
 	/** Splits the world into patches about as large as Minecraft's biomes, each with its own random number. */
-	private long patch(double x, double z) {
-		double bentX = x + 60 * Math.sin(z / 97) + 25 * Math.sin(z / 37 + x / 83);
-		double bentZ = z + 60 * Math.sin(x / 89) + 25 * Math.sin(x / 41 + z / 79);
+	public long patch(double x, double z) {
+		double bentX = bentX(x, z);
+		double bentZ = bentZ(x, z);
 		int cellX = (int) Math.floor(bentX / PATCH);
 		int cellZ = (int) Math.floor(bentZ / PATCH);
 		double closest = Double.MAX_VALUE;
@@ -117,14 +120,54 @@ public final class WorldBiomes {
 		for (int cx = cellX - 1; cx <= cellX + 1; cx++) {
 			for (int cz = cellZ - 1; cz <= cellZ + 1; cz++) {
 				long random = WorldLevel.mix(seed, cx, cz, 77);
-				double dx = (cx + 0.1 + 0.8 * WorldLevel.unit(random)) * PATCH - bentX;
-				double dz = (cz + 0.1 + 0.8 * WorldLevel.unit(WorldLevel.mix(random, 1))) * PATCH - bentZ;
+				double dx = middleX(cx, random) - bentX;
+				double dz = middleZ(cz, random) - bentZ;
 				double distance = dx * dx + dz * dz;
 				if (distance < closest) {
 					closest = distance;
 					result = random;
 				}
 			}
+		}
+		return result;
+	}
+
+	private static double bentX(double x, double z) {
+		return x + 60 * Math.sin(z / 97) + 25 * Math.sin(z / 37 + x / 83);
+	}
+
+	private static double bentZ(double x, double z) {
+		return z + 60 * Math.sin(x / 89) + 25 * Math.sin(x / 41 + z / 79);
+	}
+
+	private static double middleX(int cell, long random) {
+		return (cell + 0.1 + 0.8 * WorldLevel.unit(random)) * PATCH;
+	}
+
+	private static double middleZ(int cell, long random) {
+		return (cell + 0.1 + 0.8 * WorldLevel.unit(WorldLevel.mix(random, 1))) * PATCH;
+	}
+
+	/** The block in the middle of the patch that belongs to a cell of {@link #PATCH} blocks. */
+	public static int[] middle(long seed, int cellX, int cellZ) {
+		long random = WorldLevel.mix(seed, cellX, cellZ, 77);
+		double wantedX = middleX(cellX, random);
+		double wantedZ = middleZ(cellZ, random);
+		double x = wantedX;
+		double z = wantedZ;
+		double closest = Double.MAX_VALUE;
+		int[] result = new int[2];
+		// Bending cannot be turned back exactly, so this comes closer step by step.
+		for (int i = 0; i < 24 && closest > 4; i++) {
+			double dx = wantedX - bentX(x, z);
+			double dz = wantedZ - bentZ(x, z);
+			if (dx * dx + dz * dz < closest) {
+				closest = dx * dx + dz * dz;
+				result[0] = (int) Math.floor(x);
+				result[1] = (int) Math.floor(z);
+			}
+			x += dx * 0.5;
+			z += dz * 0.5;
 		}
 		return result;
 	}

@@ -1,18 +1,79 @@
 package io.github.crystalbound.boss;
 
 import io.github.crystalbound.ModSounds;
+import io.github.crystalbound.story.Cosmos;
+import io.github.crystalbound.story.Story;
+import io.github.crystalbound.story.StoryBoss;
+import java.util.List;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
 
-/** The bosses between Gulgrath and the dragons. All that differs between them is in their {@link BeastFight}. */
+/** The bosses between Gulgrath and the dragons, and those of the story. All that differs between them is in their {@link BeastFight}. */
 public final class Beast extends Boss {
+	private final BossBody body;
+
 	public Beast(EntityType<? extends Beast> type, Level level, BossKind kind) {
 		super(type, level, kind);
+		List<String> limbs = ((BeastFight) fight()).limbs();
+		body = limbs.isEmpty() ? null : new BossBody(this, limbs);
+	}
+
+	/** The hitboxes of its limbs, or null if it only has the one of its own. */
+	@Override
+	public BossBody body() {
+		return body;
+	}
+
+	@Override
+	public boolean isPickable() {
+		return body == null && super.isPickable();
+	}
+
+	@Override
+	public void setId(int id) {
+		super.setId(id);
+		if (body != null) {
+			body.number(id);
+		}
+	}
+
+	@Override
+	public void tick() {
+		super.tick();
+		if (body != null) {
+			body.follow();
+		}
+	}
+
+	// ---- the story ----
+	@Override
+	protected void won(List<ServerPlayer> fighters) {
+		StoryBoss story = StoryBoss.of(bossKind());
+		if (story != null) {
+			Story.win(story, fighters);
+		}
+	}
+
+	@Override
+	protected void dropLoot(ServerLevel level, DamageSource source, List<ServerPlayer> fighters) {
+		StoryBoss story = StoryBoss.of(bossKind());
+		if (story == null) {
+			super.dropLoot(level, source, fighters);
+			return;
+		}
+		dropTable(level, source);
+		for (ServerPlayer player : fighters) {
+			Story.loot(level.getServer(), story, random).forEach(stack -> give(level, player, stack));
+		}
+		if (Cosmos.is(level)) {
+			Cosmos.openLight(level, story);
+		}
 	}
 
 	@Override
@@ -26,6 +87,7 @@ public final class Beast extends Boss {
 			case KARKATHEL -> new KarkathelFight(this);
 			case HRIMGARD -> new HrimgardFight(this);
 			case NIHILEX -> new NihilexFight(this);
+			case MORROWICK -> new MorrowickFight(this);
 			case SOLARETH, NOCTYRR, GULGRATH -> throw new IllegalArgumentException("No beast: " + bossKind());
 		};
 	}
@@ -42,6 +104,7 @@ public final class Beast extends Boss {
 			case KARKATHEL -> new Voice(ModSounds.KARKATHEL_ROAR, ModSounds.KARKATHEL_HURT, ModSounds.KARKATHEL_DEATH);
 			case HRIMGARD -> new Voice(ModSounds.HRIMGARD_ROAR, ModSounds.HRIMGARD_HURT, ModSounds.HRIMGARD_DEATH);
 			case NIHILEX -> new Voice(ModSounds.NIHILEX_ROAR, ModSounds.NIHILEX_HURT, ModSounds.NIHILEX_DEATH);
+			case MORROWICK -> new Voice(ModSounds.MORROWICK_ROAR, ModSounds.MORROWICK_HURT, ModSounds.MORROWICK_DEATH);
 			default -> new Voice(ModSounds.CINDRAK_ROAR, ModSounds.CINDRAK_HURT, ModSounds.CINDRAK_DEATH);
 		};
 	}
@@ -71,9 +134,10 @@ public final class Beast extends Boss {
 	protected void feelMove(BossMove move, int age) {
 		switch (move.ordinal()) {
 			case BossMove.AWAKEN -> {
-				if (age == BeastFight.RISE) {
+				int rise = ((BeastFight) fight()).rise();
+				if (age == rise) {
 					quake(2.6F, 90, 0.6);
-				} else if (age > 30 && age < 62 && age % 5 == 0 || age > BeastFight.RISE && age < 92 && age % 3 == 0) {
+				} else if (age > rise - 40 && age < rise - 8 && age % 5 == 0 || age > rise && age < rise + 22 && age % 3 == 0) {
 					quake(0.6F, 12, 0.25);
 				}
 			}

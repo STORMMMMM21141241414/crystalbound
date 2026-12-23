@@ -24,6 +24,20 @@ class AttackChoiceTest {
 	}
 
 	@Test
+	void bossesOfTheStoryNeverRepeatThemselves() {
+		for (var attacks : java.util.List.of(MorrowickFight.ATTACKS)) {
+			for (var last : attacks) {
+				for (double distance = 0; distance < 90; distance += 0.5) {
+					for (double roll = 0; roll <= 1; roll += 0.1) {
+						assertNotEquals(last.move(), AttackChoice.choose(attacks, distance, false, last.move(), roll), "at " + distance);
+						assertNotEquals(last.move(), AttackChoice.choose(attacks, distance, true, last.move(), roll), "behind at " + distance);
+					}
+				}
+			}
+		}
+	}
+
+	@Test
 	void everyAttackIsUsed() {
 		for (DragonKind kind : DragonKind.values()) {
 			EnumSet<DragonMove> used = EnumSet.noneOf(DragonMove.class);

@@ -32,6 +32,7 @@ public final class EffectMath {
 			case PRISMARA -> 5.4;
 			case OSSURON -> 6.4;
 			case KARKATHEL -> 2.3;
+			case MORROWICK -> 10;
 			default -> SPIT_UP;
 		};
 	}

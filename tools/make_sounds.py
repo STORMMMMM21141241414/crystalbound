@@ -598,7 +598,16 @@ VOICES = {
     "karkathel": ("Karkathel gurgles", "Karkathel hurts", "Karkathel breaks", 88, 31, 620, 1500, 0.55, lambda rng, n: bubbles(rng, n, int(40 * n), 330)),
     "hrimgard": ("Hrimgard trumpets", "Hrimgard hurts", "Hrimgard falls", 150, 27, 780, 1650, 0.3, lambda rng, n: band(noise(rng, n), 0.5, (0, 2600), (n, 900)) * 0.6),
     "nihilex": ("Nihilex whispers", "Nihilex hurts", "Nihilex collapses", 56, 5, 450, 2100, 0.8, lambda rng, n: np.sin(sweep(time(n), (0, 220), (n, 160)) + 3 * np.sin(2 * np.pi * 3.7 * time(n)))),
+    # Dry wood, and the flame in its lantern.
+    "morrowick": ("Morrowick groans", "Morrowick hurts", "Morrowick goes out", 50, 15, 340, 980, 0.5, lambda rng, n: mix((0, 1, crackle(rng, n, 45, 900)), (0, 0.7, creak(rng, n)))),
 }
+
+
+def creak(rng, length):
+    """Old wood that bends: single cracks, faster and slower."""
+    t = time(length)
+    pulse = np.maximum(0, np.sin(sweep(t, (0, rng.uniform(16, 24)), (length * 0.4, rng.uniform(34, 48)), (length, 13)))) ** 9
+    return pulse * (np.sin(sweep(t, (0, 410), (length * 0.5, 560), (length, 300))) + 0.5 * low(noise(rng, length), (0, 1800), (length, 1200)))
 
 
 def beast(rng, name, length, *pitch):
@@ -621,8 +630,11 @@ def beast_sounds(name):
     sound(name + "_death", death)(lambda rng: hall(beast(rng, name, 3.6, (0, 1.1), (0.1, 1.5), (0.4, 0.8), (0.7, 0.5), (1, 0.22)), rng, 2.8, 0.6, 1700))
 
 
+# The seeds of a sound come from its place in the list, so whatever is new comes last.
+STORY = ("morrowick",)
 for beast_name in VOICES:
-    beast_sounds(beast_name)
+    if beast_name not in STORY:
+        beast_sounds(beast_name)
 
 
 @sound("vespergong_call", "Sound beats through the canyon", 1, 2)
@@ -721,6 +733,14 @@ def blizzard(rng):
     return hall(mix((0, 1, (wind + 0.8 * howl) * gusts * grow), (0, 0.3, glass(rng, 6, 60, 2800)), (0, 0.5, low(noise(rng, length), (0, 70), (length, 240)) * grow)), rng, 1.2, 0.3, 4000)
 
 
+# ---------------------------------------------------------------- the story
+for beast_name in STORY:
+    beast_sounds(beast_name)
+warning("lantern_warning", "A flame flickers", lambda rng, t: low(noise(rng, 0.9), (0, 500), (0.9, 1500)) * (0.55 + 0.45 * np.sin(sweep(t, (0, 9), (0.9, 27)))) + 0.5 * gong(t, 620 * rng.uniform(0.95, 1.05), 1.2, 6) + crackle(rng, 0.9, 60, 1600) / 4)
+strike("lantern_strike", "Fire bursts from a lantern", lambda rng: mix((0, 1, low(noise(rng, 1.2), (0, 5200), (0.3, 1300), (1.2, 220)) * np.exp(-time(1.2) * 3.4)), (0, 0.55, gong(time(1.1), 510 * rng.uniform(0.9, 1.1), 4)),
+                                                                          (0.04, 0.4, glass(rng, 0.7, 16, 2200)), (0.05, 0.4, crackle(rng, 1, 70, 1500) * np.exp(-time(1) * 2))), 105, 4200)
+
+
 # ---------------------------------------------------------------- output
 JAVA = '''package io.github.crystalbound;
 
@@ -765,7 +785,7 @@ def main():
     folder.mkdir(parents=True, exist_ok=True)
     events, fields = {}, []
     language = ASSETS / "lang/en_us.json"
-    text = {k: v for k, v in json.loads(language.read_text()).items() if not k.startswith("subtitles.crystalbound.boss.")}
+    text = {k: v for k, v in json.loads(language.read_text()).items() if not k.startswith("subtitles.crystalbound.boss.") or k.split(".")[-1] in SOUNDS}
     for number, (name, (function, subtitle, seeds)) in enumerate(SOUNDS.items()):
         files = []
         for i, seed in enumerate(seeds):

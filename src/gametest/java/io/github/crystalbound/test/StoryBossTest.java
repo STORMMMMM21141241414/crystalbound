@@ -1,0 +1,331 @@
+package io.github.crystalbound.test;
+
+import static io.github.crystalbound.test.PlayTest.check;
+
+import io.github.crystalbound.ModBlocks;
+import io.github.crystalbound.ModItems;
+import io.github.crystalbound.boss.Boss;
+import io.github.crystalbound.boss.BossMove;
+import io.github.crystalbound.boss.BossPart;
+import io.github.crystalbound.boss.StoryFight;
+import io.github.crystalbound.story.ArenaLanternBlock;
+import io.github.crystalbound.story.Cosmos;
+import io.github.crystalbound.story.KeystoneItem;
+import io.github.crystalbound.story.Story;
+import io.github.crystalbound.story.StoryBoss;
+import io.github.crystalbound.story.StoryTravel;
+import io.github.crystalbound.story.arena.LanternArena;
+import java.util.List;
+import java.util.UUID;
+import com.mojang.authlib.GameProfile;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
+import net.fabricmc.fabric.api.entity.FakePlayer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.projectile.arrow.Arrow;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.entity.EntityTypeTest;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * The bosses of the story: the same checks as for the {@link BeastTest beasts}, and the way from the altar into the arena and back.
+ * BEAST=morrowick chooses one, PART=attacks, dodge, fight, pictures or journey only a part.
+ */
+public class StoryBossTest extends BeastTest {
+	private StoryBoss story;
+
+	@Override
+	protected boolean story() {
+		return true;
+	}
+
+	@Override
+	protected void journey() {
+		story = StoryBoss.of(kind);
+		TestWorldSave save;
+		try (TestSingleplayerContext world = context.worldBuilder().create()) {
+			game = world;
+			world.getClientLevel().waitForChunksRender();
+			prepare();
+			travel();
+			rules();
+			hitboxes();
+			if (kind == io.github.crystalbound.boss.BossKind.MORROWICK) {
+				light();
+			}
+			views();
+			leave();
+			travel();
+			win();
+			save = world.getWorldSave();
+		}
+		try (TestSingleplayerContext world = save.open()) {
+			game = world;
+			context.waitTicks(40);
+			server(s -> check(Story.progress(player(s)).hasBeaten(story) && Story.progress(player(s)).count() == 1, story.id() + " still counts after a restart"));
+			crumble();
+		}
+	}
+
+	private ServerLevel cosmos(MinecraftServer server) {
+		return server.getLevel(Cosmos.LEVEL);
+	}
+
+	/** Touches an altar and waits until everybody is in the arena. */
+	private void travel() {
+		BlockPos[] altar = new BlockPos[1];
+		server(s -> {
+			ServerPlayer player = player(s);
+			player.setHealth(1024);
+			altar[0] = player.blockPosition().offset(3, 0, 0);
+			player.level().setBlockAndUpdate(altar[0], ModBlocks.STORY_ALTAR.of(story));
+			var hit = new BlockHitResult(Vec3.atCenterOf(altar[0]), Direction.WEST, altar[0], false);
+			check(player.gameMode.useItemOn(player, player.level(), ItemStack.EMPTY, InteractionHand.MAIN_HAND, hit).consumesAction() | StoryTravel.isRunning(), "the altar answers");
+			check(StoryTravel.travels(player), "whoever touches it is on the way");
+		});
+		context.waitTicks(45);
+		context.takeScreenshot(story.id() + "_travel");
+		check(game.getServer().computeOnServer(s -> player(s).getY() > altar[0].getY() + 1), "and floats up");
+		for (int t = 0; t < 200 && !game.getServer().computeOnServer(s -> Cosmos.is(player(s).level())); t++) {
+			context.waitTick();
+		}
+		server(s -> {
+			boss = Cosmos.fighting(cosmos(s), story);
+			check(Cosmos.is(player(s).level()) && boss != null, "then the arena with its boss");
+			check(player(s).position().distanceTo(Cosmos.center(story)) < Cosmos.EDGE, "at the edge: " + player(s).position());
+			middle = BlockPos.containing(Cosmos.center(story));
+		});
+		context.waitTicks(20);
+		check(game.getServer().computeOnServer(s -> boss.move().ordinal() == BossMove.AWAKEN && boss.moveTime(0) < StoryFight.STILL), "it stands still at first");
+		context.takeScreenshot(story.id() + "_arrival");
+		for (int tick : new int[] {75, 110, 135}) {
+			until("awakens " + tick, 150, () -> boss.moveTime(0) >= tick);
+			context.takeScreenshot(story.id() + "_awaken_" + tick);
+		}
+	}
+
+	private void rules() {
+		server(s -> {
+			ServerPlayer player = player(s);
+			BlockPos ground = player.blockPosition().below();
+			check(!player.gameMode.destroyBlock(ground) && !cosmos(s).getBlockState(ground).isAir(), "nothing can be broken here");
+			check(!StoryTravel.begin(story, s.overworld(), BlockPos.ZERO, player), "the altar is closed during the fight");
+			player.setHealth(20);
+			player.teleportTo(cosmos(s), middle.getX() + 70, Cosmos.FLOOR - 40, middle.getZ(), java.util.Set.of(), 0, 0, true);
+		});
+		context.waitTicks(5);
+		server(s -> {
+			ServerPlayer player = player(s);
+			check(player.isAlive() && player.getHealth() < 20 && player.getY() > Cosmos.FLOOR - 1 && player.position().distanceTo(Cosmos.center(story)) < Cosmos.EDGE,
+					"whoever falls comes back to the edge a little hurt: " + player.getHealth() + " at " + player.position());
+			player.setHealth(1024);
+		});
+	}
+
+	/** Arrows and the hand reach its limbs, but not the air between them. */
+	private void hitboxes() {
+		until("is awake", 200, () -> boss.move().ordinal() > BossMove.AWAKEN);
+		server(s -> {
+			boss.fight().order(kind.move(BossMove.IDLE));
+			boss.snapTo(Cosmos.center(story), 0, 0);
+			boss.setHealth(boss.getMaxHealth());
+		});
+		context.waitTicks(4);
+		server(s -> {
+			for (BossPart part : boss.body().parts()) {
+				check(part.getBoundingBox().getSize() > 0.2, "a box for " + part.name + ": " + part.getBoundingBox());
+			}
+			check(boss.body().parts().stream().anyMatch(part -> part.getBoundingBox().minY < Cosmos.FLOOR + 1.5), "its feet can be reached from the ground");
+			BossPart top = boss.body().parts().stream().max(java.util.Comparator.comparingDouble(part -> part.getBoundingBox().maxY)).orElseThrow();
+			check(top.getBoundingBox().maxY > Cosmos.FLOOR + 9, "its head is far above: " + top.getBoundingBox().maxY);
+			boss.invulnerableTime = 0;
+			Arrow arrow = EntityType.ARROW.create(cosmos(s), EntitySpawnReason.COMMAND);
+			Vec3 aim = top.getBoundingBox().getCenter();
+			arrow.setOwner(player(s));
+			arrow.setNoGravity(true);
+			arrow.setPos(aim.add(0, 0, 14));
+			arrow.setDeltaMovement(0, 0, -2);
+			cosmos(s).addFreshEntity(arrow);
+		});
+		context.waitTicks(12);
+		check(game.getServer().computeOnServer(s -> boss.getHealth() < boss.getMaxHealth()), "an arrow hits its " + "highest part");
+		float before = game.getServer().computeOnServer(s -> {
+			boss.fight().order(kind.move(BossMove.IDLE));
+			boss.snapTo(Cosmos.center(story), 0, 0);
+			boss.invulnerableTime = 0;
+			player(s).setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
+			return boss.getHealth();
+		});
+		context.waitTicks(3);
+		server(s -> {
+			BossPart foot = boss.body().parts().stream().filter(part -> part.getBoundingBox().minY < Cosmos.FLOOR + 1.5).findFirst().orElseThrow();
+			Vec3 at = foot.getBoundingBox().getCenter();
+			Vec3 spot = new Vec3(at.x, Cosmos.FLOOR, foot.getBoundingBox().maxZ + 1.6);
+			Vec3 way = at.subtract(spot.add(0, 1.62, 0));
+			player(s).teleportTo(cosmos(s), spot.x, spot.y, spot.z, java.util.Set.of(), 180, (float) -Math.toDegrees(Math.atan2(way.y, way.horizontalDistance())), true);
+		});
+		context.waitTicks(3);
+		String target = context.computeOnClient(mc -> String.valueOf(mc.hitResult instanceof net.minecraft.world.phys.EntityHitResult hit ? hit.getEntity().getClass().getSimpleName() : mc.hitResult));
+		check(target.equals("BossPart") || target.equals("Beast"), "the crosshair finds a foot: " + target);
+		context.getInput().pressMouse(0);
+		context.waitTicks(6);
+		check(game.getServer().computeOnServer(s -> boss.getHealth()) < before, "and a blow hurts the boss");
+	}
+
+	/** Only for Morrowick. */
+	private void light() {
+		server(s -> {
+			boss.fight().order(kind.move(BossMove.IDLE));
+			stand(player(s), new Vec3(0, 0, 8));
+			// Dark in the middle, bright next to a lantern.
+			boss.snapTo(Cosmos.center(story), 0, 0);
+		});
+		float dark = game.getServer().computeOnServer(this::damage);
+		float bright = game.getServer().computeOnServer(s -> {
+			Vec3 lantern = LanternArena.lantern(Cosmos.center(story), 0);
+			player(s).teleportTo(cosmos(s), lantern.x, Cosmos.FLOOR, lantern.z + 4, java.util.Set.of(), 0, 0, true);
+			return damage(s);
+		});
+		check(bright > dark * 2, "hits count in the light: " + bright + ", in the dark " + dark);
+		server(s -> boss.fight().order(kind.moves().stream().filter(m -> m.id().equals("snuff")).findFirst().orElseThrow()));
+		context.waitTicks(40);
+		int burning = game.getServer().computeOnServer(this::burning);
+		check(burning == LanternArena.LANTERNS - 1, "it puts one lantern out: " + burning);
+		context.takeScreenshot("morrowick_snuffed");
+		server(s -> {
+			ServerPlayer player = player(s);
+			for (int i = 0; i < LanternArena.LANTERNS; i++) {
+				BlockPos pos = BlockPos.containing(LanternArena.lantern(Cosmos.center(story), i)).below();
+				if (!cosmos(s).getBlockState(pos).getValue(ArenaLanternBlock.LIT)) {
+					player.teleportTo(cosmos(s), pos.getX() + 0.5, Cosmos.FLOOR, pos.getZ() + 2.5, java.util.Set.of(), 180, 0, true);
+					player.gameMode.useItemOn(player, cosmos(s), player.getMainHandItem(), InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(pos), Direction.SOUTH, pos, false));
+				}
+			}
+			check(burning(s) == LanternArena.LANTERNS, "a touch lights it again: " + burning(s));
+			boss.fight().order(kind.moves().stream().filter(m -> m.id().equals("steal")).findFirst().orElseThrow());
+			stand(player(s), new Vec3(0, 0, 32));
+		});
+		context.waitTicks(60);
+		context.takeScreenshot("morrowick_steal");
+		context.waitTicks(20);
+		check(game.getServer().computeOnServer(this::burning) == 0, "it steals all light");
+		context.takeScreenshot("morrowick_carries");
+		server(s -> LanternArena.of(story).prepare(cosmos(s), Cosmos.center(story)));
+	}
+
+	private int burning(MinecraftServer server) {
+		int burning = 0;
+		for (int i = 0; i < LanternArena.LANTERNS; i++) {
+			burning += cosmos(server).getBlockState(BlockPos.containing(LanternArena.lantern(Cosmos.center(story), i))).getValue(ArenaLanternBlock.LIT) ? 1 : 0;
+		}
+		return burning;
+	}
+
+	private void views() {
+		server(s -> {
+			player(s).setGameMode(GameType.CREATIVE);
+			boss.fight().order(kind.move(BossMove.IDLE));
+			boss.snapTo(Cosmos.center(story), 0, 0);
+			look(player(s), new Vec3(0, 34, 74), new Vec3(0, 0, 0));
+		});
+		context.waitTicks(40);
+		context.takeScreenshot(story.id() + "_arena_above");
+		server(s -> look(player(s), new Vec3(22, 1, 30), new Vec3(-4, 8, 0)));
+		context.waitTicks(20);
+		context.takeScreenshot(story.id() + "_arena_ground");
+		server(s -> look(player(s), new Vec3(-60, -12, 60), new Vec3(0, -6, 0)));
+		context.waitTicks(20);
+		context.takeScreenshot(story.id() + "_arena_below");
+		server(s -> {
+			player(s).getAbilities().flying = false;
+			player(s).setGameMode(GameType.SURVIVAL);
+			player(s).onUpdateAbilities();
+			stand(player(s), new Vec3(0, 0, 35));
+		});
+		context.waitTicks(5);
+	}
+
+	/** Everybody has died: ten seconds later the boss is gone and the altar open. */
+	private void leave() {
+		server(s -> player(s).setGameMode(GameType.SPECTATOR));
+		until("leaves when nobody is there", 260, () -> boss.isRemoved());
+		server(s -> {
+			check(!Story.progress(player(s)).hasBeaten(story), "which is no win");
+			player(s).setGameMode(GameType.SURVIVAL);
+			stand(player(s), new Vec3(0, 0, 30));
+		});
+		for (int t = 0; t < 160 && game.getServer().computeOnServer(s -> Cosmos.is(player(s).level())); t++) {
+			context.waitTick();
+		}
+		server(s -> check(!Cosmos.is(player(s).level()), "whoever is left alone comes home"));
+		context.waitTicks(20);
+	}
+
+	/** Two players, each with a Keystone of their own. */
+	private void win() {
+		FakePlayer[] friend = new FakePlayer[1];
+		until("fights", 200, () -> boss.move().ordinal() > BossMove.AWAKEN);
+		server(s -> {
+			friend[0] = FakePlayer.get(cosmos(s), new GameProfile(UUID.nameUUIDFromBytes("friend".getBytes()), "Friend"));
+			friend[0].setGameMode(GameType.SURVIVAL);
+			Vec3 spot = Cosmos.center(story).add(12, 0, 20);
+			friend[0].snapTo(spot.x, spot.y, spot.z);
+			cosmos(s).addNewPlayer(friend[0]);
+			player(s).getInventory().clearContent();
+			stand(player(s), new Vec3(-6, 0, 20));
+			boss.invulnerableTime = 0;
+			boss.hurtServer(cosmos(s), boss.damageSources().playerAttack(friend[0]), 10);
+		});
+		context.waitTicks(15);
+		server(s -> check(hit(s, 100_000), "a deadly blow"));
+		until("vanishes", 200, () -> boss.isRemoved());
+		context.waitTicks(2);
+		server(s -> {
+			check(Story.progress(player(s)).hasBeaten(story) && Story.progress(friend[0]).hasBeaten(story), "the win counts for both");
+			String keystone = story.keystone();
+			var item = ModItems.byName(keystone);
+			List<ItemEntity> lying = List.copyOf(cosmos(s).getEntities(EntityTypeTest.forClass(ItemEntity.class), e -> e.getItem().is(item)));
+			int all = player(s).getInventory().countItem(item) + friend[0].getInventory().countItem(item) + lying.stream().mapToInt(e -> e.getItem().getCount()).sum();
+			check(all == 2, "a Keystone for each of them: " + all);
+			check(cosmos(s).getBlockState(middle).is(ModBlocks.COSMOS_LIGHT), "a light in the middle");
+			cosmos(s).removePlayerImmediately(friend[0], Entity.RemovalReason.DISCARDED);
+			player(s).getInventory().clearContent();
+			player(s).getInventory().add(Story.keystone(s, story));
+			stand(player(s), new Vec3(0, 0, 10));
+		});
+		context.waitTicks(20);
+		context.takeScreenshot(story.id() + "_light");
+		server(s -> stand(player(s), Vec3.ZERO));
+		context.waitTicks(20);
+		server(s -> check(!Cosmos.is(player(s).level()), "which leads home"));
+		context.waitTicks(20);
+	}
+
+	/** When the cycle begins again, its Keystones are worth nothing any more. */
+	private void crumble() {
+		var item = ModItems.byName(story.keystone());
+		context.waitTicks(25);
+		server(s -> {
+			check(player(s).getInventory().countItem(item) == 1, "a Keystone of this cycle stays");
+			ItemStack old = Story.keystone(s, story);
+			Story.repeat(s);
+			check(!KeystoneItem.fits(old, player(s).level()) && KeystoneItem.fits(Story.keystone(s, story), player(s).level()), "only new ones fit");
+			check(Story.progress(player(s)).count() == 0 && Story.progress(player(s)).loops() == 1, "the story begins again");
+		});
+		context.waitTicks(25);
+		server(s -> check(player(s).getInventory().countItem(item) == 0, "the old one crumbles"));
+	}
+}

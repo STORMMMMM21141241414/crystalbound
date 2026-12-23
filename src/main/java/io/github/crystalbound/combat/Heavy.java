@@ -1,5 +1,6 @@
 package io.github.crystalbound.combat;
 
+import io.github.crystalbound.boss.BossPart;
 import io.github.crystalbound.ModAttachments;
 import io.github.crystalbound.ModComponents;
 import io.github.crystalbound.ModComponents.Weapon;
@@ -121,7 +122,7 @@ public final class Heavy {
 	}
 
 	private static double gap(Player player, LivingEntity enemy) {
-		return Math.sqrt(enemy.getBoundingBox().distanceToSqr(player.position().add(0, 1, 0)));
+		return Math.sqrt(BossPart.distanceToSqr(enemy, player.position().add(0, 1, 0)));
 	}
 
 	private static void hit(ServerPlayer player, List<LivingEntity> victims, double factor, double push) {

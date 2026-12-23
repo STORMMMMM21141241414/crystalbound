@@ -39,6 +39,10 @@ public final class AttackChoice {
 		if (open.isEmpty()) {
 			open = options.stream().filter(o -> o.move != last && !o.close && distance >= o.min && distance <= o.max).toList();
 		}
+		if (open.isEmpty()) {
+			// Better the same once more than none.
+			open = options.stream().filter(o -> distance >= o.min && distance <= o.max).toList();
+		}
 		double rest = Math.clamp(roll, 0, 0.999999) * open.stream().mapToInt(Attack::weight).sum();
 		for (Attack option : open) {
 			rest -= option.weight;

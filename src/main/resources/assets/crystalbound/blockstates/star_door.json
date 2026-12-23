@@ -1,0 +1,110 @@
+{
+  "variants": {
+    "facing=north,open=false": [
+      {
+        "model": "crystalbound:block/star_door_0",
+        "y": 180
+      },
+      {
+        "model": "crystalbound:block/star_door_1",
+        "y": 180
+      },
+      {
+        "model": "crystalbound:block/star_door_2",
+        "y": 180
+      }
+    ],
+    "facing=north,open=true": [
+      {
+        "model": "crystalbound:block/star_door_open_0",
+        "y": 180
+      },
+      {
+        "model": "crystalbound:block/star_door_open_1",
+        "y": 180
+      },
+      {
+        "model": "crystalbound:block/star_door_open_2",
+        "y": 180
+      }
+    ],
+    "facing=south,open=false": [
+      {
+        "model": "crystalbound:block/star_door_0"
+      },
+      {
+        "model": "crystalbound:block/star_door_1"
+      },
+      {
+        "model": "crystalbound:block/star_door_2"
+      }
+    ],
+    "facing=south,open=true": [
+      {
+        "model": "crystalbound:block/star_door_open_0"
+      },
+      {
+        "model": "crystalbound:block/star_door_open_1"
+      },
+      {
+        "model": "crystalbound:block/star_door_open_2"
+      }
+    ],
+    "facing=east,open=false": [
+      {
+        "model": "crystalbound:block/star_door_0",
+        "y": 270
+      },
+      {
+        "model": "crystalbound:block/star_door_1",
+        "y": 270
+      },
+      {
+        "model": "crystalbound:block/star_door_2",
+        "y": 270
+      }
+    ],
+    "facing=east,open=true": [
+      {
+        "model": "crystalbound:block/star_door_open_0",
+        "y": 270
+      },
+      {
+        "model": "crystalbound:block/star_door_open_1",
+        "y": 270
+      },
+      {
+        "model": "crystalbound:block/star_door_open_2",
+        "y": 270
+      }
+    ],
+    "facing=west,open=false": [
+      {
+        "model": "crystalbound:block/star_door_0",
+        "y": 90
+      },
+      {
+        "model": "crystalbound:block/star_door_1",
+        "y": 90
+      },
+      {
+        "model": "crystalbound:block/star_door_2",
+        "y": 90
+      }
+    ],
+    "facing=west,open=true": [
+      {
+        "model": "crystalbound:block/star_door_open_0",
+        "y": 90
+      },
+      {
+        "model": "crystalbound:block/star_door_open_1",
+        "y": 90
+      },
+      {
+        "model": "crystalbound:block/star_door_open_2",
+        "y": 90
+      }
+    ]
+  }
+}

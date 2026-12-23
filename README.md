@@ -7,7 +7,7 @@ Im Spiel ist alles auf Englisch, die Kreaturen heißen dort „Companions“.
 
 1. Im Prism Launcher **Instanz hinzufügen**, Version **26.1.2**, Mod-Loader **Fabric**.
 2. Instanz **bearbeiten › Mods › Mods herunterladen**: **Fabric API** installieren.
-3. Unter **Mods › Datei hinzufügen** die Datei `crystalbound-0.13.1.jar` auswählen.
+3. Unter **Mods › Datei hinzufügen** die Datei `crystalbound-0.14.0.jar` auswählen.
 4. Unter **Einstellungen › Java** muss **Java 25** eingestellt sein. Prism kann es selbst herunterladen.
 5. Instanz starten und eine **neue Welt** anlegen, zum schnellen Ausprobieren mit erlaubten Cheats. In alten Welten gilt die neue Verteilung der Biome nur für neu erzeugte Gebiete.
 
@@ -85,6 +85,26 @@ Es gibt einen Stab für jedes Element. Schilde schützen nur nach vorne und kost
 | Buckler | nur Paraden: im richtigen Moment gehoben kein Schaden, sonst voller Schaden | die ersten 7 Ticks, danach senkt er sich und ruht 1 Sekunde |
 | Kite Shield (auch der normale Schild) | 80 % | die ersten 5 Ticks |
 | Tower Shield | 95 %, auch für Mitspieler dahinter | die ersten 3 Ticks |
+
+## Die Geschichte
+
+Zwölf neue Bosse warten zwischen den Sternen. Sie werden nach und nach eingebaut, der erste ist **Morrowick, the Last Lantern** (Level 6).
+
+- In manchen Gebieten der Lanternwood steht ein **Tempel**, etwa in jedem dritten. Kommt man hinein, erscheint sein Name.
+- Wer den **Altar** im Tempel berührt, wird mit allen Spielern im Umkreis von 10 Blöcken in die Arena geholt. Solange dort gekämpft wird, bleibt der Altar zu.
+- Diese Bosse sind viel größer als die anderen. Arme, Beine und Körper haben eigene Trefferflächen.
+- **Morrowick** löscht die acht großen Laternen. Nur in ihrem Licht zählen Treffer voll. Ein Schlag oder Rechtsklick zündet sie wieder an.
+- In der Arena kann man nichts abbauen oder bauen. Wer hinunterfällt, kommt leicht verletzt an den Rand zurück. Sind alle tot, ist der Boss nach 10 Sekunden weg und der Altar wieder offen.
+- Jeder, der mitgekämpft hat, bekommt einen eigenen **Keystone**. Ein Licht in der Mitte führt zurück zum Altar.
+
+Die Häufigkeit der Tempel steht in `data/crystalbound/worldgen/structure_set/temples.json`.
+
+```
+/crystalbound story fight morrowick
+/crystalbound story keystones
+/crystalbound story reset
+/locate structure crystalbound:temple_morrowick
+```
 
 ## Beute und Skills
 
@@ -400,7 +420,7 @@ Nach einer Änderung das Skript laufen lassen und neu bauen. Direkt geänderte D
 Braucht Java 25.
 
 ```
-./gradlew build                # fertige Datei: build/libs/crystalbound-0.13.1.jar
+./gradlew build                # fertige Datei: build/libs/crystalbound-0.14.0.jar
 ./gradlew test                 # Formeln und Daten
 ./gradlew runClientGameTest    # spielt die Kernpunkte in einem echten Client durch
 python3 tools/make_textures.py # Texturen neu zeichnen
