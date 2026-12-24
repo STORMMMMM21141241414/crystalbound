@@ -1,6 +1,6 @@
 {
-  "type": "crystalbound:pile",
-  "category": "equipment",
+  "type": "crystalbound:gear",
+  "tier": "epic",
   "ingredients": [
     {
       "item": "crystalbound:stained_pane",
@@ -21,6 +21,18 @@
     {
       "item": "minecraft:shield",
       "count": 1
+    },
+    {
+      "item": "#crystalbound:boss_cores",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_stained_pane",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:pristine_ghost_sail",
+      "count": 2
     }
   ],
   "result": {

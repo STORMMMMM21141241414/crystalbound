@@ -1,0 +1,43 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "legendary",
+  "boss": "lethewyn",
+  "ingredients": [
+    {
+      "item": "crystalbound:drowned_tear",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:sap",
+      "count": 4
+    },
+    {
+      "item": "minecraft:gold_ingot",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:crown_fragment",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:abyss_core",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:glacier_core",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_phase_wing",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:pristine_curse_ink",
+      "count": 3
+    }
+  ],
+  "result": {
+    "id": "crystalbound:memory_pearl",
+    "count": 1
+  }
+}

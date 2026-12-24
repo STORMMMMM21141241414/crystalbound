@@ -6,8 +6,10 @@ import io.github.crystalbound.forge.ForgeMenu;
 import io.github.crystalbound.forge.ForgeMenu.Action;
 import io.github.crystalbound.forge.ForgeMenu.Offer;
 import io.github.crystalbound.forge.Reinforced;
+import io.github.crystalbound.tier.MasterSmith;
 import java.util.EnumMap;
 import java.util.Map;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -39,6 +41,13 @@ class ForgeScreen extends AbstractContainerScreen<ForgeMenu> {
 			buttons.put(action, addRenderableWidget(new PaintedButton(leftPos + 62, topPos + 35 + action.ordinal() * 16, 107, 15, name,
 					() -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, action.ordinal()), (graphics, self, x, y) -> paint(graphics, self, action))));
 		}
+		Component gear = Component.translatable("screen.crystalbound.tier.open");
+		addRenderableWidget(new PaintedButton(leftPos + 129, topPos + 5, 40, 13, gear, () -> ClientPlayNetworking.send(new MasterSmith.ForgePayload()), (graphics, self, x, y) -> {
+			boolean hot = self.isHoveredOrFocused();
+			graphics.fill(self.getX(), self.getY(), self.getX() + 40, self.getY() + 13, hot ? 0xFFFFDC8C : 0xFFB98A3C);
+			graphics.fill(self.getX() + 1, self.getY() + 1, self.getX() + 39, self.getY() + 12, hot ? 0xFF6E4A66 : 0xFF54405C);
+			graphics.text(font, self.getMessage(), self.getX() + 20 - font.width(self.getMessage()) / 2, self.getY() + 3, TEXT, false);
+		})).setTooltip(Tooltip.create(Component.translatable("screen.crystalbound.tier.open.info")));
 		containerTick();
 	}
 

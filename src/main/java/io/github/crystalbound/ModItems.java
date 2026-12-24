@@ -16,6 +16,7 @@ import io.github.crystalbound.pack.Backpack;
 import io.github.crystalbound.pack.BackpackItem;
 import io.github.crystalbound.realm.Realms;
 import io.github.crystalbound.skill.BogCoreItem;
+import io.github.crystalbound.trophy.Trophies;
 import io.github.crystalbound.worldgen.RareBiome;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -189,6 +190,7 @@ public final class ModItems {
 		}
 		Realms.registerItems();
 		Gear.register();
+		Trophies.registerItems();
 		for (Dish dish : Dish.read()) {
 			dish.register();
 		}

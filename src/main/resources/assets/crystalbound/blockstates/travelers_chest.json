@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "crystalbound:block/travelers_chest"
+    },
+    "facing=east": {
+      "model": "crystalbound:block/travelers_chest",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "crystalbound:block/travelers_chest",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "crystalbound:block/travelers_chest",
+      "y": 270
+    }
+  }
+}

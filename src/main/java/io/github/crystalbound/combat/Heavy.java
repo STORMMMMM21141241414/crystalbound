@@ -15,6 +15,7 @@ import io.github.crystalbound.mixin.AbstractArrowAccessor;
 import io.github.crystalbound.gear.RealmEffectsB;
 import java.util.List;
 import java.util.function.Predicate;
+import io.github.crystalbound.tier.TierEffects;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -87,6 +88,7 @@ public final class Heavy {
 			enemy.needsSync = true;
 		}
 		fighter.pulled.clear();
+		TierEffects.released(player, weapon.kind());
 		return true;
 	}
 

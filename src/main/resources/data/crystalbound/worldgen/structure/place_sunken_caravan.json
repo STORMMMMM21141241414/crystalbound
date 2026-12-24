@@ -1,0 +1,12 @@
+{
+  "type": "crystalbound:place",
+  "kind": "sunken_caravan",
+  "biomes": "#crystalbound:has_place_sunken_caravan",
+  "step": "top_layer_modification",
+  "spawn_overrides": {
+    "monster": {
+      "bounding_box": "full",
+      "spawns": []
+    }
+  }
+}

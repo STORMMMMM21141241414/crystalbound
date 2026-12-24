@@ -62,7 +62,8 @@ public final class LandmarkFeature extends Feature<LandmarkFeature.Config> {
 		if (!level.getBlockState(origin.below()).isSolidRender()
 				|| RareBiomeMap.distanceToCenter(level.getSeed(), origin.getX(), origin.getZ()) < ARENA_RADIUS
 				|| io.github.crystalbound.story.temple.StoryTempleStructure.near(level, origin)
-				|| io.github.crystalbound.cult.CampStructure.near(level, origin)) {
+				|| io.github.crystalbound.cult.CampStructure.near(level, origin)
+				|| io.github.crystalbound.place.PlaceStructure.near(level, origin)) {
 			return false;
 		}
 		Config config = context.config();

@@ -3,6 +3,7 @@ package io.github.crystalbound.boss;
 import io.github.crystalbound.ModBlocks;
 import io.github.crystalbound.ModItems;
 import io.github.crystalbound.ModSounds;
+import io.github.crystalbound.gear.GearEffects;
 import io.github.crystalbound.story.ArenaSite;
 import io.github.crystalbound.story.Cosmos;
 import io.github.crystalbound.story.Story;
@@ -10,6 +11,8 @@ import io.github.crystalbound.story.StoryBoss;
 import io.github.crystalbound.story.StoryText;
 import io.github.crystalbound.story.last.Faithful;
 import io.github.crystalbound.story.end.Ending;
+import io.github.crystalbound.tier.Wins;
+import io.github.crystalbound.trophy.StoryTrophy;
 import java.util.List;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -98,6 +101,11 @@ public final class Beast extends Boss {
 		dropTable(level, source);
 		for (ServerPlayer player : fighters) {
 			Story.loot(level.getServer(), story, random).forEach(stack -> give(level, player, stack));
+			give(level, player, ModItems.byName(StoryTrophy.of(story).material), 3 + random.nextInt(3));
+			if (GearEffects.lucky(player, false, story.id())) {
+				give(level, player, ModItems.CROWN_FRAGMENT, 1);
+			}
+			Wins.won(player, story.id());
 		}
 		ArenaSite site = Cosmos.at(level, position());
 		if (site != null) {

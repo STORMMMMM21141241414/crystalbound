@@ -1,6 +1,6 @@
 {
-  "type": "crystalbound:pile",
-  "category": "equipment",
+  "type": "crystalbound:gear",
+  "tier": "epic",
   "ingredients": [
     {
       "item": "crystalbound:soul_oar",
@@ -21,6 +21,18 @@
     {
       "item": "minecraft:netherite_ingot",
       "count": 1
+    },
+    {
+      "item": "#crystalbound:boss_cores",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_soul_oar",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:pristine_triple_knot",
+      "count": 2
     }
   ],
   "result": {

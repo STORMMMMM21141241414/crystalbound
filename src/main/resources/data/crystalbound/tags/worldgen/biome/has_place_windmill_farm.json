@@ -1,0 +1,17 @@
+{
+  "values": [
+    "minecraft:plains",
+    "minecraft:sunflower_plains",
+    "minecraft:meadow",
+    "minecraft:savanna",
+    "minecraft:savanna_plateau",
+    "minecraft:snowy_plains",
+    "crystalbound:whisperfield",
+    "crystalbound:amber_steppe",
+    "crystalbound:dream_meadow",
+    "crystalbound:giants_garden",
+    "crystalbound:petalfall_vale",
+    "crystalbound:ember_orchard",
+    "crystalbound:moonsnow_fields"
+  ]
+}

@@ -1064,6 +1064,26 @@ def devour(rng):
     return hall(mix((0, 1, boom(rng, length, 130, 24, 1700)), (0, 0.8, rubble(rng, 0.9, 14, 700)), (0.02, 0.6, high(noise(rng, 0.4), 2000) * np.exp(-time(0.4) * 14)), (0, 0.5, choir(rng, length, (65, 98, 104)) * np.exp(-t * 2))), rng, 1.8, 0.45, 3200)
 
 
+# ---- Legendary gear ----
+@sound("legend_strike", "Golden light rings", 3, 1)
+def legend_strike(rng):
+    t = time(0.9)
+    p = rng.uniform(0.96, 1.05)
+    return hall(mix((0, 1, bell(t, 784 * p, 5)), (0.03, 0.6, bell(time(0.8), 1174 * p, 6)), (0, 0.35, high(noise(rng, 0.25), 3500) * np.exp(-time(0.25) * 22))), rng, 1, 0.35, 6500)
+
+
+@sound("legend_move", "Golden light breaks out", 1, 2)
+def legend_move(rng):
+    t = time(1.6)
+    return hall(mix((0, 1, boom(rng, 1, 190, 50, 2600)), (0, 0.6, band(noise(rng, 1.6), 0.6, (0, 700), (0.4, 3600), (1.6, 900)) * np.exp(-t * 2.4)), (0.04, 0.6, bell(t, 587, 2.6)), (0.1, 0.4, bell(time(1.5), 880, 3))), rng, 1.6, 0.4, 5600)
+
+
+@sound("legend_drop", "Something Legendary appears", 1, 3)
+def legend_drop(rng):
+    parts = [(0.16 * i, 0.8, bell(time(2.4), f, 1.8)) for i, f in enumerate((392, 494, 587, 784))]
+    return hall(mix(*parts, (0, 0.5, choir(rng, 2.6, (196, 247, 294)) * fade(time(2.6), 0.3, 1.4)), (0, 0.3, high(noise(rng, 2), 5000) * np.exp(-time(2) * 1.6))), rng, 2.4, 0.5, 6000)
+
+
 JAVA = '''package io.github.crystalbound;
 
 import net.minecraft.core.Registry;

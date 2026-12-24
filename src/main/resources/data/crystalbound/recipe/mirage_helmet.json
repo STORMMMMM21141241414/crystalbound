@@ -1,6 +1,6 @@
 {
-  "type": "crystalbound:pile",
-  "category": "equipment",
+  "type": "crystalbound:gear",
+  "tier": "rare",
   "ingredients": [
     {
       "item": "crystalbound:glass_stinger",
@@ -21,6 +21,10 @@
     {
       "item": "minecraft:diamond_helmet",
       "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_glass_stinger",
+      "count": 2
     }
   ],
   "result": {

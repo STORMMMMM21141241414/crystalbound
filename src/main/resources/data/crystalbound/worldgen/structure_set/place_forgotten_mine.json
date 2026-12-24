@@ -1,0 +1,14 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 33,
+    "separation": 11,
+    "salt": 51788524
+  },
+  "structures": [
+    {
+      "structure": "crystalbound:place_forgotten_mine",
+      "weight": 1
+    }
+  ]
+}

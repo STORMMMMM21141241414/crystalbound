@@ -320,18 +320,18 @@ public final class RealmEffectsA {
 
 	/** How much Second Wind heals compared to usual. */
 	public static float wind(ServerPlayer player) {
-		return Accessories.wears(player, "oasis_eye") ? 1.25F : 1;
+		return (float) (1 + 0.25 * Accessories.power(player, "oasis_eye"));
 	}
 
 	/** Speed of the second jump in the air. Asked by the client. */
 	public static double jump(Player player, double usual) {
 		// 1.4 times as high
-		return Accessories.wears(player, "wind_knot") ? usual * 1.19 : usual;
+		return usual * (1 + 0.19 * Accessories.power(player, "wind_knot"));
 	}
 
 	/** How much a player is healed compared to usual. */
 	public static float healing(ServerPlayer player) {
-		return Accessories.wears(player, "glowvein_pin") ? 1.12F : 1;
+		return (float) (1 + 0.12 * Accessories.power(player, "glowvein_pin"));
 	}
 
 	/** Whether a bolt splits where it hits. */

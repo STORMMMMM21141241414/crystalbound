@@ -10,7 +10,6 @@ import io.github.crystalbound.core.CombatMath;
 import io.github.crystalbound.core.Element;
 import io.github.crystalbound.core.PlayerStat;
 import io.github.crystalbound.core.Role;
-import io.github.crystalbound.core.Reinforcing;
 import io.github.crystalbound.core.ShieldKind;
 import io.github.crystalbound.core.Skill;
 import io.github.crystalbound.core.WeaponKind;
@@ -23,6 +22,7 @@ import io.github.crystalbound.gear.RealmEffectsC;
 import io.github.crystalbound.gear.RealmEffectsE;
 import io.github.crystalbound.gear.RealmEffectsF;
 import io.github.crystalbound.gear.RealmEffectsH;
+import io.github.crystalbound.trophy.TrophyEffects;
 import io.github.crystalbound.skill.Movement;
 import io.github.crystalbound.skill.Skills;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
@@ -576,8 +576,9 @@ public final class Combat {
 		}
 		GearEffects.blocked(player, blocked);
 		RealmEffectsC.blocked(player, source);
+		TrophyEffects.blocked(player, source);
 		RealmEffectsE.blocked(player, source);
-		payGuard(player, blocked * kind.posture * Reinforcing.posture(Reinforced.steps(player.getUseItem())));
+		payGuard(player, blocked * kind.posture * Reinforced.posture(player.getUseItem()));
 		return blocked;
 	}
 
@@ -610,7 +611,7 @@ public final class Combat {
 					&& CombatMath.inFront(holder.getYHeadRot() + 180, player.getX() - holder.getX(), player.getZ() - holder.getZ(), RealmEffectsB.shelterAngle(holder))) {
 				double stopped = damage * ShieldKind.TOWER.blocked;
 				if (player.invulnerableTime <= 10) {
-					payGuard(shield, stopped * ShieldKind.TOWER.posture * Reinforcing.posture(Reinforced.steps(shield.getUseItem())));
+					payGuard(shield, stopped * ShieldKind.TOWER.posture * Reinforced.posture(shield.getUseItem()));
 				}
 				return (float) (damage - stopped);
 			}

@@ -127,7 +127,7 @@ public final class RealmEffectsH {
 			Abilities.hurt(player, enemy, Element.PLANT, 0.07 * entry.getValue().stacks, 1);
 			burst(player, enemy.getBoundingBox().getCenter(), ParticleTypes.ITEM_SLIME, 3 * entry.getValue().stacks, 0.3);
 			if (Accessories.wears(player, "coil_bracelet")) {
-				player.heal(Math.max(0, before - enemy.getHealth()) * 0.02F);
+				player.heal(Math.max(0, before - enemy.getHealth()) * 0.02F * (float) Accessories.power(player, "coil_bracelet"));
 			}
 		}
 	}
@@ -258,7 +258,7 @@ public final class RealmEffectsH {
 			}
 			player.level().playSound(null, player, SoundEvents.PLAYER_SPLASH_HIGH_SPEED, SoundSource.PLAYERS, 0.6F, 1.3F);
 			for (LivingEntity enemy : Abilities.around(player, player.position().add(0, 1, 0), 3.5)) {
-				Abilities.hurt(player, enemy, Element.WATER, 0.4, 8);
+				Abilities.hurt(player, enemy, Element.WATER, 0.4 * Accessories.power(player, "maelstrom_band"), 8);
 			}
 		}
 	}
@@ -301,16 +301,16 @@ public final class RealmEffectsH {
 
 	/** How much focus somebody can hold. Asked on both sides. */
 	public static int mostFocus(Player player) {
-		return CombatMath.MAX_FOCUS + (Accessories.wears(player, "heartwood_sigil") ? 25 : 0);
+		return CombatMath.MAX_FOCUS + (int) (25 * Accessories.power(player, "heartwood_sigil"));
 	}
 
 	/** Ticks a Smoke Bomb hides longer. */
 	public static int smoke(ServerPlayer player) {
-		return Accessories.wears(player, "quiet_collar") ? 60 : 0;
+		return (int) (60 * Accessories.power(player, "quiet_collar"));
 	}
 
 	static int cooldown(ServerPlayer player, int ticks) {
-		return Accessories.wears(player, "pocket_hour") ? ticks * 92 / 100 : ticks;
+		return (int) (ticks * (1 - 0.08 * Accessories.power(player, "pocket_hour")));
 	}
 
 	/** What the lightning of a companion does to somebody besides the damage. */

@@ -1,6 +1,6 @@
 {
-  "type": "crystalbound:pile",
-  "category": "equipment",
+  "type": "crystalbound:gear",
+  "tier": "epic",
   "ingredients": [
     {
       "item": "crystalbound:thunder_drum",
@@ -21,6 +21,18 @@
     {
       "item": "minecraft:netherite_spear",
       "count": 1
+    },
+    {
+      "item": "#crystalbound:boss_cores",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_thunder_drum",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:pristine_choir_pearl",
+      "count": 2
     }
   ],
   "result": {

@@ -1,6 +1,6 @@
 {
-  "type": "crystalbound:pile",
-  "category": "equipment",
+  "type": "crystalbound:gear",
+  "tier": "epic",
   "ingredients": [
     {
       "item": "crystalbound:trapped_rune",
@@ -21,6 +21,18 @@
     {
       "item": "minecraft:diamond_leggings",
       "count": 1
+    },
+    {
+      "item": "#crystalbound:boss_cores",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_trapped_rune",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:pristine_moss_visor",
+      "count": 2
     }
   ],
   "result": {

@@ -1,0 +1,12 @@
+{
+  "type": "crystalbound:place",
+  "kind": "giants_table",
+  "biomes": "#crystalbound:has_place_giants_table",
+  "step": "top_layer_modification",
+  "spawn_overrides": {
+    "monster": {
+      "bounding_box": "full",
+      "spawns": []
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "crystalbound:place",
+  "kind": "windmill_farm",
+  "biomes": "#crystalbound:has_place_windmill_farm",
+  "step": "top_layer_modification",
+  "spawn_overrides": {
+    "monster": {
+      "bounding_box": "full",
+      "spawns": []
+    }
+  }
+}

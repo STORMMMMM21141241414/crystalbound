@@ -1,0 +1,27 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "rare",
+  "boss": "cervane",
+  "ingredients": [
+    {
+      "item": "crystalbound:broken_tine",
+      "count": 5
+    },
+    {
+      "item": "crystalbound:plant_essence",
+      "count": 8
+    },
+    {
+      "item": "minecraft:bow",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_eternal_wick",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "crystalbound:ghost_antler_bow",
+    "count": 1
+  }
+}

@@ -1325,5 +1325,26 @@
       "crystalbound:boss/devour1",
       "crystalbound:boss/devour2"
     ]
+  },
+  "boss.legend_strike": {
+    "subtitle": "subtitles.crystalbound.boss.legend_strike",
+    "sounds": [
+      "crystalbound:boss/legend_strike1",
+      "crystalbound:boss/legend_strike2"
+    ]
+  },
+  "boss.legend_move": {
+    "subtitle": "subtitles.crystalbound.boss.legend_move",
+    "sounds": [
+      "crystalbound:boss/legend_move1",
+      "crystalbound:boss/legend_move2"
+    ]
+  },
+  "boss.legend_drop": {
+    "subtitle": "subtitles.crystalbound.boss.legend_drop",
+    "sounds": [
+      "crystalbound:boss/legend_drop1",
+      "crystalbound:boss/legend_drop2"
+    ]
   }
 }

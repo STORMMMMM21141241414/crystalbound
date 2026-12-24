@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "crystalbound:block/stag_trophy"
+    },
+    "facing=east": {
+      "model": "crystalbound:block/stag_trophy",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "crystalbound:block/stag_trophy",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "crystalbound:block/stag_trophy",
+      "y": 270
+    }
+  }
+}

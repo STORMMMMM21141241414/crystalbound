@@ -1,6 +1,6 @@
 {
-  "type": "crystalbound:pile",
-  "category": "equipment",
+  "type": "crystalbound:gear",
+  "tier": "epic",
   "ingredients": [
     {
       "item": "crystalbound:heavy_volume",
@@ -21,6 +21,18 @@
     {
       "item": "minecraft:shield",
       "count": 1
+    },
+    {
+      "item": "#crystalbound:boss_cores",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_heavy_volume",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:pristine_drowned_clapper",
+      "count": 2
     }
   ],
   "result": {

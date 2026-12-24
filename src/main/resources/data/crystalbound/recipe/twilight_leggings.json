@@ -1,6 +1,6 @@
 {
-  "type": "crystalbound:pile",
-  "category": "equipment",
+  "type": "crystalbound:gear",
+  "tier": "epic",
   "ingredients": [
     {
       "item": "crystalbound:evening_mane",
@@ -21,6 +21,18 @@
     {
       "item": "minecraft:netherite_leggings",
       "count": 1
+    },
+    {
+      "item": "#crystalbound:boss_cores",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_evening_mane",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:pristine_first_lantern",
+      "count": 2
     }
   ],
   "result": {

@@ -9,6 +9,8 @@ import io.github.crystalbound.Network;
 import io.github.crystalbound.Network.Action;
 import io.github.crystalbound.core.PlayerProgress;
 import io.github.crystalbound.guild.Guild;
+import io.github.crystalbound.tier.MasterSmith;
+import io.github.crystalbound.trophy.Trophies;
 import java.util.List;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -20,6 +22,9 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.world.entity.animal.equine.AbstractHorse;
+import net.minecraft.world.phys.Vec3;
 import org.lwjgl.glfw.GLFW;
 
 public class CrystalboundClient implements ClientModInitializer {
@@ -62,6 +67,11 @@ public class CrystalboundClient implements ClientModInitializer {
 		CosmosSky.register();
 		ArenaView.register();
 		EndSky.register();
+		TierTooltip.register();
+		TierSprites.register();
+		MirrorScreen.register();
+		ClientTickEvents.START_CLIENT_TICK.register(CrystalboundClient::swim);
+		ClientPlayNetworking.registerGlobalReceiver(MasterSmith.OpenPayload.TYPE, (payload, context) -> context.client().setScreen(new TierScreen(payload)));
 		ClientPlayNetworking.registerGlobalReceiver(Network.PacksPayload.TYPE, (payload, context) -> packs = payload.packs());
 		ClientPlayNetworking.registerGlobalReceiver(Network.DangerPayload.TYPE, (payload, context) -> DangerHud.show(payload));
 		ClientPlayNetworking.registerGlobalReceiver(Network.CooldownPayload.TYPE, (payload, context) -> SkillKeys.start(payload));
@@ -74,6 +84,14 @@ public class CrystalboundClient implements ClientModInitializer {
 				client.setScreen(new SkillScreen(false));
 			}
 		});
+	}
+
+	/** A horse with a Ghost Stag Saddle swims at the surface. */
+	private static void swim(Minecraft client) {
+		if (client.player != null && client.player.getVehicle() instanceof AbstractHorse horse && horse.isInWater() && Trophies.saddled(horse)) {
+			Vec3 speed = horse.getDeltaMovement();
+			horse.setDeltaMovement(speed.x, Math.max(speed.y, horse.getFluidHeight(FluidTags.WATER) > 0.9 ? 0.12 : 0.02), speed.z);
+		}
 	}
 
 	public static void send(Action action, String argument) {

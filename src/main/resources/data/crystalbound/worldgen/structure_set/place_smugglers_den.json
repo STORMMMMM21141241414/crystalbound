@@ -1,0 +1,14 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 41,
+    "separation": 13,
+    "salt": 51804362
+  },
+  "structures": [
+    {
+      "structure": "crystalbound:place_smugglers_den",
+      "weight": 1
+    }
+  ]
+}

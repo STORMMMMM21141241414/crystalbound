@@ -1,14 +1,32 @@
 {
-  "type": "minecraft:crafting_shaped",
-  "category": "equipment",
-  "key": {
-    "M": "crystalbound:glacier_ivory",
-    "C": "crystalbound:crown_fragment"
-  },
-  "pattern": [
-    "MMM",
-    "MCM",
-    " M "
+  "type": "crystalbound:gear",
+  "tier": "legendary",
+  "boss": "hrimgard",
+  "ingredients": [
+    {
+      "item": "crystalbound:glacier_ivory",
+      "count": 6
+    },
+    {
+      "item": "crystalbound:crown_fragment",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:glacier_core",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:abyss_core",
+      "count": 1
+    },
+    {
+      "item": "#crystalbound:pristine/frostglass_spires",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:pristine_tide_fang",
+      "count": 3
+    }
   ],
   "result": {
     "id": "crystalbound:ivory_wall",

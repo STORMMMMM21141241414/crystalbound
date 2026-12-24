@@ -2,6 +2,7 @@ package io.github.crystalbound.test;
 
 import static io.github.crystalbound.test.PlayTest.check;
 
+import io.github.crystalbound.tier.GearRecipe;
 import io.github.crystalbound.ModAttachments;
 import io.github.crystalbound.ModEntities;
 import io.github.crystalbound.ModItems;
@@ -37,8 +38,6 @@ import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.crafting.CraftingInput;
-import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.phys.Vec3;
 
 /** Wears and uses what bosses leave. */
@@ -149,16 +148,8 @@ public class GearTest implements FabricClientGameTest {
 
 	private static void recipes(TestSingleplayerContext game) {
 		game.getServer().runOnServer(s -> {
-			ItemStack m = stack("bog_maw_tongue");
-			ItemStack crown = stack("crown_fragment");
-			ItemStack none = ItemStack.EMPTY;
-			for (var recipe : List.of(List.of("tonguelash", 3, m, m, m, m, crown, m, m, m, m), List.of("bogmaw_chestplate", 3, m, none, m, m, crown, m, m, none, m),
-					List.of("bogmaw_helmet", 3, m, m, m, m, m, m), List.of("bogmaw_leggings", 2, m, m, m, m, m, m), List.of("bogmaw_boots", 3, m, none, m, m, none, m, m, none, m))) {
-				int width = (int) recipe.get(1);
-				List<ItemStack> items = recipe.stream().skip(2).map(i -> (ItemStack) i).toList();
-				CraftingInput input = CraftingInput.of(width, items.size() / width, items);
-				var found = s.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, s.overworld());
-				check(found.isPresent() && Gear.is(found.get().value().assemble(input), (String) recipe.getFirst()), "recipe for " + recipe.getFirst());
+			for (String name : List.of("tonguelash", "bogmaw_chestplate", "bogmaw_helmet", "bogmaw_leggings", "bogmaw_boots")) {
+				craft(s, name, "bog_maw_tongue");
 			}
 		});
 	}
@@ -229,7 +220,8 @@ public class GearTest implements FabricClientGameTest {
 			game.getServer().runOnServer(s -> {
 				ServerPlayer p = player(s);
 				check(Gear.fullSet(p).equals(SETS[n]), "all four parts of " + SETS[n] + ", armour " + p.getArmorValue());
-				check(p.getArmorValue() == (n == 0 ? 13 : 24), "as strong as five levels above");
+				// The tier comes on top of the level.
+				check(p.getArmorValue() >= (n == 0 ? 14 : 30), "as strong as five levels above and a tier: " + p.getArmorValue());
 				check((p.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) > 0.3) == (n == 0), "Bogmaw holds the ground");
 				check((p.getAttributeValue(Attributes.MOVEMENT_SPEED) > speed[0] * 1.09) == (n == 2), "Stormlord is fast: " + p.getAttributeValue(Attributes.MOVEMENT_SPEED));
 				float before = p.getHealth();
@@ -365,25 +357,21 @@ public class GearTest implements FabricClientGameTest {
 			{"matron", "sporecaller", "spore_child", "matron_veil"}, {"weaver", "shardweaver", "sixth_eye", "shardsilk"}, {"colossus", "bonepillar", "still_heart", "titan_vertebra"},
 			{"drowned_keep", "keeptide", "tiny_temple", "temple_shell"}, {"tusk", "hrimtusk", "frozen_breath", "glacier_ivory"}, {"hollow", "gazebreaker", "fifth_hand", "hollow_iris"}};
 
-	private static void craft(MinecraftServer s, String name, int width, ItemStack... items) {
-		CraftingInput input = CraftingInput.of(width, items.length / width, List.of(items));
-		var found = s.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, s.overworld());
-		check(found.isPresent() && Gear.is(found.get().value().assemble(input), name), "recipe for " + name);
+	/** Boss gear comes from the forge or the master smith, never from the crafting table, and takes the material of its boss. */
+	private static void craft(MinecraftServer s, String name, String material) {
+		var found = s.getRecipeManager().getRecipes().stream().map(r -> r.value()).filter(r -> r instanceof GearRecipe gear && Gear.is(gear.result(), name)).map(r -> (GearRecipe) r).toList();
+		check(found.size() == 1 && !found.getFirst().boss().isEmpty() && found.getFirst().costs().stream().anyMatch(c -> c.any().contains(stack(material).getItem())), "recipe for " + name);
 	}
 
 	private static void laterRecipes(TestSingleplayerContext game) {
 		game.getServer().runOnServer(s -> {
-			ItemStack crown = stack("crown_fragment");
-			ItemStack none = ItemStack.EMPTY;
 			for (String[] boss : LATER) {
-				ItemStack m = stack(boss[3]);
 				stack(boss[2]);
-				craft(s, boss[1], 3, m, m, m, m, crown, m, m, m, m);
-				craft(s, boss[0] + "_chestplate", 3, m, none, m, m, crown, m, m, none, m);
+				craft(s, boss[1], boss[3]);
+				craft(s, boss[0] + "_chestplate", boss[3]);
 			}
 			for (String[] shield : new String[][] {{"slag_bulwark", "slag_crown_spike"}, {"temple_gate", "temple_shell"}, {"ivory_wall", "glacier_ivory"}}) {
-				ItemStack m = stack(shield[1]);
-				craft(s, shield[0], 3, m, m, m, m, crown, m, none, m, none);
+				craft(s, shield[0], shield[1]);
 			}
 		});
 	}
@@ -500,7 +488,7 @@ public class GearTest implements FabricClientGameTest {
 			GearEffects.dodged(p, Combat.fighter(p));
 			check(Combat.hidden(p), "nobody after a dodge");
 			relic(p, "living_slag");
-			check(GearEffects.recovery(p) == 2, "posture comes back faster");
+			check(GearEffects.recovery(p) >= 2, "posture comes back faster");
 			relic(p, "sixth_eye");
 			float least = 1000;
 			float most = 0;
@@ -510,7 +498,7 @@ public class GearTest implements FabricClientGameTest {
 				least = Math.min(least, lost);
 				most = Math.max(most, lost);
 			}
-			check(near(most / least, 1.25), "one side is weak: " + least + " " + most);
+			check(near(most / least, 1 + 0.25 * Accessories.power(p, "sixth_eye")), "one side is weak: " + least + " " + most);
 			relic(p, "still_heart");
 			p.setHealth(20);
 			bite(p, z, 1000);

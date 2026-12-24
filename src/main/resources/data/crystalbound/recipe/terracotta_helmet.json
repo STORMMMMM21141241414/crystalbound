@@ -1,6 +1,6 @@
 {
-  "type": "crystalbound:pile",
-  "category": "equipment",
+  "type": "crystalbound:gear",
+  "tier": "rare",
   "ingredients": [
     {
       "item": "crystalbound:glazed_plate",
@@ -21,6 +21,10 @@
     {
       "item": "minecraft:iron_helmet",
       "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_glazed_plate",
+      "count": 2
     }
   ],
   "result": {

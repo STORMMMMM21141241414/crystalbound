@@ -1,0 +1,199 @@
+{
+  "variants": {
+    "facing=north,wins=0": {
+      "model": "crystalbound:block/victory_banner_0"
+    },
+    "facing=east,wins=0": {
+      "model": "crystalbound:block/victory_banner_0",
+      "y": 90
+    },
+    "facing=south,wins=0": {
+      "model": "crystalbound:block/victory_banner_0",
+      "y": 180
+    },
+    "facing=west,wins=0": {
+      "model": "crystalbound:block/victory_banner_0",
+      "y": 270
+    },
+    "facing=north,wins=1": {
+      "model": "crystalbound:block/victory_banner_1"
+    },
+    "facing=east,wins=1": {
+      "model": "crystalbound:block/victory_banner_1",
+      "y": 90
+    },
+    "facing=south,wins=1": {
+      "model": "crystalbound:block/victory_banner_1",
+      "y": 180
+    },
+    "facing=west,wins=1": {
+      "model": "crystalbound:block/victory_banner_1",
+      "y": 270
+    },
+    "facing=north,wins=2": {
+      "model": "crystalbound:block/victory_banner_2"
+    },
+    "facing=east,wins=2": {
+      "model": "crystalbound:block/victory_banner_2",
+      "y": 90
+    },
+    "facing=south,wins=2": {
+      "model": "crystalbound:block/victory_banner_2",
+      "y": 180
+    },
+    "facing=west,wins=2": {
+      "model": "crystalbound:block/victory_banner_2",
+      "y": 270
+    },
+    "facing=north,wins=3": {
+      "model": "crystalbound:block/victory_banner_3"
+    },
+    "facing=east,wins=3": {
+      "model": "crystalbound:block/victory_banner_3",
+      "y": 90
+    },
+    "facing=south,wins=3": {
+      "model": "crystalbound:block/victory_banner_3",
+      "y": 180
+    },
+    "facing=west,wins=3": {
+      "model": "crystalbound:block/victory_banner_3",
+      "y": 270
+    },
+    "facing=north,wins=4": {
+      "model": "crystalbound:block/victory_banner_4"
+    },
+    "facing=east,wins=4": {
+      "model": "crystalbound:block/victory_banner_4",
+      "y": 90
+    },
+    "facing=south,wins=4": {
+      "model": "crystalbound:block/victory_banner_4",
+      "y": 180
+    },
+    "facing=west,wins=4": {
+      "model": "crystalbound:block/victory_banner_4",
+      "y": 270
+    },
+    "facing=north,wins=5": {
+      "model": "crystalbound:block/victory_banner_5"
+    },
+    "facing=east,wins=5": {
+      "model": "crystalbound:block/victory_banner_5",
+      "y": 90
+    },
+    "facing=south,wins=5": {
+      "model": "crystalbound:block/victory_banner_5",
+      "y": 180
+    },
+    "facing=west,wins=5": {
+      "model": "crystalbound:block/victory_banner_5",
+      "y": 270
+    },
+    "facing=north,wins=6": {
+      "model": "crystalbound:block/victory_banner_6"
+    },
+    "facing=east,wins=6": {
+      "model": "crystalbound:block/victory_banner_6",
+      "y": 90
+    },
+    "facing=south,wins=6": {
+      "model": "crystalbound:block/victory_banner_6",
+      "y": 180
+    },
+    "facing=west,wins=6": {
+      "model": "crystalbound:block/victory_banner_6",
+      "y": 270
+    },
+    "facing=north,wins=7": {
+      "model": "crystalbound:block/victory_banner_7"
+    },
+    "facing=east,wins=7": {
+      "model": "crystalbound:block/victory_banner_7",
+      "y": 90
+    },
+    "facing=south,wins=7": {
+      "model": "crystalbound:block/victory_banner_7",
+      "y": 180
+    },
+    "facing=west,wins=7": {
+      "model": "crystalbound:block/victory_banner_7",
+      "y": 270
+    },
+    "facing=north,wins=8": {
+      "model": "crystalbound:block/victory_banner_8"
+    },
+    "facing=east,wins=8": {
+      "model": "crystalbound:block/victory_banner_8",
+      "y": 90
+    },
+    "facing=south,wins=8": {
+      "model": "crystalbound:block/victory_banner_8",
+      "y": 180
+    },
+    "facing=west,wins=8": {
+      "model": "crystalbound:block/victory_banner_8",
+      "y": 270
+    },
+    "facing=north,wins=9": {
+      "model": "crystalbound:block/victory_banner_9"
+    },
+    "facing=east,wins=9": {
+      "model": "crystalbound:block/victory_banner_9",
+      "y": 90
+    },
+    "facing=south,wins=9": {
+      "model": "crystalbound:block/victory_banner_9",
+      "y": 180
+    },
+    "facing=west,wins=9": {
+      "model": "crystalbound:block/victory_banner_9",
+      "y": 270
+    },
+    "facing=north,wins=10": {
+      "model": "crystalbound:block/victory_banner_10"
+    },
+    "facing=east,wins=10": {
+      "model": "crystalbound:block/victory_banner_10",
+      "y": 90
+    },
+    "facing=south,wins=10": {
+      "model": "crystalbound:block/victory_banner_10",
+      "y": 180
+    },
+    "facing=west,wins=10": {
+      "model": "crystalbound:block/victory_banner_10",
+      "y": 270
+    },
+    "facing=north,wins=11": {
+      "model": "crystalbound:block/victory_banner_11"
+    },
+    "facing=east,wins=11": {
+      "model": "crystalbound:block/victory_banner_11",
+      "y": 90
+    },
+    "facing=south,wins=11": {
+      "model": "crystalbound:block/victory_banner_11",
+      "y": 180
+    },
+    "facing=west,wins=11": {
+      "model": "crystalbound:block/victory_banner_11",
+      "y": 270
+    },
+    "facing=north,wins=12": {
+      "model": "crystalbound:block/victory_banner_12"
+    },
+    "facing=east,wins=12": {
+      "model": "crystalbound:block/victory_banner_12",
+      "y": 90
+    },
+    "facing=south,wins=12": {
+      "model": "crystalbound:block/victory_banner_12",
+      "y": 180
+    },
+    "facing=west,wins=12": {
+      "model": "crystalbound:block/victory_banner_12",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "values": [
+    "minecraft:plains",
+    "minecraft:sunflower_plains",
+    "minecraft:meadow",
+    "minecraft:savanna",
+    "minecraft:savanna_plateau",
+    "minecraft:snowy_plains",
+    "minecraft:swamp",
+    "minecraft:mangrove_swamp",
+    "minecraft:windswept_savanna",
+    "crystalbound:candlefen",
+    "crystalbound:witchroot_mire",
+    "crystalbound:idol_jungle",
+    "crystalbound:bubble_marsh",
+    "crystalbound:serpent_mangroves",
+    "crystalbound:soulwillow_valley",
+    "crystalbound:whisperfield",
+    "crystalbound:gravewood",
+    "crystalbound:amber_steppe",
+    "crystalbound:shattered_moor",
+    "crystalbound:moonsnow_fields",
+    "crystalbound:twilight_reach",
+    "crystalbound:ash_basin",
+    "crystalbound:titan_boneyard",
+    "crystalbound:mist_marsh"
+  ]
+}

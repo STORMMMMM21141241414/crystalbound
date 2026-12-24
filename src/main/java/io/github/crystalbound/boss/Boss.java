@@ -7,6 +7,7 @@ import io.github.crystalbound.Progression;
 import io.github.crystalbound.core.BossTrophy;
 import io.github.crystalbound.gear.GearEffects;
 import io.github.crystalbound.realm.Realms;
+import io.github.crystalbound.tier.Wins;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -378,6 +379,7 @@ public abstract class Boss extends Monster {
 			if (GearEffects.lucky(player, false, trophy.id())) {
 				give(level, player, ModItems.CROWN_FRAGMENT, 1);
 			}
+			Wins.won(player, trophy.id());
 			if (GearEffects.lucky(player, true, trophy.id())) {
 				give(level, player, ModItems.byName(trophy.relic()), 1);
 			}

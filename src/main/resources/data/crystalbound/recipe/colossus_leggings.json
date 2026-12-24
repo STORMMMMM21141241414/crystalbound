@@ -1,13 +1,24 @@
 {
-  "type": "minecraft:crafting_shaped",
-  "category": "equipment",
-  "key": {
-    "M": "crystalbound:titan_vertebra"
-  },
-  "pattern": [
-    "MM",
-    "MM",
-    "MM"
+  "type": "crystalbound:gear",
+  "tier": "epic",
+  "boss": "ossuron",
+  "ingredients": [
+    {
+      "item": "crystalbound:titan_vertebra",
+      "count": 7
+    },
+    {
+      "item": "crystalbound:titan_core",
+      "count": 1
+    },
+    {
+      "item": "#crystalbound:pristine/giants_garden",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:pristine_blade_ear",
+      "count": 2
+    }
   ],
   "result": {
     "id": "crystalbound:colossus_leggings",

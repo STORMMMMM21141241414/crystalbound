@@ -1,6 +1,6 @@
 {
-  "type": "crystalbound:pile",
-  "category": "equipment",
+  "type": "crystalbound:gear",
+  "tier": "rare",
   "ingredients": [
     {
       "item": "crystalbound:quicksilver",
@@ -21,6 +21,10 @@
     {
       "item": "minecraft:diamond_chestplate",
       "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_quicksilver",
+      "count": 2
     }
   ],
   "result": {

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "crystalbound:block/stuck_weapon"
+    },
+    "facing=east": {
+      "model": "crystalbound:block/stuck_weapon",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "crystalbound:block/stuck_weapon",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "crystalbound:block/stuck_weapon",
+      "y": 270
+    }
+  }
+}

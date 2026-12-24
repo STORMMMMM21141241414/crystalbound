@@ -1,0 +1,27 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "common",
+  "boss": "horolith",
+  "ingredients": [
+    {
+      "item": "crystalbound:stopped_cog",
+      "count": 3
+    },
+    {
+      "item": "minecraft:clock",
+      "count": 1
+    },
+    {
+      "item": "minecraft:dark_oak_planks",
+      "count": 8
+    },
+    {
+      "item": "crystalbound:lightning_essence",
+      "count": 12
+    }
+  ],
+  "result": {
+    "id": "crystalbound:night_clock",
+    "count": 1
+  }
+}

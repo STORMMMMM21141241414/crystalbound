@@ -1,0 +1,704 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "crystalbound:block/trophy/clock_wood",
+    "clock_wood": "crystalbound:block/trophy/clock_wood",
+    "clock_gold": "crystalbound:block/trophy/clock_gold",
+    "clock_dial": "crystalbound:block/trophy/clock_dial"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        0,
+        3
+      ],
+      "to": [
+        14,
+        2,
+        13
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2,
+            14,
+            14,
+            16
+          ],
+          "texture": "#clock_wood"
+        },
+        "south": {
+          "uv": [
+            2,
+            14,
+            14,
+            16
+          ],
+          "texture": "#clock_wood"
+        },
+        "east": {
+          "uv": [
+            3,
+            14,
+            13,
+            16
+          ],
+          "texture": "#clock_wood"
+        },
+        "west": {
+          "uv": [
+            3,
+            14,
+            13,
+            16
+          ],
+          "texture": "#clock_wood"
+        },
+        "up": {
+          "uv": [
+            2,
+            3,
+            14,
+            13
+          ],
+          "texture": "#clock_wood"
+        },
+        "down": {
+          "uv": [
+            2,
+            3,
+            14,
+            13
+          ],
+          "texture": "#clock_wood"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        2,
+        4.4
+      ],
+      "to": [
+        13,
+        16,
+        12
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3,
+            0,
+            13,
+            14
+          ],
+          "texture": "#clock_wood"
+        },
+        "south": {
+          "uv": [
+            3,
+            0,
+            13,
+            14
+          ],
+          "texture": "#clock_wood"
+        },
+        "east": {
+          "uv": [
+            4.4,
+            0,
+            12.0,
+            14
+          ],
+          "texture": "#clock_wood"
+        },
+        "west": {
+          "uv": [
+            4.4,
+            0,
+            12.0,
+            14
+          ],
+          "texture": "#clock_wood"
+        },
+        "up": {
+          "uv": [
+            3,
+            4.4,
+            13,
+            12.0
+          ],
+          "texture": "#clock_wood"
+        },
+        "down": {
+          "uv": [
+            3,
+            4.4,
+            13,
+            12.0
+          ],
+          "texture": "#clock_wood"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        7,
+        3.6
+      ],
+      "to": [
+        12,
+        15,
+        4.4
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#clock_dial"
+        },
+        "south": {
+          "uv": [
+            4,
+            1,
+            12,
+            9
+          ],
+          "texture": "#clock_dial"
+        },
+        "east": {
+          "uv": [
+            3.6,
+            1,
+            4.4,
+            9
+          ],
+          "texture": "#clock_dial"
+        },
+        "west": {
+          "uv": [
+            3.6,
+            1,
+            4.4,
+            9
+          ],
+          "texture": "#clock_dial"
+        },
+        "up": {
+          "uv": [
+            4,
+            3.6,
+            12,
+            4.4
+          ],
+          "texture": "#clock_dial"
+        },
+        "down": {
+          "uv": [
+            4,
+            3.6,
+            12,
+            4.4
+          ],
+          "texture": "#clock_dial"
+        }
+      }
+    },
+    {
+      "from": [
+        2.4,
+        15.4,
+        3.4
+      ],
+      "to": [
+        13.6,
+        16.8,
+        12.6
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2.4,
+            0,
+            13.6,
+            1.4
+          ],
+          "texture": "#clock_gold"
+        },
+        "south": {
+          "uv": [
+            2.4,
+            0,
+            13.6,
+            1.4
+          ],
+          "texture": "#clock_gold"
+        },
+        "east": {
+          "uv": [
+            3.4,
+            0,
+            12.6,
+            1.4
+          ],
+          "texture": "#clock_gold"
+        },
+        "west": {
+          "uv": [
+            3.4,
+            0,
+            12.6,
+            1.4
+          ],
+          "texture": "#clock_gold"
+        },
+        "up": {
+          "uv": [
+            2.4,
+            3.4,
+            13.6,
+            12.6
+          ],
+          "texture": "#clock_gold"
+        },
+        "down": {
+          "uv": [
+            2.4,
+            3.4,
+            13.6,
+            12.6
+          ],
+          "texture": "#clock_gold"
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        16.8,
+        5
+      ],
+      "to": [
+        11,
+        18,
+        11
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            5,
+            0,
+            11,
+            1.2
+          ],
+          "texture": "#clock_wood"
+        },
+        "south": {
+          "uv": [
+            5,
+            0,
+            11,
+            1.2
+          ],
+          "texture": "#clock_wood"
+        },
+        "east": {
+          "uv": [
+            5,
+            0,
+            11,
+            1.2
+          ],
+          "texture": "#clock_wood"
+        },
+        "west": {
+          "uv": [
+            5,
+            0,
+            11,
+            1.2
+          ],
+          "texture": "#clock_wood"
+        },
+        "up": {
+          "uv": [
+            5,
+            5,
+            11,
+            11
+          ],
+          "texture": "#clock_wood"
+        },
+        "down": {
+          "uv": [
+            5,
+            5,
+            11,
+            11
+          ],
+          "texture": "#clock_wood"
+        }
+      }
+    },
+    {
+      "from": [
+        7.6,
+        3,
+        4
+      ],
+      "to": [
+        8.4,
+        6,
+        4.4
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7.6,
+            10,
+            8.4,
+            13
+          ],
+          "texture": "#clock_gold"
+        },
+        "south": {
+          "uv": [
+            7.6,
+            10,
+            8.4,
+            13
+          ],
+          "texture": "#clock_gold"
+        },
+        "east": {
+          "uv": [
+            4,
+            10,
+            4.4,
+            13
+          ],
+          "texture": "#clock_gold"
+        },
+        "west": {
+          "uv": [
+            4,
+            10,
+            4.4,
+            13
+          ],
+          "texture": "#clock_gold"
+        },
+        "up": {
+          "uv": [
+            7.6,
+            4,
+            8.4,
+            4.4
+          ],
+          "texture": "#clock_gold"
+        },
+        "down": {
+          "uv": [
+            7.6,
+            4,
+            8.4,
+            4.4
+          ],
+          "texture": "#clock_gold"
+        }
+      }
+    },
+    {
+      "from": [
+        6.8,
+        2.4,
+        3.8
+      ],
+      "to": [
+        9.2,
+        4.2,
+        4.4
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6.8,
+            11.8,
+            9.2,
+            13.6
+          ],
+          "texture": "#clock_gold"
+        },
+        "south": {
+          "uv": [
+            6.8,
+            11.8,
+            9.2,
+            13.6
+          ],
+          "texture": "#clock_gold"
+        },
+        "east": {
+          "uv": [
+            3.8,
+            11.8,
+            4.4,
+            13.6
+          ],
+          "texture": "#clock_gold"
+        },
+        "west": {
+          "uv": [
+            3.8,
+            11.8,
+            4.4,
+            13.6
+          ],
+          "texture": "#clock_gold"
+        },
+        "up": {
+          "uv": [
+            6.8,
+            3.8,
+            9.2,
+            4.4
+          ],
+          "texture": "#clock_gold"
+        },
+        "down": {
+          "uv": [
+            6.8,
+            3.8,
+            9.2,
+            4.4
+          ],
+          "texture": "#clock_gold"
+        }
+      },
+      "light_emission": 8,
+      "shade": false
+    },
+    {
+      "from": [
+        2.4,
+        2,
+        3.8
+      ],
+      "to": [
+        3.6,
+        15.4,
+        5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2.4,
+            0.6,
+            3.6,
+            14.0
+          ],
+          "texture": "#clock_gold"
+        },
+        "south": {
+          "uv": [
+            2.4,
+            0.6,
+            3.6,
+            14.0
+          ],
+          "texture": "#clock_gold"
+        },
+        "east": {
+          "uv": [
+            3.8,
+            0.6,
+            5.0,
+            14.0
+          ],
+          "texture": "#clock_gold"
+        },
+        "west": {
+          "uv": [
+            3.8,
+            0.6,
+            5.0,
+            14.0
+          ],
+          "texture": "#clock_gold"
+        },
+        "up": {
+          "uv": [
+            2.4,
+            3.8,
+            3.6,
+            5.0
+          ],
+          "texture": "#clock_gold"
+        },
+        "down": {
+          "uv": [
+            2.4,
+            3.8,
+            3.6,
+            5.0
+          ],
+          "texture": "#clock_gold"
+        }
+      }
+    },
+    {
+      "from": [
+        12.4,
+        2,
+        3.8
+      ],
+      "to": [
+        13.6,
+        15.4,
+        5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.4,
+            0.6,
+            13.6,
+            14.0
+          ],
+          "texture": "#clock_gold"
+        },
+        "south": {
+          "uv": [
+            12.4,
+            0.6,
+            13.6,
+            14.0
+          ],
+          "texture": "#clock_gold"
+        },
+        "east": {
+          "uv": [
+            3.8,
+            0.6,
+            5.0,
+            14.0
+          ],
+          "texture": "#clock_gold"
+        },
+        "west": {
+          "uv": [
+            3.8,
+            0.6,
+            5.0,
+            14.0
+          ],
+          "texture": "#clock_gold"
+        },
+        "up": {
+          "uv": [
+            12.4,
+            3.8,
+            13.6,
+            5.0
+          ],
+          "texture": "#clock_gold"
+        },
+        "down": {
+          "uv": [
+            12.4,
+            3.8,
+            13.6,
+            5.0
+          ],
+          "texture": "#clock_gold"
+        }
+      }
+    }
+  ],
+  "display": {
+    "gui": {
+      "rotation": [
+        20,
+        200,
+        0
+      ],
+      "translation": [
+        0,
+        -1,
+        0
+      ],
+      "scale": [
+        0.8,
+        0.8,
+        0.8
+      ]
+    },
+    "fixed": {
+      "scale": [
+        0.6,
+        0.6,
+        0.6
+      ]
+    },
+    "ground": {
+      "translation": [
+        0,
+        3,
+        0
+      ],
+      "scale": [
+        0.3,
+        0.3,
+        0.3
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        225,
+        0
+      ],
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ],
+      "scale": [
+        0.375,
+        0.375,
+        0.375
+      ]
+    }
+  }
+}

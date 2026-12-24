@@ -9,6 +9,7 @@ import io.github.crystalbound.core.PlayerProgress;
 import io.github.crystalbound.core.Reinforcing;
 import io.github.crystalbound.gear.Gear;
 import io.github.crystalbound.gear.RealmEffectsA;
+import io.github.crystalbound.trophy.Trophies;
 import java.util.function.Predicate;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
@@ -22,6 +23,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerLevelAccess;
+import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
@@ -41,10 +43,14 @@ public class ForgeMenu extends AbstractContainerMenu {
 	public static final int ITEM = 0;
 	public static final int ESSENCE = 1;
 	public static final int PART = 2;
+	/** From this step on the Starfire Brazier helps. */
+	private static final int STARFIRE_STEP = 6;
 
 	private final ContainerLevelAccess access;
 	private final Player player;
 	private final Container container = new SimpleContainer(3);
+	/** 1 while a Starfire Brazier burns near the forge. */
+	private final DataSlot starfire = DataSlot.standalone();
 
 	public ForgeMenu(int id, Inventory inventory) {
 		this(id, inventory, ContainerLevelAccess.NULL);
@@ -58,6 +64,8 @@ public class ForgeMenu extends AbstractContainerMenu {
 		addSlot(slot(ESSENCE, 17, 62, 64, stack -> stack.is(ModItems.ESSENCE_TAG)));
 		addSlot(slot(PART, 35, 62, 64, stack -> stack.is(ModItems.RARE_PARTS_TAG) || fitting(stack) != null));
 		addStandardInventorySlots(inventory, 8, 94);
+		addDataSlot(starfire);
+		access.execute((level, pos) -> starfire.set(Trophies.starfire(level, pos) ? 1 : 0));
 	}
 
 	private Slot slot(int index, int x, int y, int limit, Predicate<ItemStack> allowed) {
@@ -103,7 +111,8 @@ public class ForgeMenu extends AbstractContainerMenu {
 				if (!Reinforced.possible(item) || step > Reinforcing.MAX) {
 					yield null;
 				}
-				yield offer(item, RealmEffectsA.essences(player, Reinforcing.essences(step)), Reinforcing.parts(step), Reinforcing.level(step));
+				int essences = RealmEffectsA.essences(player, Reinforcing.essences(step));
+				yield offer(item, starfire.get() == 1 && step >= STARFIRE_STEP ? (essences + 1) / 2 : essences, Reinforcing.parts(step), Reinforcing.level(step));
 			}
 			case REPAIR -> {
 				if (!item.isDamaged()) {

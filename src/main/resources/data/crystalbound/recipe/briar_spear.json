@@ -1,6 +1,6 @@
 {
-  "type": "crystalbound:pile",
-  "category": "equipment",
+  "type": "crystalbound:gear",
+  "tier": "epic",
   "ingredients": [
     {
       "item": "crystalbound:coiled_briar",
@@ -21,6 +21,18 @@
     {
       "item": "minecraft:netherite_spear",
       "count": 1
+    },
+    {
+      "item": "#crystalbound:boss_cores",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_coiled_briar",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:pristine_living_loam",
+      "count": 2
     }
   ],
   "result": {

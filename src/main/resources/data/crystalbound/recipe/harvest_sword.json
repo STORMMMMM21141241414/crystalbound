@@ -1,6 +1,6 @@
 {
-  "type": "crystalbound:pile",
-  "category": "equipment",
+  "type": "crystalbound:gear",
+  "tier": "epic",
   "ingredients": [
     {
       "item": "crystalbound:hot_sickle",
@@ -21,6 +21,18 @@
     {
       "item": "minecraft:netherite_sword",
       "count": 1
+    },
+    {
+      "item": "#crystalbound:boss_cores",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_hot_sickle",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:pristine_keystone",
+      "count": 2
     }
   ],
   "result": {

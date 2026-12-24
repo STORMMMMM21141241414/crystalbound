@@ -1,6 +1,6 @@
 {
-  "type": "crystalbound:pile",
-  "category": "equipment",
+  "type": "crystalbound:gear",
+  "tier": "rare",
   "ingredients": [
     {
       "item": "crystalbound:pine_beard",
@@ -21,6 +21,10 @@
     {
       "item": "minecraft:iron_chestplate",
       "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_pine_beard",
+      "count": 2
     }
   ],
   "result": {

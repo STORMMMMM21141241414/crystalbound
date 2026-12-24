@@ -1,6 +1,6 @@
 {
-  "type": "crystalbound:pile",
-  "category": "equipment",
+  "type": "crystalbound:gear",
+  "tier": "epic",
   "ingredients": [
     {
       "item": "crystalbound:tiny_moon",
@@ -21,6 +21,18 @@
     {
       "item": "minecraft:netherite_ingot",
       "count": 1
+    },
+    {
+      "item": "#crystalbound:boss_cores",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_tiny_moon",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:pristine_blade_ear",
+      "count": 2
     }
   ],
   "result": {

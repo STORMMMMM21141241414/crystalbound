@@ -5,6 +5,7 @@ import io.github.crystalbound.combat.Combat;
 import io.github.crystalbound.combat.Fighter;
 import io.github.crystalbound.core.CombatMath;
 import io.github.crystalbound.core.Skill;
+import io.github.crystalbound.gear.Accessories;
 import io.github.crystalbound.gear.GearEffects;
 import io.github.crystalbound.gear.RealmEffectsG;
 import io.github.crystalbound.gear.RealmEffectsH;
@@ -73,7 +74,7 @@ public final class Movement {
 				}
 			}
 			case "double_jump" -> {
-				if (Skills.has(player, Skill.DOUBLE_JUMP)) {
+				if (Skills.has(player, Skill.DOUBLE_JUMP) || Accessories.wears(player, "cloud_sandal")) {
 					player.resetFallDistance();
 					level.sendParticles(ParticleTypes.CLOUD, player.getX(), player.getY(), player.getZ(), 12, 0.3, 0.02, 0.3, 0.02);
 					level.playSound(null, player, SoundEvents.WIND_CHARGE_BURST.value(), SoundSource.PLAYERS, 0.35F, 1.6F);

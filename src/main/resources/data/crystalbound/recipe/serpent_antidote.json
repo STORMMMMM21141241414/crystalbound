@@ -1,0 +1,27 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "common",
+  "boss": "vipressa",
+  "ingredients": [
+    {
+      "item": "crystalbound:shed_scale",
+      "count": 3
+    },
+    {
+      "item": "minecraft:glass_bottle",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:sap",
+      "count": 6
+    },
+    {
+      "item": "minecraft:glistering_melon_slice",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "crystalbound:serpent_antidote",
+    "count": 3
+  }
+}

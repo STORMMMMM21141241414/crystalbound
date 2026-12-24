@@ -1,6 +1,6 @@
 {
-  "type": "crystalbound:pile",
-  "category": "equipment",
+  "type": "crystalbound:gear",
+  "tier": "rare",
   "ingredients": [
     {
       "item": "crystalbound:pulsing_root",
@@ -17,6 +17,10 @@
     {
       "item": "minecraft:gold_ingot",
       "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_pulsing_root",
+      "count": 2
     }
   ],
   "result": {

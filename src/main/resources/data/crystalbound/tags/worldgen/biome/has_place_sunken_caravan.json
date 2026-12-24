@@ -1,0 +1,24 @@
+{
+  "values": [
+    "minecraft:beach",
+    "minecraft:snowy_beach",
+    "minecraft:stony_shore",
+    "minecraft:river",
+    "minecraft:frozen_river",
+    "minecraft:ocean",
+    "minecraft:warm_ocean",
+    "minecraft:lukewarm_ocean",
+    "minecraft:cold_ocean",
+    "minecraft:frozen_ocean",
+    "crystalbound:ribbon_rivers",
+    "crystalbound:mirror_lakes",
+    "crystalbound:serpent_mangroves",
+    "crystalbound:shellsong_coast",
+    "crystalbound:paper_isles",
+    "crystalbound:abyss_gardens",
+    "crystalbound:sunken_library",
+    "crystalbound:tempest_crown",
+    "crystalbound:storm_reef",
+    "crystalbound:sunken_kingdom"
+  ]
+}

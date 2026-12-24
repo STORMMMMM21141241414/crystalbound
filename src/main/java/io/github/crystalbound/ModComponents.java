@@ -72,6 +72,11 @@ public final class ModComponents {
 	}
 
 	public static ItemAttributeModifiers attributes(Weapon weapon) {
+		return attributes(weapon, 0);
+	}
+
+	/** {@code bonus} is that of the tier. */
+	public static ItemAttributeModifiers attributes(Weapon weapon, double bonus) {
 		double speed = switch (weapon.kind()) {
 			case SWORD -> SWORD_SPEED;
 			case SPEAR -> SPEAR_SPEED;
@@ -79,7 +84,7 @@ public final class ModComponents {
 		};
 		// Everybody has 1 damage and 4 attacks per second on their own.
 		return ItemAttributeModifiers.builder()
-				.add(Attributes.ATTACK_DAMAGE, new AttributeModifier(Item.BASE_ATTACK_DAMAGE_ID, weapon.damage() - 1, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
+				.add(Attributes.ATTACK_DAMAGE, new AttributeModifier(Item.BASE_ATTACK_DAMAGE_ID, bonus == 0 ? weapon.damage() - 1 : Math.round((weapon.damage() * (1 + bonus) - 1) * 100) / 100.0, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
 				.add(Attributes.ATTACK_SPEED, new AttributeModifier(Item.BASE_ATTACK_SPEED_ID, speed - 4, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
 				.build();
 	}

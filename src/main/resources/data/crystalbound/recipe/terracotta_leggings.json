@@ -1,6 +1,6 @@
 {
-  "type": "crystalbound:pile",
-  "category": "equipment",
+  "type": "crystalbound:gear",
+  "tier": "rare",
   "ingredients": [
     {
       "item": "crystalbound:oven_wing",
@@ -21,6 +21,10 @@
     {
       "item": "minecraft:iron_leggings",
       "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_oven_wing",
+      "count": 2
     }
   ],
   "result": {

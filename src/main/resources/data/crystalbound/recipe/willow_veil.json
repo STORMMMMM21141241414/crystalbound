@@ -1,0 +1,43 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "legendary",
+  "boss": "lethewyn",
+  "ingredients": [
+    {
+      "item": "crystalbound:drowned_tear",
+      "count": 5
+    },
+    {
+      "item": "crystalbound:water_essence",
+      "count": 8
+    },
+    {
+      "item": "minecraft:shield",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:crown_fragment",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:abyss_core",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:glacier_core",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_foam_mane",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:pristine_hollow_reed",
+      "count": 3
+    }
+  ],
+  "result": {
+    "id": "crystalbound:willow_veil",
+    "count": 1
+  }
+}

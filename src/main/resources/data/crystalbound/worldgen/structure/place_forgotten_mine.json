@@ -1,0 +1,12 @@
+{
+  "type": "crystalbound:place",
+  "kind": "forgotten_mine",
+  "biomes": "#crystalbound:has_place_forgotten_mine",
+  "step": "top_layer_modification",
+  "spawn_overrides": {
+    "monster": {
+      "bounding_box": "full",
+      "spawns": []
+    }
+  }
+}

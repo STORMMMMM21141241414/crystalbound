@@ -1,6 +1,6 @@
 {
-  "type": "crystalbound:pile",
-  "category": "equipment",
+  "type": "crystalbound:gear",
+  "tier": "rare",
   "ingredients": [
     {
       "item": "crystalbound:tower_shell",
@@ -21,6 +21,10 @@
     {
       "item": "minecraft:diamond_helmet",
       "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_tower_shell",
+      "count": 2
     }
   ],
   "result": {

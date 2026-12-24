@@ -1,0 +1,27 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "rare",
+  "boss": "calligrave",
+  "ingredients": [
+    {
+      "item": "crystalbound:unwritten_page",
+      "count": 5
+    },
+    {
+      "item": "crystalbound:plant_essence",
+      "count": 8
+    },
+    {
+      "item": "minecraft:iron_sword",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_mothers_breath",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "crystalbound:quill_blade",
+    "count": 1
+  }
+}

@@ -7,6 +7,8 @@ import json
 import math
 from dataclasses import dataclass, field
 
+import tiers
+
 
 @dataclass
 class Kind:
@@ -1105,20 +1107,28 @@ def gear_ids(r):
     return [w[0] for w in r.weapons] + [f"{r.armor[0]}_{p}" for p in ("helmet", "chestplate", "leggings", "boots")] + [r.accessory[0]] + list(r.shields)
 
 
-def recipes(write, data):
+def recipes(write, data, low):
     for r in REALMS:
         metal, material = base(r.level[1]), r.material[0]
+        tier = tiers.tier_of(r.level[1])
+
+        def made(result, k, *ingredients):
+            """Common things lie in piles on the crafting table. What is better needs untouched parts, too."""
+            if tier == "common":
+                pile(write, data, result, *ingredients)
+            else:
+                tiers.recipe(write, data, result, tier, [*ingredients, *tiers.extras(tier, low, "pristine_" + k.part, r.level[1])])
         first, second, third, fourth, alpha = r.kinds
         for (name, _, kind, *_), k in zip(r.weapons, (first, second)):
             basis = {"sword": f"minecraft:{metal}_sword", "spear": f"minecraft:{metal}_spear", "bow": "minecraft:bow", "staff": f"minecraft:{metal}_ingot" if metal != "diamond" else "minecraft:diamond"}[kind]
-            pile(write, data, name, (k.part, 8), (material, 3), (k.secondary, 4), (essence(k.element), 8), (basis, 1))
+            made(name, k, (k.part, 8), (material, 3), (k.secondary, 4), (essence(k.element), 8), (basis, 1))
         for k, slots, (part, mat, sec, ess) in ((third, ("helmet", "boots"), (5, 2, 3, 4)), (fourth, ("chestplate", "leggings"), (7, 3, 4, 6))):
             for slot in slots:
-                pile(write, data, f"{r.armor[0]}_{slot}", (k.part, part), (material, mat), (k.secondary, sec), (essence(k.element), ess), (f"minecraft:{metal}_{slot}", 1))
-        pile(write, data, r.accessory[0], (alpha.part, 3), (material, 4), (essence(alpha.element), 12), ("minecraft:gold_ingot", 1))
+                made(f"{r.armor[0]}_{slot}", k, (k.part, part), (material, mat), (k.secondary, sec), (essence(k.element), ess), (f"minecraft:{metal}_{slot}", 1))
+        made(r.accessory[0], alpha, (alpha.part, 3), (material, 4), (essence(alpha.element), 12), ("minecraft:gold_ingot", 1))
         for name, (_, _, number, *_) in r.shields.items():
             k = r.kinds[number]
-            pile(write, data, name, (k.part, 6), (material, 3), (k.secondary, 4), (essence(k.element), 6), ("minecraft:shield", 1))
+            made(name, k, (k.part, 6), (material, 3), (k.secondary, 4), (essence(k.element), 6), ("minecraft:shield", 1))
 
 
 def registry(path):

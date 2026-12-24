@@ -1,0 +1,43 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "legendary",
+  "boss": "vipressa",
+  "ingredients": [
+    {
+      "item": "crystalbound:shed_scale",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:hide",
+      "count": 4
+    },
+    {
+      "item": "minecraft:gold_ingot",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:crown_fragment",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:titan_core",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:abyss_core",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_gossip_tongue",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:pristine_carved_mask",
+      "count": 3
+    }
+  ],
+  "result": {
+    "id": "crystalbound:second_skin",
+    "count": 1
+  }
+}

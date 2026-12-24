@@ -1,6 +1,6 @@
 {
-  "type": "crystalbound:pile",
-  "category": "equipment",
+  "type": "crystalbound:gear",
+  "tier": "rare",
   "ingredients": [
     {
       "item": "crystalbound:dream_down",
@@ -21,6 +21,10 @@
     {
       "item": "minecraft:diamond_boots",
       "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_dream_down",
+      "count": 2
     }
   ],
   "result": {

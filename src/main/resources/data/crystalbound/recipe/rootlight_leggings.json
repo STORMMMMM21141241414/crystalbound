@@ -1,6 +1,6 @@
 {
-  "type": "crystalbound:pile",
-  "category": "equipment",
+  "type": "crystalbound:gear",
+  "tier": "rare",
   "ingredients": [
     {
       "item": "crystalbound:bright_weave",
@@ -21,6 +21,10 @@
     {
       "item": "minecraft:diamond_leggings",
       "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_bright_weave",
+      "count": 2
     }
   ],
   "result": {

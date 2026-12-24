@@ -1,0 +1,17 @@
+{
+  "values": [
+    "minecraft:river",
+    "minecraft:frozen_river",
+    "minecraft:badlands",
+    "minecraft:eroded_badlands",
+    "minecraft:wooded_badlands",
+    "crystalbound:ribbon_rivers",
+    "crystalbound:mirror_lakes",
+    "crystalbound:serpent_mangroves",
+    "crystalbound:bubble_marsh",
+    "crystalbound:echo_canyon",
+    "crystalbound:saffron_mesas",
+    "crystalbound:soulwillow_valley",
+    "crystalbound:mist_marsh"
+  ]
+}

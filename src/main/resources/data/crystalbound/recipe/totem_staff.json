@@ -1,6 +1,6 @@
 {
-  "type": "crystalbound:pile",
-  "category": "equipment",
+  "type": "crystalbound:gear",
+  "tier": "rare",
   "ingredients": [
     {
       "item": "crystalbound:spitting_head",
@@ -21,6 +21,10 @@
     {
       "item": "minecraft:diamond",
       "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_spitting_head",
+      "count": 2
     }
   ],
   "result": {

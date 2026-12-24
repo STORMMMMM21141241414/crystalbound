@@ -1,6 +1,6 @@
 {
-  "type": "crystalbound:pile",
-  "category": "equipment",
+  "type": "crystalbound:gear",
+  "tier": "rare",
   "ingredients": [
     {
       "item": "crystalbound:lit_rune",
@@ -21,6 +21,10 @@
     {
       "item": "minecraft:iron_boots",
       "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_lit_rune",
+      "count": 2
     }
   ],
   "result": {
