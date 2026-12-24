@@ -351,6 +351,10 @@ final class OddPlans {
 					if (shell) {
 						if (there == null) {
 							p.set(x, DEEP + y, z, y == 0 && Shapes.chance(x, 1, z) > 0.6 ? Blocks.GRAVEL.defaultBlockState() : wall.at(x, DEEP + y, z));
+							if (y == 0 && p.seen(x, DEEP - 1, z) == null) {
+								// Otherwise the gravel falls into a cave below.
+								p.set(x, DEEP - 1, z, wall.at(x, DEEP - 1, z));
+							}
 						}
 						continue;
 					}

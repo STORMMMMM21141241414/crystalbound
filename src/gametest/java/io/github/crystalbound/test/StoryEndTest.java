@@ -316,7 +316,7 @@ public class StoryEndTest implements FabricClientGameTest {
 			moved = Math.max(moved, now.distanceTo(before));
 			worst = Math.max(worst, now.distanceTo(game.getServer().computeOnServer(s -> player(s).position())));
 		}
-		check(fell == 0, "somebody who stands on a piece never loses the ground: " + fell);
+		check(fell == 0, "somebody who stands on a piece never loses the ground: " + fell + ", from " + before + " to " + context.computeOnClient(mc -> mc.player.position()));
 		check(moved > 0.5 && worst < 1, "and moves with it: " + moved + ", client and server agree: " + worst);
 		context.getInput().holdKeyFor(options -> options.keyJump, 3);
 		context.waitTicks(25);
