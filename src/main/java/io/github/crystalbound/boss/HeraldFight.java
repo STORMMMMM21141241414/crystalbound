@@ -444,6 +444,12 @@ public final class HeraldFight extends BeastFight {
 		return ground(spot);
 	}
 
+	/** On the pieces every push would end in the void. */
+	@Override
+	protected boolean gathers() {
+		return !hollow;
+	}
+
 	@Override
 	protected void always(ServerLevel level) {
 		if (!ready && staged(level)) {

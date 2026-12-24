@@ -311,6 +311,14 @@ public class StoryEndTest implements FabricClientGameTest {
 			if (t % 40 == 0) {
 				server(s -> herald(s).fight().order(HeraldFight.Move.IDLE));
 			}
+			int tick = t;
+			context.runOnClient(mc -> {
+				if (tick < 5 || tick % 20 == 0 || !mc.player.onGround() && tick % 4 == 0) {
+					FloatingPiece under = Pieces.under(mc.level, mc.player.position());
+					System.out.println("[stand] " + tick + " " + mc.player.position() + " speed " + mc.player.getDeltaMovement() + " ground " + mc.player.onGround() + " health " + mc.player.getHealth()
+							+ " on " + (under == null ? null : under.slot() + " " + under.place(1)) + " time " + mc.level.getGameTime());
+				}
+			});
 			fell += context.computeOnClient(mc -> mc.player.onGround()) ? 0 : 1;
 			Vec3 now = context.computeOnClient(mc -> mc.player.position());
 			moved = Math.max(moved, now.distanceTo(before));

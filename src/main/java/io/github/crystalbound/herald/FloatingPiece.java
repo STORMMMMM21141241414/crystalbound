@@ -263,17 +263,10 @@ public final class FloatingPiece extends Entity {
 
 	/** A place on it where somebody can stand, as near to {@code spot} as possible. */
 	public Vec3 stand(Vec3 spot) {
-		Vec3 best = stand(spot, 1.01);
-		best = best == null ? stand(spot, 0) : best;
-		return best == null ? now.add(0, 4, 0) : best;
-	}
-
-	/** Only on parts that are this wide, or null. */
-	private Vec3 stand(Vec3 spot, double wide) {
 		Vec3 best = null;
 		for (int i = 0; i < parts.size(); i++) {
 			AABB box = parts.get(i).getBoundingBox();
-			if (parts.get(i).box.maxY != 0 || Math.min(box.getXsize(), box.getZsize()) < wide) {
+			if (parts.get(i).box.maxY != 0) {
 				continue;
 			}
 			Vec3 at = new Vec3(between(spot.x, box.minX, box.maxX), box.maxY, between(spot.z, box.minZ, box.maxZ));
@@ -282,7 +275,7 @@ public final class FloatingPiece extends Entity {
 				best = at;
 			}
 		}
-		return best;
+		return best == null ? now.add(0, 4, 0) : best;
 	}
 
 	/** Half a block away from both edges, or in the middle of a narrow part. */

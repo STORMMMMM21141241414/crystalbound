@@ -199,6 +199,11 @@ public abstract class BossFight {
 		return false;
 	}
 
+	/** Whether it may pull or push somebody who stays far away. Not where the ground ends next to them. */
+	protected boolean gathers() {
+		return true;
+	}
+
 	/** The edge of the fight. Stairs, gates and stands lie outside. */
 	protected double edge() {
 		// The halls of the Nether are smaller, and their doors stay open.

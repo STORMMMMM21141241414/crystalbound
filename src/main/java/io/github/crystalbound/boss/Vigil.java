@@ -73,8 +73,10 @@ final class Vigil {
 		for (ServerPlayer player : here) {
 			watch(level, player, watched.computeIfAbsent(player.getUUID(), id -> new Watch()));
 		}
-		alone(level, here);
-		unreachable(level);
+		if (fight.gathers()) {
+			alone(level, here);
+			unreachable(level);
+		}
 	}
 
 	private void watch(ServerLevel level, ServerPlayer player, Watch watch) {
