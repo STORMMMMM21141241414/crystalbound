@@ -396,9 +396,19 @@ final class NetherBuilder {
 			p.fill(s * 11, 1, 0, s * 11, 1, 0, Blocks.POLISHED_BLACKSTONE);
 			p.set(s * 11, 2, 0, facing(NetherPlaces.GREAT_ANVIL, Direction.NORTH));
 		}
+		glow(p, 5);
 		p.chest(-13, 1, 14, Direction.NORTH);
 		p.chest(13, 1, 14, Direction.NORTH);
 		p.heart();
+	}
+
+	/** Light without a lamp in the middle of a hall, so that a fight there can be seen. */
+	private static void glow(NetherPlan p, int y) {
+		for (int x = -7; x <= 7; x += 7) {
+			for (int z = -7; z <= 7; z += 7) {
+				p.set(x, y, z, Blocks.LIGHT.defaultBlockState().setValue(BlockStateProperties.LEVEL, 11));
+			}
+		}
 	}
 
 	// ---- Hanging Palace ----
@@ -446,6 +456,8 @@ final class NetherBuilder {
 				p.fill(wx, 5, wz, wx, 11, wz, Blocks.RED_STAINED_GLASS);
 			}
 		}
+		glow(p, 5);
+		glow(p, 12);
 		// Tables and chairs above.
 		for (int n = 0; n < 5; n++) {
 			double angle = (n + 0.2) * TURN / 5;
