@@ -58,7 +58,8 @@ final class ArenaThingRenderer extends EntityRenderer<ArenaThing, ArenaThingRend
 		ArenaThing.Look look = thing.look();
 		s.pieces = look.moods[Math.floorMod(thing.mood(), look.moods.length)];
 		s.yaw = Mth.rotLerp(partialTick, thing.yRotO, thing.getYRot());
-		s.pitch = Mth.lerp(partialTick, thing.xRotO, thing.getXRot());
+		// A page turns by half a circle, which is more than an entity can look up.
+		s.pitch = Mth.lerp(partialTick, thing.xRotO, thing.getXRot()) * (look == ArenaThing.Look.PAGE ? 2 : 1);
 		// Grows out of nothing.
 		s.size = look == ArenaThing.Look.WATER || look == ArenaThing.Look.TOWER || look == ArenaThing.Look.PAGE ? thing.size() : thing.size() * Math.min(1, 0.15F + (thing.tickCount + partialTick) / 8);
 		s.shake = thing.hurtTime > 0 ? thing.hurtTime - partialTick : 0;

@@ -122,8 +122,9 @@ public final class ModEntities {
 			EntityType.Builder.<FleshStrand>of(FleshStrand::new, MobCategory.MONSTER).noLootTable().noSave().sized(2.2F, 3).clientTrackingRange(10));
 
 	/** What belongs to the rules of the bosses: gongs, mirrors, stars. */
+	/** Nobody can ride what cannot be saved. That it is not saved is said in the class itself. */
 	public static final EntityType<ArenaThing> ARENA_THING = register("arena_thing",
-			EntityType.Builder.<ArenaThing>of(ArenaThing::new, MobCategory.MISC).noLootTable().noSave().noSummon().fireImmune().sized(1, 1).clientTrackingRange(16).updateInterval(1));
+			EntityType.Builder.<ArenaThing>of(ArenaThing::new, MobCategory.MISC).noLootTable().noSummon().fireImmune().sized(1, 1).clientTrackingRange(16).updateInterval(1));
 
 	static {
 		FabricDefaultAttributeRegistry.register(ARENA_THING, ArenaThing.createAttributes());

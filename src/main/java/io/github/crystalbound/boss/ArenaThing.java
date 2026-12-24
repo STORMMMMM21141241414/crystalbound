@@ -515,6 +515,12 @@ public final class ArenaThing extends Monster {
 		return null;
 	}
 
+	/** Minecraft decides by the size of the box, and that of water or a page is tiny. */
+	@Override
+	public boolean shouldRenderAtSqrDistance(double distance) {
+		return distance < 160 * 160;
+	}
+
 	@Override
 	public boolean shouldBeSaved() {
 		return false;

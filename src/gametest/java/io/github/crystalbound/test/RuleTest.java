@@ -208,6 +208,13 @@ public final class RuleTest extends BeastTest {
 				stand(player, new Vec3(0, 0, -14));
 			}
 		});
+		for (int part : new int[] {30, 45, 58}) {
+			summon(new Vec3(26, 8, 6), false);
+			server(s -> boss.fight().order(move("page")));
+			context.waitTicks(part);
+			context.takeScreenshot("rule_calligrave_page_" + part);
+			clear();
+		}
 		check(page == 0, "where the page was, nothing falls: " + page);
 		clear();
 	}

@@ -304,7 +304,7 @@ public final class CalligraveFight extends StoryFight {
 				}
 				float turn = 180F / (down - age);
 				boss.sound(ModSounds.PAPER_FOLD, 0.5F);
-				thing(ArenaThing.Look.PAGE, ground(home).add(0, 0.06, 0), fold, down - age + 12).onTick(sheet -> sheet.setXRot(-Math.min(180, sheet.tickCount * turn)));
+				thing(ArenaThing.Look.PAGE, ground(home).add(0, 0.06, 0), fold, down - age + 12).onTick(sheet -> sheet.setXRot(-Math.min(180, sheet.tickCount * turn) / 2));
 			}
 			if (age > down - 30 && age < down && age % 6 == 0) {
 				boss.sound(ModSounds.WING, 0.5F);
