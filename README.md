@@ -471,6 +471,8 @@ Jede Welt hat drei große Städte, etwa 1.500 Blöcke vom Spawn, in drei Richtun
 
 - Überall gibt es Laden, Bäckerei, Gasthaus (Bett für 2 Smaragde), Essenztausch 2 gegen 1, Bank (27 Plätze, in allen Städten derselbe Inhalt) und Karawanen (3 Smaragde).
 - In den Mauern erscheinen keine Monster, und Blöcke lassen sich weder abbauen noch setzen.
+- **Sicher:** Innerhalb der Mauern können Monster dich nicht verletzen und verlieren dich als Ziel, die Wachen kümmern sich um sie. Nach fünf ruhigen Sekunden heilen Wunden langsam. Wer ein Verbrechen offen hat, verliert den Schutz, und der Kampf in der Arena of Trials bleibt echt.
+- **Leben:** Bürger reden miteinander, kaufen ein und grüßen, Kinder laufen durch die Straßen, ein Barde spielt die Melodie der Stadt, und Katzen, Hunde und Hühner lassen sich streicheln. Morgens, mittags und abends läutet die Glocke, abends trifft man sich beim Barden und im Gasthaus.
 - **Verbrechen:** Wer einen Bürger direkt schlägt, wird von den Wachen gejagt, und die Läden schließen. Strafe beim Hauptmann am Tor: 10 Smaragde nach einem Schlag, 40 nach einem Mord. Ein Schlag ist auch nach 20 Minuten außerhalb der Stadt vergessen. Flächenskills treffen keine Bürger.
 
 ### Ränge und Aufträge der Gilde

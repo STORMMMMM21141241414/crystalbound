@@ -112,7 +112,9 @@ public class CityLifeTest implements FabricClientGameTest {
 
 	private void watch(ClientGameTestContext context, TestSingleplayerContext game) {
 		game.getServer().runOnServer(s -> Cities.plan(city));
-		go(context, game, new BlockPos(0, 1, 40), 180, 300);
+		// The gate of Thornwall is far from the middle.
+		BlockPos gate = Cities.plan(city).spots.stream().filter(spot -> spot.what().equals("captain")).findFirst().orElseThrow().pos();
+		go(context, game, city == City.THORNWALL ? gate.offset(4, 0, 6) : new BlockPos(0, 1, 40), 180, 300);
 		context.takeScreenshot("life_" + city.id + "_street");
 		LONGEST.set(0);
 		total = 0;
@@ -134,7 +136,7 @@ public class CityLifeTest implements FabricClientGameTest {
 			check(citizen.getHealth() == citizen.getMaxHealth() && Crime.of(p, city) == null, "area skills do not hurt citizens");
 			LivingEntity zombie = EntityType.ZOMBIE.create(s.overworld(), EntitySpawnReason.COMMAND);
 			CityPerson guard = people.stream().filter(person -> person.job() == Job.GUARD).min(java.util.Comparator.comparingDouble(person -> person.distanceToSqr(p))).orElseThrow();
-			zombie.snapTo(guard.getX() + 6, guard.getY(), guard.getZ());
+			zombie.snapTo(guard.getX() + 1, guard.getY(), guard.getZ());
 			s.overworld().addFreshEntity(zombie);
 			seen = zombie.getId();
 			face(p, citizen, 2);
@@ -160,7 +162,6 @@ public class CityLifeTest implements FabricClientGameTest {
 		});
 		// To the captain
 		CitySite site = Cities.site(city);
-		BlockPos gate = Cities.plan(city).spots.stream().filter(spot -> spot.what().equals("captain")).findFirst().orElseThrow().pos();
 		go(context, game, gate.offset(0, 0, 0), 0, 60);
 		game.getServer().runOnServer(s -> {
 			ServerPlayer p = player(s);

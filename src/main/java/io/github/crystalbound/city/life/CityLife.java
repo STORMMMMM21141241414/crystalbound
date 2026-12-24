@@ -61,6 +61,7 @@ public final class CityLife {
 		private final Canvas plan;
 		private final List<Resident> residents = new ArrayList<>();
 		private final List<BlockPos> walks = new ArrayList<>();
+		private final List<BlockPos> busy;
 		private final CityPerson[] here;
 		private BlockPos captain;
 		private final List<Errand> errands = new ArrayList<>();
@@ -101,11 +102,15 @@ public final class CityLife {
 			}
 			List<Canvas.Home> homes = new ArrayList<>(plan.homes);
 			Collections.shuffle(homes, random);
+			// Two of three live around the market, so that it is busy in a wide city as well. No bed is taken twice while there are others.
+			BlockPos stage = stage(plan);
+			List<Canvas.Home> close = homes.stream().filter(home -> home.door().closerThan(stage, 60)).limit(site.city().citizens * 2L / 3).toList();
+			homes.removeAll(close);
+			homes.addAll(0, close);
 			for (int i = 0; i < site.city().citizens; i++) {
 				Canvas.Home home = homes.get(i % homes.size());
 				residents.add(new Resident(Job.CITIZEN, random.nextInt(8), names.get(random.nextInt(names.size())), site.at(home.bed()), site.at(home.door()), null, 0, -1));
 			}
-			BlockPos stage = stage(plan);
 			BlockPos crowd = crowd(plan, stage);
 			crowd = crowd == null ? stage.south(4) : crowd;
 			residents.add(new Resident(Job.BARD, random.nextInt(8), names.get(residents.size() % names.size()), null, null, site.at(stage), (float) Math.toDegrees(Math.atan2(stage.getX() - crowd.getX(), crowd.getZ() - stage.getZ())), -1));
@@ -128,6 +133,7 @@ public final class CityLife {
 				}
 			}
 			errands.add(new Errand(Job.BARD, site.at(crowd), site.at(stage)));
+			busy = walks.stream().filter(walk -> walk.closerThan(site.at(stage), 55)).toList();
 			animals = new CityAnimals(site.city(), walks, site.at(stage));
 			here = new CityPerson[residents.size()];
 		}
@@ -202,7 +208,9 @@ public final class CityLife {
 				return who.bed;
 			}
 			int seed = who.group >= 0 ? 1000 + who.group : who.job == Job.CHILD ? 2000 + number / 3 : number;
-			return walks.get(Math.floorMod(seed * 7919 + (int) (time / 3000) * 104729, walks.size()));
+			// Three of five spend the day around the market, the others and the patrols are anywhere.
+			List<BlockPos> where = who.group < 0 && seed % 5 < 3 && !busy.isEmpty() ? busy : walks;
+			return where.get(new Random(seed * 7919L + time / 3000 * 104729L).nextInt(where.size()));
 		}
 	}
 
