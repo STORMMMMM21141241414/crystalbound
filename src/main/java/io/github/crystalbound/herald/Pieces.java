@@ -17,6 +17,8 @@ public final class Pieces {
 	/** Implemented by every level. */
 	public interface Holder {
 		List<FloatingPiece> crystalbound$pieces();
+
+		void crystalbound$add(FloatingPiece piece);
 	}
 
 	/** Feet this far above or below the top still belong to it. */
@@ -51,6 +53,9 @@ public final class Pieces {
 	/** Moves all of them. {@code time}: in ticks. */
 	public static void step(Level level, double time) {
 		List<FloatingPiece> pieces = in(level);
+		if (pieces.isEmpty()) {
+			return;
+		}
 		pieces.removeIf(piece -> piece.isRemoved() || piece.level() != level);
 		pieces.forEach(piece -> piece.move(time));
 	}

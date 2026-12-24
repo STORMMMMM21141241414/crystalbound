@@ -22,12 +22,21 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /** The limbs of the great bosses can be aimed at like entities of their own, and whoever looks for enemies around finds a boss by its limbs. */
 @Mixin(Level.class)
 abstract class LevelMixin implements BossPart.Holder, Pieces.Holder {
+	/** Null until the first one appears. */
 	@Unique
-	private final List<FloatingPiece> crystalbound$pieces = new CopyOnWriteArrayList<>();
+	private CopyOnWriteArrayList<FloatingPiece> crystalbound$pieces;
 
 	@Override
 	public List<FloatingPiece> crystalbound$pieces() {
-		return crystalbound$pieces;
+		return crystalbound$pieces == null ? List.of() : crystalbound$pieces;
+	}
+
+	@Override
+	public void crystalbound$add(FloatingPiece piece) {
+		if (crystalbound$pieces == null) {
+			crystalbound$pieces = new CopyOnWriteArrayList<>();
+		}
+		crystalbound$pieces.addIfAbsent(piece);
 	}
 
 	@Unique
@@ -45,7 +54,7 @@ abstract class LevelMixin implements BossPart.Holder, Pieces.Holder {
 				boss.body().parts().stream().filter(part -> part.getBoundingBox().intersects(box) && selector.test(part)).forEach(found::add);
 			}
 		}
-		if (!crystalbound$pieces.isEmpty()) {
+		if (crystalbound$pieces != null && !crystalbound$pieces.isEmpty()) {
 			Pieces.find((Level) (Object) this, box, selector, found);
 		}
 		return found;

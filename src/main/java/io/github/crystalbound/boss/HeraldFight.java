@@ -236,9 +236,9 @@ public final class HeraldFight extends BeastFight {
 		return (boss.form() & SHADOW) != 0 ? 80 : 5 + Math.round(3 * (1 - boss.getHealth() / boss.getMaxHealth()));
 	}
 
-	/** They all look at him, because the end of all things begins. */
-	public boolean stared() {
-		return boss.move() == Move.END && boss.moveTime(0) < FOLDED;
+	/** All eyes look at him instead of the player, because the end of all things begins. */
+	public static boolean stared(Boss herald) {
+		return herald.move() == Move.END && herald.moveTime(0) < FOLDED;
 	}
 
 	/** Whether falling costs nothing right now. */

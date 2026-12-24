@@ -149,8 +149,8 @@ public class BeastTest implements FabricClientGameTest {
 	/** Everything it does between two rests. */
 	protected List<BossMove> attackMoves() {
 		return kind.moves().stream().filter(move -> move.ordinal() > BossMove.DEATH && !move.helpless())
-				// He kneels and hangs only in his own fight, which StoryEndTest plays.
-				.filter(move -> move != HeraldFight.Move.KNEEL && move != HeraldFight.Move.HANG).toList();
+				// What needs the island of the End is played by StoryEndTest.
+				.filter(move -> !(move instanceof HeraldFight.Move own) || own.compareTo(HeraldFight.Move.RISE) < 0).toList();
 	}
 
 	// ---- Attacks ----
@@ -166,7 +166,7 @@ public class BeastTest implements FabricClientGameTest {
 				tried.add(distance + ": " + lost);
 				worst = Math.max(worst, lost);
 			}
-			boolean big = move == attackMoves().getLast() || move == HeraldFight.Move.ANNOUNCE;
+			boolean big = move == attackMoves().getLast() || move == HeraldFight.Move.JUDGEMENT || move == HeraldFight.Move.ECLIPSE || move == HeraldFight.Move.ECHO;
 			// Children do the damage of their mother's call.
 			check(worst > 0 || move.id().equals("children") || move.id().equals("call"), kind.id() + " " + move.id() + " hits somebody who stands still " + tried);
 			check(worst < most * (big ? 2 : 1), kind.id() + " " + move.id() + " does not kill at once " + tried + " of " + most);

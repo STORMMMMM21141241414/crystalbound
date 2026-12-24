@@ -411,9 +411,8 @@ public final class FloatingPiece extends Entity {
 	@Override
 	public void setLevelCallback(EntityInLevelCallback callback) {
 		super.setLevelCallback(callback);
-		List<FloatingPiece> pieces = Pieces.in(level());
-		if (callback != EntityInLevelCallback.NULL && !pieces.contains(this)) {
-			pieces.add(this);
+		if (callback != EntityInLevelCallback.NULL) {
+			((Pieces.Holder) level()).crystalbound$add(this);
 		}
 	}
 

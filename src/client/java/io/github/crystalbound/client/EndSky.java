@@ -273,7 +273,7 @@ public final class EndSky {
 		}
 		float partial = client.getDeltaTracker().getGameTimeDeltaPartialTick(false);
 		float time = client.level.getGameTime() % 1_000_000 + partial;
-		Vec3 player = client.player.getEyePosition(partial);
+		Vec3 player = HeraldSky.stared() != null ? HeraldSky.stared() : client.player.getEyePosition(partial);
 		boolean shadow = HeraldSky.visible();
 		BufferBuilder builder = BEHIND.begin();
 		for (int i = 0; i < ALL; i++) {
@@ -345,7 +345,7 @@ public final class EndSky {
 		quad(builder, eye, px, high, -16, 16, 8, -8, frame * WIDE, 0, frame * WIDE + WIDE, HIGH, white);
 		// From where it is in the sky to the player, in whole pixels, as everything in this world.
 		Vector3f way = new Vector3f((float) (player.x - eye.direction.x * SPHERE), (float) (player.y - 64 - eye.direction.y * SPHERE), (float) (player.z - eye.direction.z * SPHERE)).normalize();
-		float loose = (1 - stretch) * 1.2F;
+		float loose = HeraldSky.stared() != null ? 0 : (1 - stretch) * 1.2F;
 		int dx = Math.round(Mth.clamp(way.dot(eye.side) * 14 + loose * wander(time, eye.seed), -7, 7));
 		int dy = Math.round(Mth.clamp(way.dot(eye.up) * 6 + loose * 0.6F * wander(time, eye.seed + 77), -2, 2));
 		int[] opening = OPENING[frame];

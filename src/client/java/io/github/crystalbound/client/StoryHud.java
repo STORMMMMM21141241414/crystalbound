@@ -43,6 +43,8 @@ public final class StoryHud {
 	private static int alone;
 	/** Told to stop: then everything comes back at once. */
 	private static boolean stopped;
+	/** The last words have been said. The eyes stay, but everything else comes back. */
+	private static boolean said;
 	private static int night;
 	private static int nightEnd;
 
@@ -111,13 +113,14 @@ public final class StoryHud {
 		if (nightEnd > 0 && ++night > nightEnd + DAWN) {
 			night = nightEnd = 0;
 		}
+		said = EndSky.stares() && (said || stopped || shown != null && shown.kind() == Kind.ENDING);
 		if (stopped) {
 			alone = narrated(shown) ? 1 : 0;
 		} else if (narrated(shown) || WAITING.stream().anyMatch(StoryHud::narrated)) {
 			alone = shown != null && shown.kind() == Kind.ENDING ? LAST_PAUSE : PAUSE;
 		} else {
 			// While all eyes look at the player the first words are about to come.
-			alone = Math.max(EndSky.stares() ? LAST_PAUSE : 0, alone - 1);
+			alone = Math.max(EndSky.stares() && !said ? LAST_PAUSE : 0, alone - 1);
 		}
 		boolean boss = BossIntro.current() != null;
 		if (shown != null) {
