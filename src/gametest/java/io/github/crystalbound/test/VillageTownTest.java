@@ -52,6 +52,7 @@ public class VillageTownTest implements FabricClientGameTest {
 		boolean raid = System.getenv().getOrDefault("PART", "grow").equals("raid");
 		try (TestSingleplayerContext game = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(s -> s.setSeed(System.getenv().getOrDefault("SEED", "4711"))).create()) {
 			game.getServer().runCommand("gamerule minecraft:advance_time false");
+			game.getServer().runCommand("gamerule minecraft:send_command_feedback false");
 			game.getServer().runCommand("gamerule minecraft:advance_weather false");
 			game.getServer().runCommand("gamerule minecraft:spawn_mobs false");
 			game.getServer().runCommand("time set 2500");
@@ -195,7 +196,7 @@ public class VillageTownTest implements FabricClientGameTest {
 
 	private static void morning(ClientGameTestContext context, TestSingleplayerContext game) {
 		game.getServer().runCommand("time add 24000");
-		context.waitTicks(560);
+		context.waitTicks(900);
 	}
 
 	private CityPerson keeper(MinecraftServer s, String job) {

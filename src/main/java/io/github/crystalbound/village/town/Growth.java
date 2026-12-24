@@ -98,7 +98,7 @@ final class Growth {
 			return;
 		}
 		hamlet = hamlet.mark("lot_" + building.id(), lot.corner(), lot.front().toYRot());
-		if (!Lots.isClear(level, lot)) {
+		if (!Lots.isClear(level, lot) && !Lots.isHill(level, lot)) {
 			ask(level, lot, building);
 			Hamlets.save(level, hamlet);
 			return;

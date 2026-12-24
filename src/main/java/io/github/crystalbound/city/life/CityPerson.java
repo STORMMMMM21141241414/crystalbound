@@ -92,7 +92,7 @@ public class CityPerson extends PathfinderMob {
 
 	/** Which of the stalls on the market this one has. */
 	public int stall() {
-		return number;
+		return CityLife.among(this);
 	}
 
 	public void set(City city, Job job, int skin) {

@@ -129,6 +129,16 @@ final class Lots {
 		return pos.getY();
 	}
 
+	/** The land under everything that stands or grows on it, giant mushrooms and houses as well. */
+	static int land(ServerLevel level, int x, int z) {
+		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos(x, ground(level, x, z), z);
+		int first = pos.getY();
+		while (pos.getY() > first - 60 && !isLand(level.getBlockState(pos))) {
+			pos.move(Direction.DOWN);
+		}
+		return pos.getY() > first - 60 ? pos.getY() : first;
+	}
+
 	/** Whether something grows here by itself. Trunks only count with leaves that nobody has put there. */
 	static boolean isPlant(ServerLevel level, BlockPos pos) {
 		BlockState state = level.getBlockState(pos);
@@ -156,6 +166,31 @@ final class Lots {
 	private static final List<net.minecraft.world.level.block.Block> LAND = Arrays.asList(net.minecraft.world.level.block.Blocks.GRAVEL, net.minecraft.world.level.block.Blocks.SANDSTONE, net.minecraft.world.level.block.Blocks.RED_SANDSTONE,
 			net.minecraft.world.level.block.Blocks.CLAY, net.minecraft.world.level.block.Blocks.DIRT_PATH, net.minecraft.world.level.block.Blocks.ICE, net.minecraft.world.level.block.Blocks.PACKED_ICE, net.minecraft.world.level.block.Blocks.MOSS_BLOCK);
 
+	/** What villages pave their streets with. In the ground of a lot it is no work of a player. */
+	private static final List<net.minecraft.world.level.block.Block> STREET = List.of(net.minecraft.world.level.block.Blocks.SMOOTH_SANDSTONE, net.minecraft.world.level.block.Blocks.COBBLESTONE, net.minecraft.world.level.block.Blocks.MOSSY_COBBLESTONE,
+			net.minecraft.world.level.block.Blocks.OAK_PLANKS, net.minecraft.world.level.block.Blocks.SPRUCE_PLANKS, net.minecraft.world.level.block.Blocks.ACACIA_PLANKS);
+
+	/** Whether only a solid piece of a hill is in the way, which can be cut off. A hut of earth has air under its roof and is not one. */
+	static boolean isHill(ServerLevel level, Lot lot) {
+		if (!isOnlyLand(level, lot)) {
+			return false;
+		}
+		for (int u = 0; u <= LAST; u++) {
+			for (int w = 0; w <= LAST; w++) {
+				BlockPos pos = lot.at(u, w);
+				boolean open = false;
+				for (int y = 1; y <= HIGH; y++) {
+					boolean land = isLand(level.getBlockState(pos.above(y)));
+					if (land && open) {
+						return false;
+					}
+					open |= !land;
+				}
+			}
+		}
+		return true;
+	}
+
 	/** Whether nothing stands on a lot that somebody has built. */
 	static boolean isClear(ServerLevel level, Lot lot) {
 		return obstacles(level, lot).isEmpty();
@@ -174,7 +209,7 @@ final class Lots {
 			for (int w = 0; w <= LAST; w++) {
 				BlockPos pos = lot.at(u, w);
 				BlockState ground = level.getBlockState(pos);
-				if (!ground.isAir() && !isLand(ground) && !isPlant(level, pos)) {
+				if (!ground.isAir() && !isLand(ground) && !STREET.contains(ground.getBlock()) && !isPlant(level, pos)) {
 					found.add(pos);
 				}
 				for (int y = 1; y <= HIGH; y++) {
