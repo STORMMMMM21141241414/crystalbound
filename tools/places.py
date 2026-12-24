@@ -30,14 +30,14 @@ OWN_WATER = ["ribbon_rivers", "mirror_lakes", "serpent_mangroves", *CLIMATE["sea
 PLACES = {
     "fallen_watchtower": (500, 26, "Fallen Watchtower", ["#minecraft:is_overworld"]),
     "hunters_rest": (700, 30, "Hunter's Rest", ([*FORESTS, *PLAINS], [*CLIMATE["temperate"], *CLIMATE["cold"], *CLIMATE["wet"], "amber_steppe", "petalfall_vale", "elder_grove", "crystal_forest", "glowshroom_hollow"])),
-    "sunken_caravan": (800, 30, "Sunken Caravan", ([*COAST, *RIVERS, *SEAS], OWN_WATER)),
-    "toll_bridge": (900, 24, "Toll Bridge", ([*RIVERS, *CANYONS], ["ribbon_rivers", "mirror_lakes", "serpent_mangroves", "bubble_marsh", "echo_canyon", "saffron_mesas", "soulwillow_valley", "mist_marsh"])),
+    "sunken_caravan": (800, 42, "Sunken Caravan", ([*COAST, *RIVERS, *SEAS], OWN_WATER)),
+    "toll_bridge": (900, 33, "Toll Bridge", ([*RIVERS, *CANYONS], ["ribbon_rivers", "mirror_lakes", "serpent_mangroves", "bubble_marsh", "echo_canyon", "saffron_mesas", "soulwillow_valley", "mist_marsh"])),
     "old_battlefield": (900, 34, "Old Battlefield", ([*PLAINS, *MOORS, "windswept_savanna"], [*CLIMATE["wet"], "whisperfield", "gravewood", "amber_steppe", "shattered_moor", "moonsnow_fields", "twilight_reach", "ash_basin", "titan_boneyard", "mist_marsh"])),
     "windmill_farm": (700, 28, "Windmill Farm", (PLAINS, ["whisperfield", "amber_steppe", "dream_meadow", "giants_garden", "petalfall_vale", "ember_orchard", "moonsnow_fields"])),
     "star_observatory": (1200, 36, "Star Observatory", (MOUNTAINS, [*CLIMATE["mountain"], "glacier_crown", "frostglass_spires", "aurora_shelf", "starfall_crater"])),
     "forgotten_mine": (700, 33, "Forgotten Mine", ([*FORESTS, *PLAINS, *CANYONS, *MOUNTAINS, "desert", "windswept_savanna", "ice_spikes"], [*CLIMATE["temperate"], *CLIMATE["warm"], *CLIMATE["cold"], *CLIMATE["mountain"], "ash_basin", "echo_canyon", "crystal_forest", "titan_boneyard"])),
     "giants_table": (1500, 48, "Giant's Table", (HIGHLANDS, [*CLIMATE["mountain"], "giants_garden", "amber_steppe", "titan_boneyard", "worldroot"])),
-    "smugglers_den": (1200, 34, "Smuggler's Den", ["#minecraft:is_overworld"]),
+    "smugglers_den": (1200, 41, "Smuggler's Den", ["#minecraft:is_overworld"]),
 }
 
 TREASURES = {

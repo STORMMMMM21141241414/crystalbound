@@ -158,7 +158,7 @@ public class PlaceTest implements FabricClientGameTest {
 			case STAR_OBSERVATORY -> new double[][] {{-10, 9, -21, 0, 7, 0}, {19, 14, -10, 0, 7, 0}, {0, 5, -8, 0, 4, 5}, {-5, 4.5, -4, 1, 4, 3}};
 			case SUNKEN_CARAVAN -> new double[][] {{-10, 9, -13, 0, 1, 0}, {13, 7, 9, 0, 1, 0}, {-2, 5, -12, 0, 3, -5}, {-12, 5, 11, -7, 1, 3}};
 			case TOLL_BRIDGE -> new double[][] {{-22, 12, -18, 0, 4, 0}, {18, 6, 0, 0, 5, 0}, {1, 7, -12, 0, 7, 0}, {-3, 3, -25, 6, 2, -18}};
-			case FORGOTTEN_MINE -> new double[][] {{-9, 7, 9, 0, 3, -3}, {0, 4, 7, 0, 0, -6}, {0, -26, -13, 0, -26, 4}, {-7, -22, 2, 2, -25, 14}, {-3, -25.5, -11, -14, -26, -11}};
+			case FORGOTTEN_MINE -> new double[][] {{-9, 7, 9, 0, 3, -3}, {0, 4, 7, 0, 0, -6}, {0, -25.4, -7, 0, -26.5, 8}, {-5, -23, 5, 3, -27, 13}, {-2, -25.4, -11, -14, -26, -11}};
 			case GIANTS_TABLE -> new double[][] {{-24, 24, -28, 0, 13, 0}, {-3, 3, -19, -4, 13, 5}, {-8, 28, -9, 5, 24, 6}, {-5, 18, -6, -15, 14, 4}, {12, 30, -8, 2, 24, 7}};
 			case SMUGGLERS_DEN -> new double[][] {{-8, 5, -9, 0, 3, 0}, {0, 3, -4.5, 0, 1, 0}, {-8, -8, 3, 3, -10, 1}, {5, -8, -3, 9, -11, 2}};
 		};
@@ -281,7 +281,8 @@ public class PlaceTest implements FabricClientGameTest {
 					String name = BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
 					check2(!stack.isEnchanted() && !stack.is(Items.ENCHANTED_BOOK) && !((name.startsWith("diamond_") || name.startsWith("netherite_")) && stack.isDamageableItem()), id + " holds " + stack);
 				}
-				check2(found.stream().filter(stack -> BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace().equals(Crystalbound.MOD_ID)).count() == 3, id + " has the three things of the mod: " + found);
+				// More if the game wanted something enchanted, that becomes essence.
+				check2(found.stream().filter(stack -> BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace().equals(Crystalbound.MOD_ID)).count() >= 3, id + " has the three things of the mod: " + found);
 			}
 		}
 		check(tables > 30, tables + " tables of the game with " + items + " stacks hold no diamond gear, nothing enchanted and always one good slot, essence and a part");

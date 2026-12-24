@@ -325,7 +325,7 @@ public class TrophyTest implements FabricClientGameTest {
 			p.addEffect(new MobEffectInstance(MobEffects.WITHER, 400, 1));
 		});
 		context.waitTicks(15);
-		game.getServer().runOnServer(s -> check(player(s).isAlive() && player(s).getHealth() >= 5 && !player(s).hasEffect(MobEffects.WITHER), "the skin is shed: " + player(s).getHealth()));
+		game.getServer().runOnServer(s -> check(player(s).isAlive() && player(s).getHealth() >= 5 && !player(s).hasEffect(MobEffects.WITHER), "the skin is shed: " + player(s).getHealth() + " " + player(s).getActiveEffects() + " " + player(s).level().getDifficulty()));
 
 		wear(game, "knights_oath");
 		game.getServer().runOnServer(s -> {
