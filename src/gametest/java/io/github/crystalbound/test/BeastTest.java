@@ -71,7 +71,7 @@ public class BeastTest implements FabricClientGameTest {
 		this.context = context;
 		String one = System.getenv().getOrDefault("BEAST", "all");
 		String part = System.getenv().getOrDefault("PART", "all");
-		List<BossKind> kinds = List.of(BossKind.values()).stream().filter(k -> k.ordinal() > BossKind.GULGRATH.ordinal() && k.story() == story() && (one.equals("all") || one.equals(k.id()))).toList();
+		List<BossKind> kinds = List.of(BossKind.values()).stream().filter(k -> k.ordinal() > BossKind.GULGRATH.ordinal() && k.story() == story() && (one.equals("all") || List.of(one.split("\\+")).contains(k.id()))).toList();
 		if (!part.equals("altar") && !part.equals("journey")) {
 			try (TestSingleplayerContext world = context.worldBuilder().create()) {
 				game = world;
@@ -416,7 +416,8 @@ public class BeastTest implements FabricClientGameTest {
 			victim[0].setGameMode(GameType.SURVIVAL);
 			victim[0].getAttribute(Attributes.MAX_HEALTH).setBaseValue(1024);
 		});
-		List<BossMove> moves = kind.moves().stream().filter(move -> move.ordinal() != BossMove.IDLE).toList();
+		String only = System.getenv().getOrDefault("MOVES", "");
+		List<BossMove> moves = kind.moves().stream().filter(move -> move.ordinal() != BossMove.IDLE && (only.isEmpty() || List.of(only.split("\\+")).contains(move.id()))).toList();
 		for (boolean enraged : new boolean[] {false, true}) {
 			for (BossMove move : moves) {
 				boolean usual = move.ordinal() > BossMove.DEATH;
