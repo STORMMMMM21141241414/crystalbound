@@ -271,7 +271,7 @@ public final class MorthaneFight extends NetherFight {
 					face(9);
 				}
 				if (age == 30) {
-					glint(level);
+					glint(level, heavy() * 0.8F);
 				}
 				if (age == 48) {
 					loose(level);
@@ -336,12 +336,12 @@ public final class MorthaneFight extends NetherFight {
 	}
 
 	/** Shows the way of the arrow. */
-	private void glint(ServerLevel level) {
+	private void glint(ServerLevel level, float damage) {
 		Vec3 eye = boss.position().add(0, 8, 0).add(forward(boss.getYRot()).scale(1.5));
 		level.sendParticles(ParticleTypes.END_ROD, true, true, eye.x, eye.y, eye.z, 14, 0.1, 0.1, 0.1, 0.08);
 		boss.sound(ModSounds.GLINT, 1);
 		shotYaw = boss.getYRot();
-		BossEffect.line(boss, ground(boss.position()), shotYaw, 40, 1.8F, 18, heavy() * 0.8F);
+		BossEffect.line(boss, ground(boss.position()), shotYaw, 40, 1.8F, 18, damage);
 	}
 
 	private void loose(ServerLevel level) {
@@ -366,7 +366,8 @@ public final class MorthaneFight extends NetherFight {
 			}
 			if (beat == 8) {
 				turn(yawTo(spot()), 360);
-				glint(level);
+				// Four of them and then himself.
+				glint(level, heavy() * 0.55F);
 			}
 			if (beat == 26) {
 				loose(level);
