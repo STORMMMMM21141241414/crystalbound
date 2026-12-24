@@ -49,6 +49,8 @@ public class PlayTest implements FabricClientGameTest {
 
 	static void check(boolean condition, String what) {
 		if (!condition) {
+			// The game may hang while it closes the world. Then nobody would see why.
+			System.out.println("[crystalbound-test] FAILED: " + what);
 			throw new AssertionError(what);
 		}
 		System.out.println("[crystalbound-test] ok: " + what);

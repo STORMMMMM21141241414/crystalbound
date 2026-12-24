@@ -321,7 +321,7 @@ public final class VatmotherFight extends NetherFight {
 			boss.sound(ModSounds.VAT_STRIKE, 1.1F);
 			int more = Math.min(6, eaten.size() / 4 + 1);
 			for (LivingEntity victim : victims(level)) {
-				lob(ahead(2, 0), victim.position(), 2.4F, 24, 0, medium());
+				lob(ahead(2, 0), victim.position(), 2.4F, 24, 0, light() * 1.25F);
 				for (int i = 0; i < more; i++) {
 					lob(ahead(2, random().nextInt(5) - 2), around(victim.position(), 3, 11), 2.2F, 26, 0, light());
 				}
