@@ -590,6 +590,18 @@ public class PlaceTest implements FabricClientGameTest {
 		game.getServer().runOnServer(s -> check(open(player(s), piece) > 5, "after a trade the chest opens"));
 	}
 
+	/** Whether nothing is in the way of a whole player at the height of a jump. */
+	private static boolean leap(ServerLevel level, BlockPos from, BlockPos to) {
+		Vec3 start = Vec3.atBottomCenterOf(from).add(0, 1.05, 0);
+		Vec3 way = Vec3.atBottomCenterOf(to.atY(from.getY())).subtract(Vec3.atBottomCenterOf(from));
+		for (double part = 0; part <= 1; part += 0.05) {
+			if (!level.noCollision(AABB.ofSize(start.add(way.scale(part)).add(0, 0.9, 0), 0.6, 1.8, 0.6))) {
+				return false;
+			}
+		}
+		return true;
+	}
+
 	/** Whether somebody can walk and jump from one block to another without building. {@code jumps}: with a run, over gaps of up to three blocks. */
 	private static void walk(ServerLevel level, PlacePiece piece, BlockPos from, BlockPos to, boolean jumps) {
 		ArrayDeque<BlockPos> open = new ArrayDeque<>(List.of(floor(level, from)));
@@ -624,7 +636,7 @@ public class PlaceTest implements FabricClientGameTest {
 						double far = Math.hypot(dx, dz);
 						for (int up = 1; up >= -2 && far > 1 && far <= 4; up--) {
 							BlockPos land = at.offset(dx, up, dz);
-							if (stand(level, land) && level.noCollision(new AABB(Vec3.atCenterOf(at.above()), Vec3.atCenterOf(land.atY(at.getY() + 1))).inflate(0.3, 0.6, 0.3).move(0, 0.4, 0))) {
+							if (stand(level, land) && leap(level, at, land)) {
 								next.add(land);
 							}
 						}
