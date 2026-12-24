@@ -150,7 +150,7 @@ public final class Combat {
 
 	/** What does not depend on the weapon. */
 	private static double bonuses(ServerPlayer player, Fighter fighter, LivingEntity victim, boolean heavy) {
-		double factor = GearEffects.factor(player, victim);
+		double factor = GearEffects.factor(player, victim) * io.github.crystalbound.city.CityItems.sharpness(player, victim);
 		if (player.tickCount - fighter.dodgedAt <= Movement.MOMENTUM_TICKS && Skills.has(player, Skill.MOMENTUM)) {
 			factor *= 1.15;
 		}

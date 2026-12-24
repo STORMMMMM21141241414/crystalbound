@@ -12,6 +12,7 @@ import io.github.crystalbound.cult.CampKind;
 import io.github.crystalbound.cult.CampState;
 import io.github.crystalbound.cult.CampStructure;
 import io.github.crystalbound.cult.Camps;
+import io.github.crystalbound.guild.contract.Standing;
 import io.github.crystalbound.story.Story;
 import io.github.crystalbound.story.StoryBoss;
 import io.github.crystalbound.story.StoryProgress;
@@ -138,7 +139,7 @@ public final class Guild {
 	public static final DataComponentType<Quarry> QUARRY = component("quarry", Quarry.CODEC);
 	/** The boss of some notes. */
 	public static final DataComponentType<StoryBoss> SUBJECT = component("subject", Quarry.BOSS);
-	static final DataComponentType<Boolean> WORN = component("worn", Codec.BOOL);
+	public static final DataComponentType<Boolean> WORN = component("worn", Codec.BOOL);
 
 	private static final ResourceKey<Block> CAMPFIRE_KEY = ResourceKey.create(Registries.BLOCK, Crystalbound.id(Good.HUNTERS_CAMPFIRE.id()));
 	public static final Block CAMPFIRE = Registry.register(BuiltInRegistries.BLOCK, CAMPFIRE_KEY, new CampfireBlock(BlockBehaviour.Properties.of()
@@ -202,11 +203,12 @@ public final class Guild {
 		return null;
 	}
 
-	private static long today(ServerPlayer player) {
+	public static long today(ServerPlayer player) {
 		return player.level().getGameTime() / DAY;
 	}
 
-	private static void note(ServerPlayer player, String what, int count) {
+	/** Writes down that a player has bought or sold something today. */
+	public static void note(ServerPlayer player, String what, int count) {
 		player.setAttached(LEDGER, player.getAttachedOrCreate(LEDGER).add(what, count, today(player)));
 	}
 
@@ -234,11 +236,29 @@ public final class Guild {
 		if (good.price(medallions) == 0 || good.limit > 0 && player.getAttachedOrCreate(LEDGER).count(good.id(), today(player)) >= good.limit) {
 			return false;
 		}
+		ItemStack stack = goods(player, good, medallions);
+		if (stack == null) {
+			return false;
+		}
+		int price = medallions ? good.medallions : Standing.price(player, good.emeralds);
+		if (!pay(player, medallions ? ModItems.CULT_MEDALLION : Items.EMERALD, price)) {
+			return false;
+		}
+		if (!medallions) {
+			Standing.paid(player, good.emeralds);
+		}
+		note(player, good.id(), 1);
+		player.getInventory().placeItemBackInInventory(stack);
+		return true;
+	}
+
+	/** The good as this player gets it, or null if there is none for them. */
+	public static ItemStack goods(ServerPlayer player, Good good, boolean medallions) {
 		ItemStack stack = new ItemStack(ModItems.byName(good.id()), good.count);
 		if (good.needsBoss()) {
 			StoryBoss boss = next(player, good == Good.HUNTERS_COMPASS);
 			if (boss == null || good == Good.HUNTERS_COMPASS && owns(player, boss)) {
-				return false;
+				return null;
 			}
 			if (good == Good.HUNTERS_COMPASS) {
 				stack.set(QUARRY, new Quarry(boss, player.getUUID(), medallions));
@@ -246,12 +266,7 @@ public final class Guild {
 				stack.set(SUBJECT, boss);
 			}
 		}
-		if (!pay(player, medallions ? ModItems.CULT_MEDALLION : Items.EMERALD, good.price(medallions))) {
-			return false;
-		}
-		note(player, good.id(), 1);
-		player.getInventory().placeItemBackInInventory(stack);
-		return true;
+		return stack;
 	}
 
 	/** A second compass to the same temple is of no use. */
@@ -291,11 +306,20 @@ public final class Guild {
 	/** The nearest camp that still has somebody in it. Shrines are too small and fortresses too strong for a map. */
 	static Optional<Finder.Found> camp(ServerLevel level, ServerPlayer player) {
 		return result(player.getUUID() + "camp", () -> Finder.nearest(level, List.of(CAMPS, LARGE_CAMPS), player.blockPosition(), CAMPS_REACH, found -> {
+			if (io.github.crystalbound.city.Cities.blocks(found.pos().getX(), found.pos().getZ())) {
+				return false;
+			}
 			CampKind kind = ((CampStructure) found.structure()).kind();
 			CampState state = Camps.state(level, new CampKey(kind, found.start().pack()));
 			// Nobody has been there yet if nothing is known.
 			return state == null || state.cleared() < 0;
 		}));
+	}
+
+	/** Null while the search goes on, empty if there is no camp far and wide. */
+	public static Optional<BlockPos> nearestCamp(ServerLevel level, ServerPlayer player) {
+		Optional<Finder.Found> found = camp(level, player);
+		return found == null ? null : found.map(Finder.Found::pos);
 	}
 
 	private static Optional<Finder.Found> result(String key, java.util.function.Supplier<CompletableFuture<Optional<Finder.Found>>> search) {
@@ -332,6 +356,10 @@ public final class Guild {
 	/** Where nobody can settle: an arena, a temple or the middle of the End. */
 	public static boolean isStoryPlace(ServerLevel level, BlockPos pos) {
 		return Campsite.isStoryPlace(level, pos);
+	}
+
+	public static boolean isInFight(ServerPlayer player) {
+		return inFight(player);
 	}
 
 	static boolean inFight(ServerPlayer player) {

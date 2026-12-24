@@ -505,6 +505,10 @@ final class Cairnhold {
 			canvas.set(-15, y + 1, z, Blocks.AIR);
 		}
 		canvas.places.put("board", new net.minecraft.core.BlockPos(-8, y + 2, -52));
+		for (int x = -8; x <= -7; x++) {
+			canvas.set(x, y + 1, -52, Blocks.DARK_OAK_PLANKS);
+			canvas.things.put(new net.minecraft.core.BlockPos(x, y + 2, -52), new Canvas.Thing("board", Direction.SOUTH, 0));
+		}
 		canvas.set(-9, y + 1, -52, Blocks.DARK_OAK_FENCE);
 		canvas.set(-6, y + 1, -52, Blocks.DARK_OAK_FENCE);
 		canvas.places.put("trophies", new net.minecraft.core.BlockPos(20, y + 1, -68));
@@ -513,6 +517,7 @@ final class Cairnhold {
 			for (int s = 0; s < 2; s++) {
 				int x = s == 0 ? 17 : 24;
 				canvas.set(x, y + 1, z, Blocks.POLISHED_BLACKSTONE_BRICKS);
+				canvas.things.put(new net.minecraft.core.BlockPos(x, y + 2, z), new Canvas.Thing("trophy", s == 0 ? Direction.EAST : Direction.WEST, 1 + (z + 78) / 4 * 2 + s));
 				canvas.set(x, y + 1, z + 1, Blocks.POLISHED_BLACKSTONE_BRICK_STAIRS.defaultBlockState().setValue(net.minecraft.world.level.block.StairBlock.FACING, Direction.NORTH));
 				canvas.set(x, y + 1, z - 1, Blocks.POLISHED_BLACKSTONE_BRICK_STAIRS.defaultBlockState().setValue(net.minecraft.world.level.block.StairBlock.FACING, Direction.SOUTH));
 			}

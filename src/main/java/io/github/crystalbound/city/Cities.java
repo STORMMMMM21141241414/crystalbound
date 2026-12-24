@@ -131,6 +131,11 @@ public final class Cities {
 		}
 	}
 
+	/** The plan if it is there already, without waiting for it. */
+	public static Canvas planned(City city) {
+		return loaded(city);
+	}
+
 	/** The plan of a city. Drawn when somebody asks for the first time, and again if the memory was needed for something else. */
 	public static Canvas plan(City city) {
 		Canvas plan = loaded(city);

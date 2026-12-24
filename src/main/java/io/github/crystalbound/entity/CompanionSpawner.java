@@ -56,7 +56,7 @@ public final class CompanionSpawner {
 			double angle = random.nextDouble() * Mth.TWO_PI;
 			double distance = Mth.lerp(random.nextDouble(), MIN_DISTANCE, MAX_DISTANCE);
 			BlockPos pos = height(level, player, Mth.floor(player.getX() + Math.cos(angle) * distance), Mth.floor(player.getZ() + Math.sin(angle) * distance));
-			if (pos != null && !Cosmos.isProtected(level, pos) && group(level, pos, random)) {
+			if (pos != null && !Cosmos.isProtected(level, pos) && io.github.crystalbound.city.Cities.at(level, pos) == null && group(level, pos, random)) {
 				return true;
 			}
 		}
@@ -118,7 +118,7 @@ public final class CompanionSpawner {
 		List<EntityType<?>> kinds = java.util.stream.Stream.of(MobCategory.CREATURE, MobCategory.AMBIENT)
 				.flatMap(category -> settings.getMobs(category).unwrap().stream()).map(Weighted::value)
 				.<EntityType<?>>map(MobSpawnSettings.SpawnerData::type).filter(ModEntities.PALS::contains).toList();
-		boolean alpha = random.nextDouble() < ALPHA_CHANCE * RealmEffectsD.alphas(level, pos)
+		boolean alpha = random.nextDouble() < ALPHA_CHANCE * RealmEffectsD.alphas(level, pos) * io.github.crystalbound.city.CityItems.bait(level, pos)
 				&& level.getEntitiesOfClass(PalEntity.class, new AABB(pos).inflate(AROUND * 2), pal -> pal.species().alpha()).isEmpty();
 		List<EntityType<?>> wanted = kinds.stream().filter(type -> role(type) == Role.ALPHA == alpha).toList();
 		if (!wanted.isEmpty()) {

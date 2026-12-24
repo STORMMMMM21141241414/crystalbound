@@ -64,14 +64,35 @@ public final class Canvas {
 	/** Words for the signs, up to four lines each. */
 	public final Map<BlockPos, String[]> signs = new java.util.HashMap<>();
 	/** Special places by name, such as the gate or the bank. */
+	/** Blocks of this mod, which are only put in when the city is built. */
+	public final Map<BlockPos, Thing> things = new java.util.HashMap<>();
 	public final Map<String, BlockPos> places = new java.util.HashMap<>();
 
 	/** Somebody or something with a fixed place. {@code yaw} is where it looks. */
 	public record Spot(String what, BlockPos pos, float yaw) {
 	}
 
+	/** @param number which boss a trophy stand shows */
+	public record Thing(String what, Direction front, int number) {
+	}
+
 	/** Where a citizen sleeps, and the place in front of the door. */
 	public record Home(BlockPos bed, BlockPos door) {
+	}
+
+	private java.util.Set<Long> columns;
+
+	/** Whether one of the {@link #things} stands above this place. Only asked when the plan is complete. */
+	public boolean hasThing(int x, int z) {
+		java.util.Set<Long> known = columns;
+		if (known == null) {
+			known = new java.util.HashSet<>();
+			for (BlockPos pos : things.keySet()) {
+				known.add((long) pos.getX() << 32 | pos.getZ() & 0xFFFFFFFFL);
+			}
+			columns = known;
+		}
+		return known.contains((long) x << 32 | z & 0xFFFFFFFFL);
 	}
 
 	public Canvas() {

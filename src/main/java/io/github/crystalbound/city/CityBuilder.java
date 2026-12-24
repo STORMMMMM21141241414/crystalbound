@@ -1,5 +1,6 @@
 package io.github.crystalbound.city;
 
+import io.github.crystalbound.ModBlocks;
 import io.github.crystalbound.city.plan.Canvas;
 import io.github.crystalbound.worldgen.arena.Shapes;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -11,6 +12,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CeilingHangingSignBlock;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.SignBlock;
 import net.minecraft.world.level.block.WallHangingSignBlock;
 import net.minecraft.world.level.block.entity.SignText;
@@ -114,8 +116,9 @@ public final class CityBuilder {
 		for (int y = ground + 1; y <= Math.max(surface, water); y++) {
 			set(chunk, pos.setY(y), y <= water ? WATER : AIR);
 		}
+		boolean special = plan.hasThing(dx, dz);
 		for (int v = Canvas.LOW; v < Canvas.HIGH; v++) {
-			BlockState state = plan.get(dx, v, dz);
+			BlockState state = special ? thing(plan, dx, v, dz) : plan.get(dx, v, dz);
 			if (state == null || v + base >= chunk.getMaxY()) {
 				continue;
 			}
@@ -125,6 +128,15 @@ public final class CityBuilder {
 				entity(chunk, plan, pos, state, new BlockPos(dx, v, dz));
 			}
 		}
+	}
+
+	private static BlockState thing(Canvas plan, int x, int y, int z) {
+		Canvas.Thing thing = plan.things.get(new BlockPos(x, y, z));
+		if (thing == null) {
+			return plan.get(x, y, z);
+		}
+		return thing.what().equals("board") ? ModBlocks.QUEST_BOARD.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, thing.front())
+				: CityItems.TROPHY_STAND.defaultBlockState().setValue(TrophyStandBlock.PART, thing.number()).setValue(HorizontalDirectionalBlock.FACING, thing.front());
 	}
 
 	private static void set(ChunkAccess chunk, BlockPos pos, BlockState state) {

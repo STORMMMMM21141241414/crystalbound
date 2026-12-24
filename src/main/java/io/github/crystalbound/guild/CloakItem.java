@@ -14,8 +14,8 @@ import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
 
 /** Only for the looks, so it takes no slot from armour or accessories: it hangs on its owner's back while it is put on and in the inventory. */
-final class CloakItem extends Item {
-	CloakItem(Properties properties) {
+public final class CloakItem extends Item {
+	public CloakItem(Properties properties) {
 		super(properties);
 	}
 
