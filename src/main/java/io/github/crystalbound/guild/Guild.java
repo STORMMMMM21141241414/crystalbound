@@ -12,6 +12,7 @@ import io.github.crystalbound.cult.CampKind;
 import io.github.crystalbound.cult.CampState;
 import io.github.crystalbound.cult.CampStructure;
 import io.github.crystalbound.cult.Camps;
+import io.github.crystalbound.guild.contract.Contracts;
 import io.github.crystalbound.guild.contract.Standing;
 import io.github.crystalbound.story.Story;
 import io.github.crystalbound.story.StoryBoss;
@@ -212,9 +213,16 @@ public final class Guild {
 		player.setAttached(LEDGER, player.getAttachedOrCreate(LEDGER).add(what, count, today(player)));
 	}
 
+	/** Not a good: the master shows the board with the contracts. */
+	public static final String CONTRACTS = "contracts";
+
 	private static void deal(ServerPlayer player, DealPayload deal) {
 		if (!player.isAlive() || !(player.level().getEntity(deal.master) instanceof Townsman master) || master.role() != Townsman.Role.HUNTER || !master.isAlive()
 				|| master.distanceTo(player) > REACH) {
+			return;
+		}
+		if (deal.what.equals(CONTRACTS)) {
+			Contracts.openBoard(player, master.blockPosition());
 			return;
 		}
 		Good good = Good.parse(deal.what);

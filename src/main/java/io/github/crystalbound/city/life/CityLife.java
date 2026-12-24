@@ -13,6 +13,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import io.github.crystalbound.story.StoryText;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -112,6 +113,12 @@ public final class CityLife {
 		}
 	}
 
+	private static final int AWAY = 1200;
+
+	private record Visit(City city, long when) {
+	}
+
+	private static final Map<java.util.UUID, Visit> VISITS = new HashMap<>();
 	private static final Map<City, Town> TOWNS = new EnumMap<>(City.class);
 
 	private CityLife() {
@@ -120,6 +127,7 @@ public final class CityLife {
 	public static void register() {
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			TOWNS.clear();
+			VISITS.clear();
 			Statues.forget();
 			Crime.forget();
 		});
@@ -132,9 +140,25 @@ public final class CityLife {
 				}
 			}
 			if (now % 20 == 11) {
-				server.getPlayerList().getPlayers().forEach(Crime::tick);
+				server.getPlayerList().getPlayers().forEach(player -> {
+					Crime.tick(player);
+					greet(player);
+				});
 			}
 		});
+	}
+
+	/** The name of the city when somebody comes in, unless they have only been outside for a moment. */
+	private static void greet(ServerPlayer player) {
+		CitySite site = Cities.at(player.level(), player.blockPosition());
+		long now = player.level().getGameTime();
+		if (site == null) {
+			return;
+		}
+		Visit last = VISITS.put(player.getUUID(), new Visit(site.city(), now));
+		if (last == null || last.city != site.city() || now - last.when > AWAY) {
+			StoryText.show(List.of(player), StoryText.Kind.PLACE, site.city().color, Component.translatable("city.crystalbound." + site.city().id), Component.translatable("city.crystalbound." + site.city().id + ".entry"));
+		}
 	}
 
 	private static void tick(ServerLevel level, CitySite site) {
