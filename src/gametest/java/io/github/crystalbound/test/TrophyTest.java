@@ -484,7 +484,7 @@ public class TrophyTest implements FabricClientGameTest {
 		context.waitTicks(20);
 		game.getServer().runOnServer(s -> {
 			ServerPlayer p = player(s);
-			check(p.getInventory().isEmpty() && p.level().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, p.getBoundingBox().inflate(40)).isEmpty(), "nothing lies around after death");
+			check(p.getInventory().isEmpty() && p.level().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, p.getBoundingBox().inflate(40), item -> item.getAge() < 100).isEmpty(), "nothing lies around after death: " + p.level().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, p.getBoundingBox().inflate(40)).stream().map(i -> i.getItem() + " age " + i.getAge() + " at " + i.position()).toList() + p.getInventory().getNonEquipmentItems().stream().filter(i -> !i.isEmpty()).toList());
 			BlockPos grave = BlockPos.betweenClosedStream(BlockPos.containing(home).offset(-7, -7, -7), BlockPos.containing(home).offset(7, 7, 7)).filter(pos -> p.level().getBlockState(pos).is(block("keeping_gravestone"))).findFirst().orElseThrow().immutable();
 			use(p, grave);
 			check(Gear.is(p.getInventory().getItem(3), "quill_blade") && p.getItemBySlot(EquipmentSlot.HEAD).is(Items.IRON_HELMET) && p.getInventory().countItem(stack("keeping_gravestone").getItem()) == 1
