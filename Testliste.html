@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crystalbound Testliste</title>
+<meta name="claude:search" content="Checkliste zum Testen des Minecraft-Mods Crystalbound 1.0.0. Man geht Testfälle nach Themen durch, kopiert die passenden Befehle, markiert jeden Punkt als Geht oder Fehler, schreibt eine Notiz dazu und kopiert am Ende einen Bericht. Dunkles Kristall-Design mit Pixelschrift, auch Testplan oder QA-Liste genannt.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600&family=Figtree:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17102b);--ink:light-dark(#1d1238,#f1ecff);--soft:light-dark(#5b4f7a,#b9add8);--line:light-dark(#d9d0ee,#3a2c61);--field:light-dark(#f3eefc,#221841);--top:#3b1f7a;--ok:light-dark(#00707a,#4fe0dc);--bad:light-dark(#c21a4b,#ff7d9c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+header,nav,main,footer{padding-inline:max(16px,calc((100vw - 1000px)/2))}
+header{background:var(--top);color:#fff;padding-block:32px 24px}
+h1,h2{font-family:"Pixelify Sans",Figtree,sans-serif;font-weight:600;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,6vw,52px)}h2{font-size:28px}
+header p{max-width:62ch;margin:12px 0 20px}
+#bar{display:flex;height:20px;background:#22104d}#bar i{display:block}#bar .a{background:#4fe0dc}#bar .b{background:#ff7d9c}
+#sum{margin:8px 0 0;font-weight:600}
+nav{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:2px solid var(--line);display:flex;gap:8px;padding-block:8px;flex-wrap:wrap;align-items:center}
+button,select,input{font:inherit;color:inherit;min-height:44px;border:2px solid var(--line);background:var(--field);padding:6px 14px;border-radius:0}
+button{cursor:pointer;font-weight:600}:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+nav select{flex:1 1 150px}#copy{background:var(--top);color:#fff;border-color:var(--top)}
+section{padding-block:34px 6px;scroll-margin-top:64px}section>p{color:var(--soft);margin:8px 0 0;max-width:70ch}
+ol{list-style:none;margin:14px 0 0;padding:0}
+li{border-top:2px solid var(--line);padding:16px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 20px}
+li b{display:block}li p{margin:2px 0 0;max-width:66ch}
+li em{font-style:normal;font-size:14px;font-weight:600;color:var(--bad)}
+.v{display:flex;align-self:start}.v button+button{margin-left:-2px}
+li[data-v=ok] .v [data-s=ok]{background:var(--ok);color:var(--bg);border-color:var(--ok)}
+li[data-v=bad] .v [data-s=bad]{background:var(--bad);color:var(--bg);border-color:var(--bad)}
+.c{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
+.c button{font:14px/1.3 ui-monospace,Consolas,monospace;text-align:start;overflow-wrap:anywhere}
+li input{grid-column:1/-1;width:100%;display:none}li[data-v] input{display:block}
+footer{padding-block:36px 60px}textarea{width:100%;height:180px;font:14px/1.4 ui-monospace,Consolas,monospace;background:var(--field);color:inherit;border:2px solid var(--line);padding:10px}
+#msg{min-height:1.5em;font-weight:600;color:var(--ok)}
+@media(max-width:600px){li{grid-template-columns:minmax(0,1fr)}nav{position:static}}
+</style></head><body>
+<header><h1>Crystalbound 1.0.0 testen</h1>
+<p>Markiere jeden Punkt mit „Geht“ oder „Fehler“. Ein Klick auf einen Befehl kopiert ihn, im Spiel fügst du ihn mit T und Strg+V ein. Am Ende kopierst du den Bericht und fügst ihn in den Chat mit Claude ein.</p>
+<div id="bar"></div><p id="sum" aria-live="polite"></p></header>
+<nav><select id="go" aria-label="Zum Thema springen"></select>
+<select id="show" aria-label="Filter"><option value="">Alle Punkte</option><option value="new">Zuerst testen</option><option value="open">Noch offen</option><option value="bad">Nur Fehler</option></select>
+<button id="copy" type="button">Bericht kopieren</button></nav>
+<main id="list"></main>
+<footer><h2>Bericht</h2><p id="msg" aria-live="polite"></p><textarea id="out" readonly aria-label="Bericht zum Kopieren"></textarea>
+<p>Bei einem Absturz bitte auch <code>logs\latest.log</code> und die neueste Datei aus <code>crash-reports</code> schicken. In Prism: Rechtsklick auf die Instanz, dann Ordner.</p></footer>
+<script>{
+// [id, Titel, was passieren soll, Befehle, zuerst testen]
+const L=s=>'/locate structure crystalbound:'+s,G=s=>'/give @s crystalbound:'+s;
+const D=[
+["start","Start und andere Mods","Sichere deine alte Welt. Lege dann eine neue Welt mit erlaubten Cheats an, denn neue Orte entstehen nur in neuem Gebiet.",[
+["s1","Spiel startet mit allen Mods","Hauptmenü erscheint ohne Fehlermeldung, Crystalbound 1.0.0 steht in der Mod-Liste.",[],1],
+["s2","Neue Welt lädt","Die Welt öffnet sich, du stehst im Freien, nach fünf Minuten kein Absturz.",[],1],
+["s3","Speichern und neu laden","Welt verlassen und wieder öffnen: Level, Inventar und Skills sind noch da.",[]],
+["s4","Alte Welt lädt","Mit einer Kopie deiner alten Welt: Sie öffnet sich, deine Sachen sind noch da.",[],1],
+["s5","Incendium","Mit Incendium im Nether: Dessen Biome sind da, aber keine Gebäude und Monster von Incendium.",[],1],
+["s6","Menüs anderer Mods","Inventar, Karten- und Rezept-Mods überdecken die Knöpfe und Leisten von Crystalbound nicht.",[]]]],
+["basis","Buch, Level und Kampf","",[
+["b1","Buch öffnen","K und der Kristall-Knopf im Inventar öffnen das Buch. Alle Seiten sind lesbar.",[]],
+["b2","Level und Punkte","Nach dem Befehl kannst du Stat-, Rezept- und Skillpunkte verteilen.",["/crystalbound xp 100000"]],
+["b3","Schlagfolge und schwerer Schlag","Der dritte Treffer ist stärker, gehaltener Linksklick bricht die Haltung.",[G("nightbolt")]],
+["b4","Blocken und perfekter Block","Schild nur mit Schwert oder Speer. Ein perfekter Block mit dem Buckler nimmt keinen Schaden.",[G("basalt_buckler")]],
+["b5","Skills und Ausweichen","R, V, G lösen Fähigkeiten aus, die linke Alt-Taste weicht mit dem Skill Dash aus.",[]],
+["b6","Bild in der Ich-Ansicht","Schild und Dinge in der zweiten Hand verdecken das Bild nicht.",[]],
+["b7","Rucksack","B öffnet den getragenen Rucksack. Der Inhalt bleibt beim Aufrüsten erhalten.",[G("behemoth_pack")]],
+["b8","Wegpunkte","Zwei setzen, benennen und mit Travel reisen. Der Marker zeigt Name und Entfernung.",[]]]],
+["gear","Ausrüstung und Stufen","Common an der Werkbank, Rare und Epic an der Reinforcing Forge, Legendary beim Meisterschmied in Cairnhold.",[
+["g1","Rare oder Epic herstellen","Der Knopf Gear in der Forge öffnet die Rezepte. Es fehlen keine Zutaten in der Anzeige.",[G("reinforcing_forge")]],
+["g2","Verstärken und reparieren","Verstärken gelingt immer, Reparieren kostet Essenz.",[]],
+["g3","Meisterschmied","In Cairnhold öffnet der Schmied das Fenster für Legendary. Herstellen und auf die nächste Stufe heben klappt.",[],1],
+["g4","Stufe ist erkennbar","Farbe und Text am Gegenstand zeigen Common, Rare, Epic oder Legendary.",[]],
+["g5","Trophäen der Geschichte","Waffen und Accessoires tun, was ihr Text sagt.",[G("quill_blade"),G("silent_bow"),G("falling_star"),G("small_sun")]],
+["g6","Rüstungssets","Mit allen vier Teilen wirkt der Set-Bonus, das Aussehen passt.",[G("stormlord_helmet"),G("stormlord_chestplate"),G("stormlord_leggings"),G("stormlord_boots")]],
+["g7","Ausrüstung aus dem Nether","Die Waffen und Relikte der fünf Nether-Bosse tun, was ihr Text sagt.",[G("vat_ladle"),G("tuning_blade"),G("ceiling_staff"),G("furnace_heart"),G("upside_crown")],1]]],
+["biom","Bosse der Biome","Nimm /locate, reise hin und rufe den Boss mit seinem Sigil am Altar. Ist der Kampf fair, siehst du jeden Angriff rechtzeitig, bekommst du Beute?",[
+["Gulgrath, Level 5","mist_marsh","bog","Verschluckt dich: Schlage sein Herz von innen."],["Vespergong, Level 10","echo_canyon","canyon","Schallringe zum Überspringen, später vier große."],["Cindrak, Level 15","ash_basin","ash","Lavaregen, bei halbem Leben platzt die Kruste."],["Mycelia, Level 20","glowshroom_hollow","spore","Pilzkinder heilen sie bei halbem Leben."],["Prismara, Level 25","crystal_forest","crystal","Netze und fünf Spiegel."],["Ossuron, Level 30","titan_boneyard","titan","Seine Brust öffnet sich, der Boden bricht."],["Karkathel, Level 35","sunken_kingdom","abyss","Verliert den Tempel und wird schnell."],["Hrimgard, Level 40","glacier_crown","glacier","Beim Blizzard schützt nur eine Säule."],["Nihilex, Level 45","void_rift","void","Tauscht deinen Platz mit seinem Schatten."],["Solareth, Level 50","elder_grove","sun","Am Mittag brennt alles: in den Schatten."],["Noctyrr, Level 50","storm_reef","storm","Overload mit 300 Blitzen."]].map((b,i)=>["d"+i,b[0],b[3],[L(b[1]+"_arena"),G(b[2]+"_sigil")]])],
+["story","Bosse der Geschichte","Der Befehl weckt den Boss oder bringt dich zur nächsten Arena. Sieh dir auch jeden Tempel einmal von außen an.",[...[
+["Morrowick, Level 6","morrowick","Nur im Licht der Laternen zählen Treffer voll."],["Calligrave, Level 12","calligrave","Tintenflecken streichen das Wort durch."],["Cervane, Level 16","cervane","Auf einem Geisterhirsch in ihn hineinreiten."],["Mournhild, Level 22","mournhild","Beim Läuten still stehen, sich ausgraben."],["Tzakuru, Level 26","tzakuru","Befehlen gehorchen, Angriffe abwechseln."],["Horolith, Level 29","horolith","Über den Zeiger zu ihm hochlaufen."],["Skaelor, Level 33","skaelor","Mit dem Aufwind auf die Wolken."],["Vipressa, Level 36","vipressa","Die Haut treffen, die atmet."],["Rosmarrow, Level 39","rosmarrow","Perfekte Blocks zwingen ihn auf die Knie."],["Lethewyn, Level 42","lethewyn","Das ruhige Porträt treffen."],["Vhoor, Level 46","vhoor","Schleichen oder still stehen, er ist lautlos."],["Orrevane, Level 50","orrevane","Hinter dem erkalteten Stern verstecken."]].map((b,i)=>["m"+i,b[0],b[2],["/crystalbound story fight "+b[1],L("temple_"+b[1])]]),
+["m12","Sterben im Bosskampf","Der Boss verschwindet nach etwa 10 Sekunden, das Tor ist offen und du kannst neu anfangen.",[]]]],
+["end","Letzter Tempel und Herald","Die Befehle geben dir alle Keystones und bringen dich zum letzten Tempel.",[
+["e1","Wächter am Tor","Der Kampf läuft, danach öffnet sich das Tor.",["/crystalbound story temple"]],
+["e2","Portal öffnen","Zwölf Keystones öffnen das Portal ins End.",["/crystalbound story keystones"]],
+["e3","Herald, Phase 1","Auftritt, Angriffe und Ansagen sind klar zu erkennen.",[],1],
+["e4","Herald, Phase 2","Szene mit Schatten, dann bricht der Rand der Insel ab. Kein Absturz.",[],1],
+["e5","Herald, Phase 3","Die Insel zerbricht, vor der großen Explosion hinter einen der drei Felsen. Läuft es flüssig?",[],1],
+["e6","Ende der Geschichte","Sieg, Erzähler und das Heart of the Cosmos. Danach kommst du wieder nach Hause.",[],1]]],
+["nether","Nether","Die Nether Map der Hunter Guild zeigt dir das nächste Gebäude. Ob die fünf Bosse zu leicht oder zu schwer sind, ist noch nicht geprüft.",[
+["n1","Vatmother in der Drowned Refinery","Alle drei Ventile öffnen ruft sie. Hebel spülen ihre Teile weg.",[L("nether_refinery")],1],
+["n2","Achroma im White Conservatory","Die Melodie nachspielen ruft sie und schwächt sie im Kampf.",[L("nether_conservatory")],1],
+["n3","Morthane in der Huntsman’s Lodge","Die Trophäe von der Wand nehmen. Den Spuren folgen, von hinten schlagen.",[L("nether_lodge")],1],
+["n4","Pyrrhex im Chainworks","Netherite Scrap in den Ofen. Die glühende Waffe auf dem Amboss zerschlagen. Ist er hell genug?",[L("nether_chainworks")],1],
+["n5","Nadirra im Hanging Palace","Auf den Thron an der Decke setzen. Ist der Raum hell genug?",[L("nether_palace")],1],
+["n6","Ash Caravan","Der Geist verkauft ein episches Teil. Es ragen keine Basaltsäulen hindurch.",[L("nether_caravan")]],
+["n7","Bone Bridge und Weeping Shrine","Der Zollwächter reagiert, der Schrein heilt einmal am Tag. Die Truhen haben Inhalt.",[L("nether_bridge"),L("nether_shrine")]],
+["n8","Nether Map","In der Hand gehalten zeigt sie das X am richtigen Ort.",[G("nether_map")]]]],
+["stadt","Städte und Gilde","Drei Städte stehen etwa 1.500 Blöcke vom Spawn. Die City Map zeigt alle drei.",[
+["c1","Cairnhold","Stadt sieht ganz aus, Bürger laufen herum, Läden öffnen sich.",[G("city_map")],1],
+["c2","Thornwall","Wie oben, dazu Pfeilmacher und Fallensteller.",[],1],
+["c3","Bellmere","Wie oben, dazu Bibliothek und Markt mit sechs verschiedenen Ständen.",[],1],
+["c4","Flüssig beim Hinlaufen","Kein langes Ruckeln, wenn die Stadt lädt und du hindurchläufst.",[],1],
+["c5","Bank","Was du in einer Stadt einlegst, liegt auch in den anderen.",[]],
+["c6","Verbrechen und Strafe","Ein Schlag auf einen Bürger ruft die Wachen. Die Strafe beim Hauptmann am Tor beendet das.",[]],
+["c7","Karawane","Für 3 Smaragde kommst du sicher in der nächsten Stadt an.",[],1],
+["c8","Aufträge","Annehmen, erfüllen, Lohn und Ruhm bekommen. Probiere mehrere Arten aus, auch Geleit und Kopfgeld.",[],1],
+["c9","Rangprüfungen","Tracker, Hunter, Veteran und Master lassen sich starten und schaffen.",[],1],
+["c10","Arena of Trials","Der Kampf in Thornwall startet und endet richtig.",[],1]]],
+["dorf","Dörfer","Dörfer wachsen über Nacht, wenn du Aufträge für sie erfüllst.",[
+["v1","Dorfplatz und Gebäude","Quest Board, Schmiede, Essenztausch, Heilerhaus und Kartenhaus funktionieren.",["/locate structure minecraft:village_plains"]],
+["v2","Market Village","Nach 5 Aufträgen stehen morgens Karawanenhalt, Taverne und ein Laden da.",[]],
+["v3","Protected Town","Nach 15 Aufträgen stehen Mauer mit Tor, Wachhaus und Garten da.",[]],
+["v4","Deine Blöcke bleiben","Das Dorf baut nichts über etwas, das du gesetzt hast.",[]],
+["v5","Überfall gewinnen","Ab Level 15 nachts: drei Wellen, danach Rabatt.",[],1],
+["v6","Überfall verlieren","Die Läden schließen einen Tag, kein Dorfbewohner stirbt.",[],1],
+["v7","Wüstendorf","Auch dort stehen alle neuen Gebäude, vor allem der Karawanenhalt.",["/locate structure minecraft:village_desert"],1]]],
+["orte","Orte unterwegs","Jeder Ort hat eine kleine Aufgabe und einen eigenen Lohn.",[
+["Fallen Watchtower","fallen_watchtower","Hinaufklettern, drei Orte auf der Karte markieren."],["Hunter’s Rest","hunters_rest","Auftrag annehmen und ein Monster in der Nähe jagen."],["Sunken Caravan","sunken_caravan","Nach der Ladung tauchen und sie in ein Dorf bringen."],["Toll Bridge","toll_bridge","Zoll zahlen öffnet das Tor. Die Truhe braucht den Kampf."],["Old Battlefield","old_battlefield","Nachts drei Wellen überstehen."],["Windmill Farm","windmill_farm","Farm befreien, dann verkauft der Bauer billiges Essen."],["Star Observatory","star_observatory","Im Teleskop den Stern über einem Tempel finden."],["Forgotten Mine","forgotten_mine","Ganz nach unten kommen und den Digger of the Deep besiegen.",1],["Giant’s Table","giants_table","Alle Sprünge sind zu schaffen.",1],["Smuggler’s Den","smugglers_den","Der Schmuggler tauscht gegen Medaillen."]].map((b,i)=>["o"+i,b[0],b[2],[L("place_"+b[1])],b[3]])],
+["welt","Monster, Truhen und Einstellungen","",[
+["w1","Monster jagen","Jede Art hat eigene Angriffe. Der erste Sieg bringt extra Erfahrung und ein Rezept, dazu fallen Essenz und Material.",[]],
+["w2","Truhen passen zur Gefahr","Nahe am Start meist Common, weit draußen öfter Epic. Nie ein fertiges Legendary.",[]],
+["w3","Kultlager","Schreine und Lager stehen in der Wildnis, der Kult greift an.",[L("camp_large")]],
+["w4","Einstellungen","Weniger Augen, weniger Wackeln, weniger Effekte und Calm camera wirken.",[],1],
+["w5","Töne und Musik","Bosse und Fähigkeiten sind zu hören, nichts ist viel zu laut.",[]]]]
+];
+const K='crystalbound-test-1',$=i=>document.getElementById(i),esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let st={};try{st=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
+const hot=self.claude&&self.claude.hot;
+$('go').innerHTML='<option value="">Thema wählen</option>'+D.map(d=>`<option value="${d[0]}">${d[1]}</option>`).join('');
+$('list').innerHTML=D.map(d=>`<section id="${d[0]}"><h2>${d[1]}</h2>${d[2]?`<p>${d[2]}</p>`:''}<ol>${d[3].map(t=>`<li id="t-${t[0]}"><div>${t[4]?'<em>Zuerst testen</em>':''}<b>${t[1]}</b><p>${t[2]}</p></div><div class="v"><button type="button" data-s="ok" aria-label="${t[1]}: geht">Geht</button><button type="button" data-s="bad" aria-label="${t[1]}: Fehler">Fehler</button></div>${t[3].length?`<div class="c">${t[3].map(c=>`<button type="button" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>`:''}<input id="n-${t[0]}" placeholder="Notiz: Was ist passiert?" aria-label="Notiz zu ${t[1]}"></li>`).join('')}</ol></section>`).join('');
+const all=D.flatMap(d=>d[3].map(t=>({t,d})));
+const report=()=>{const line=x=>`- ${x.t[1]}${st[x.t[0]].n?': '+st[x.t[0]].n:''}`,by=v=>all.filter(x=>(st[x.t[0]]||{}).v===v);
+ const b=by('bad'),o=by('ok');return `Crystalbound 1.0.0, Testbericht\n${o.length} gehen, ${b.length} Fehler, ${all.length-o.length-b.length} offen\n\nFehler:\n${b.map(line).join('\n')||'- keine'}\n\nGeht mit Notiz:\n${o.filter(x=>st[x.t[0]].n).map(line).join('\n')||'- keine'}\n\nGetestet und gut:\n${o.map(x=>x.t[1]).join(', ')||'-'}`};
+const draw=()=>{const f=$('show').value;let a=0,b=0;for(const {t} of all){const s=st[t[0]]||{},e=$('t-'+t[0]);if(s.v)e.dataset.v=s.v;else delete e.dataset.v;
+ for(const x of e.querySelectorAll('.v button'))x.setAttribute('aria-pressed',x.dataset.s===s.v);const n=$('n-'+t[0]);if(n.value!==(s.n||''))n.value=s.n||'';a+=s.v==='ok';b+=s.v==='bad';
+ e.hidden=f==='new'&&!t[4]||f==='open'&&!!s.v||f==='bad'&&s.v!=='bad';e.style.display=e.hidden?'none':''}
+ for(const d of D)$(d[0]).style.display=d[3].every(t=>$('t-'+t[0]).hidden)?'none':'';
+ $('bar').innerHTML=`<i class="a" style="width:${a/all.length*100}%"></i><i class="b" style="width:${b/all.length*100}%"></i>`;
+ $('sum').textContent=`${a} gehen, ${b} Fehler, ${all.length-a-b} von ${all.length} offen`;$('out').value=report()};
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}if(hot&&hot.snapshot)hot.snapshot(()=>st);draw()};
+const copy=async(s,done)=>{try{await navigator.clipboard.writeText(s);done(true)}catch(e){done(false)}};
+$('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.c){copy(b.dataset.c,ok=>{b.textContent=ok?'Kopiert':b.dataset.c;setTimeout(()=>b.textContent=b.dataset.c,1200)});return}
+ const id=b.closest('li').id.slice(2),s=st[id]||(st[id]={});s.v=s.v===b.dataset.s?undefined:b.dataset.s;save()});
+$('list').addEventListener('input',e=>{const id=e.target.id.slice(2);(st[id]||(st[id]={})).n=e.target.value;save()});
+$('show').addEventListener('change',draw);
+$('go').addEventListener('change',e=>{if(!e.target.value)return;$('show').value='';draw();$(e.target.value).scrollIntoView();e.target.value=''});
+$('copy').addEventListener('click',()=>copy(report(),ok=>{$('msg').textContent=ok?'Der Bericht ist kopiert.':'Kopieren ging nicht. Markiere den Text unten und drücke Strg+C.';$('out').scrollIntoView({block:'center'});if(!ok)$('out').select()}));
+if(hot&&hot.ready)hot.ready(d=>{if(d&&Object.keys(d).length)st=d;draw()});
+draw();
+}</script></body></html>
