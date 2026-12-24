@@ -666,18 +666,18 @@ public class PlaceTest implements FabricClientGameTest {
 	}
 
 	private static boolean free(ServerLevel level, BlockPos pos) {
-		return low(level, pos) && level.getBlockState(pos.above()).getCollisionShape(level, pos.above()).isEmpty();
+		return low(level, pos) && (climb(level, pos.above()) || level.getBlockState(pos.above()).is(net.minecraft.tags.BlockTags.TRAPDOORS) || level.getBlockState(pos.above()).getCollisionShape(level, pos.above()).isEmpty());
 	}
 
-	/** Slabs, stairs and carpets are no obstacle. */
+	/** Slabs, stairs, carpets and ladders are no obstacle, and hatches can be opened. */
 	private static boolean low(ServerLevel level, BlockPos pos) {
 		var shape = level.getBlockState(pos).getCollisionShape(level, pos);
-		return shape.isEmpty() || shape.max(Direction.Axis.Y) <= 0.5 || level.getBlockState(pos).is(net.minecraft.tags.BlockTags.TRAPDOORS);
+		return shape.isEmpty() || climb(level, pos) || shape.max(Direction.Axis.Y) <= 0.5 || level.getBlockState(pos).is(net.minecraft.tags.BlockTags.TRAPDOORS);
 	}
 
 	private static boolean stand(ServerLevel level, BlockPos pos) {
 		var below = level.getBlockState(pos.below()).getCollisionShape(level, pos.below());
-		return free(level, pos) && (!below.isEmpty() && below.max(Direction.Axis.Y) >= 0.4 && below.max(Direction.Axis.Y) <= 1 || climb(level, pos));
+		return free(level, pos) && (!below.isEmpty() && below.max(Direction.Axis.Y) >= 0.4 && below.max(Direction.Axis.Y) <= 1 || climb(level, pos) || climb(level, pos.below()));
 	}
 
 	// ---- in a real world ----
