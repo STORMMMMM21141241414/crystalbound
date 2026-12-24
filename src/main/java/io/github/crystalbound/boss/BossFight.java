@@ -201,7 +201,8 @@ public abstract class BossFight {
 
 	/** The edge of the fight. Stairs, gates and stands lie outside. */
 	protected double edge() {
-		return 47;
+		// The halls of the Nether are smaller, and their doors stay open.
+		return boss.bossKind().nether() ? 26 : 47;
 	}
 
 	/** Whether a place counts as part of the fight. */
@@ -264,7 +265,7 @@ public abstract class BossFight {
 				player.teleportTo(spot.x, spot.y, spot.z);
 				player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.crystalbound.arena.fallen"));
 			} else if (!out && participants.contains(player.getUUID()) && !boss.bossKind().story() && near(player) && flat(player.position().subtract(home)) > edge()) {
-				Vec3 spot = inside(player.position(), 43);
+				Vec3 spot = inside(player.position(), edge() - 4);
 				player.teleportTo(spot.x, home.y + 0.1, spot.z);
 				player.resetFallDistance();
 				player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.crystalbound.arena.closed"));
