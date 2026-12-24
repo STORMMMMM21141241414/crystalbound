@@ -277,7 +277,7 @@ public final class NadirraFight extends NetherFight {
 
 	private void tree(ServerLevel level, Vec3 spot, boolean above) {
 		Vec3 goal = footing(spot, above);
-		BossEffect.circle(boss, goal, 4, 34, medium() * 0.8F);
+		BossEffect.circle(boss, goal, 4, 34, medium() * 0.65F);
 		Vec3 top = ground(inside(spot, HALL)).add(0, HIGH - 8, 0);
 		Shows.tree(level, above ? goal.subtract(0, HIGH - 1, 0) : top, above ? goal.subtract(0, 8, 0) : goal, 34, 14);
 		level.playSound(null, BlockPos.containing(goal), ModSounds.ROOT_STRIKE, boss.getSoundSource(), 1, 0.6F);
