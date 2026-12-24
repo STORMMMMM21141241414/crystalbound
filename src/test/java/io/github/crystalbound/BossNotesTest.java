@@ -20,9 +20,9 @@ class BossNotesTest {
 		List<String> missing = new ArrayList<>();
 		int seen = 0;
 		for (String boss : List.of("Morrowick", "Calligrave", "Cervane", "Mournhild", "Tzakuru", "Horolith", "Skaelor", "Vipressa", "Rosmarrow", "Lethewyn", "Vhoor", "Orrevane")) {
-			String code = Files.readString(Path.of("src/main/java/io/github/crystalbound/boss/" + boss + "Fight.java"));
+			String code = Files.readString(Path.of("src/main/java/io/github/crystalbound/boss/" + boss + "Fight.java")).replaceAll("(?s)/\\*.*?\\*/", "");
 			String moves = code.substring(code.indexOf("enum Move "));
-			moves = moves.substring(moves.indexOf('{'), moves.indexOf(';')).replaceAll("(?s)/\\*.*?\\*/", "");
+			moves = moves.substring(moves.indexOf('{'), moves.indexOf("DAZED("));
 			Matcher move = Pattern.compile("([A-Z_]+)\\(").matcher(moves);
 			while (move.find()) {
 				String key = "\"notes.crystalbound." + (boss + "." + move.group(1)).toLowerCase(java.util.Locale.ROOT);
@@ -35,6 +35,6 @@ class BossNotesTest {
 			}
 		}
 		assertEquals(List.of(), missing);
-		assertEquals(true, seen > 90, "found " + seen);
+		assertEquals(true, seen == 118, "found " + seen);
 	}
 }

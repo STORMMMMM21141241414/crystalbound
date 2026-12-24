@@ -99,6 +99,8 @@ NOTES = {
         "cut": ("Blade: Cut", "Falls forward three times. Stay beside it."),
         "plunge": ("Blade: Plunge", "Falls on you, point down. Keep moving."),
         "unfold": ("Unfold", "Red mark: no shield helps. Run far."),
+        "word": ("Word", "He writes what will happen. Run through the wet ink to cross it out."),
+        "page": ("Turned Page", "Half the floor folds over. Stand on the fold, or where the page was."),
     },
     "cervane": {
         "gore": ("Gore", "Low swing of the antlers. Step back."),
@@ -169,6 +171,8 @@ NOTES = {
         "spray": ("Spray", "A stream from side to side."),
         "shed": ("Shed", "She leaves her skin, and it bursts. Keep away from it."),
         "nest": ("Nest", "Poison everywhere, and all snakes at once."),
+        "five": ("Five Queens", "Only the real one breathes and has a shadow. Strike her."),
+        "coil": ("Coil", "Climb over her body before it closes."),
     },
     "rosmarrow": {
         "cut": ("Cut", "Right, left, above. Perfect blocks bring it to its knees."),
@@ -178,6 +182,11 @@ NOTES = {
         "petals": ("Petals", "Fly from the blade. Do not get hit: every hit heals it."),
         "leap": ("Leap", "Falls on you. Leave the mark."),
         "garden": ("Garden", "Thorns all over the arena, then four strokes."),
+        "high": ("High Guard", "A narrow blow. Step aside."),
+        "low": ("Low Guard", "It sweeps the ground. Jump."),
+        "side": ("Side Guard", "Wide and fast. Block it."),
+        "feint": ("Feint", "The sword stops and strikes late. Wait for it."),
+        "salute": ("Salute", "It bows. Bow too (sneak), and do not strike."),
     },
     "lethewyn": {
         "forget": ("Forget", "If she reaches you, you lose an ability for some seconds."),
