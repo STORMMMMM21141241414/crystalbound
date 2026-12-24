@@ -11,10 +11,14 @@ import java.util.List;
 import java.util.Locale;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.language.I18n;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemStack;
 
@@ -35,6 +39,12 @@ class NotesScreen extends Screen {
 
 	private final StoryBoss boss;
 	private final List<Note> notes = new ArrayList<>();
+
+	/** Two pages lie open at the same time. */
+	private int leaf;
+	private int leaves = 1;
+	/** Where the notes begin on the first page. */
+	private int first = 56;
 
 	NotesScreen(String boss) {
 		super(Component.translatable("item.crystalbound.boss_notes"));
@@ -69,8 +79,14 @@ class NotesScreen extends Screen {
 		}
 		int left = (width - WIDTH) / 2;
 		int top = (height - HEIGHT) / 2;
-		int x = left + 13;
-		int y = top + 12;
+		notes(graphics, left, top, top + 12 + head(graphics, left + 13, top + 12));
+	}
+
+	/** Who it is. Gives back how high this is, on the first page. */
+	private int head(GuiGraphicsExtractor graphics, int x, int y) {
+		if (leaf > 0) {
+			return first;
+		}
 		graphics.text(font, Component.translatable("boss.crystalbound." + boss.id() + ".title"), x, y, INK, false);
 		graphics.text(font, Component.translatable("boss.crystalbound." + boss.id() + ".words"), x, y + 10, FADED, false);
 		graphics.fill(x, y + 21, x + PAGE, y + 22, 0xFF000000 | boss.color);
@@ -90,23 +106,62 @@ class NotesScreen extends Screen {
 				graphics.text(font, weak, narrow ? x + 16 : x + PAGE - font.width(weak), y + 40 + more, 0xFFA0342C, false);
 			}
 		}
-		y += 56 + more;
-		boolean second = false;
+		first = 56 + more;
+		return first;
+	}
+
+	private void notes(GuiGraphicsExtractor graphics, int left, int top, int y) {
+		int page = 0;
+		// The last line of the right page is for the page number.
+		int bottom = top + HEIGHT - 20;
 		for (Note note : notes) {
-			if (!second && y + note.height() > top + HEIGHT - 10) {
-				second = true;
-				x = left + 135;
+			if (y + note.height() > bottom) {
+				page++;
 				y = top + 12;
 			}
-			graphics.text(font, note.name, x, y, 0xFF8A3A24, false);
-			for (int i = 0; i < note.lines.size(); i++) {
-				graphics.text(font, note.lines.get(i), x, y + 10 + i * 9, INK, false);
+			if (page / 2 == leaf) {
+				int x = page % 2 == 0 ? left + 13 : left + 135;
+				graphics.text(font, note.name, x, y, 0xFF8A3A24, false);
+				for (int i = 0; i < note.lines.size(); i++) {
+					graphics.text(font, note.lines.get(i), x, y + 10 + i * 9, INK, false);
+				}
 			}
 			y += note.height() + 2;
 		}
 		if (notes.isEmpty()) {
-			graphics.text(font, Component.translatable("screen.crystalbound.notes.empty"), x, y, FADED, false);
+			graphics.text(font, Component.translatable("screen.crystalbound.notes.empty"), left + 13, y, FADED, false);
 		}
+		leaves = page / 2 + 1;
+		if (leaves > 1) {
+			Component number = Component.translatable("screen.crystalbound.notes.page", leaf + 1, leaves);
+			graphics.text(font, number, left + 135 + PAGE - font.width(number), top + HEIGHT - 18, FADED, false);
+		}
+	}
+
+	private boolean turn(int by) {
+		int next = Math.clamp(leaf + by, 0, leaves - 1);
+		if (next == leaf) {
+			return false;
+		}
+		leaf = next;
+		minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 1));
+		return true;
+	}
+
+	@Override
+	public boolean mouseScrolled(double x, double y, double sideways, double amount) {
+		return turn(-(int) Math.signum(amount)) || super.mouseScrolled(x, y, sideways, amount);
+	}
+
+	/** The right page leads on and the left one back. */
+	@Override
+	public boolean mouseClicked(MouseButtonEvent event, boolean twice) {
+		return super.mouseClicked(event, twice) || turn(event.x() < width / 2.0 ? -1 : 1);
+	}
+
+	@Override
+	public boolean keyPressed(KeyEvent event) {
+		return event.isLeft() && turn(-1) || event.isRight() && turn(1) || super.keyPressed(event);
 	}
 
 	@Override

@@ -60,6 +60,7 @@ TEXTS = {
     "screen.crystalbound.guild.hunters_cloak": "Shows everyone that you hunt with the guild. No bonus, and it goes over your armor",
     "screen.crystalbound.guild.alpha_trail": "Leads to the nearest Alpha",
     "screen.crystalbound.notes.weak": "Weak to %s",
+    "screen.crystalbound.notes.page": "%s / %s",
     "screen.crystalbound.notes.empty": "Nobody came back to tell.",
     "message.crystalbound.guild.compass_found": "Your compass points to %s",
     "message.crystalbound.guild.compass_done": "The hunt is over. Your compass falls apart",
@@ -85,6 +86,8 @@ NOTES = {
         "embers": ("Embers", "Shakes fire from its branches. Watch the marks."),
         "stomp": ("Stomp", "Hits whoever stands at its feet."),
         "steal": ("Stolen Light", "Red mark: no shield helps. Run, then strike while it is dazed."),
+        "moths": ("Moths", "They fly to the brightest light. Put it out to lose them."),
+        "blackout": ("Blackout", "It hides among five lights. Strike the one that never flickers."),
     },
     "calligrave": {
         "ink": ("Ink", "Three strokes. The ink stays, so walk around it."),
@@ -107,6 +110,8 @@ NOTES = {
         "herd": ("Herd", "Ghosts in lanes. Stand between two."),
         "run": ("Run", "Below half health it runs with the herd."),
         "stampede": ("Stampede", "The whole arena, three times. Find the gaps."),
+        "hunt": ("Hunt", "It vanishes. Listen for its steps."),
+        "ride": ("Ride", "Get onto a ghost and ride it into the stag."),
     },
     "mournhild": {
         "spade": ("Spade", "Comes down from above. Step aside."),
@@ -116,6 +121,8 @@ NOTES = {
         "stones": ("Gravestones", "They fall from the sky. Watch the marks."),
         "coffin": ("Coffin", "Souls stream out of it. Get to its side."),
         "funeral": ("Funeral", "Red marks: no shield helps. Every grave bursts, so stay away from them."),
+        "buried": ("Buried", "Strike to dig yourself out."),
+        "bell": ("Bell", "Stand still while it sounds."),
     },
     "tzakuru": {
         "change": ("Masks", "An element each. The one that beats it breaks it."),
@@ -127,6 +134,8 @@ NOTES = {
         "bolts": ("Lightning", "Strikes where you run."),
         "tide": ("Water", "Three waves."),
         "judge": ("Judgement", "All five masks in turn."),
+        "command": ("Command", "Do what the mask shows: kneel, stand still or strike."),
+        "scales": ("Scales", "They punish what you use most. Change your attacks."),
     },
     "horolith": {
         "rewind": ("Rewind", "The last three attacks again, in the same order."),
@@ -137,6 +146,8 @@ NOTES = {
         "chime": ("Chime", "Three strikes, three waves."),
         "skip": ("Skip", "It is gone and lands on you. Move."),
         "twelve": ("Twelve", "With the last hour, stay far away."),
+        "frozen": ("Frozen Hour", "The darts hang still. Walk to the gap."),
+        "longhand": ("Long Hand", "Jump over it, or climb it to the works."),
     },
     "skaelor": {
         "palm": ("Palm", "Comes from above. Step aside."),
@@ -147,6 +158,8 @@ NOTES = {
         "bell": ("Bell", "Three rings."),
         "sunder": ("Sunder", "Leave the platform that shakes."),
         "ascend": ("Ascent", "He falls from above. Watch the marks."),
+        "updraft": ("Updraft", "Ride the wind up. Lightning strikes below."),
+        "beads": ("Beads", "They follow you. A heavy hit sends them back."),
     },
     "vipressa": {
         "bite": ("Bite", "The snake at one side. Go to the other."),
@@ -174,6 +187,8 @@ NOTES = {
         "gaze": ("Gaze", "The portraits look at you. Leave their sight."),
         "grasp": ("Grasp", "Hands out of the water. Keep moving."),
         "remember": ("Remember", "Everything comes back at once. Watch the marks."),
+        "screen": ("Screen", "She takes what you know. Strike the portrait that never changes."),
+        "portraits": ("Portraits", "The one that never changes shows her next attack."),
     },
     "vhoor": {
         "clap": ("Clap", "Its highest hands, twice. No sound will warn you: watch the dust."),
@@ -183,6 +198,8 @@ NOTES = {
         "vanish": ("Vanish", "It is gone and stands behind you."),
         "cry": ("Cry", "A cry that nobody hears. Watch the dust."),
         "silence": ("Silence", "Stripes over the whole arena. What was safe is not safe the next time."),
+        "loud": ("Loudest", "It strikes what is loudest. Sneak, or shoot elsewhere."),
+        "breath": ("Breath", "Do not move while a hand lies on you."),
     },
     "orrevane": {
         "smash": ("Smash", "Its lower arms, twice. Step back."),
@@ -192,6 +209,8 @@ NOTES = {
         "stars": ("Stars", "They fall in rings. Find the gap."),
         "pull": ("Pull", "It pulls you in, then bursts. Run."),
         "zenith": ("Zenith", "Every star falls, then its own fire. Stay far away."),
+        "orbit": ("Orbit", "Climb the pieces up to its core."),
+        "collapse": ("Collapse", "Hide behind a cooled star."),
     },
 }
 

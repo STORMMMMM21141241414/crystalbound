@@ -215,8 +215,8 @@ public final class NadirraFight extends NetherFight {
 				face(3);
 				if (age >= 14 && age <= 50 && (age - 14) % 12 == 0) {
 					for (LivingEntity victim : victims(level)) {
-						roots(level, victim.position(), 2.6F);
-						roots(level, around(victim.position(), 4, 8), 2.6F);
+						roots(level, victim.position(), 2.6F, medium() * 0.55F);
+						roots(level, around(victim.position(), 4, 8), 2.6F, medium() * 0.55F);
 					}
 				}
 			}
@@ -261,7 +261,7 @@ public final class NadirraFight extends NetherFight {
 						BossEffect.donut(boss, footing(home, true), size, 30, 40, heavy(), false);
 					}
 					if (part == 20) {
-						victims(level).forEach(victim -> roots(level, victim.position(), 3));
+						victims(level).forEach(victim -> roots(level, victim.position(), 3, medium()));
 					}
 				}
 			}
@@ -270,9 +270,9 @@ public final class NadirraFight extends NetherFight {
 	}
 
 	/** Out of the floor and out of the ceiling at the same place. */
-	private void roots(ServerLevel level, Vec3 spot, float radius) {
-		BossEffect.pillar(boss, footing(spot, false), radius, 30, 26, medium(), false);
-		BossEffect.pillar(boss, footing(spot, true).subtract(0, 3, 0), radius, 30, 26, medium(), false);
+	private void roots(ServerLevel level, Vec3 spot, float radius, float damage) {
+		BossEffect.pillar(boss, footing(spot, false), radius, 30, 26, damage, false);
+		BossEffect.pillar(boss, footing(spot, true).subtract(0, 3, 0), radius, 30, 26, damage, false);
 	}
 
 	private void tree(ServerLevel level, Vec3 spot, boolean above) {

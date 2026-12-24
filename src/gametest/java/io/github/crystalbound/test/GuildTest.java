@@ -76,6 +76,10 @@ public class GuildTest implements FabricClientGameTest {
 				p.getInventory().add(new ItemStack(ModItems.CULT_MEDALLION, 40));
 			});
 			context.waitTicks(100);
+			if ("notes".equals(System.getenv("PART"))) {
+				notes(context, game);
+				return;
+			}
 			shop(context, game);
 			limits(context, game);
 			map(context, game);
@@ -517,6 +521,9 @@ public class GuildTest implements FabricClientGameTest {
 			});
 			context.waitTicks(5);
 			context.takeScreenshot("guild_notes_" + boss.id());
+			context.getInput().scroll(-1);
+			context.waitTicks(2);
+			context.takeScreenshot("guild_notes_" + boss.id() + "_turned");
 			context.runOnClient(mc -> mc.setScreen(null));
 			context.waitTicks(2);
 		}

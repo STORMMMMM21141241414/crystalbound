@@ -608,7 +608,10 @@ public class BeastTest implements FabricClientGameTest {
 
 	protected float damage(MinecraftServer server) {
 		float before = boss.getHealth();
-		hit(server, 8);
+		if (!hit(server, 8)) {
+			System.out.println("[crystalbound-test] no hit: " + kind.id() + " " + boss.move() + " " + before + " of " + boss.getMaxHealth() + ", player " + player(server).position()
+					+ " " + player(server).getHealth() + " " + player(server).gameMode() + ", boss " + boss.position() + ", home " + boss.fight().home() + ", within " + boss.fight().within(player(server).position()));
+		}
 		return before - boss.getHealth();
 	}
 
