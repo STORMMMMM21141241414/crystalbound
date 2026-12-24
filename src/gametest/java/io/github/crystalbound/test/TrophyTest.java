@@ -81,7 +81,30 @@ public class TrophyTest implements FabricClientGameTest {
 			if (part.equals("all") || part.equals("things")) {
 				things(context, game);
 			}
+			if (part.equals("all") || part.equals("stands")) {
+				stands(context, game);
+			}
 		}
+	}
+
+	/** All parts that a stand can show, in two rows from the front and one row from behind. */
+	private static void stands(ClientGameTestContext context, TestSingleplayerContext game) {
+		clear(game);
+		game.getServer().runCommand("time set noon");
+		context.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+		game.getServer().runOnServer(s -> {
+			ServerPlayer p = player(s);
+			BlockPos at = BlockPos.containing(home);
+			var part = io.github.crystalbound.city.TrophyStandBlock.PART;
+			for (int i = 0; i <= 23; i++) {
+				BlockPos place = at.offset(5 - i % 12, i / 12, 6 + i / 12 * 2);
+				p.level().setBlockAndUpdate(place.below(), Blocks.STONE.defaultBlockState());
+				p.level().setBlockAndUpdate(place, block("trophy_stand").defaultBlockState().setValue(part, i));
+			}
+			p.teleportTo(p.level(), at.getX(), at.getY(), at.getZ() + 0.5, Set.of(), 0, 8, true);
+		});
+		context.waitTicks(40);
+		context.takeScreenshot("trophy_stands");
 	}
 
 	private static void hold(TestSingleplayerContext game, String weapon) {

@@ -1,6 +1,6 @@
 {
   "parent": "crystalbound:block/trophy_stand_part",
   "textures": {
-    "part": "crystalbound:item/cloud_keystone"
+    "part": "crystalbound:block/trophy_stand/cloud_keystone"
   }
 }

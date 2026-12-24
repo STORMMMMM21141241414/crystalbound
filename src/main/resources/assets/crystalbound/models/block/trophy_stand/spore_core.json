@@ -1,6 +1,6 @@
 {
   "parent": "crystalbound:block/trophy_stand_part",
   "textures": {
-    "part": "crystalbound:item/spore_core"
+    "part": "crystalbound:block/trophy_stand/spore_core"
   }
 }

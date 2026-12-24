@@ -754,7 +754,11 @@ def blocks():
     names = [None] + [f"{key}_keystone" for key in STORY] + [f"{key}_core" for key in CORES]
     for number, name in enumerate(names):
         if name:
-            write(ASSETS / f"models/block/trophy_stand/{name}.json", {"parent": "crystalbound:block/trophy_stand_part", "textures": {"part": f"crystalbound:item/{name}"}})
+            write(ASSETS / f"models/block/trophy_stand/{name}.json", {"parent": "crystalbound:block/trophy_stand_part", "textures": {"part": f"crystalbound:block/trophy_stand/{name}"}})
+            # The picture of an item is on another atlas, where no block may take it from.
+            copy = ASSETS / f"textures/block/trophy_stand/{name}.png"
+            copy.parent.mkdir(parents=True, exist_ok=True)
+            copy.write_bytes((ASSETS / f"textures/item/{name}.png").read_bytes())
         for side, y in TURNS:
             variants[f"facing={side},part={number}"] = {"model": "crystalbound:block/trophy_stand" + (f"/{name}" if name else ""), **({"y": y} if y else {})}
     write(ASSETS / "blockstates/trophy_stand.json", {"variants": variants})

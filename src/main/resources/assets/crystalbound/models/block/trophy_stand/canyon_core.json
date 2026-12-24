@@ -1,6 +1,6 @@
 {
   "parent": "crystalbound:block/trophy_stand_part",
   "textures": {
-    "part": "crystalbound:item/canyon_core"
+    "part": "crystalbound:block/trophy_stand/canyon_core"
   }
 }

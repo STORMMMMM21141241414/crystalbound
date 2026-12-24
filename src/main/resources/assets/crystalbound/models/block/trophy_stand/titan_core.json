@@ -1,6 +1,6 @@
 {
   "parent": "crystalbound:block/trophy_stand_part",
   "textures": {
-    "part": "crystalbound:item/titan_core"
+    "part": "crystalbound:block/trophy_stand/titan_core"
   }
 }

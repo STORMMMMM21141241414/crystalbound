@@ -1,6 +1,6 @@
 {
   "parent": "crystalbound:block/trophy_stand_part",
   "textures": {
-    "part": "crystalbound:item/silence_keystone"
+    "part": "crystalbound:block/trophy_stand/silence_keystone"
   }
 }
