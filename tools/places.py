@@ -28,8 +28,8 @@ OWN_WATER = ["ribbon_rivers", "mirror_lakes", "serpent_mangroves", *CLIMATE["sea
 
 # name: (blocks from one to the next, spacing in chunks, title, biomes). Not every try finds good ground, so the spacing is closer than the distance.
 PLACES = {
-    "fallen_watchtower": (500, 26, "Fallen Watchtower", ["#minecraft:is_overworld"]),
-    "hunters_rest": (700, 30, "Hunter's Rest", ([*FORESTS, *PLAINS], [*CLIMATE["temperate"], *CLIMATE["cold"], *CLIMATE["wet"], "amber_steppe", "petalfall_vale", "elder_grove", "crystal_forest", "glowshroom_hollow"])),
+    "fallen_watchtower": (500, 23, "Fallen Watchtower", ["#minecraft:is_overworld"]),
+    "hunters_rest": (700, 33, "Hunter's Rest", ([*FORESTS, *PLAINS], [*CLIMATE["temperate"], *CLIMATE["cold"], *CLIMATE["wet"], "amber_steppe", "petalfall_vale", "elder_grove", "crystal_forest", "glowshroom_hollow"])),
     "sunken_caravan": (800, 42, "Sunken Caravan", ([*COAST, *RIVERS, *SEAS], OWN_WATER)),
     "toll_bridge": (900, 33, "Toll Bridge", ([*RIVERS, *CANYONS], ["ribbon_rivers", "mirror_lakes", "serpent_mangroves", "bubble_marsh", "echo_canyon", "saffron_mesas", "soulwillow_valley", "mist_marsh"])),
     "old_battlefield": (900, 34, "Old Battlefield", ([*PLAINS, *MOORS, "windswept_savanna"], [*CLIMATE["wet"], "whisperfield", "gravewood", "amber_steppe", "shattered_moor", "moonsnow_fields", "twilight_reach", "ash_basin", "titan_boneyard", "mist_marsh"])),
