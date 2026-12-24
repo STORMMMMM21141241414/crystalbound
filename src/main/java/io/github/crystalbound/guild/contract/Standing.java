@@ -23,6 +23,13 @@ public record Standing(Rank rank, int renown, int saved) {
 	public static final AttachmentType<Standing> STANDING = AttachmentRegistry.create(Crystalbound.id("guild_standing"), b -> b.persistent(CODEC).copyOnDeath()
 			.syncWith(ByteBufCodecs.fromCodec(CODEC), AttachmentSyncPredicate.targetOnly()));
 
+	/** After a raid was beaten everything in the village costs less, as long as somebody stays there. */
+	public static final AttachmentType<Integer> SALE = AttachmentRegistry.create(Crystalbound.id("village_sale"), b -> b.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.targetOnly()));
+
+	private static int discount(Player player) {
+		return of(player).rank.discount + player.getAttachedOrElse(SALE, 0);
+	}
+
 	public static Standing of(Player player) {
 		return player.getAttachedOrElse(STANDING, NEW);
 	}
@@ -48,14 +55,14 @@ public record Standing(Rank rank, int renown, int saved) {
 	/** What a good of the guild costs this player right now. */
 	public static int price(Player player, int emeralds) {
 		Standing now = of(player);
-		return Math.max(1, emeralds - (now.saved + emeralds * now.rank.discount) / 100);
+		return Math.max(1, emeralds - (now.saved + emeralds * discount(player)) / 100);
 	}
 
 	/** After they have paid {@link #price}. */
 	public static void paid(ServerPlayer player, int emeralds) {
 		Standing now = of(player);
-		if (now.rank.discount > 0) {
-			int rest = now.saved + emeralds * now.rank.discount - 100 * (emeralds - price(player, emeralds));
+		if (discount(player) > 0) {
+			int rest = now.saved + emeralds * discount(player) - 100 * (emeralds - price(player, emeralds));
 			player.setAttached(STANDING, new Standing(now.rank, now.renown, rest));
 		}
 	}

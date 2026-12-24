@@ -51,6 +51,7 @@
     "SmithingMenuMixin",
     "StonecutterMenuMixin",
     "SurfaceMixin",
+    "VillagerPriceMixin",
     "WorldGenRegionMixin"
   ],
   "injectors": {

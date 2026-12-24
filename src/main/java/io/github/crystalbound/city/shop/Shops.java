@@ -86,12 +86,16 @@ public final class Shops {
 			case EXAMINER -> who -> Exams.page(who, city);
 			case CAPTAIN -> who -> captain(who, city);
 			case BANK, SMITH, CITIZEN, GUARD, ARCHER -> null;
+			// They work in villages and have pages of their own there.
+			case TAVERN, TRAVELER, TRAPPER, TRADER, CRAFTSMAN, GARDENER -> null;
 		};
 		switch (person.job()) {
 			case BANK -> Bank.open(player, person);
 			case SMITH -> smith(player, person);
 			case CITIZEN -> person.say(player, "talk." + city.id + "." + (person.skin() + player.getRandom().nextInt(2)) % 5);
 			case GUARD, ARCHER -> person.say(player, "guard." + player.getRandom().nextInt(3));
+			case TAVERN, TRAVELER, TRAPPER, TRADER, CRAFTSMAN, GARDENER -> {
+			}
 			case CARAVAN -> {
 				if (Crime.isMurderer(player)) {
 					person.say(player, "no_caravan");
@@ -436,9 +440,14 @@ public final class Shops {
 	}
 
 	private static Counter.Page repair(ServerPlayer player) {
+		return repair(Counter.Page.of("repair"), player);
+	}
+
+	/** Puts the offer to repair everything on a page. */
+	public static Counter.Page repair(Counter.Page page, ServerPlayer player) {
 		boolean worn = worn(player).stream().anyMatch(ItemStack::isDamaged);
 		int price = Standing.price(player, REPAIR_PRICE);
-		return Counter.Page.of("repair").add(new Counter.Offer(new ItemStack(Items.ANVIL), Component.translatable("screen.crystalbound.shop.repair.all"),
+		return page.add(new Counter.Offer(new ItemStack(Items.ANVIL), Component.translatable("screen.crystalbound.shop.repair.all"),
 				Component.translatable(worn ? "screen.crystalbound.shop.repair.all.text" : "screen.crystalbound.shop.repair.whole"), Component.empty(), emeralds(price), worn), who -> {
 					worn(who).forEach(stack -> stack.setDamageValue(0));
 					Standing.paid(who, REPAIR_PRICE);

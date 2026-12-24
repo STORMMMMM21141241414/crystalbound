@@ -84,6 +84,10 @@ public class CityGuard extends CityPerson {
 	@Override
 	protected void customServerAiStep(ServerLevel level) {
 		super.customServerAiStep(level);
+		if (hamlet != 0) {
+			defend(level);
+			return;
+		}
 		CitySite site = Cities.site(city());
 		if (site == null) {
 			return;
@@ -110,6 +114,21 @@ public class CityGuard extends CityPerson {
 		}
 	}
 
+	/** Sent to a village for the time of a raid. Only monsters are of interest there. */
+	private void defend(ServerLevel level) {
+		if (tickCount % 10 == 0 && (getTarget() == null || !threatens(getTarget()))) {
+			setTarget(monster(level));
+			if (getTarget() == null && post != null && getNavigation().isDone() && post.distToCenterSqr(position()) > 64) {
+				getNavigation().moveTo(post.getX() + 0.5, post.getY(), post.getZ() + 0.5, 0.8);
+			}
+		}
+	}
+
+	private LivingEntity monster(ServerLevel level) {
+		return level.getNearestEntity(level.getEntitiesOfClass(Mob.class, AABB.ofSize(position(), MONSTERS * 2, 24, MONSTERS * 2), this::threatens),
+				net.minecraft.world.entity.ai.targeting.TargetingConditions.forCombat().range(MONSTERS), this, getX(), getEyeY(), getZ());
+	}
+
 	private LivingEntity seek(ServerLevel level) {
 		ServerPlayer nearest = null;
 		for (ServerPlayer player : level.players()) {
@@ -120,8 +139,7 @@ public class CityGuard extends CityPerson {
 		if (nearest != null) {
 			return nearest;
 		}
-		return level.getNearestEntity(level.getEntitiesOfClass(Mob.class, AABB.ofSize(position(), MONSTERS * 2, 24, MONSTERS * 2), this::threatens),
-				net.minecraft.world.entity.ai.targeting.TargetingConditions.forCombat().range(MONSTERS), this, getX(), getEyeY(), getZ());
+		return monster(level);
 	}
 
 	/** Against whoever runs too far ahead, glides or could blink away. */

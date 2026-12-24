@@ -109,6 +109,19 @@ public final class Counter {
 			return this;
 		}
 
+		/** The whole page costs less, in emeralds. */
+		public Page cheaper(int percent) {
+			deals.replaceAll(deal -> {
+				ItemStack price = deal.offer.price;
+				if (!price.is(net.minecraft.world.item.Items.EMERALD)) {
+					return deal;
+				}
+				Offer old = deal.offer;
+				return new Deal(new Offer(old.icon, old.name, old.info, old.side, price.copyWithCount(Math.max(1, price.getCount() * (100 - percent) / 100)), old.open), deal.act);
+			});
+			return this;
+		}
+
 		/** Other pages that can be opened from this one. */
 		public Page tabs(int open, List<Component> names, List<Function<ServerPlayer, Page>> writers) {
 			tabs = names;

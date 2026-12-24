@@ -462,7 +462,7 @@ public final class Contracts {
 		if (contract.kind() == Kind.ESCORT && contract.have() > 0) {
 			return Vec3.atCenterOf(Cities.site(City.valueOf(contract.what().toUpperCase(java.util.Locale.ROOT))).center());
 		}
-		return contract.goal().map(Vec3::atCenterOf).orElse(null);
+		return (contract.kind() == Kind.ESCORT ? Hamlets.stop(player.level(), contract.hamlet()) : java.util.Optional.<BlockPos>empty()).or(contract::goal).map(Vec3::atCenterOf).orElse(null);
 	}
 
 	/** The horn of a hunter answers with the way to the nearest target. */

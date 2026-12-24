@@ -6,6 +6,7 @@ import io.github.crystalbound.Progression;
 import io.github.crystalbound.core.Element;
 import io.github.crystalbound.entity.PalEntity;
 import io.github.crystalbound.guild.Guild;
+import io.github.crystalbound.guild.contract.Standing;
 import io.github.crystalbound.skill.Skills;
 import io.github.crystalbound.worldgen.RareBiome;
 import java.util.Comparator;
@@ -266,6 +267,9 @@ public class Townsman extends AbstractVillager {
 			stocked = today;
 			getOffers().forEach(MerchantOffer::resetUses);
 		}
+		// One essence less while the village is thankful.
+		int less = player.getAttachedOrElse(Standing.SALE, 0) > 0 ? -1 : 0;
+		getOffers().forEach(offer -> offer.setSpecialPriceDiff(less));
 		setTradingPlayer(player);
 		openTradingScreen(player, getDisplayName(), 1);
 	}
@@ -331,22 +335,23 @@ public class Townsman extends AbstractVillager {
 	}
 
 	private void sellMap(ServerPlayer player) {
+		int price = MAP_PRICE * (100 - player.getAttachedOrElse(Standing.SALE, 0)) / 100;
 		RareBiome goal = goal(Progression.get(player).level());
 		Component place = Component.translatable("biome.crystalbound." + goal.id());
-		if (player.getInventory().countItem(Items.EMERALD) < MAP_PRICE) {
-			say(player, "needs_emeralds", place, goal.bossLevel(), MAP_PRICE);
+		if (player.getInventory().countItem(Items.EMERALD) < price) {
+			say(player, "needs_emeralds", place, goal.bossLevel(), price);
 		} else if (confirmed(player)) {
 			ItemStack map = map(player.level(), blockPosition(), goal);
 			if (map.isEmpty()) {
 				say(player, "no_map", place);
 				return;
 			}
-			Quests.take(player, Items.EMERALD, MAP_PRICE);
+			Quests.take(player, Items.EMERALD, price);
 			player.getInventory().placeItemBackInInventory(map);
 			player.level().playSound(null, this, SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT, SoundSource.NEUTRAL, 1, 1);
 			say(player, "map", place);
 		} else {
-			say(player, "map_offer", place, goal.bossLevel(), MAP_PRICE);
+			say(player, "map_offer", place, goal.bossLevel(), price);
 		}
 	}
 

@@ -7,6 +7,8 @@ public enum Job {
 	CITIZEN, GENERAL, BAKERY, INN, ESSENCE, BANK, CARAVAN, SMITH, DYER, FLETCHER, ARENA, LIBRARY, STALL, GUILD_MASTER, GUILD_SMITH, EXAMINER,
 	/** Takes the fines at the gate. */
 	CAPTAIN,
+	/** These six work in the new buildings of the villages. */
+	TAVERN, TRAVELER, TRAPPER, TRADER, CRAFTSMAN, GARDENER,
 	GUARD,
 	/** A guard with a bow on the walls. */
 	ARCHER;

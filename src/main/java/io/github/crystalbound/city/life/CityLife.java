@@ -251,6 +251,25 @@ public final class CityLife {
 		return person;
 	}
 
+	/** Somebody of a village: whoever works there, or one of the watch of its city who helps during a raid. */
+	public static CityPerson appear(ServerLevel level, City city, long hamlet, Job job, BlockPos place, float yaw) {
+		CityPerson person = (job.fights() ? CityEntities.GUARD : CityEntities.PERSON).create(level, EntitySpawnReason.STRUCTURE);
+		int hash = (int) (hamlet * 31 + job.ordinal() * 7919L + place.hashCode()) >>> 4;
+		person.hamlet = hamlet;
+		person.post = place;
+		person.yaw = yaw;
+		person.set(city, job, hash & 7);
+		person.setCustomName(Component.translatable("entity.crystalbound.city_person.named", NAMES[hash % NAMES.length], Component.translatable("entity.crystalbound.city_person." + job.id())));
+		person.snapTo(place.getX() + 0.5, place.getY(), place.getZ() + 0.5, yaw, 0);
+		person.setYHeadRot(yaw);
+		person.setYBodyRot(yaw);
+		if (person instanceof CityGuard guard) {
+			guard.arm();
+		}
+		level.addFreshEntity(person);
+		return person;
+	}
+
 	// ---- for the people themselves ----
 	private static String key(City city, int number) {
 		return city.id + ":" + number;
@@ -284,6 +303,9 @@ public final class CityLife {
 	}
 
 	static float yaw(CityPerson person) {
+		if (person.hamlet != 0) {
+			return person.yaw;
+		}
 		Town town = TOWNS.get(person.city());
 		return town == null || person.number < 0 ? person.getYRot() : Mth.wrapDegrees(town.residents.get(person.number).yaw);
 	}

@@ -18,11 +18,11 @@ import net.minecraft.server.level.ServerPlayer;
 /** Drawn maps with places on them: the map of the cities and the great map in the Hall of the Hunt. */
 public final class Maps {
 	public enum Sign {
-		CITY, VILLAGE, ALPHA, YOU
+		CITY, VILLAGE, ALPHA, YOU, RUMOR
 	}
 
 	public record Mark(Sign sign, int x, int z, int color, Component name) {
-		private static final StreamCodec<RegistryFriendlyByteBuf, Mark> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT.map(i -> Sign.values()[Math.floorMod(i, 4)], Sign::ordinal), Mark::sign,
+		private static final StreamCodec<RegistryFriendlyByteBuf, Mark> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT.map(i -> Sign.values()[Math.floorMod(i, 5)], Sign::ordinal), Mark::sign,
 				ByteBufCodecs.INT, Mark::x, ByteBufCodecs.INT, Mark::z, ByteBufCodecs.INT, Mark::color, ComponentSerialization.STREAM_CODEC, Mark::name, Mark::new);
 	}
 
@@ -59,6 +59,7 @@ public final class Maps {
 			}
 		}
 		Hamlets.known(player).forEach(hamlet -> marks.add(new Mark(Sign.VILLAGE, hamlet.center().getX(), hamlet.center().getZ(), 0x8A6A3C, Component.literal(hamlet.name()))));
+		marks.addAll(io.github.crystalbound.village.town.Rumors.marks(player));
 		marks.addAll(more);
 		if (player.level().dimension() == net.minecraft.world.level.Level.OVERWORLD) {
 			BlockPos here = player.blockPosition();

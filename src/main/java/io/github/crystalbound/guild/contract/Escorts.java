@@ -6,6 +6,7 @@ import io.github.crystalbound.city.CitySite;
 import io.github.crystalbound.city.life.CityEntities;
 import io.github.crystalbound.entity.CompanionSpawner;
 import io.github.crystalbound.entity.PalEntity;
+import io.github.crystalbound.village.town.Hamlets;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -81,7 +82,8 @@ public final class Escorts {
 			Contracts.progress(player, each -> each.id().equals(contract.id()), each -> each.with(0));
 			return;
 		}
-		BlockPos start = contract.goal().orElse(player.blockPosition());
+		// The caravan waits at the stop, if the village has one.
+		BlockPos start = Hamlets.stop(level, contract.hamlet()).or(contract::goal).orElse(player.blockPosition());
 		if (contract.have() == 0) {
 			if (Math.hypot(start.getX() - player.getX(), start.getZ() - player.getZ()) < MEET) {
 				trek.driver = appear(level, player);

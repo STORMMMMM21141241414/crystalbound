@@ -330,6 +330,12 @@ public final class Guild {
 		return found == null ? null : found.map(Finder.Found::pos);
 	}
 
+	/** The nearest arena that somebody has not heard of yet. Null while the search goes on. */
+	public static Optional<BlockPos> nearestArena(ServerLevel level, ServerPlayer player, Predicate<BlockPos> isNew) {
+		Optional<Finder.Found> found = result(player.getUUID() + "arena", () -> Finder.nearest(level, List.of(new Finder.Goal("arenas", structure -> true)), player.blockPosition(), CAMPS_REACH, each -> isNew.test(each.pos())));
+		return found == null ? null : found.map(Finder.Found::pos);
+	}
+
 	private static Optional<Finder.Found> result(String key, java.util.function.Supplier<CompletableFuture<Optional<Finder.Found>>> search) {
 		CompletableFuture<Optional<Finder.Found>> running = SEARCHES.computeIfAbsent(key, k -> search.get());
 		if (!running.isDone()) {

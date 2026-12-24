@@ -5,6 +5,7 @@ import io.github.crystalbound.city.City;
 import io.github.crystalbound.city.CitySite;
 import io.github.crystalbound.city.shop.Shops;
 import io.github.crystalbound.combat.Bolt;
+import io.github.crystalbound.village.town.HamletShops;
 import java.util.EnumSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -48,6 +49,9 @@ public class CityPerson extends PathfinderMob {
 	BlockPos bed;
 	BlockPos door;
 	BlockPos post;
+	/** The key of the village somebody belongs to, or 0 in a city. There is no watch in a village that would punish a crime, so nobody can hurt them. */
+	long hamlet;
+	float yaw;
 	/** Until when somebody runs away. */
 	private int scared;
 
@@ -80,6 +84,10 @@ public class CityPerson extends PathfinderMob {
 	/** One of several faces. */
 	public int skin() {
 		return entityData.get(SKIN);
+	}
+
+	public long hamlet() {
+		return hamlet;
 	}
 
 	/** Which of the stalls on the market this one has. */
@@ -204,6 +212,9 @@ public class CityPerson extends PathfinderMob {
 	@Override
 	public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
 		if (source.getEntity() instanceof Player player) {
+			if (hamlet != 0) {
+				return false;
+			}
 			if (!isMeant(source, this) || !(player instanceof ServerPlayer attacker)) {
 				return false;
 			}
@@ -275,6 +286,10 @@ public class CityPerson extends PathfinderMob {
 				return InteractionResult.SUCCESS;
 			}
 			getLookControl().setLookAt(player);
+			if (hamlet != 0) {
+				HamletShops.open(server, this);
+				return InteractionResult.SUCCESS;
+			}
 			CitySite site = Cities.site(city());
 			if (job() != Job.CAPTAIN && site != null && Crime.of(server, city()) != null) {
 				say(server, job().fights() ? "wanted_guard" : "wanted");
