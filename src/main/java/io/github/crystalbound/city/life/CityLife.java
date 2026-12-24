@@ -176,6 +176,10 @@ public final class CityLife {
 			return;
 		}
 		if (town == null) {
+			if (Cities.planned(site.city()) == null) {
+				// It is being drawn beside the game.
+				return;
+			}
 			town = new Town(site);
 			TOWNS.put(site.city(), town);
 		}

@@ -51,7 +51,7 @@ public class CityTest implements FabricClientGameTest {
 				System.out.println("[city] view " + i + " ready after " + (System.nanoTime() - start) / 1_000_000 + " ms, built " + CityBuilder.CHUNKS + " chunks with " + CityBuilder.NANOS.get() / 1_000_000
 						+ " ms, longest tick " + LONGEST.getAndSet(0) / 1000 + " ms");
 				context.waitTicks(20);
-				System.out.println("[city] fps " + context.computeOnClient(mc -> mc.getFps()));
+				System.out.println("[city] fps " + context.computeOnClient(mc -> mc.getFps() + ", " + mc.level.getChunkSource().getLoadedChunksCount() + " chunks here, sections " + mc.levelRenderer.getSectionStatistics()));
 				context.takeScreenshot("city_" + city.id + "_" + i);
 			}
 		}
