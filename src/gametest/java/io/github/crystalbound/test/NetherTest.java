@@ -418,11 +418,15 @@ public class NetherTest extends BeastTest {
 			game = world;
 			prepare();
 			context.waitTicks(20);
+			// The tag for every tick calls it.
+			server(s -> {
+				check(s.overworld().getEntitiesOfClass(Mob.class, new AABB(player(s).blockPosition()).inflate(60), e -> e.getType() == EntityType.PIGLIN_BRUTE).isEmpty(), "no function of Incendium runs by itself");
+			});
 			world.getServer().runCommand("function incendium:tick");
 			world.getServer().runCommand("function crystalbound-gametest:loud");
 			context.waitTicks(20);
 			server(s -> {
-				check(s.overworld().getEntitiesOfClass(Mob.class, new AABB(player(s).blockPosition()).inflate(60), e -> e.getType() == EntityType.PIGLIN_BRUTE).isEmpty(), "no function of Incendium runs");
+				check(s.overworld().getEntitiesOfClass(Mob.class, new AABB(player(s).blockPosition()).inflate(60), e -> e.getType() == EntityType.PIGLIN_BRUTE).isEmpty(), "nor by command");
 				check(!s.overworld().getEntitiesOfClass(Mob.class, new AABB(player(s).blockPosition()).inflate(60), e -> e.getType() == EntityType.PIG).isEmpty(), "those of others do");
 			});
 		}
