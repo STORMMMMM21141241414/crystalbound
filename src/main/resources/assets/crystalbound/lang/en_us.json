@@ -202,6 +202,7 @@
   "message.crystalbound.salute.calm": "The knight honours your bow",
   "message.crystalbound.arena.fallen": "You fell in this fight. Wait outside until it is over",
   "message.crystalbound.arena.closed": "There is no way out of this fight",
+  "message.crystalbound.arena.things": "Your things lie outside the arena: %s %s %s",
   "message.crystalbound.arena.outside": "Hits from outside the arena do nothing",
   "commands.crystalbound.no_move": "This boss does not know the move %s",
   "stat.crystalbound.loot_luck": "Loot Luck",

@@ -7,7 +7,7 @@ Im Spiel ist alles auf Englisch, die Kreaturen heißen dort „Monsters“.
 
 1. Im Prism Launcher **Instanz hinzufügen**, Version **26.1.2**, Mod-Loader **Fabric**.
 2. Instanz **bearbeiten › Mods › Mods herunterladen**: **Fabric API** installieren.
-3. Unter **Mods › Datei hinzufügen** die Datei `crystalbound-1.0.6.jar` auswählen.
+3. Unter **Mods › Datei hinzufügen** die Datei `crystalbound-1.0.7.jar` auswählen.
 4. Unter **Einstellungen › Java** muss **Java 25** eingestellt sein. Prism kann es selbst herunterladen.
 5. Instanz starten und eine **neue Welt** anlegen, zum schnellen Ausprobieren mit erlaubten Cheats. In alten Welten gilt die neue Verteilung der Biome nur für neu erzeugte Gebiete.
 
@@ -91,6 +91,7 @@ Bereits verzauberte Gegenstände behalten ihre Verzauberungen.
 ## Kampf
 
 - **Fokus** (blaue Leiste rechts neben den Inventarplätzen) bezahlt Fähigkeiten. Jeder Treffer gibt 6, ein Ausweichen im letzten Moment 20, ein perfekter Block 10.
+- **Bosse:** Zwei bis vier ihrer stärksten Treffer besiegen dich, auf Schwierigkeit Normal und mit Rüstung vom Level des Bosses. Leichtere Treffer machen weniger.
 - **Haltung** ist die zweite Leiste der Gegner. Ist sie leer, taumeln sie 3 Sekunden und nehmen 1,5-fachen Schaden.
 - **Elemente:** Feuer > Pflanze > Erde > Blitz > Wasser > Feuer. Das stärkere Element macht 1,5-fachen Schaden. Es zählt das Element der Waffe oder der Fähigkeit.
 
@@ -116,7 +117,7 @@ Zwölf neue Bosse warten in riesigen Hallen unter ihren Tempeln. Wer alle besieg
 - Jeder Boss hat ein eigenes Biom. In etwa jedem dritten Gebiet dieses Bioms steht sein **Tempel**. Je nach Welt sind das vom Spawn aus etwa 700 bis 23.000 Blöcke. Jeder der zwölf Tempel ist ein eigenes Bauwerk, vom Leuchtturm bis zur Riesenschlange. Kommt man hinein, erscheint sein Name.
 - Im Tempel führt eine **Wendeltreppe** hinunter in die Arena, bei den beiden Höhlentempeln (Horolith und Vhoor) ein Gang. Wer in die offene Mitte der Treppe springt, wird vom Licht getragen. Betritt man die Arena, erwacht der Boss und das Tor schließt sich.
 - Diese Bosse sind viel größer als die anderen. Arme, Beine und Körper haben eigene Trefferflächen.
-- In der Arena kann man Blöcke setzen, aber nichts von ihr abbauen, und der Boss zerschlägt, was im Weg steht. Wer hinunterfällt, kommt leicht verletzt an den Rand zurück. Stirbst du, ist der Boss nach 10 Sekunden weg und das Tor wieder offen. Beim nächsten Betreten kämpft man von vorn.
+- In der Arena kann man Blöcke setzen, aber nichts von ihr abbauen, und der Boss zerschlägt, was im Weg steht. Wer hinunterfällt, kommt leicht verletzt an den Rand zurück. Stirbst du, liegen deine Sachen, dein Rucksack und deine Erfahrung vor der Arena; die Koordinaten stehen im Chat, und der Bergungskompass zeigt dorthin. Im Kampf gegen den Herald bekommst du alles beim Aufwachen zurück. Der Boss ist nach 10 Sekunden weg und das Tor wieder offen. Beim nächsten Betreten kämpft man von vorn.
 - Jeder, der mitgekämpft hat, bekommt einen eigenen **Keystone**. Ein Licht in der Mitte führt zurück in den Tempel. Nach etwa 3 Minecraft-Tagen (1 Stunde Spielzeit) kommt der Boss wieder.
 
 | Boss | Level | Biom | Besonderheit |
@@ -644,7 +645,7 @@ Nach einer Änderung das Skript laufen lassen und neu bauen. Direkt geänderte D
 Braucht Java 25.
 
 ```
-./gradlew build                # fertige Datei: build/libs/crystalbound-1.0.6.jar
+./gradlew build                # fertige Datei: build/libs/crystalbound-1.0.7.jar
 ./gradlew test                 # Formeln und Daten
 ./gradlew runClientGameTest    # spielt die Kernpunkte in einem echten Client durch
 python3 tools/make_textures.py # Texturen neu zeichnen

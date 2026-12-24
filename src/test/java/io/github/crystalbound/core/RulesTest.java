@@ -30,6 +30,19 @@ class RulesTest {
 	}
 
 	@Test
+	void twoToFourOfTheStrongestHitsOfABossDefeatAPlayer() {
+		for (int level = 5; level <= 50; level++) {
+			double most = 20 + Math.min(30, 2 * (level - 1));
+			for (double share = 0.75; share <= 4; share += 0.05) {
+				double raw = CombatMath.blow((float) (CombatMath.bossHit(level) * 2.1 * share), level);
+				double taken = CombatMath.afterArmor(raw, CombatMath.armor(level), CombatMath.toughness(level));
+				assertTrue(Math.ceil(20 / taken - 1e-3) >= 2 && Math.ceil(most / taken - 1e-3) <= 4, "level " + level + " share " + share + " takes " + taken);
+			}
+		}
+		assertEquals(20F, CombatMath.blow(20, 50));
+	}
+
+	@Test
 	void lootFollowsTheTable() {
 		assertEquals(1, LootRules.ESSENCE.chance(false, 1, 0));
 		assertEquals(0.65, LootRules.SECONDARY.chance(false, 1, 0.3), 1e-9);

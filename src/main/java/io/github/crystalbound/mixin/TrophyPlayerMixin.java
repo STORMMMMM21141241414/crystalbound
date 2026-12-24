@@ -18,6 +18,7 @@ abstract class TrophyPlayerMixin {
 	@Inject(method = "dropEquipment", at = @At("HEAD"))
 	private void crystalbound$grave(ServerLevel level, CallbackInfo info) {
 		if ((Object) this instanceof ServerPlayer player) {
+			io.github.crystalbound.boss.DeathSpot.died(player);
 			Graves.died(player);
 		}
 	}

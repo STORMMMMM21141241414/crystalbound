@@ -155,16 +155,23 @@ public class PieceSaveTest implements FabricClientGameTest {
 		StructureStart start = chunk.getStartForStructure(arena.value());
 		ALTARS.add(start.getPieces().getFirst().getLocatorPosition());
 		SAVED.add(text(level, start));
-		for (int x = -7; parts == 1 && x <= -3; x++) {
+		for (int x = -7; parts > 0 && x <= -3; x++) {
 			for (int z = -7; z <= 7; z++) {
 				level.getChunk(home.x() + x, home.z() + z);
 			}
 		}
 		level.getChunk(home.x(), home.z(), ChunkStatus.STRUCTURE_STARTS, true).setStartForStructure(arena.value(), StructureStart.INVALID_START);
-		for (int x = -7; x <= 7; x++) {
+		// With 2 parts somebody turned back before the middle of the arena was finished.
+		for (int x = -7; x <= (parts == 2 ? -1 : 7); x++) {
 			for (int z = -7; z <= 7; z++) {
 				level.getChunk(home.x() + x, home.z() + z);
 			}
+		}
+		if (parts == 2) {
+			var middle = level.getChunkSource().getChunk(home.x(), home.z(), ChunkStatus.STRUCTURE_STARTS, true);
+			System.out.println("[pieces] the middle of " + biome + " is only at " + middle.getPersistedStatus());
+			check(!middle.getPersistedStatus().isOrAfter(ChunkStatus.FULL), "the middle is not finished");
+			return;
 		}
 		check(!level.getBlockState(ALTARS.getLast()).is(RareBiome.valueOf(biome.toUpperCase(java.util.Locale.ROOT)).arena.trim()), biome + " has no altar");
 		if (broughtBack) {
@@ -187,7 +194,7 @@ public class PieceSaveTest implements FabricClientGameTest {
 		TestWorldSave save;
 		try (TestSingleplayerContext game = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(s -> s.setSeed("7")).create()) {
 			for (String biome : biomes) {
-				game.getServer().runOnServer(s -> neverBuilt(s, biome, System.getenv("HALF") == null ? 0 : 1, false));
+				game.getServer().runOnServer(s -> neverBuilt(s, biome, Integer.parseInt(System.getenv().getOrDefault("HALF", "0")), false));
 			}
 			save = game.getWorldSave();
 		}

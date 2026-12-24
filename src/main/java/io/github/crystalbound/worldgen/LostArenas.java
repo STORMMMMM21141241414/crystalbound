@@ -126,8 +126,9 @@ public final class LostArenas {
 				chunk.setStartForStructure(arena, start);
 				LOGGER.info("Restored the lost arena {}", name);
 			}
-			// A chunk that is not finished gets its part of the arena as always. Version 1.0.5 brought back arenas without looking whether they are there.
-			if (chunk instanceof LevelChunk && start.getPieces().getFirst() instanceof ArenaPiece piece && (lost || !piece.hasAltar(chunk))) {
+			// The middle of a new arena may not be finished yet. That of a lost one never got its part, because the chunk may already have
+			// asked which structures reach into it. Versions 1.0.5 and 1.0.6 brought back arenas without looking whether they are there.
+			if (start.getPieces().getFirst() instanceof ArenaPiece piece && (lost || chunk instanceof LevelChunk && !piece.hasAltar(chunk))) {
 				FOUND.add(new Job(level, arena, piece, pos, name));
 			}
 		}

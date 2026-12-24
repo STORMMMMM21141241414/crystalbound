@@ -116,7 +116,7 @@ public abstract class BeastFight extends BossFight {
 
 	// ---- damage ----
 	protected final float light() {
-		return 3 + 0.3F * boss.bossKind().level;
+		return (float) io.github.crystalbound.core.CombatMath.bossHit(boss.bossKind().level);
 	}
 
 	protected final float medium() {

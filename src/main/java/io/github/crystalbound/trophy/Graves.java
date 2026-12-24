@@ -65,7 +65,7 @@ public final class Graves {
 		for (int i = 0; i < inventory.getContainerSize(); i++) {
 			stone = inventory.getItem(i).is(TrophyBlocks.KEEPING_GRAVESTONE.asItem()) ? i : stone;
 		}
-		BlockPos pos = stone < 0 ? null : place(level, player.blockPosition());
+		BlockPos pos = stone < 0 ? null : place(level, spot(player));
 		if (pos == null) {
 			return;
 		}
@@ -86,6 +86,11 @@ public final class Graves {
 		level.playSound(null, pos, SoundEvents.SOUL_ESCAPE.value(), SoundSource.BLOCKS, 1, 0.7F);
 		level.sendParticles(ParticleTypes.SOUL, pos.getX() + 0.5, pos.getY() + 0.8, pos.getZ() + 0.5, 30, 0.4, 0.5, 0.4, 0.03);
 		player.sendSystemMessage(Component.translatable("message.crystalbound.trophy.grave", pos.getX(), pos.getY(), pos.getZ()));
+	}
+
+	private static BlockPos spot(ServerPlayer player) {
+		net.minecraft.world.phys.Vec3 outside = io.github.crystalbound.boss.DeathSpot.of(player);
+		return outside == null ? player.blockPosition() : BlockPos.containing(outside);
 	}
 
 	/** The nearest free block, above the ground if somebody fell out of the world. Null if there is none. */

@@ -1,5 +1,6 @@
 package io.github.crystalbound.boss;
 
+import io.github.crystalbound.core.CombatMath;
 import io.github.crystalbound.combat.Combat;
 import io.github.crystalbound.ModItems;
 import io.github.crystalbound.ModSounds;
@@ -226,6 +227,7 @@ public abstract class Boss extends Monster {
 
 	/** A hit by this boss or one of its effects. Without damage nothing happens, for effects that only warn. */
 	public final boolean strike(ServerLevel level, LivingEntity target, float damage, double knockback, boolean unblockable) {
+		damage = CombatMath.blow(damage, bossKind().level);
 		if (damage <= 0 || !canHit(target) || !target.hurtServer(level, new BossDamage(this, unblockable), damage)) {
 			return false;
 		}

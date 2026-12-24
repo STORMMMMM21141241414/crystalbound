@@ -54,6 +54,49 @@ public final class CombatMath {
 		return 5 + 0.22 * level;
 	}
 
+	/** What an ordinary hit of a boss does, before the armor. Two times this is one of its strongest. */
+	public static double bossHit(int level) {
+		return 3 + 0.3 * level;
+	}
+
+	/** Hits from this share of the strongest on count as such. */
+	private static final double STRONG = 0.73;
+	/** The great attacks of a fight may do this much more than the others of the strongest. */
+	private static final double GREATEST = 1.35;
+
+	/**
+	 * What one of the strongest hits takes from somebody with the armor of this level: two to four of them defeat every player, with
+	 * the 20 health points of the beginning as well as with every point in health.
+	 */
+	public static double blowTaken(int level) {
+		return Math.min(14, 5.5 + 0.5 * level);
+	}
+
+	/** The damage of a hit of a boss before the armor. Only the strongest ones change. */
+	public static float blow(float damage, int level) {
+		double strongest = bossHit(level) * 2.1;
+		if (damage < strongest * STRONG) {
+			return damage;
+		}
+		double wanted = blowTaken(level) * Math.clamp(damage / strongest, 1, GREATEST);
+		double low = 0;
+		double high = 200;
+		for (int i = 0; i < 30; i++) {
+			double middle = (low + high) / 2;
+			if (afterArmor(middle, armor(level), toughness(level)) < wanted) {
+				low = middle;
+			} else {
+				high = middle;
+			}
+		}
+		return (float) high;
+	}
+
+	/** The formula of the game. */
+	public static double afterArmor(double damage, double armor, double toughness) {
+		return damage * (1 - Math.clamp(armor - damage / (2 + toughness / 4), armor * 0.2, 20) / 25);
+	}
+
 	public static double enemyPosture(Role role) {
 		return switch (role) {
 			case BREAKER -> 180;

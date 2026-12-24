@@ -33,6 +33,7 @@ public abstract class BossFight {
 	protected static final double WALK_RADIUS = 31;
 	/** Nobody gets further out than two blocks more than this. */
 	protected static final double CHARGE_RADIUS = 42;
+	static final double NETHER_EDGE = 26;
 	private static final double FIGHT_RADIUS = 80;
 	private static final int RESET_TICKS = 200;
 	/** Tick of every roar at which the shout begins. */
@@ -207,7 +208,7 @@ public abstract class BossFight {
 	/** The edge of the fight. Stairs, gates and stands lie outside. */
 	protected double edge() {
 		// The halls of the Nether are smaller, and their doors stay open.
-		return boss.bossKind().nether() ? 26 : 47;
+		return boss.bossKind().nether() ? NETHER_EDGE : 47;
 	}
 
 	/** Whether a place counts as part of the fight. */
@@ -217,6 +218,11 @@ public abstract class BossFight {
 		}
 		double far = Math.hypot(at.x - home.x, at.z - home.z);
 		return arena && !boss.bossKind().human() ? far <= edge() && at.y > home.y - 30 && at.y < home.y + top : far < FIGHT_RADIUS && Math.abs(at.y - home.y) < 60;
+	}
+
+	/** Whether somebody has a part in this fight in an arena. Also after a fall out of it. */
+	boolean fights(ServerPlayer player) {
+		return arena && home != null && (participants.contains(player.getUUID()) || within(player.position()));
 	}
 
 	/** The middle of the fighting ground. */
