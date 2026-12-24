@@ -205,9 +205,7 @@ public final class ChestLoot {
 		loot.add(slot(danger, luck, random));
 		loot.add(part(danger, random));
 		loot.add(part(danger, random));
-		if (random.nextBoolean()) {
-			loot.add(part(danger, random));
-		}
+		loot.add(part(danger, random));
 		List<Item> food = danger > 25 ? List.of(Items.GOLDEN_CARROT, Items.COOKED_BEEF, Items.PUMPKIN_PIE) : List.of(Items.BREAD, Items.COOKED_BEEF, Items.APPLE, Items.BAKED_POTATO);
 		loot.add(new ItemStack(food.get(random.nextInt(food.size())), 2 + random.nextInt(4)));
 		loot.add(new ItemStack(Items.EMERALD, 2 + danger / 6 + random.nextInt(4)));

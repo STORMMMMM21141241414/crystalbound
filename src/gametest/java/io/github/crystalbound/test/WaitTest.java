@@ -132,6 +132,9 @@ public class WaitTest implements FabricClientGameTest {
 			check(!boss.waiting() && boss.getHealth() == boss.getMaxHealth(), place + ": a hit only awakens it");
 		});
 		until(place + ": it has awoken", 200, s -> boss.move().ordinal() != BossMove.AWAKEN);
+		// Only those who really fight get something.
+		mode(GameType.SURVIVAL);
+		context.waitTicks(20);
 		game.getServer().runOnServer(s -> boss.hurtServer(s.getLevel(dimension), boss.damageSources().genericKill(), 1_000_000));
 		until(place + ": it dies", 200, s -> boss.isRemoved());
 		context.waitTicks(50);
