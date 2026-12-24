@@ -371,7 +371,8 @@ def recipes():
 def world():
     for name, (_, own, instead, salt) in STRUCTURES.items():
         write(DATA / f"tags/worldgen/biome/has_structure/nether_{name}.json", {"values": [{"id": "incendium:" + own, "required": False}, "minecraft:" + instead]})
-        write(DATA / f"worldgen/structure/nether_{name}.json", {"type": "crystalbound:nether", "kind": name, "biomes": f"#crystalbound:has_structure/nether_{name}", "step": "surface_structures",
+        # After the basalt columns and springs of the biome, which would grow through the halls otherwise.
+        write(DATA / f"worldgen/structure/nether_{name}.json", {"type": "crystalbound:nether", "kind": name, "biomes": f"#crystalbound:has_structure/nether_{name}", "step": "vegetal_decoration",
                                                                 "spawn_overrides": {"monster": {"bounding_box": "full", "spawns": []}}})
         write(DATA / f"worldgen/structure_set/nether_{name}.json", {"structures": [{"structure": "crystalbound:nether_" + name, "weight": 1}],
                                                                     "placement": {"type": "minecraft:random_spread", "spacing": SPACING, "separation": SEPARATION, "salt": salt}})
