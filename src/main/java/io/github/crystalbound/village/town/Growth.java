@@ -215,7 +215,7 @@ final class Growth {
 
 	private static boolean inside(Lots.Lot lot, BlockPos pos) {
 		BlockPos far = pos.subtract(lot.corner());
-		Direction right = lot.front().getCounterClockWise();
+		Direction right = lot.front().getClockWise();
 		int u = far.getX() * right.getStepX() + far.getZ() * right.getStepZ();
 		int w = -far.getX() * lot.front().getStepX() - far.getZ() * lot.front().getStepZ();
 		return u >= 0 && u < VillagePlans.LOT && w >= 0 && w < VillagePlans.LOT;

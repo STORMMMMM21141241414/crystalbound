@@ -29,7 +29,7 @@ final class Lots {
 	/** @param corner the left corner of the front, in the ground */
 	record Lot(BlockPos corner, Direction front) {
 		BlockPos at(int u, int w) {
-			Direction right = front.getCounterClockWise();
+			Direction right = front.getClockWise();
 			return corner.relative(right, u).relative(front.getOpposite(), w);
 		}
 

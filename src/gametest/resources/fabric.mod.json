@@ -45,7 +45,8 @@
 			"io.github.crystalbound.test.PackTest",
 			"io.github.crystalbound.test.WaypointTest",
 			"io.github.crystalbound.test.CityTest",
-			"io.github.crystalbound.test.CityLifeTest"
+			"io.github.crystalbound.test.CityLifeTest",
+			"io.github.crystalbound.test.VillageTownTest"
     ]
   },
   "depends": { "crystalbound": "*" }

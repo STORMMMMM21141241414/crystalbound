@@ -159,6 +159,12 @@ public final class Hamlets {
 				.filter(each -> each.isValid() && structures.wrapAsHolder(each.getStructure()).is(StructureTags.VILLAGE)).findFirst().orElse(null);
 	}
 
+	/** The middle of the place that is kept for a building, one block above the ground, or null. For the tests. */
+	public static BlockPos place(ServerLevel level, Hamlet hamlet, Building building) {
+		Lots.Lot lot = Lots.find(level, hamlet, building);
+		return lot == null ? null : lot.at(5, 5).above();
+	}
+
 	private static Hamlet search(ServerLevel level, CitySite site) {
 		// Not from the city itself, because villages that would have stood too close to it do not exist.
 		for (Direction way : Direction.Plane.HORIZONTAL) {

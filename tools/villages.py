@@ -573,6 +573,22 @@ def maps(h):
     h.entrance(0, 4)
 
 
+def lot(h):
+    """A small meadow with stakes at its corners. Its ground is as high as the street. The village builds here later, see village/town/Lots.java."""
+    for x in range(11):
+        for z in range(11):
+            h.set(x, -1, z, "path" if x == 0 and 4 <= z <= 6 else "ground")
+            h.box(x, 0, z, x, 7, z, "air")
+            if x and h.rng.random() < .22:
+                h.set(x, 0, z, "dead_bush" if h.style == "desert" else "snow" if h.style == "snowy" else h.s["flower"] if h.rng.random() < .3 else "short_grass")
+    for x in (1, 10):
+        for z in (0, 10):
+            h.set(x, 0, z, "fence")
+    h.entrance(0, 5, "air")
+
+
+# In the order of village/town/Building.java
+LOTS = ["caravan_stop", "tavern", "shop", "workshop", "guard_house", "garden", "home"]
 HOUSES = {"smithy": smithy, "hunters_lodge": lodge, "essence_trader": trader, "training_yard": yard, "healing_house": healing, "watchtower": tower, "map_house": maps}
 
 
@@ -842,11 +858,12 @@ def main():
         return {"fallback": "minecraft:empty", "elements": [{"weight": 1, "element": {"element_type": "minecraft:single_pool_element", "projection": "rigid",
                 "location": f"crystalbound:village/{style}/{name}", "processors": {"processors": []}}} for name in names]}
     for style in STYLES:
-        for name, build in {**HOUSES, "square": square}.items():
+        lots = {"lot_" + name: lot for name in LOTS}
+        for name, build in {**HOUSES, **lots, "square": square}.items():
             house = House(style, name + style)
             build(house)
             house.write(data / f"structure/village/{style}/{name}.nbt")
-        write(data / f"worldgen/template_pool/village/{style}.json", pool(style, HOUSES))
+        write(data / f"worldgen/template_pool/village/{style}.json", pool(style, [*HOUSES, *lots]))
         write(data / f"worldgen/template_pool/village/{style}_square.json", pool(style, ["square"]))
         way = House(style, "street" + style)
         street(way)
