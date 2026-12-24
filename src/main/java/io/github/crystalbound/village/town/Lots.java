@@ -73,6 +73,12 @@ final class Lots {
 
 	/** Rings around the square, the nearest flat place that belongs to nobody. */
 	private static Lot beside(ServerLevel level, Hamlet hamlet, StructureStart start) {
+		Lot flat = beside(level, hamlet, start, 3, 14);
+		// In the hills nothing is flat. The ground is made level anyway.
+		return flat != null ? flat : beside(level, hamlet, start, 8, 24);
+	}
+
+	private static Lot beside(ServerLevel level, Hamlet hamlet, StructureStart start, int slope, int climb) {
 		for (int ring = 24; ring < 110; ring += 6) {
 			for (int i = 0; i < ring; i += 4) {
 				double angle = Math.PI * 2 * i / ring;
@@ -92,7 +98,7 @@ final class Lots {
 						high = Math.max(high, y);
 					}
 				}
-				if (high - low <= 3 && Math.abs(high - hamlet.center().getY()) <= 14) {
+				if (high - low <= slope && Math.abs(high - hamlet.center().getY()) <= climb) {
 					Lot lot = new Lot(new BlockPos(x, high, z), front);
 					if (isClear(level, lot)) {
 						return lot;
@@ -130,7 +136,7 @@ final class Lots {
 			return !state.getValue(LeavesBlock.PERSISTENT);
 		}
 		if (state.is(BlockTags.LOGS)) {
-			for (BlockPos near : BlockPos.betweenClosed(pos.offset(-2, 0, -2), pos.offset(2, 14, 2))) {
+			for (BlockPos near : BlockPos.betweenClosed(pos.offset(-2, 0, -2), pos.offset(2, 28, 2))) {
 				BlockState leaves = level.getBlockState(near);
 				if (leaves.getBlock() instanceof LeavesBlock && !leaves.getValue(LeavesBlock.PERSISTENT)) {
 					return true;
