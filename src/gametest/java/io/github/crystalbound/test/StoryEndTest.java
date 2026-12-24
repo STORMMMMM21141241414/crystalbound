@@ -404,6 +404,7 @@ public class StoryEndTest implements FabricClientGameTest {
 		server(s -> {
 			herald(s).fight().order(HeraldFight.Move.IDLE);
 			herald(s).invulnerableTime = 0;
+			herald(s).setHealth(1);
 			herald(s).hurtServer(end(s), player(s).damageSources().playerAttack(player(s)), 5000);
 			check(Story.world(s).finished() && !Reveal.isRunning(), "the last hit, and nothing is said yet");
 		});
@@ -502,6 +503,10 @@ public class StoryEndTest implements FabricClientGameTest {
 
 	private void hit(float damage) {
 		server(s -> {
+			if (damage >= 5000) {
+				// No single hit takes more than a tenth.
+				herald(s).setHealth(1);
+			}
 			herald(s).fight().order(HeraldFight.Move.IDLE);
 			herald(s).fight().resume();
 			herald(s).hurtServer(end(s), player(s).damageSources().playerAttack(player(s)), damage);

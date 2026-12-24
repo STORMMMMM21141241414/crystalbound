@@ -111,6 +111,7 @@ public class StoryRunTest implements FabricClientGameTest {
 					player(s).setHealth(1024);
 					boss.invulnerableTime = 0;
 					boss.setHealth(1);
+					boss.setHealth(1);
 					boss.hurtServer((ServerLevel) boss.level(), player(s).damageSources().playerAttack(player(s)), 100_000);
 				}
 			});
@@ -152,6 +153,7 @@ public class StoryRunTest implements FabricClientGameTest {
 				if (saint != null && !saint.isDeadOrDying()) {
 					go(s, s.overworld(), saint.position().add(0, 0, -4));
 					saint.invulnerableTime = 0;
+					saint.setHealth(1);
 					saint.setHealth(1);
 					saint.hurtServer(s.overworld(), player(s).damageSources().playerAttack(player(s)), 100_000);
 				}
@@ -212,6 +214,7 @@ public class StoryRunTest implements FabricClientGameTest {
 				Beast herald = Ending.herald(player(s).level());
 				if (herald != null && !herald.isDeadOrDying()) {
 					herald.invulnerableTime = 0;
+					herald.setHealth(1);
 					herald.setHealth(1);
 					herald.hurtServer(player(s).level(), player(s).damageSources().playerAttack(player(s)), 100_000);
 				}

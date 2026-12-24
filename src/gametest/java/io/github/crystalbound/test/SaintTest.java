@@ -178,6 +178,7 @@ public class SaintTest implements FabricClientGameTest {
 		server(s -> {
 			player(s).setHealth(1024);
 			saint(s).setPos(Vec3.atBottomCenterOf(LastTemple.at(new BlockPos(0, 15, -37))));
+			saint(s).setHealth(1);
 			saint(s).hurtServer(s.overworld(), player(s).damageSources().playerAttack(player(s)), 5000);
 			check(Story.world(s).saint() && gateOpen(s), "with the last hit the gate opens");
 		});
