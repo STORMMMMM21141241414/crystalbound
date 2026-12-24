@@ -2,7 +2,7 @@
   "type": "crystalbound:nether",
   "kind": "palace",
   "biomes": "#crystalbound:has_structure/nether_palace",
-  "step": "surface_structures",
+  "step": "vegetal_decoration",
   "spawn_overrides": {
     "monster": {
       "bounding_box": "full",
