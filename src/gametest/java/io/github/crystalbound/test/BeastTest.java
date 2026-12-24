@@ -337,9 +337,12 @@ public class BeastTest implements FabricClientGameTest {
 		context.waitTicks(3);
 		// Some have healed up to the next part of the fight, where a hit is cut off.
 		server(s -> boss.setHealth(boss.getMaxHealth() * 0.4F));
+		// Nobody guards the edge of a fight that no altar has begun, and a blow can throw somebody out.
+		server(s -> stand(player(s), new Vec3(0, 0, 10)));
 		float tired = game.getServer().computeOnServer(this::damage);
 		until("recovers", 120, () -> boss.move().ordinal() == BossMove.IDLE);
 		server(s -> boss.setHealth(boss.getMaxHealth() * 0.4F));
+		server(s -> stand(player(s), new Vec3(0, 0, 10)));
 		float alert = game.getServer().computeOnServer(this::damage);
 		check(tired > alert * 1.4F, kind.id() + " takes more damage while exhausted: " + tired + " and " + alert);
 		server(s -> boss.setHealth(boss.getMaxHealth() * 0.2F));
