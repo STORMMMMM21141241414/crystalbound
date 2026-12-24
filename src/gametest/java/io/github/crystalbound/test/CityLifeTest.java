@@ -8,6 +8,7 @@ import io.github.crystalbound.city.CitySite;
 import io.github.crystalbound.city.life.CityGuard;
 import io.github.crystalbound.city.life.CityPerson;
 import io.github.crystalbound.city.life.Crime;
+import io.github.crystalbound.city.life.CityLife;
 import io.github.crystalbound.city.life.Job;
 import io.github.crystalbound.city.shop.Counter;
 import io.github.crystalbound.city.CityItems;
@@ -73,6 +74,8 @@ public class CityLifeTest implements FabricClientGameTest {
 			});
 			if (System.getenv().getOrDefault("PART", "watch").equals("watch")) {
 				watch(context, game);
+			} else if (System.getenv("PART").equals("mood")) {
+				mood(context, game);
 			} else {
 				shops(context, game);
 			}
@@ -177,6 +180,110 @@ public class CityLifeTest implements FabricClientGameTest {
 		});
 		context.waitTicks(60);
 		game.getServer().runOnServer(s -> check(people(s).stream().noneMatch(person -> person instanceof CityGuard guard && guard.getTarget() == player(s)), "the guards leave the player alone"));
+	}
+
+	private void beside(ClientGameTestContext context, TestSingleplayerContext game, Vec3 from, Vec3 to, String picture) {
+		game.getServer().runOnServer(s -> {
+			Vec3 way = to.subtract(from);
+			float yaw = (float) Math.toDegrees(Math.atan2(-way.x, way.z));
+			player(s).teleportTo(s.overworld(), from.x, from.y, from.z, Set.of(), yaw, 8, true);
+		});
+		context.waitTicks(30);
+		context.takeScreenshot("mood_" + city.id + "_" + picture);
+	}
+
+	/** What a street looks like over the day, and that nothing can happen to anybody there. */
+	private void mood(ClientGameTestContext context, TestSingleplayerContext game) {
+		game.getServer().runOnServer(s -> {
+			Cities.plan(city);
+			player(s).removeAllEffects();
+		});
+		go(context, game, new BlockPos(0, 1, 40), 180, 260);
+		BlockPos stage = game.getServer().computeOnServer(s -> people(s).stream().filter(person -> person.job() == Job.BARD).findFirst().map(Entity::blockPosition).orElse(null));
+		if (stage == null) {
+			// Too far away from the first place.
+			stage = game.getServer().computeOnServer(s -> CityLife.errands(city).getLast().look());
+		}
+		BlockPos bard = stage;
+		game.getServer().runOnServer(s -> player(s).teleportTo(s.overworld(), bard.getX() + 0.5, bard.getY(), bard.getZ() + 4.5, Set.of(), 180, 5, true));
+		context.waitTicks(200);
+		LONGEST.set(0);
+		total = 0;
+		ticks = 0;
+		int[] chats = {0};
+		int[] words = {0};
+		Set<Integer> walked = new java.util.HashSet<>();
+		for (int i = 0; i < 60; i++) {
+			context.waitTicks(10);
+			game.getServer().runOnServer(s -> people(s).forEach(person -> {
+				chats[0] = Math.max(chats[0], (int) people(s).stream().filter(CityPerson::isChatting).count());
+				words[0] += person.speech().getString().isEmpty() ? 0 : 1;
+				if (!person.getNavigation().isDone()) {
+					walked.add(person.getId());
+				}
+			}));
+			if (i % 20 == 10) {
+				context.takeScreenshot("mood_" + city.id + "_stage_" + i);
+			}
+		}
+		game.getServer().runOnServer(s -> {
+			List<CityPerson> people = people(s);
+			System.out.println("[city] " + city.id + ": " + people.size() + " people, " + walked.size() + " have walked, " + chats[0] + " chat at once, " + words[0] + " words, " + CityLife.animals(city) + " animals; ticks of "
+					+ total / 1000 / ticks + " us on average, " + LONGEST.get() + " us at most");
+			check(people.stream().anyMatch(person -> person.job() == Job.BARD), "a bard plays");
+			check(people.stream().anyMatch(person -> person.job() == Job.CHILD), "children play in the street");
+			check(chats[0] >= 2 && words[0] > 20, "people talk to each other");
+			check(CityLife.animals(city) >= 4, "animals live here: " + CityLife.animals(city));
+			check(walked.size() > 12, "people are on their way");
+		});
+		// Two who are talking
+		for (int i = 0; i < 40; i++) {
+			Vec3[] pair = game.getServer().computeOnServer(s -> people(s).stream().filter(person -> person.isChatting() && !person.speech().getString().isEmpty()).min(java.util.Comparator.comparingDouble(person -> person.distanceToSqr(player(s))))
+					.map(person -> new Vec3[] {person.position().add(Vec3.directionFromRotation(0, person.getYRot()).scale(0.9)), Vec3.directionFromRotation(0, person.getYRot() + 90)}).orElse(null));
+			if (pair != null) {
+				game.getServer().runOnServer(s -> {
+					Vec3 at = pair[0].add(pair[1].scale(3.4));
+					player(s).teleportTo(s.overworld(), at.x, at.y, at.z, Set.of(), (float) Math.toDegrees(Math.atan2(pair[1].x, -pair[1].z)), 0, true);
+				});
+				context.waitTicks(8);
+				context.takeScreenshot("mood_" + city.id + "_chat");
+				break;
+			}
+			context.waitTicks(10);
+		}
+		// A monster that has come in
+		game.getServer().runOnServer(s -> player(s).teleportTo(s.overworld(), bard.getX() + 0.5, bard.getY(), bard.getZ() + 4.5, Set.of(), 180, 5, true));
+		context.waitTicks(30);
+		int zombie = game.getServer().computeOnServer(s -> {
+			ServerPlayer p = player(s);
+			check(io.github.crystalbound.city.life.CityPeace.safe(p), "the player is safe");
+			net.minecraft.world.entity.monster.zombie.Zombie monster = EntityType.ZOMBIE.create(s.overworld(), EntitySpawnReason.COMMAND);
+			monster.snapTo(p.getX() + 1, p.getY(), p.getZ());
+			monster.setPersistenceRequired();
+			monster.setTarget(p);
+			s.overworld().addFreshEntity(monster);
+			float before = p.getHealth();
+			check(!p.hurtServer(s.overworld(), s.overworld().damageSources().mobAttack(monster), 8) && p.getHealth() == before, "a monster cannot hurt anybody in the city");
+			p.setHealth(10);
+			return monster.getId();
+		});
+		context.waitTicks(80);
+		context.takeScreenshot("mood_" + city.id + "_monster");
+		for (int i = 0; i < 30 && game.getServer().computeOnServer(s -> s.overworld().getEntity(zombie) instanceof LivingEntity left && left.isAlive()); i++) {
+			context.waitTicks(20);
+		}
+		game.getServer().runOnServer(s -> {
+			check(!(s.overworld().getEntity(zombie) instanceof LivingEntity left) || !left.isAlive(), "the watch has dealt with the monster");
+			check(player(s).getHealth() > 11, "wounds heal in the city: " + player(s).getHealth());
+		});
+		for (String time : new String[] {"12100", "15000", "19000"}) {
+			game.getServer().runCommand("time set " + time);
+			context.waitTicks(260);
+			context.takeScreenshot("mood_" + city.id + "_" + time);
+			game.getServer().runOnServer(s -> System.out.println("[city] at " + time + ": " + people(s).stream().filter(person -> !person.isSleeping() && person.job() == Job.CITIZEN).count() + " citizens are up"));
+			beside(context, game, Vec3.atBottomCenterOf(bard).add(0, 0, 4), Vec3.atBottomCenterOf(bard).add(0, 0, 12), time + "_back");
+			game.getServer().runOnServer(s -> player(s).teleportTo(s.overworld(), bard.getX() + 0.5, bard.getY(), bard.getZ() + 4.5, Set.of(), 180, 5, true));
+		}
 	}
 
 	private void shops(ClientGameTestContext context, TestSingleplayerContext game) {

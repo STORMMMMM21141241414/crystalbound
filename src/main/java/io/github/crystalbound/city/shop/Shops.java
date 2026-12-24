@@ -86,7 +86,7 @@ public final class Shops {
 			case GUILD_SMITH -> Shops::repair;
 			case EXAMINER -> who -> Exams.page(who, city);
 			case CAPTAIN -> who -> captain(who, city);
-			case BANK, SMITH, CITIZEN, GUARD, ARCHER -> null;
+			case BANK, SMITH, CITIZEN, GUARD, ARCHER, BARD, CHILD -> null;
 			// They work in villages and have pages of their own there.
 			case TAVERN, TRAVELER, TRAPPER, TRADER, CRAFTSMAN, GARDENER -> null;
 		};
@@ -96,6 +96,8 @@ public final class Shops {
 				person.say(player, "smith");
 				MasterSmith.open(player);
 			}
+			case BARD -> person.say(player, "bard");
+			case CHILD -> person.say(player, "child." + player.getRandom().nextInt(6));
 			case CITIZEN -> person.say(player, "talk." + city.id + "." + (person.skin() + player.getRandom().nextInt(2)) % 5);
 			case GUARD, ARCHER -> person.say(player, "guard." + player.getRandom().nextInt(3));
 			case TAVERN, TRAVELER, TRAPPER, TRADER, CRAFTSMAN, GARDENER -> {

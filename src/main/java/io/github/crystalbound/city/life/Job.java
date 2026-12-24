@@ -11,7 +11,10 @@ public enum Job {
 	TAVERN, TRAVELER, TRAPPER, TRADER, CRAFTSMAN, GARDENER,
 	GUARD,
 	/** A guard with a bow on the walls. */
-	ARCHER;
+	ARCHER,
+	/** Plays where most people come by. */
+	BARD,
+	CHILD;
 
 	public String id() {
 		return name().toLowerCase(Locale.ROOT);
@@ -23,7 +26,7 @@ public enum Job {
 
 	/** Stands at a fixed place all day. */
 	public boolean stays() {
-		return this != CITIZEN && this != GUARD;
+		return this != CITIZEN && this != GUARD && this != CHILD;
 	}
 
 	public static Job parse(String id) {

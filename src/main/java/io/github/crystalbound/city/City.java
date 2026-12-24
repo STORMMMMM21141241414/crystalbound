@@ -10,9 +10,9 @@ import net.minecraft.world.level.biome.Biomes;
 
 /** The three cities of the world. */
 public enum City implements StringRepresentable {
-	CAIRNHOLD(60, 16, 0x7FA6D6, Biomes.PLAINS),
-	THORNWALL(45, 24, 0xD6574A, ResourceKey.create(Registries.BIOME, Crystalbound.id("thornwall"))),
-	BELLMERE(70, 12, 0xE8B45A, Biomes.MEADOW);
+	CAIRNHOLD(60, 20, 0x7FA6D6, Biomes.PLAINS),
+	THORNWALL(45, 28, 0xD6574A, ResourceKey.create(Registries.BIOME, Crystalbound.id("thornwall"))),
+	BELLMERE(70, 20, 0xE8B45A, Biomes.MEADOW);
 
 	public static final StringRepresentable.EnumCodec<City> CODEC = StringRepresentable.fromEnum(City::values);
 

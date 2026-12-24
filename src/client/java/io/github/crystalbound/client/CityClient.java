@@ -19,6 +19,7 @@ import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.EntityAttachment;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.Mob;
 
@@ -54,14 +55,18 @@ final class CityClient {
 		if (mob instanceof CityPerson person) {
 			Job job = person.job();
 			name = switch (job) {
-				case CITIZEN -> "citizen_" + person.city().id + "_" + Math.floorMod(person.skin(), 8);
+				case CITIZEN, CHILD -> "citizen_" + person.city().id + "_" + Math.floorMod(person.skin(), 8);
 				case GUARD, ARCHER, CAPTAIN -> job.id() + "_" + person.city().id;
+				case BARD -> "tavern";
 				case STALL -> "citizen_bellmere_" + Math.floorMod(person.stall(), 8);
 				default -> job.id();
 			};
 		}
 		return Crystalbound.id("textures/entity/city/" + name + ".png");
 	}
+
+	/** From how far away the words above a head can be read. */
+	private static final double HEARD = 14;
 
 	private static final class PersonRenderer<T extends Mob> extends HumanoidMobRenderer<T, PersonState, HumanoidModel<PersonState>> {
 		PersonRenderer(EntityRendererProvider.Context context) {
@@ -77,6 +82,10 @@ final class CityClient {
 		public void extractRenderState(T mob, PersonState state, float partialTick) {
 			super.extractRenderState(mob, state, partialTick);
 			state.skin = skin(mob);
+			if (mob instanceof CityPerson person && !person.speech().getString().isEmpty() && state.distanceToCameraSq < HEARD * HEARD) {
+				state.nameTag = person.speech();
+				state.nameTagAttachment = mob.getAttachments().getNullable(EntityAttachment.NAME_TAG, 0, mob.getYRot(partialTick));
+			}
 		}
 
 		@Override

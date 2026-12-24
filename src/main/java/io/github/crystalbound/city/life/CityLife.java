@@ -40,6 +40,7 @@ public final class CityLife {
 	/** How many may appear at once, so that no tick is long. */
 	private static final int AT_ONCE = 6;
 	private static final int GROUP = 4;
+	private static final int CHILDREN = 12;
 	/** On the Overworld: until when somebody is dead, by city and number. */
 	private static final AttachmentType<Map<String, Long>> DEAD = AttachmentRegistry.createPersistent(Crystalbound.id("city_dead"), Codec.unboundedMap(Codec.STRING, Codec.LONG));
 	private static final String[] NAMES = {"Ada", "Alwin", "Berta", "Bram", "Clara", "Corin", "Dora", "Edda", "Elric", "Emmet", "Fenna", "Gerold", "Greta", "Hanno", "Hilda", "Ida", "Ivo", "Jorin", "Junia",
@@ -50,6 +51,10 @@ public final class CityLife {
 	private record Resident(Job job, int skin, String name, BlockPos bed, BlockPos door, BlockPos post, float yaw, int group) {
 	}
 
+	/** Somewhere to go in the city: in front of a shop or a stall, and what there is to look at. */
+	public record Errand(Job job, BlockPos front, BlockPos look) {
+	}
+
 	private static final class Town {
 		private final CitySite site;
 		/** Kept as long as somebody is here. */
@@ -58,6 +63,10 @@ public final class CityLife {
 		private final List<BlockPos> walks = new ArrayList<>();
 		private final CityPerson[] here;
 		private BlockPos captain;
+		private final List<Errand> errands = new ArrayList<>();
+		private final CityAnimals animals;
+		private long lastHour = -1;
+		private int strikes;
 
 		private Town(CitySite site) {
 			this.site = site;
@@ -95,7 +104,39 @@ public final class CityLife {
 				Canvas.Home home = homes.get(i % homes.size());
 				residents.add(new Resident(Job.CITIZEN, random.nextInt(8), names.get(random.nextInt(names.size())), site.at(home.bed()), site.at(home.door()), null, 0, -1));
 			}
+			BlockPos stage = stage(plan);
+			residents.add(new Resident(Job.BARD, random.nextInt(8), names.get(residents.size() % names.size()), null, null, site.at(stage), 0, -1));
+			for (int i = 0; i < CHILDREN; i++) {
+				Canvas.Home home = homes.get((site.city().citizens + i) % homes.size());
+				residents.add(new Resident(Job.CHILD, random.nextInt(8), names.get(random.nextInt(names.size())), site.at(home.bed()), site.at(home.door()), null, 0, -1));
+			}
+			for (Canvas.Spot spot : plan.spots) {
+				Job job = Job.parse(spot.what());
+				if (job == null || job.fights() || job == Job.CAPTAIN || job == Job.EXAMINER) {
+					continue;
+				}
+				BlockPos front = plan.places.get(spot.what());
+				if (job == Job.STALL) {
+					net.minecraft.world.phys.Vec3 way = net.minecraft.world.phys.Vec3.directionFromRotation(0, spot.yaw()).scale(3);
+					front = spot.pos().offset((int) Math.round(way.x), 0, (int) Math.round(way.z));
+				}
+				if (front != null && front.closerThan(spot.pos(), 24)) {
+					errands.add(new Errand(job, site.at(front), site.at(spot.pos())));
+				}
+			}
+			errands.add(new Errand(Job.BARD, site.at(stage).south(3), site.at(stage)));
+			animals = new CityAnimals(site.city(), walks);
 			here = new CityPerson[residents.size()];
+		}
+
+		/** Where the bard plays: on the market, or in front of the inn. */
+		private static BlockPos stage(Canvas plan) {
+			List<BlockPos> stalls = plan.spots.stream().filter(spot -> spot.what().equals("stall")).map(Canvas.Spot::pos).toList();
+			BlockPos inn = plan.places.getOrDefault("inn", BlockPos.ZERO);
+			double x = stalls.stream().mapToInt(BlockPos::getX).average().orElse(inn.getX());
+			double z = stalls.stream().mapToInt(BlockPos::getZ).average().orElse(inn.getZ());
+			return plan.walks.stream().filter(walk -> stalls.stream().noneMatch(stall -> stall.closerThan(walk, 4)) && !walk.closerThan(inn, 3))
+					.min(java.util.Comparator.comparingDouble(walk -> Math.hypot(walk.getX() - x, walk.getZ() - z))).orElse(inn);
 		}
 
 		/** Where somebody is right now while nobody looks. Citizens change their place a few times a day. */
@@ -104,11 +145,11 @@ public final class CityLife {
 			if (who.post != null) {
 				return who.post;
 			}
-			boolean night = time % DAY > 12800 && time % DAY < 23200;
+			boolean night = asleep(who.job, number, time);
 			if (night && who.bed != null) {
 				return who.bed;
 			}
-			int seed = who.group >= 0 ? 1000 + who.group : number;
+			int seed = who.group >= 0 ? 1000 + who.group : who.job == Job.CHILD ? 2000 + number / 3 : number;
 			return walks.get(Math.floorMod(seed * 7919 + (int) (time / 3000) * 104729, walks.size()));
 		}
 	}
@@ -125,11 +166,15 @@ public final class CityLife {
 	}
 
 	public static void register() {
+		CityPeace.register();
+		CityAnimals.register();
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			TOWNS.clear();
 			VISITS.clear();
 			Statues.forget();
 			Crime.forget();
+			CityPeace.forget();
+			CityAnimals.forget();
 		});
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			ServerLevel level = server.overworld();
@@ -143,6 +188,7 @@ public final class CityLife {
 				server.getPlayerList().getPlayers().forEach(player -> {
 					Crime.tick(player);
 					greet(player);
+					CityPeace.tick(player);
 				});
 			}
 		});
@@ -171,6 +217,7 @@ public final class CityLife {
 						person.discard();
 					}
 				}
+				town.animals.leave();
 				TOWNS.remove(site.city());
 			}
 			return;
@@ -184,6 +231,8 @@ public final class CityLife {
 			TOWNS.put(site.city(), town);
 		}
 		Statues.tick(level, site, town.plan, near);
+		town.animals.tick(level, near);
+		ring(level, town);
 		Map<String, Long> dead = level.getAttachedOrElse(DEAD, Map.of());
 		int born = 0;
 		for (int i = 0; i < town.here.length; i++) {
@@ -215,12 +264,32 @@ public final class CityLife {
 		}
 	}
 
-	private static double nearest(List<ServerPlayer> players, double x, double y, double z) {
+	static double nearest(List<ServerPlayer> players, double x, double y, double z) {
 		double best = Double.MAX_VALUE;
 		for (ServerPlayer player : players) {
 			best = Math.min(best, Math.sqrt(player.distanceToSqr(x, y, z)));
 		}
 		return best;
+	}
+
+	/** Whether somebody lies in bed at this hour. Every fourth stays up long, so the streets are never empty in the evening. */
+	static boolean asleep(Job job, int number, long time) {
+		long hour = time % DAY;
+		return hour > (job == Job.CHILD ? 12200 : number % 4 == 0 ? 17500 : 13200) && hour < 23000 + number % 7 * 100;
+	}
+
+	/** The bell of the city: in the morning, at noon and when the evening begins. */
+	private static void ring(ServerLevel level, Town town) {
+		long hour = level.getOverworldClockTime() / 6000;
+		if (town.lastHour != hour) {
+			town.strikes = town.lastHour >= 0 && hour % 4 != 3 && hour - town.lastHour == 1 ? 3 : 0;
+			town.lastHour = hour;
+		}
+		if (town.strikes > 0 && level.getServer().getTickCount() % 40 == 3) {
+			town.strikes--;
+			BlockPos bell = town.plan.places.getOrDefault("bell", town.plan.places.getOrDefault("hall", BlockPos.ZERO));
+			level.playSound(null, town.site.at(bell), net.minecraft.sounds.SoundEvents.BELL_BLOCK, net.minecraft.sounds.SoundSource.AMBIENT, 9, 0.7F);
+		}
 	}
 
 	private static CityPerson appear(ServerLevel level, Town town, int number, BlockPos place) {
@@ -234,7 +303,7 @@ public final class CityLife {
 		person.door = who.door;
 		person.post = who.post;
 		person.set(town.site.city(), who.job, who.skin);
-		person.setCustomName(who.job == Job.CITIZEN ? Component.literal(who.name) : Component.translatable("entity.crystalbound.city_person.named", who.name,
+		person.setCustomName(who.job == Job.CITIZEN || who.job == Job.CHILD ? Component.literal(who.name) : Component.translatable("entity.crystalbound.city_person.named", who.name,
 				Component.translatable("entity.crystalbound.city_person." + who.job.id())));
 		double beside = who.group >= 0 ? (number % GROUP - 1.5) * 0.8 : 0;
 		person.snapTo(place.getX() + 0.5 + beside, place.getY() + (place == who.bed ? 0.6 : 0), place.getZ() + 0.5, who.post != null ? who.yaw : level.getRandom().nextInt(360), 0);
@@ -251,6 +320,7 @@ public final class CityLife {
 				}
 			}
 		}
+		person.dress();
 		level.addFreshEntity(person);
 		return person;
 	}
@@ -312,6 +382,58 @@ public final class CityLife {
 		return null;
 	}
 
+	/** Some place where there is something to see, or null. In the evening many go to the inn or listen to the bard. */
+	static Errand errand(CityPerson person, double reach) {
+		Town town = TOWNS.get(person.city());
+		if (town == null) {
+			return null;
+		}
+		long hour = person.level().getOverworldClockTime() % DAY;
+		boolean evening = hour > 10500 && hour < 18000;
+		List<Errand> near = town.errands.stream().filter(errand -> errand.front.closerToCenterThan(person.position(), reach) && (!evening || errand.job == Job.INN || errand.job == Job.BARD || errand.job == Job.BAKERY)).toList();
+		return near.isEmpty() ? null : near.get(person.getRandom().nextInt(near.size()));
+	}
+
+	/** The watch takes care of a monster within the walls: up to three of those who are near, or a patrol from around the corner. */
+	static void defend(ServerLevel level, City city, net.minecraft.world.entity.Mob monster) {
+		Town town = TOWNS.get(city);
+		if (town == null) {
+			return;
+		}
+		List<CityGuard> near = new ArrayList<>();
+		for (CityPerson person : town.here) {
+			if (person instanceof CityGuard guard && guard.isAlive() && !guard.isRemoved() && guard.job() != Job.CAPTAIN && guard.distanceTo(monster) < CityGuard.ALARM) {
+				near.add(guard);
+			}
+		}
+		if (near.stream().filter(guard -> guard.getTarget() == monster).count() >= 3) {
+			return;
+		}
+		if (near.stream().noneMatch(guard -> guard.job() == Job.GUARD && guard.distanceTo(monster) < 36)) {
+			call(level, town, monster, 36);
+		}
+		near.sort(java.util.Comparator.comparingDouble(guard -> guard.distanceToSqr(monster)));
+		int sent = 0;
+		for (CityGuard guard : near) {
+			if (guard.getTarget() == null && sent++ < 3) {
+				guard.setNoAi(false);
+				guard.setTarget(monster);
+			}
+		}
+	}
+
+	/** Where people go, for tests. The last one is the bard. */
+	public static List<Errand> errands(City city) {
+		Town town = TOWNS.get(city);
+		return town == null ? List.of() : town.errands;
+	}
+
+	/** How many animals are in a city right now, for tests. */
+	public static int animals(City city) {
+		Town town = TOWNS.get(city);
+		return town == null ? 0 : town.animals.count();
+	}
+
 	static float yaw(CityPerson person) {
 		if (person.hamlet != 0) {
 			return person.yaw;
@@ -332,15 +454,26 @@ public final class CityLife {
 		if (town == null) {
 			return;
 		}
+		call(level, town, criminal, CityGuard.ALARM);
+		for (CityPerson person : town.here) {
+			if (person instanceof CityGuard guard && guard.isAlive() && guard.distanceTo(criminal) <= CityGuard.ALARM && guard.job() != Job.CAPTAIN && Crime.hunts(criminal, guard)) {
+				guard.setNoAi(false);
+				guard.setTarget(criminal);
+			}
+		}
+	}
+
+	/** Brings a patrol that is far away or nowhere to a corner close to somebody. */
+	private static void call(ServerLevel level, Town town, net.minecraft.world.entity.LivingEntity who, double beyond) {
 		// Patrols that are only a thought so far come around the next corner.
 		int called = 0;
 		for (int i = 0; i < town.here.length && called < GROUP; i++) {
-			Resident who = town.residents.get(i);
-			if (who.group >= 0 && (town.here[i] == null || town.here[i].distanceTo(criminal) > CityGuard.ALARM) && level.getAttachedOrElse(DEAD, Map.of()).getOrDefault(key(city, i), 0L) <= level.getGameTime()) {
+			Resident guard = town.residents.get(i);
+			if (guard.group >= 0 && (town.here[i] == null || town.here[i].distanceTo(who) > beyond) && level.getAttachedOrElse(DEAD, Map.of()).getOrDefault(key(town.site.city(), i), 0L) <= level.getGameTime()) {
 				BlockPos corner = null;
 				for (BlockPos walk : town.walks) {
-					double far = Math.sqrt(walk.distToCenterSqr(criminal.position()));
-					if (far > 18 && far < 44 && (corner == null || walk.distToCenterSqr(criminal.position()) < corner.distToCenterSqr(criminal.position()))) {
+					double far = Math.sqrt(walk.distToCenterSqr(who.position()));
+					if (far > 18 && far < 44 && (corner == null || walk.distToCenterSqr(who.position()) < corner.distToCenterSqr(who.position()))) {
 						corner = walk;
 					}
 				}
@@ -351,12 +484,6 @@ public final class CityLife {
 					town.here[i] = appear(level, town, i, corner);
 					called++;
 				}
-			}
-		}
-		for (CityPerson person : town.here) {
-			if (person instanceof CityGuard guard && guard.isAlive() && guard.distanceTo(criminal) <= CityGuard.ALARM && guard.job() != Job.CAPTAIN && Crime.hunts(criminal, guard)) {
-				guard.setNoAi(false);
-				guard.setTarget(criminal);
 			}
 		}
 	}
