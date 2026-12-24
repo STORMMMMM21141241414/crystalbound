@@ -236,8 +236,6 @@ final class Cairnhold {
 				canvas.add(x, 8, GATE_Z - 1, Blocks.IRON_BARS.defaultBlockState());
 			}
 		}
-		for (int s = -1; s <= 1; s += 2) {
-		}
 		canvas.places.put("gate", new net.minecraft.core.BlockPos(0, 1, GATE_Z + 8));
 		canvas.spots.add(new Canvas.Spot("captain", new net.minecraft.core.BlockPos(-7, canvas.ground(-7, GATE_Z + 6) + 1, GATE_Z + 6), 0));
 		canvas.spots.add(new Canvas.Spot("guard", new net.minecraft.core.BlockPos(7, canvas.ground(7, GATE_Z + 6) + 1, GATE_Z + 6), 0));
@@ -315,7 +313,7 @@ final class Cairnhold {
 				int m = side == 0 ? Math.floorMod(x + 3, 6) : Math.floorMod(n + 3, 6);
 				int ox = x + out.getStepX();
 				int oz = z + out.getStepZ();
-				if (m == 0 || m == 1 && side == 0 && Math.abs(x) > 3 && false) {
+				if (m == 0) {
 					canvas.foot(ox, y2 - 2, oz, COLUMN);
 					canvas.set(ox, y1 + 1, oz, Blocks.CHISELED_STONE_BRICKS);
 					canvas.set(ox + out.getStepX(), y1, oz + out.getStepZ(), stairs(Blocks.STONE_BRICK_STAIRS, out.getOpposite()));
@@ -456,8 +454,7 @@ final class Cairnhold {
 					canvas.box(s * 11 + side.getStepX(), y + 2, z + side.getStepZ(), s * 11 + side.getStepX(), y + 12, z + side.getStepZ(), Blocks.POLISHED_BLACKSTONE_WALL);
 					canvas.set(s * 11 + side.getStepX(), y + 13, z + side.getStepZ(), hung(Blocks.POLISHED_BLACKSTONE_BRICK_STAIRS, side.getOpposite()));
 				}
-				masonry.banner(s * 10 - s * 0 - s, y + 9, z, s > 0 ? Direction.WEST : Direction.EAST, Blocks.BLUE_WALL_BANNER);
-				canvas.set(s * 9, y + 9, z, Blocks.AIR);
+				masonry.banner(s * 9, y + 9, z, s > 0 ? Direction.WEST : Direction.EAST, Blocks.BLUE_WALL_BANNER);
 				canvas.box(s * 5, y + 11, z, s * 5, y + 17, z, Blocks.IRON_CHAIN);
 				canvas.set(s * 5, y + 10, z, Style.LAMP);
 			}
@@ -724,7 +721,7 @@ final class Cairnhold {
 	}
 
 	/** An open hall with wagons, hay and llamas' pens: the caravan station. */
-	void caravan(Canvas.Turned at) {
+	static void caravan(Canvas.Turned at) {
 		for (int u = 0; u <= 18; u++) {
 			for (int w = 0; w <= 12; w++) {
 				at.set(u, 0, w, stains(3, Blocks.COARSE_DIRT, Blocks.DIRT_PATH, Blocks.GRAVEL));
@@ -764,8 +761,8 @@ final class Cairnhold {
 		at.set(9, 2, 4, Blocks.SPRUCE_FENCE);
 		at.set(9, 3, 4, Blocks.LANTERN);
 		at.spot("caravan", 9, 1, 5, Direction.NORTH);
-		canvas.places.put("caravan", at.pos(9, 1, 2));
-		canvas.places.put("arrive", at.pos(9, 1, 1));
+		at.canvas().places.put("caravan", at.pos(9, 1, 2));
+		at.canvas().places.put("arrive", at.pos(9, 1, 1));
 	}
 
 	/** A covered wagon, five blocks long. */

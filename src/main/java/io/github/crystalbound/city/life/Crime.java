@@ -137,6 +137,7 @@ public record Crime(boolean killed, int away) {
 	/** The captain at the gate has taken the fine. */
 	public static void settle(ServerPlayer player, City city) {
 		set(player, city, null);
+		player.sendSystemMessage(Component.translatable("message.crystalbound.city.settled", Component.translatable("city.crystalbound." + city.id)));
 		player.level().getEntitiesOfClass(CityGuard.class, player.getBoundingBox().inflate(120), guard -> guard.getTarget() == player).forEach(guard -> guard.setTarget(null));
 	}
 

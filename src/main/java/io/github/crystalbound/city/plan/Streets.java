@@ -231,6 +231,11 @@ public final class Streets {
 	 * @param style by the place of the house, null for no house there
 	 */
 	public void houses(Street street, int gap, int beds, boolean tall, Function<BlockPos, Style> style) {
+		houses(street, gap, beds, tall, tall ? 8 : 5, style);
+	}
+
+	/** @param steep how uneven the ground may be under a house, high for houses that are cut into a cliff */
+	public void houses(Street street, int gap, int beds, boolean tall, int steep, Function<BlockPos, Style> style) {
 		for (int side = -1; side <= 1; side += 2) {
 			for (int i = 2; i < street.line.size() - 2; i++) {
 				BlockPos at = BlockPos.containing(street.line.get(i)[0], 0, street.line.get(i)[1]);
@@ -239,7 +244,7 @@ public final class Streets {
 					continue;
 				}
 				Choice choice = CHOICES[tall ? 2 + random.nextInt(CHOICES.length - 2) : random.nextInt(CHOICES.length)];
-				Canvas.Turned lot = lot(street, i, side, choice.wide, choice.deep, gap, tall ? 8 : 5);
+				Canvas.Turned lot = lot(street, i, side, choice.wide, choice.deep, gap, steep);
 				if (lot != null) {
 					House.of(lot, chosen, random, choice.form, choice.wide, choice.deep).live(beds);
 				}

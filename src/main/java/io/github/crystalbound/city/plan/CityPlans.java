@@ -11,7 +11,7 @@ public final class CityPlans {
 	public static Canvas draw(City city) {
 		return switch (city) {
 			case CAIRNHOLD -> new Cairnhold().draw();
-			case THORNWALL -> new Cairnhold().draw();
+			case THORNWALL -> new Thornwall().draw();
 			case BELLMERE -> new Cairnhold().draw();
 		};
 	}

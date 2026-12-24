@@ -63,9 +63,9 @@ public final class Canvas {
 	public final List<BlockPos> walks = new ArrayList<>();
 	/** Words for the signs, up to four lines each. */
 	public final Map<BlockPos, String[]> signs = new java.util.HashMap<>();
-	/** Special places by name, such as the gate or the bank. */
 	/** Blocks of this mod, which are only put in when the city is built. */
 	public final Map<BlockPos, Thing> things = new java.util.HashMap<>();
+	/** Special places by name, such as the gate or the bank. */
 	public final Map<String, BlockPos> places = new java.util.HashMap<>();
 
 	/** Somebody or something with a fixed place. {@code yaw} is where it looks. */
