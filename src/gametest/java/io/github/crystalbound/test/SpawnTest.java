@@ -20,6 +20,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 public class SpawnTest implements FabricClientGameTest {
 	@Override
 	public void runTest(ClientGameTestContext context) {
+		PlayTest.awake(context);
 		try (TestSingleplayerContext game = context.worldBuilder().setUseConsistentSettings(false).create()) {
 			game.getServer().runCommand("gamemode creative @a");
 			game.getServer().runOnServer(s -> {

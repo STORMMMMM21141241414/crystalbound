@@ -69,6 +69,7 @@ public class NetherTest extends BeastTest {
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
+		PlayTest.awake(context);
 		this.context = context;
 		String part = System.getenv().getOrDefault("PART", "all");
 		String one = System.getenv().getOrDefault("BEAST", "all");

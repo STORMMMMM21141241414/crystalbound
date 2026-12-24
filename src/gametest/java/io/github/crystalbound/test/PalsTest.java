@@ -32,6 +32,7 @@ public class PalsTest implements FabricClientGameTest {
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
+		PlayTest.awake(context);
 		try (TestSingleplayerContext game = context.worldBuilder().create()) {
 			game.getServer().runCommand("gamemode creative @a");
 			game.getServer().runCommand("gamerule minecraft:spawn_mobs false");

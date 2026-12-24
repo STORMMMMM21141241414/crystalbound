@@ -54,6 +54,7 @@ public class CultTest implements FabricClientGameTest {
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
+		PlayTest.awake(context);
 		String part = System.getenv().getOrDefault("PART", "people");
 		if (part.equals("people")) {
 			try (TestSingleplayerContext game = context.worldBuilder().create()) {

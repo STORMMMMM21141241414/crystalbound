@@ -45,6 +45,7 @@ public class CityLifeTest implements FabricClientGameTest {
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
+		PlayTest.awake(context);
 		ServerTickEvents.START_SERVER_TICK.register(s -> began = System.nanoTime());
 		ServerTickEvents.START_SERVER_TICK.register(CityTest::hurry);
 		ServerTickEvents.END_SERVER_TICK.register(s -> {

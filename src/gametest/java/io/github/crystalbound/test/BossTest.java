@@ -62,6 +62,7 @@ public class BossTest implements FabricClientGameTest {
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
+		PlayTest.awake(context);
 		this.context = context;
 		List<Runnable> cases = List.of(
 				() -> move(DragonKind.SOLARETH, DragonMove.BITE, 15, 40, at(0, 0, 10), at(0, 0, -24)),

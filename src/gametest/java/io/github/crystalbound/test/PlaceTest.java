@@ -79,6 +79,7 @@ public class PlaceTest implements FabricClientGameTest {
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
+		PlayTest.awake(context);
 		String part = System.getenv().getOrDefault("PART", "gallery");
 		if (List.of("flat", "gallery", "blocks", "tasks", "loot").contains(part)) {
 			try (TestSingleplayerContext game = context.worldBuilder().create()) {

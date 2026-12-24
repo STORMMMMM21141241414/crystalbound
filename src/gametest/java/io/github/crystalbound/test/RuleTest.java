@@ -34,6 +34,7 @@ public final class RuleTest extends BeastTest {
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
+		PlayTest.awake(context);
 		this.context = context;
 		String one = System.getenv().getOrDefault("BEAST", "all");
 		for (String id : one.split("\\+")) {

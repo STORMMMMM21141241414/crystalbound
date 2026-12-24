@@ -41,6 +41,7 @@ public class TrickTest extends BeastTest {
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
+		PlayTest.awake(context);
 		this.context = context;
 		kind = io.github.crystalbound.boss.BossKind.MORROWICK;
 		try (TestSingleplayerContext world = context.worldBuilder().create()) {
@@ -344,7 +345,7 @@ public class TrickTest extends BeastTest {
 		context.runOnClient(mc -> mc.setScreen(null));
 		server(s -> stand(player(s), new Vec3(0, 0, 20)));
 		context.waitTicks(10);
-		check(!game.getServer().computeOnServer(s -> boss.fight().within(player(s).position())), "whoever fell has to wait outside");
+		check(!game.getServer().computeOnServer(s -> boss.fight().within(player(s).position())), "whoever fell has to wait outside: " + game.getServer().computeOnServer(s -> player(s).position() + " " + player(s).gameMode() + ", arena " + middle + ", exit " + Cosmos.at(s.overworld(), Vec3.atCenterOf(middle)).exit() + ", boss " + boss.isRemoved()));
 		until("goes when nobody is left", 260, () -> boss.isRemoved());
 		server(s -> check(s.overworld().getBlockState(ground.above()).isAir() && !PlacedBlocks.isBuilt(s.overworld(), ground.above()), "nothing of what was built stays"));
 	}

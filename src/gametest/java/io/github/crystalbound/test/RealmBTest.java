@@ -52,6 +52,7 @@ public class RealmBTest implements FabricClientGameTest {
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
+		PlayTest.awake(context);
 		String part = System.getenv().getOrDefault("PART", "all");
 		try (TestSingleplayerContext game = context.worldBuilder().create()) {
 			GearTest.prepare(context, game);

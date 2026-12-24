@@ -23,6 +23,7 @@ public class LastTemplePlaceTest implements FabricClientGameTest {
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
+		PlayTest.awake(context);
 		String only = System.getenv().getOrDefault("SEEDS", "");
 		for (int i = 0; i < SEEDS.length; i++) {
 			if (!only.isEmpty() && Integer.parseInt(only.split("/")[0]) != i) {

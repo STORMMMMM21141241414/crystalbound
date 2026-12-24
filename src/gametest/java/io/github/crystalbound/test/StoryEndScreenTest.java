@@ -47,6 +47,7 @@ public class StoryEndScreenTest implements FabricClientGameTest {
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
+		PlayTest.awake(context);
 		try (TestSingleplayerContext game = context.worldBuilder().create()) {
 			game.getClientLevel().waitForChunksRender();
 			game.getServer().runCommand("time set 6000");

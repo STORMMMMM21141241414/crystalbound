@@ -43,6 +43,7 @@ public class LevelMapTest implements FabricClientGameTest {
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
+		PlayTest.awake(context);
 		String[] part = System.getenv().getOrDefault("SEEDS", "0/1").split("/");
 		for (int i = Integer.parseInt(part[0]); i < SEEDS.length; i += Integer.parseInt(part[1])) {
 			String seed = SEEDS[i];

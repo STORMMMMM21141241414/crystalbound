@@ -36,6 +36,7 @@ public class RealmHTest implements FabricClientGameTest {
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
+		PlayTest.awake(context);
 		this.context = context;
 		try (TestSingleplayerContext world = context.worldBuilder().create()) {
 			game = world;

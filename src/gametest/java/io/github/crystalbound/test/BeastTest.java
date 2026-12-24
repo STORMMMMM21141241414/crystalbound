@@ -68,6 +68,7 @@ public class BeastTest implements FabricClientGameTest {
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
+		PlayTest.awake(context);
 		this.context = context;
 		String one = System.getenv().getOrDefault("BEAST", "all");
 		String part = System.getenv().getOrDefault("PART", "all");

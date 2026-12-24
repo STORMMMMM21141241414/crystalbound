@@ -44,6 +44,7 @@ public class RealmATest implements FabricClientGameTest {
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
+		PlayTest.awake(context);
 		String part = System.getenv().getOrDefault("REALM", "all");
 		if (part.equals("all") || part.equals("gear")) {
 			try (TestSingleplayerContext game = context.worldBuilder().create()) {

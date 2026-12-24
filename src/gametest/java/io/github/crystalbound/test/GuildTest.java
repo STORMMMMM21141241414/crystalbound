@@ -56,6 +56,7 @@ public class GuildTest implements FabricClientGameTest {
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
+		PlayTest.awake(context);
 		ServerTickEvents.START_SERVER_TICK.register(s -> began = System.nanoTime());
 		ServerTickEvents.END_SERVER_TICK.register(s -> LONGEST.accumulateAndGet((int) ((System.nanoTime() - began) / 1000), Math::max));
 		String seed = System.getenv().getOrDefault("SEED", "4711");

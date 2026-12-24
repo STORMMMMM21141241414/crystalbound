@@ -50,6 +50,7 @@ public class TempleTest implements FabricClientGameTest {
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
+		PlayTest.awake(context);
 		if (System.getenv("GALLERY") != null) {
 			gallery(context);
 			return;

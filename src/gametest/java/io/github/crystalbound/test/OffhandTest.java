@@ -17,6 +17,7 @@ import net.minecraft.world.item.Items;
 public class OffhandTest implements FabricClientGameTest {
 	@Override
 	public void runTest(ClientGameTestContext context) {
+		PlayTest.awake(context);
 		try (TestSingleplayerContext game = context.worldBuilder().create()) {
 			GearTest.prepare(context, game);
 			for (String id : new String[] {"minecraft:shield", "crystalbound:gong_buckler", "crystalbound:mask_buckler", "crystalbound:basalt_buckler", "crystalbound:rosewindow_shield",

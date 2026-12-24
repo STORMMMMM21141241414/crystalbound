@@ -61,6 +61,7 @@ public class GulgrathTest implements FabricClientGameTest {
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
+		PlayTest.awake(context);
 		this.context = context;
 		String part = System.getenv().getOrDefault("GULGRATH", "all");
 		if (!part.equals("altar")) {

@@ -98,6 +98,7 @@ public class GearTest implements FabricClientGameTest {
 	/** GEAR=first or later runs only a part. */
 	@Override
 	public void runTest(ClientGameTestContext context) {
+		PlayTest.awake(context);
 		String part = System.getenv().getOrDefault("GEAR", "all");
 		if (!part.equals("later")) {
 			first(context);

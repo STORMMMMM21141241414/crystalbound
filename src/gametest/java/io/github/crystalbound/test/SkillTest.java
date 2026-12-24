@@ -44,6 +44,7 @@ public class SkillTest implements FabricClientGameTest {
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
+		PlayTest.awake(context);
 		try (TestSingleplayerContext game = context.worldBuilder().create()) {
 			for (String command : List.of("gamerule minecraft:spawn_mobs false", "gamerule minecraft:natural_health_regeneration false", "time set noon", "gamemode survival @a")) {
 				game.getServer().runCommand(command);

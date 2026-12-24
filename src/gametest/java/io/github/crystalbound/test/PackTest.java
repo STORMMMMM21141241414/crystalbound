@@ -109,6 +109,7 @@ public class PackTest implements FabricClientGameTest {
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
+		PlayTest.awake(context);
 		TestWorldSave save;
 		try (TestSingleplayerContext game = context.worldBuilder().create()) {
 			GearTest.prepare(context, game);

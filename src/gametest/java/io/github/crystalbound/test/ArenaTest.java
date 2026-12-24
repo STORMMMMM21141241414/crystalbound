@@ -18,6 +18,7 @@ import net.minecraft.world.phys.Vec3;
 public class ArenaTest implements FabricClientGameTest {
 	@Override
 	public void runTest(ClientGameTestContext context) {
+		PlayTest.awake(context);
 		List<String> wanted = List.of(System.getenv().getOrDefault("ARENA", "morrowick/vhoor").split("/"));
 		try (TestSingleplayerContext game = context.worldBuilder().create()) {
 			game.getServer().runCommand("gamemode creative @a");

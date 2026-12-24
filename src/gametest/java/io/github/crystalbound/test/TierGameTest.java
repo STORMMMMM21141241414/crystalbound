@@ -52,6 +52,7 @@ public class TierGameTest implements FabricClientGameTest {
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
+		PlayTest.awake(context);
 		String part = System.getenv().getOrDefault("TIER", "all");
 		try (TestSingleplayerContext game = context.worldBuilder().create()) {
 			GearTest.prepare(context, game);

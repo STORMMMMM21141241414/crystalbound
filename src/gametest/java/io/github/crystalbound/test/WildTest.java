@@ -27,6 +27,7 @@ import net.minecraft.world.level.entity.EntityTypeTest;
 public class WildTest implements FabricClientGameTest {
 	@Override
 	public void runTest(ClientGameTestContext context) {
+		PlayTest.awake(context);
 		try (TestSingleplayerContext game = context.worldBuilder().setUseConsistentSettings(false).create()) {
 			game.getServer().runCommand("gamemode creative @a");
 			place(context, game, Level.OVERWORLD, "ocean", b -> b.is(BiomeTags.IS_OCEAN), 60, MobCategory.CREATURE);

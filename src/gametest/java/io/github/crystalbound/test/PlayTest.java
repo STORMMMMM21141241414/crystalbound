@@ -42,6 +42,11 @@ public class PlayTest implements FabricClientGameTest {
 		return server.getPlayerList().getPlayers().getFirst();
 	}
 
+	/** Nobody presses a key in a test, and after ten minutes of that the game would only draw ten pictures, so ten ticks, in a second. */
+	static void awake(ClientGameTestContext context) {
+		context.runOnClient(mc -> mc.options.inactivityFpsLimit().set(net.minecraft.client.InactivityFpsLimit.MINIMIZED));
+	}
+
 	static void check(boolean condition, String what) {
 		if (!condition) {
 			throw new AssertionError(what);
@@ -63,6 +68,7 @@ public class PlayTest implements FabricClientGameTest {
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
+		awake(context);
 		TestWorldSave save;
 		try (TestSingleplayerContext game = context.worldBuilder().create()) {
 			game.getClientLevel().waitForChunksRender();

@@ -57,6 +57,7 @@ public class LastTempleTest implements FabricClientGameTest {
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
+		PlayTest.awake(context);
 		this.context = context;
 		context.runOnClient(mc -> {
 			var shown = ClientPlayNetworking.unregisterGlobalReceiver(StoryText.Payload.TYPE.id());
