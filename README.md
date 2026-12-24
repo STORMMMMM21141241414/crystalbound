@@ -7,7 +7,7 @@ Im Spiel ist alles auf Englisch, die Kreaturen heißen dort „Monsters“.
 
 1. Im Prism Launcher **Instanz hinzufügen**, Version **26.1.2**, Mod-Loader **Fabric**.
 2. Instanz **bearbeiten › Mods › Mods herunterladen**: **Fabric API** installieren.
-3. Unter **Mods › Datei hinzufügen** die Datei `crystalbound-0.14.0.jar` auswählen.
+3. Unter **Mods › Datei hinzufügen** die Datei `crystalbound-1.0.0.jar` auswählen.
 4. Unter **Einstellungen › Java** muss **Java 25** eingestellt sein. Prism kann es selbst herunterladen.
 5. Instanz starten und eine **neue Welt** anlegen, zum schnellen Ausprobieren mit erlaubten Cheats. In alten Welten gilt die neue Verteilung der Biome nur für neu erzeugte Gebiete.
 
@@ -48,6 +48,17 @@ Die Tasten lassen sich in den Steuerungs-Einstellungen unter „Crystalbound“ 
 
 `/crystalbound boss <Angriff>` lässt den nächsten Boss genau diesen Angriff ausführen und danach warten, `/crystalbound boss fight` lässt ihn wieder von selbst kämpfen.
 Weitere Befehle: `/crystalbound reset` (Fortschritt löschen), `/crystalbound resetstats` (Statpunkte zurück).
+
+## Neu in 1.0
+
+- **Drei Städte** mit Läden, Wachen und Hauptquartieren der Gilde, dazu Ränge, Aufträge und wachsende Dörfer.
+- **Vier Stufen** für die ganze Ausrüstung und 36 Rezepte aus Material der zwölf Bosse der Geschichte.
+- **Jeder Boss hat eine eigene Regel** und zerschlägt gesetzte Blöcke.
+- **Der Nether** mit acht Gebäuden und fünf neuen Bossen.
+- **Zehn Orte** in der Oberwelt, und Truhen, deren Inhalt zur Gefahr des Landes passt.
+- **Herald of the Cosmos** als neuer Endkampf in drei Phasen: schwarzer Himmel, eine zerbrechende Arena und sechs Flügel.
+
+Städte, neue Orte und Gebäude entstehen nur in neu erzeugtem Land. Am besten eine neue Welt anlegen.
 
 ## Was neu ist seit 0.8.1
 
@@ -112,7 +123,7 @@ Zwölf neue Bosse warten in riesigen Hallen unter ihren Tempeln. Wer alle besieg
 | Vhoor, the Voiceless | 46 | Silent Deep | völlig lautlos, nur Staub verrät die Angriffe |
 | Orrevane, the Fallen Star | 50 | Starfall Crater | stürzt als Komet herab und zieht alle an sich, später ist die Arena dunkel |
 
-**Der letzte Tempel** steht 10.000 bis 20.000 Blöcke vom Spawn entfernt. Ein Wächter bewacht das Tor. Zwölf Keystones öffnen das Portal, einer von jedem Boss. Andere Wege ins End gibt es nicht mehr.
+**Der letzte Tempel** steht 10.000 bis 20.000 Blöcke vom Spawn entfernt. Ein Wächter bewacht das Tor. Zwölf Keystones öffnen das Portal, einer von jedem Boss. Andere Wege ins End gibt es nicht mehr. Dort wartet **Herald of the Cosmos**. Im dritten Teil des Kampfes zerbricht die Insel. Vor der großen Explosion hat man 6 Sekunden, um hinter einem der drei großen Felsen zu stehen. Wer fällt, verliert 4 Herzen und steht wieder auf dem nächsten Stück.
 
 **Der Kult** lagert in der Wildnis, ab Danger Level 5: Schreine, kleine und große Lager und seltene Festungen. In den Dörfern verkauft die **Hunter Guild** den Hunter's Compass, der zu den Tempeln führt.
 
@@ -196,6 +207,40 @@ Verzaubern, verzauberte Bücher und verzauberte Beute gibt es nicht mehr. Die Fo
 - **Reparieren** mit Essenz, 20 % pro Stück.
 - **Aufsätze** für Werkzeuge: **Gentle Fitting** baut Blöcke ganz ab wie Behutsamkeit, **Prospector Fitting** bringt mehr Erz wie Glück III.
 
+## Stufen der Ausrüstung
+
+Jede Waffe, Rüstung, jeder Schild und jedes Accessoire hat eine von vier Stufen.
+
+| | Common | Rare | Epic | Legendary |
+|---|---|---|---|---|
+| Ausrüstung der Biome | Level 1–16 | 17–30 | 31–50 | – |
+| Ausrüstung der Bosse | – | Level 5–16 | 20–30 | ab 33, auch Nether |
+| Stärker um | – | 10 % | 20 % | 35 % |
+| Herstellen | Werkbank | Reinforcing Forge | Reinforcing Forge | Meisterschmied in Cairnhold |
+| Zusätzlich nötig | – | 2 makellose Teile | 1 Boss-Kern, 4 makellose Teile | 1 Crown Fragment, 2 verschiedene Boss-Kerne, 6 makellose Teile |
+
+- In der Reinforcing Forge öffnet der Knopf **Gear** die Rezepte für Rare und Epic.
+- Der Meisterschmied kann ein Lieblingsstück auf die nächste Stufe heben (ab Level 17, 31 und 33). Aussehen, Wirkung und Schmiedestufen bleiben.
+- Rezepte eines Bosses öffnen sich mit dem ersten Sieg über ihn und kosten keine Punkte.
+- Ein Legendary-Teil auf +0 ist schwächer als ein gleich hohes Epic-Teil auf +10.
+
+Jeder Sieg über einen Boss der Geschichte bringt 3–5 Stück seines Materials und manchmal ein Crown Fragment:
+
+| Boss | Material | Waffe oder Schild | Accessoire | Drittes Rezept |
+|---|---|---|---|---|
+| Morrowick | Undying Wick | Lampkeeper's Pike | Keeper's Light | Warding Lantern |
+| Calligrave | Unwritten Page | Quill Blade | Bookmark | Paper Glider |
+| Cervane | Broken Tine | Ghost Antler Bow | Herd Charm | Ghost Stag Saddle |
+| Mournhild | Warden's Nail | Coffin Lid | Grave Bell | Keeping Gravestone |
+| Tzakuru | Mask Splinter | Five-Faced Staff | Verdict Bead | Five Masks |
+| Horolith | Stopped Cog | Minute Hand | Spare Minute | Clock of the Long Night |
+| Skaelor | Prayer Bead | Gale Staff | Cloud Sandal | Wind Charm |
+| Vipressa | Shed Scale | Twin Fang | Second Skin | Serpent Antidote |
+| Rosmarrow | Red Steel | Duelist's Rose | Knight's Oath | Banner of Victories |
+| Lethewyn | Drowned Tear | Willow Veil | Memory Pearl | Memory Mirror |
+| Vhoor | Quiet Bone | Silent Bow | Dust Ring | Muffled Boots |
+| Orrevane | Star Core | Falling Star | Small Sun | Starfire Brazier |
+
 ## Boss-Ausrüstung
 
 | Boss | Set und Bonus mit allen vier Teilen | Waffe | Relikt |
@@ -274,6 +319,32 @@ Höhlen liegen 5 Level über der Oberfläche, der Nether hat Level 35 bis 44, da
 | Storm Reef | 50 | Felsnadeln und Leuchtturm | **Noctyrr** |
 
 Ein Mist Marsh liegt immer in der Nähe des Starts. Die Kampffläche ist überall gleich: 93 Blöcke breit, acht Säulen, Altar in der Mitte.
+
+## Orte unterwegs
+
+Zwischen den großen Orten stehen zehn neue Bauten, jeder mit einer kleinen Aufgabe.
+
+| Ort | Was dort passiert |
+|---|---|
+| Fallen Watchtower | hinaufklettern und drei Orte auf der Karte markieren |
+| Hunter’s Rest | Auftrag der Gilde: ein Monster in der Nähe jagen |
+| Sunken Caravan | nach der Ladung tauchen und sie in ein Dorf bringen |
+| Toll Bridge | den Banditen Zoll zahlen oder kämpfen |
+| Old Battlefield | nachts drei Wellen der Gefallenen überstehen |
+| Windmill Farm | die Farm befreien, dann verkauft der Bauer billiges Essen |
+| Star Observatory | im Teleskop den Stern über einem Tempel finden |
+| Forgotten Mine | der Digger of the Deep am Ende der Höhle |
+| Giant’s Table | in einem riesigen Zimmer nach oben springen |
+| Smuggler’s Den | Schwarzmarkt gegen Medaillen, unter einem Schuppen |
+
+**Truhen:** Je gefährlicher das Land, desto besser der Inhalt. Das gilt auch für die Bauten von Minecraft. Fertige Legendary-Teile liegen in keiner Truhe.
+
+| Gefahr | Common | Rare | Epic | Legendary-Material |
+|---|---|---|---|---|
+| 1–10 | 88 % | 12 % | – | – |
+| 11–25 | 65 % | 30 % | 5 % | – |
+| 26–40 | 40 % | 42 % | 17 % | 1 % |
+| 41–50 und Nether | 20 % | 45 % | 32 % | 3 % |
 
 ## Neue Biome
 
@@ -387,6 +458,40 @@ In jedem normalen Dorf steht in der Mitte ein eigener Platz, und an den Straßen
 | Map House | verkauft für 8 Smaragde eine Karte zur nächsten Arena, die zum eigenen Level passt |
 
 Zum Ausprobieren: `/locate structure minecraft:village_plains` und in einem **neuen** Gebiet hingehen. Dörfer in schon besuchten Gegenden bleiben, wie sie sind.
+
+## Die drei Städte
+
+Jede Welt hat drei große Städte, etwa 1.500 Blöcke vom Spawn, in drei Richtungen verteilt. Die **City Map** der Gilde zeigt alle drei.
+
+| Stadt | Land | Nur hier |
+|---|---|---|
+| **Cairnhold** | Zitadelle im Berg, Ringmauer, Aquädukt | Meisterschmied, Rüstungsfärber, Hall of the Forge |
+| **Thornwall** | Terrassen am Felshang, Wachtürme | Pfeilmacher und Fallensteller, Arena of Trials, Hall of the Hunt |
+| **Bellmere** | Fachwerk im Tal, Glockenturm | Bibliothek, Markt mit sechs Ständen, Hall of Records |
+
+- Überall gibt es Laden, Bäckerei, Gasthaus (Bett für 2 Smaragde), Essenztausch 2 gegen 1, Bank (27 Plätze, in allen Städten derselbe Inhalt) und Karawanen (3 Smaragde).
+- In den Mauern erscheinen keine Monster, und Blöcke lassen sich weder abbauen noch setzen.
+- **Verbrechen:** Wer einen Bürger direkt schlägt, wird von den Wachen gejagt, und die Läden schließen. Strafe beim Hauptmann am Tor: 10 Smaragde nach einem Schlag, 40 nach einem Mord. Ein Schlag ist auch nach 20 Minuten außerhalb der Stadt vergessen. Flächenskills treffen keine Bürger.
+
+### Ränge und Aufträge der Gilde
+
+| Rang | Ruhm | Level | Prüfung | Bringt |
+|---|---|---|---|---|
+| Novice | 0 | – | – | 1 Auftrag |
+| Tracker | 50 | 10 | einen Alpha allein besiegen | 2 Aufträge, 5 % Rabatt |
+| Hunter | 150 | 20 | ein großes Kultlager räumen | Alpha-Aufträge, Jagdhorn |
+| Veteran | 350 | 32 | einen Boss auf Zeit besiegen | 3 Aufträge, 10 % Rabatt, Boss-Aufträge |
+| Master | 700 | 45 | drei Bosse hintereinander | Statue, Titel, goldener Umhang |
+
+An jeder Tafel hängen sechs Aufträge, jeden Tag neue. Etwa jeder zehnte ist ein Kopfgeld mit doppeltem Ruhm.
+
+### Dörfer wachsen
+
+Erfüllte Aufträge für ein Dorf lassen es über Nacht wachsen. Gebaut wird nur auf freien Plätzen, nie über etwas, das ein Spieler gesetzt hat.
+
+- **Market Village** (5 Aufträge): Karawanenhalt, Taverne mit einem Gerücht pro Tag, ein Laden aus seiner Stadt, zwei Wachen mehr.
+- **Protected Town** (15 Aufträge): Mauer mit Tor, Wachhaus, Garten, zweite Tafel, ein Haus für 60 Smaragde.
+- **Überfälle:** Ab Level 15 kann nachts der Kult angreifen, höchstens alle fünf Nächte und nur mit einem Spieler in der Nähe. Es kommen drei Wellen. Gerettet: ein Auftrag zählt und alles ist einen Tag 20 % billiger. Verloren: die Läden schließen einen Tag, niemand stirbt.
 
 ## Bosse
 
@@ -525,7 +630,7 @@ Nach einer Änderung das Skript laufen lassen und neu bauen. Direkt geänderte D
 Braucht Java 25.
 
 ```
-./gradlew build                # fertige Datei: build/libs/crystalbound-0.14.0.jar
+./gradlew build                # fertige Datei: build/libs/crystalbound-1.0.0.jar
 ./gradlew test                 # Formeln und Daten
 ./gradlew runClientGameTest    # spielt die Kernpunkte in einem echten Client durch
 python3 tools/make_textures.py # Texturen neu zeichnen
