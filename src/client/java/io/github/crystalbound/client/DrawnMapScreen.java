@@ -57,7 +57,7 @@ class DrawnMapScreen extends Screen {
 			int y = top + SHEET_Y + SHEET_HIGH / 2 + (int) ((mark.z() - (lowZ + highZ) / 2) / scale);
 			graphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, x - 8, y - 8, mark.sign().ordinal() * 16, 208, 16, 16, 256, 256);
 			if (mark.sign() == Maps.Sign.CITY) {
-				graphics.text(font, mark.name(), Math.clamp(x - font.width(mark.name()) / 2, left + 16, left + WIDTH - 16 - font.width(mark.name())), y + 9, INK, false);
+				graphics.text(font, mark.name(), Math.clamp(x - font.width(mark.name()) / 2, left + 16, left + WIDTH - 16 - font.width(mark.name())), y > top + SHEET_Y + SHEET_HIGH - 12 ? y - 17 : y + 9, INK, false);
 			}
 			if (Math.abs(mouseX - x) < 7 && Math.abs(mouseY - y) < 7) {
 				pointed = mark;

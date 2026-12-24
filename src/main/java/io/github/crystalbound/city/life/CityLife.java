@@ -275,6 +275,12 @@ public final class CityLife {
 	}
 
 	// ---- for the people themselves ----
+	/** How many of the residents before somebody have the same work. */
+	static int among(CityPerson person) {
+		Town town = TOWNS.get(person.city());
+		return town == null || person.number < 0 ? 0 : (int) town.residents.subList(0, person.number).stream().filter(who -> who.job == person.job()).count();
+	}
+
 	private static String key(City city, int number) {
 		return city.id + ":" + number;
 	}
