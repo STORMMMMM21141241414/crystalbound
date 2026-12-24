@@ -45,6 +45,7 @@
 			"io.github.crystalbound.test.PackTest",
 			"io.github.crystalbound.test.WaypointTest",
 			"io.github.crystalbound.test.TierGameTest",
+			"io.github.crystalbound.test.PlaceTest",
 			"io.github.crystalbound.test.TrophyTest"
     ]
   },

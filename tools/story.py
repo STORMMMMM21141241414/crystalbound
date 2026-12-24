@@ -510,7 +510,7 @@ def temples(data):
     above = json.loads(file.read_text())
     write(file, above | entries(False))
     write(data / "worldgen/structure_set/temples_below.json", {"placement": above["placement"] | {"from": 0.3}} | entries(True))
-    write(data / "tags/worldgen/structure/titled.json", {"values": [f"crystalbound:temple_{boss}" for boss in TEMPLES] + ["crystalbound:last_temple"]})
+    write(data / "tags/worldgen/structure/titled.json", {"values": [f"crystalbound:temple_{boss}" for boss in TEMPLES] + ["crystalbound:last_temple", "#crystalbound:places"]})
 
 
 AGAIN = {"cervane": "Again.", "tzakuru": "You.", "horolith": "Right on time. As always.", "rosmarrow": "Still standing.", "lethewyn": "Back so soon.", "orrevane": "Once more."}

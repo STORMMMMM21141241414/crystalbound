@@ -1,0 +1,14 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 36,
+    "separation": 12,
+    "salt": 51780605
+  },
+  "structures": [
+    {
+      "structure": "crystalbound:place_star_observatory",
+      "weight": 1
+    }
+  ]
+}

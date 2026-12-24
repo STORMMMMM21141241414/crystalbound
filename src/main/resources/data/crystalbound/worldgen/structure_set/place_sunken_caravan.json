@@ -1,0 +1,14 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 30,
+    "separation": 10,
+    "salt": 51748929
+  },
+  "structures": [
+    {
+      "structure": "crystalbound:place_sunken_caravan",
+      "weight": 1
+    }
+  ]
+}

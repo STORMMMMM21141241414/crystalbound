@@ -1,0 +1,22 @@
+{
+  "values": [
+    "minecraft:windswept_hills",
+    "minecraft:windswept_gravelly_hills",
+    "minecraft:windswept_savanna",
+    "minecraft:savanna_plateau",
+    "minecraft:meadow",
+    "minecraft:stony_peaks",
+    "minecraft:cherry_grove",
+    "minecraft:wooded_badlands",
+    "minecraft:snowy_plains",
+    "crystalbound:petalfall_vale",
+    "crystalbound:chime_hollows",
+    "crystalbound:kite_highlands",
+    "crystalbound:cloudstep_peaks",
+    "crystalbound:thunder_steps",
+    "crystalbound:giants_garden",
+    "crystalbound:amber_steppe",
+    "crystalbound:titan_boneyard",
+    "crystalbound:worldroot"
+  ]
+}

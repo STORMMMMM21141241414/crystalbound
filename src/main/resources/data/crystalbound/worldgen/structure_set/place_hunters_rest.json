@@ -1,0 +1,14 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 30,
+    "separation": 10,
+    "salt": 51741010
+  },
+  "structures": [
+    {
+      "structure": "crystalbound:place_hunters_rest",
+      "weight": 1
+    }
+  ]
+}

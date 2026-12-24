@@ -1,0 +1,14 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 26,
+    "separation": 8,
+    "salt": 51733091
+  },
+  "structures": [
+    {
+      "structure": "crystalbound:place_fallen_watchtower",
+      "weight": 1
+    }
+  ]
+}

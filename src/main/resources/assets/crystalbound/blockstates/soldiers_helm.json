@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "crystalbound:block/soldiers_helm"
+    },
+    "facing=east": {
+      "model": "crystalbound:block/soldiers_helm",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "crystalbound:block/soldiers_helm",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "crystalbound:block/soldiers_helm",
+      "y": 270
+    }
+  }
+}

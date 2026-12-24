@@ -90,7 +90,7 @@ public final class PlaceBlocks {
 		treasure(PlaceKind.WINDMILL_FARM, "little_windmill", MapColor.WOOD, SoundType.WOOD, 0, Block.box(3, 0, 3, 13, 16, 13), Block.box(3, 0, 3, 13, 16, 13));
 		treasure(PlaceKind.STAR_OBSERVATORY, "brass_orrery", MapColor.GOLD, SoundType.METAL, 11, Block.box(2, 0, 2, 14, 14, 14), Block.box(2, 0, 2, 14, 14, 14));
 		treasure(PlaceKind.FORGOTTEN_MINE, "crystal_cart", MapColor.COLOR_PURPLE, SoundType.METAL, 9, Block.box(2, 0, 1, 14, 14, 15), Block.box(1, 0, 2, 15, 14, 14));
-		treasure(PlaceKind.GIANTS_TABLE, "giants_thimble", MapColor.METAL, SoundType.METAL, 0, Block.box(2, 0, 2, 14, 15, 14), Block.box(2, 0, 2, 14, 15, 14));
+		treasure(PlaceKind.GIANTS_TABLE, "thimble_vase", MapColor.METAL, SoundType.METAL, 0, Block.box(2, 0, 2, 14, 15, 14), Block.box(2, 0, 2, 14, 15, 14));
 		treasure(PlaceKind.SMUGGLERS_DEN, "smugglers_lantern", MapColor.COLOR_PURPLE, SoundType.LANTERN, 13, Block.box(4, 0, 4, 12, 14, 12), Block.box(4, 0, 4, 12, 14, 12));
 	}
 

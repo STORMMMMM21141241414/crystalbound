@@ -1,0 +1,14 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 48,
+    "separation": 16,
+    "salt": 51796443
+  },
+  "structures": [
+    {
+      "structure": "crystalbound:place_giants_table",
+      "weight": 1
+    }
+  ]
+}
