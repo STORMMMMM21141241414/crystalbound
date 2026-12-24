@@ -58,8 +58,6 @@ public final class EndSky {
 	/** Ticks one eye needs to open, and all of them to blink. */
 	private static final float OPENS = 6;
 	private static final int BLINK = 9;
-	/** They look from a sphere of this size around the middle. */
-	private static final double SPHERE = 55;
 
 	private static final List<Eye> EYES = new ArrayList<>();
 	private static final float[] LIDS = new float[ALL];
@@ -78,6 +76,11 @@ public final class EndSky {
 	private static int blink;
 	private static float stretch;
 	private static float lastStretch;
+	/** Which part of the way to the player an eye makes up for in a tick: some are quick, some slow. */
+	private static final double[] REACTS = {0.22, 0.13, 0.085};
+	/** Where the player is for the quick, the middle and the slow ones. */
+	private static final Vec3[] seen = {Vec3.ZERO, Vec3.ZERO, Vec3.ZERO};
+	private static final Vec3[] seenBefore = seen.clone();
 
 	/** One of the meshes of a frame. */
 	private static final class Layer {
@@ -212,6 +215,13 @@ public final class EndSky {
 			return;
 		}
 		HeraldSky.tick(client);
+		Vec3 player = client.player.getEyePosition();
+		for (int i = 0; i < REACTS.length; i++) {
+			Vec3 gap = seen[i].subtract(player);
+			// After a jump through space they find the player at once.
+			seenBefore[i] = gap.length() > 12 ? player : seen[i];
+			seen[i] = gap.length() > 12 ? player : player.add(gap.scale(1 - REACTS[i]));
+		}
 		System.arraycopy(LIDS, 0, LAST_LIDS, 0, ALL);
 		lastStretch = stretch;
 		stretch = Mth.approach(stretch, wide ? 1 : 0, 0.08F);
@@ -273,12 +283,12 @@ public final class EndSky {
 		}
 		float partial = client.getDeltaTracker().getGameTimeDeltaPartialTick(false);
 		float time = client.level.getGameTime() % 1_000_000 + partial;
-		Vec3 player = HeraldSky.stared() != null ? HeraldSky.stared() : client.player.getEyePosition(partial);
+		Vec3 player = client.player.getEyePosition(partial);
 		boolean shadow = HeraldSky.visible();
 		BufferBuilder builder = BEHIND.begin();
 		for (int i = 0; i < ALL; i++) {
 			if (i < MANY - INSIDE || i >= MANY) {
-				eye(builder, EYES.get(i), lid(i, partial, time), 1, time, player);
+				eye(builder, EYES.get(i), lid(i, partial, time), 1, time, partial, player);
 			}
 		}
 		BEHIND.draw(builder, TEXTURE);
@@ -294,7 +304,7 @@ public final class EndSky {
 			Eye eye = EYES.get(i);
 			HeraldSky.Spot spot = HeraldSky.eye(i - MANY + INSIDE, partial, camera);
 			if (spot != null) {
-				eye(builder, new Eye(spot.direction(), spot.side(), new Vector3f(0, 1, 0), FAR * spot.size(), eye.seed), lid(i, partial, time), 0.62F * spot.share(), time, player);
+				eye(builder, new Eye(spot.direction(), spot.side(), new Vector3f(0, 1, 0), FAR * spot.size(), eye.seed), lid(i, partial, time), 0.62F * spot.share(), time, partial, player);
 			}
 		}
 		FRONT.draw(builder, TEXTURE);
@@ -329,7 +339,22 @@ public final class EndSky {
 		put(builder, eye, left * px, bottom * high, u, v1, color);
 	}
 
-	private static void eye(BufferBuilder builder, Eye eye, float lid, float alpha, float time, Vec3 player) {
+	/**
+	 * How far the iris is away from the middle of its eye, in whole pixels as everything in this world. The sky goes with the camera, so an eye looks at
+	 * the player exactly when its iris is in the middle. Whoever moves sees them come after: for a moment they still look at where the player was.
+	 */
+	private static int[] gaze(Eye eye, Vec3 player, float partial) {
+		Vector3f behind = seenBefore[eye.seed % REACTS.length].lerp(seen[eye.seed % REACTS.length], partial).subtract(player).toVector3f();
+		return new int[] {Math.round(Mth.clamp(behind.dot(eye.side) * 1.5F, -7, 7)), Math.round(Mth.clamp(behind.dot(eye.up) * 1.1F, -2, 2))};
+	}
+
+	/** The mean way of all irises from the middle, for tests. 0: everybody looks at the player. */
+	public static float astray() {
+		Vec3 player = Minecraft.getInstance().player.getEyePosition();
+		return (float) EYES.stream().mapToDouble(eye -> Math.hypot(gaze(eye, player, 1)[0], gaze(eye, player, 1)[1])).average().orElse(0);
+	}
+
+	private static void eye(BufferBuilder builder, Eye eye, float lid, float alpha, float time, float partial, Vec3 player) {
 		if (lid < 0.12F || alpha <= 0) {
 			return;
 		}
@@ -343,11 +368,9 @@ public final class EndSky {
 		int glow = Math.round(alpha * pulse * (0.34F + 0.2F * stretch) * Math.min(1, lid * 1.3F) * 255) << 24 | 0xFFFFFF;
 		quad(builder, eye, px, high, -32, 32, 16, -16, 0, 32, 64, 64, glow);
 		quad(builder, eye, px, high, -16, 16, 8, -8, frame * WIDE, 0, frame * WIDE + WIDE, HIGH, white);
-		// From where it is in the sky to the player, in whole pixels, as everything in this world.
-		Vector3f way = new Vector3f((float) (player.x - eye.direction.x * SPHERE), (float) (player.y - 64 - eye.direction.y * SPHERE), (float) (player.z - eye.direction.z * SPHERE)).normalize();
-		float loose = HeraldSky.stared() != null ? 0 : (1 - stretch) * 1.2F;
-		int dx = Math.round(Mth.clamp(way.dot(eye.side) * 14 + loose * wander(time, eye.seed), -7, 7));
-		int dy = Math.round(Mth.clamp(way.dot(eye.up) * 6 + loose * 0.6F * wander(time, eye.seed + 77), -2, 2));
+		int[] gaze = gaze(eye, player, partial);
+		int dx = gaze[0];
+		int dy = gaze[1];
 		int[] opening = OPENING[frame];
 		for (int strip = 0; strip < IRIS; strip += 2) {
 			// The lids cover what is above and below them.
@@ -366,16 +389,5 @@ public final class EndSky {
 
 	private static int half(int[] opening, int column) {
 		return column < 1 || column > WIDE - 2 ? -1 : opening[Math.min(column - 1, WIDE - 2 - column)];
-	}
-
-	/** Jumps from one direction to the next, as eyes do. */
-	private static float wander(float time, int seed) {
-		float at = time / (45 + seed % 60) + seed;
-		int step = Mth.floor(at);
-		return Mth.lerp(Math.min(1, (at - step) * 9), glance(step - 1, seed), glance(step, seed));
-	}
-
-	private static float glance(int step, int seed) {
-		return (Mth.murmurHash3Mixer(step * 31 + seed * 7919) & 0xFFFF) / 32767.5F - 1;
 	}
 }

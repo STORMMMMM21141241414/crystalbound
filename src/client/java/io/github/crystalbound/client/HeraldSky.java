@@ -47,8 +47,6 @@ final class HeraldSky {
 	private static float now;
 	private static float armBefore = REACH[0][1];
 	private static float arm = REACH[0][1];
-	/** Where all eyes look instead of at the player, or null. */
-	private static Vec3 stared;
 	private static Vec3 middle = new Vec3(0, 63, 0);
 	private static float turn;
 	private static float turnBefore;
@@ -73,11 +71,6 @@ final class HeraldSky {
 	static void reset() {
 		before = now = 0;
 		known = false;
-		stared = null;
-	}
-
-	static Vec3 stared() {
-		return stared;
 	}
 
 	static boolean visible() {
@@ -98,7 +91,6 @@ final class HeraldSky {
 				herald = boss;
 			}
 		}
-		stared = herald != null && HeraldFight.stared(herald) ? herald.position().add(0, 1.6, 0) : null;
 		boolean there = herald != null && (herald.form() & HeraldFight.SHADOW) != 0 && (herald.form() & HeraldFight.BARE) == 0;
 		now = Mth.clamp(now + (there ? 1 / RISING : -1 / GOING), 0, 1);
 		arm = there && herald.move() == HeraldFight.Move.GRASP ? angle(herald.moveTime(0)) : Mth.lerp(0.2F, arm, REACH[0][1]);

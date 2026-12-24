@@ -206,6 +206,17 @@ public class StoryEndScreenTest implements FabricClientGameTest {
 			look(context, turn, -24);
 			context.takeScreenshot("end_eyes_many_" + turn);
 		}
+		check(context.computeOnClient(mc -> EndSky.astray()) == 0, "all of them look at whoever stands still");
+		look(context, 192, -24);
+		context.getInput().holdKey(options -> options.keyLeft);
+		context.waitTicks(15);
+		float moving = context.computeOnClient(mc -> EndSky.astray());
+		context.takeScreenshot("end_eyes_follow");
+		context.getInput().releaseKey(options -> options.keyLeft);
+		check(moving > 0.5F, "they come after whoever walks: " + moving);
+		context.waitTicks(70);
+		check(context.computeOnClient(mc -> EndSky.astray()) == 0, "and look at the player again");
+		context.takeScreenshot("end_eyes_found");
 		send(game, new EyesPayload(660, true, false, false));
 		context.waitTicks(40);
 		look(context, 192, -24);
