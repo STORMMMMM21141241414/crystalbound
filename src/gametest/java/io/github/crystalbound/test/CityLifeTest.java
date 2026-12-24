@@ -200,6 +200,9 @@ public class CityLifeTest implements FabricClientGameTest {
 			});
 			context.waitTicks(6);
 			context.takeScreenshot("shop_" + city.id + "_" + job.id() + "_page");
+			if (job == Job.SMITH) {
+				context.runOnClient(mc -> check(mc.screen != null && mc.screen.getClass().getSimpleName().equals("TierScreen"), "the master smith shows Legendary gear"));
+			}
 			game.getServer().runOnServer(s -> trade(s, job));
 			context.waitTicks(3);
 			context.runOnClient(mc -> mc.setScreen(null));
