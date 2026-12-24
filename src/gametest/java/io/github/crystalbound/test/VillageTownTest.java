@@ -128,6 +128,7 @@ public class VillageTownTest implements FabricClientGameTest {
 	}
 
 	private static void go(TestSingleplayerContext game, BlockPos pos) {
+		game.getServer().runOnServer(s -> s.overworld().getChunk(pos));
 		game.getServer().runOnServer(s -> player(s).teleportTo(s.overworld(), pos.getX() + 0.5, s.overworld().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, pos.getX(), pos.getZ()), pos.getZ() + 0.5, Set.of(), 0, 0, true));
 	}
 

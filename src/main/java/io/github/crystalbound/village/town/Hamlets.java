@@ -170,7 +170,7 @@ public final class Hamlets {
 		// Not from the city itself, because villages that would have stood too close to it do not exist.
 		for (Direction way : Direction.Plane.HORIZONTAL) {
 			BlockPos pos = level.findNearestMapStructure(StructureTags.VILLAGE, site.center().relative(way, 600), 16, false);
-			if (pos != null && !Cities.blocks(pos.getX(), pos.getZ()) && (best == null || site.distance(pos.getX(), pos.getZ()) < site.distance(best.getX(), best.getZ()))) {
+			if (pos != null && !Cities.blocks(pos.getX(), pos.getZ()) && Cities.nearest(pos).equals(site) && (best == null || site.distance(pos.getX(), pos.getZ()) < site.distance(best.getX(), best.getZ()))) {
 				best = pos;
 			}
 		}
