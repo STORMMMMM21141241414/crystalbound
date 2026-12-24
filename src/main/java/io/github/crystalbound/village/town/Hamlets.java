@@ -165,6 +165,12 @@ public final class Hamlets {
 		return lot == null ? null : lot.at(5, 5).above();
 	}
 
+	/** What stands in the way of a building. For the tests. */
+	public static List<String> inTheWay(ServerLevel level, Hamlet hamlet, Building building) {
+		Lots.Lot lot = Lots.find(level, hamlet, building);
+		return lot == null ? List.of("no place") : Lots.obstacles(level, lot).stream().limit(6).map(pos -> pos.toShortString() + " " + level.getBlockState(pos)).toList();
+	}
+
 	private static Hamlet search(ServerLevel level, CitySite site) {
 		BlockPos best = null;
 		// Not from the city itself, because villages that would have stood too close to it do not exist.

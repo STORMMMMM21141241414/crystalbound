@@ -72,7 +72,7 @@ public class VillageTownTest implements FabricClientGameTest {
 				int found = 0;
 				for (Building building : Building.values()) {
 					BlockPos place = Hamlets.place(s.overworld(), hamlet(s), building);
-					System.out.println("[village] " + building.id() + " at " + place);
+					System.out.println("[village] " + building.id() + " at " + place + ", in the way: " + Hamlets.inTheWay(s.overworld(), hamlet(s), building));
 					found += place == null ? 0 : 1;
 				}
 				check(found == 7, "there is a place for every building");

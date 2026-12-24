@@ -1,6 +1,7 @@
 package io.github.crystalbound.village.town;
 
 import io.github.crystalbound.city.plan.VillagePlans;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -59,7 +60,9 @@ final class Lots {
 					for (int z : new int[] {box.minZ(), box.maxZ()}) {
 						Lot lot = new Lot(new BlockPos(x, box.minY(), z), front);
 						if (box.isInside(lot.at(LAST, LAST))) {
-							return lot;
+							// A hill has grown over it: nobody has to dig, there are other places.
+							Lot other = isOnlyLand(level, lot) ? beside(level, hamlet, start) : null;
+							return other != null ? other : lot;
 						}
 					}
 				}
@@ -89,7 +92,7 @@ final class Lots {
 						high = Math.max(high, y);
 					}
 				}
-				if (high - low <= 3) {
+				if (high - low <= 3 && Math.abs(high - hamlet.center().getY()) <= 14) {
 					Lot lot = new Lot(new BlockPos(x, high, z), front);
 					if (isClear(level, lot)) {
 						return lot;
@@ -149,12 +152,24 @@ final class Lots {
 
 	/** Whether nothing stands on a lot that somebody has built. */
 	static boolean isClear(ServerLevel level, Lot lot) {
+		return obstacles(level, lot).isEmpty();
+	}
+
+	/** Whether there is something in the way, but nothing except the land itself. */
+	private static boolean isOnlyLand(ServerLevel level, Lot lot) {
+		List<BlockPos> found = obstacles(level, lot);
+		return !found.isEmpty() && found.stream().allMatch(pos -> isLand(level.getBlockState(pos)) || !level.getBlockState(pos).getFluidState().isEmpty());
+	}
+
+	/** Everything in the way of a building. */
+	static List<BlockPos> obstacles(ServerLevel level, Lot lot) {
+		List<BlockPos> found = new ArrayList<>();
 		for (int u = 0; u <= LAST; u++) {
 			for (int w = 0; w <= LAST; w++) {
 				BlockPos pos = lot.at(u, w);
 				BlockState ground = level.getBlockState(pos);
 				if (!ground.isAir() && !isLand(ground) && !isPlant(level, pos)) {
-					return false;
+					found.add(pos);
 				}
 				for (int y = 1; y <= HIGH; y++) {
 					BlockPos up = pos.above(y);
@@ -162,11 +177,11 @@ final class Lots {
 					// The stakes of the lot and the sign that asks to clear it.
 					boolean own = y == 1 && ((u == 0 || u == LAST) && (w == 1 || w == LAST) && state.getBlock() instanceof FenceBlock || u == 2 && w == 0 && state.getBlock() instanceof SignBlock);
 					if (!state.isAir() && !own && !isPlant(level, up)) {
-						return false;
+						found.add(up);
 					}
 				}
 			}
 		}
-		return true;
+		return found;
 	}
 }
