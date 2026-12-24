@@ -368,8 +368,9 @@ public class BeastTest implements FabricClientGameTest {
 				hits[0] += player(s).getHealth() < 1024 ? 1 : 0;
 				player(s).setHealth(1024);
 				player(s).removeAllEffects();
-				if (now == 1200) {
-					boss.setHealth(boss.getMaxHealth() * 0.45F);
+				// Nobody strikes back here, so mushrooms must not heal her out of it again.
+				if (now >= 1200) {
+					boss.setHealth(Math.min(boss.getHealth(), boss.getMaxHealth() * 0.45F));
 				}
 				BossMove move = boss.move();
 				if (seen.add(move)) {
