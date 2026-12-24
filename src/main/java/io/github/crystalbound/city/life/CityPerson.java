@@ -212,7 +212,7 @@ public class CityPerson extends PathfinderMob {
 			if (isNight() && bed != null) {
 				return Vec3.atBottomCenterOf(bed.distToCenterSqr(position()) > 200 && door != null ? door : bed);
 			}
-			if (job() == Job.CITIZEN && random.nextInt(5) < 2) {
+			if (job() == Job.CITIZEN && random.nextInt(5) < (level().getOverworldClockTime() % 24000 > 10500 ? 4 : 2)) {
 				to = CityLife.errand(CityPerson.this, 44);
 				if (to != null) {
 					// Not all of them on the same stone.
@@ -237,7 +237,7 @@ public class CityPerson extends PathfinderMob {
 			}
 			to = null;
 			goal = next();
-			pause = 60 + random.nextInt(200);
+			pause = 20 + random.nextInt(60);
 			return goal != null && getNavigation().moveTo(goal.x, goal.y, goal.z, isScared() ? 1.3 : job() == Job.CHILD ? 0.95 : 0.62);
 		}
 
@@ -249,7 +249,7 @@ public class CityPerson extends PathfinderMob {
 		@Override
 		public void stop() {
 			getNavigation().stop();
-			pause = isNight() ? 10 : job() == Job.CHILD ? random.nextInt(50) : 60 + random.nextInt(240);
+			pause = isNight() ? 10 : job() == Job.CHILD ? random.nextInt(25) : job() == Job.GUARD ? 20 + random.nextInt(50) : 20 + random.nextInt(110);
 			if (to != null && !isScared() && to.front().closerToCenterThan(position(), 3.5)) {
 				errand = to;
 			}

@@ -67,6 +67,7 @@ public final class CityLife {
 		private final CityAnimals animals;
 		private long lastHour = -1;
 		private int strikes;
+		private int lamp;
 
 		private Town(CitySite site) {
 			this.site = site;
@@ -105,7 +106,7 @@ public final class CityLife {
 				residents.add(new Resident(Job.CITIZEN, random.nextInt(8), names.get(random.nextInt(names.size())), site.at(home.bed()), site.at(home.door()), null, 0, -1));
 			}
 			BlockPos stage = stage(plan);
-			BlockPos crowd = plan.walks.stream().filter(walk -> !walk.closerThan(stage, 3) && Math.abs(walk.getY() - stage.getY()) < 2)
+			BlockPos crowd = plan.walks.stream().filter(walk -> isOpen(plan, walk) && !walk.closerThan(stage, 3) && Math.abs(walk.getY() - stage.getY()) < 2)
 					.min(java.util.Comparator.comparingDouble(walk -> Math.abs(Math.sqrt(walk.distSqr(stage)) - 4))).orElse(stage.south(4));
 			residents.add(new Resident(Job.BARD, random.nextInt(8), names.get(residents.size() % names.size()), null, null, site.at(stage), (float) Math.toDegrees(Math.atan2(stage.getX() - crowd.getX(), crowd.getZ() - stage.getZ())), -1));
 			for (int i = 0; i < CHILDREN; i++) {
@@ -131,14 +132,37 @@ public final class CityLife {
 			here = new CityPerson[residents.size()];
 		}
 
-		/** Where the bard plays: on the market, or in front of the inn. */
+		/** Where the bard plays: on the market, or on the widest place near the inn. */
 		private static BlockPos stage(Canvas plan) {
 			List<BlockPos> stalls = plan.spots.stream().filter(spot -> spot.what().equals("stall")).map(Canvas.Spot::pos).toList();
 			BlockPos inn = plan.places.getOrDefault("inn", BlockPos.ZERO);
 			double x = stalls.stream().mapToInt(BlockPos::getX).average().orElse(inn.getX());
 			double z = stalls.stream().mapToInt(BlockPos::getZ).average().orElse(inn.getZ());
-			return plan.walks.stream().filter(walk -> stalls.stream().noneMatch(stall -> stall.closerThan(walk, 4)) && !walk.closerThan(inn, 3))
-					.min(java.util.Comparator.comparingDouble(walk -> Math.hypot(walk.getX() - x, walk.getZ() - z))).orElse(inn);
+			return plan.walks.stream().filter(walk -> isOpen(plan, walk) && stalls.stream().noneMatch(stall -> stall.closerThan(walk, 4)) && !walk.closerThan(inn, 3))
+					.min(java.util.Comparator.comparingDouble(walk -> Math.hypot(walk.getX() - x, walk.getZ() - z) - room(plan, walk) * (stalls.isEmpty() ? 0.35 : 0.1))).orElse(inn);
+		}
+
+		/** Nothing but level street right around a place. */
+		private static boolean isOpen(Canvas plan, BlockPos at) {
+			for (int x = -2; x <= 2; x++) {
+				for (int z = -2; z <= 2; z++) {
+					if (plan.use(at.getX() + x, at.getZ() + z) != Canvas.STREET || plan.ground(at.getX() + x, at.getZ() + z) != plan.ground(at.getX(), at.getZ())) {
+						return false;
+					}
+				}
+			}
+			return Math.abs(plan.ground(at.getX(), at.getZ()) + 1 - at.getY()) < 2;
+		}
+
+		/** How much street there is around a place. */
+		private static int room(Canvas plan, BlockPos at) {
+			int room = 0;
+			for (int x = -9; x <= 9; x++) {
+				for (int z = -9; z <= 9; z++) {
+					room += plan.use(at.getX() + x, at.getZ() + z) == Canvas.STREET ? 1 : 0;
+				}
+			}
+			return room;
 		}
 
 		/** Where somebody is right now while nobody looks. Citizens change their place a few times a day. */
@@ -235,13 +259,16 @@ public final class CityLife {
 		Statues.tick(level, site, town.plan, near);
 		town.animals.tick(level, near);
 		ring(level, town);
+		shine(level, town, near);
 		Map<String, Long> dead = level.getAttachedOrElse(DEAD, Map.of());
 		int born = 0;
 		for (int i = 0; i < town.here.length; i++) {
 			CityPerson person = town.here[i];
 			if (person != null && !person.isRemoved() && person.isAlive()) {
 				double far = nearest(near, person.getX(), person.getY(), person.getZ());
-				if (far > GONE) {
+				boolean lost = far > AWAKE && person.getTarget() == null && person.bed != null && !person.isSleeping() && asleep(person.job(), i, level.getOverworldClockTime()) && person.bed.distToCenterSqr(person.position()) > 9;
+				if (far > GONE || lost) {
+					// Whoever is too far away to walk home is there already.
 					person.discard();
 					town.here[i] = null;
 				} else {
@@ -278,6 +305,17 @@ public final class CityLife {
 	static boolean asleep(Job job, int number, long time) {
 		long hour = time % DAY;
 		return hour > (job == Job.CHILD ? 12200 : number % 4 == 0 ? 17500 : 13200) && hour < 23000 + number % 7 * 100;
+	}
+
+	/** No street stays dark. Looks at a few places in every round and adds what the lamps do not reach, in cities of older worlds as well. */
+	private static void shine(ServerLevel level, Town town, List<ServerPlayer> near) {
+		for (int i = 0; i < 12; i++) {
+			BlockPos at = town.walks.get(town.lamp = (town.lamp + 1) % town.walks.size()).above(2);
+			if (nearest(near, at.getX(), at.getY(), at.getZ()) < SEEN && level.isPositionEntityTicking(at) && level.getBlockState(at).isAir()
+					&& level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, at) < 7) {
+				level.setBlock(at, net.minecraft.world.level.block.Blocks.LIGHT.defaultBlockState().setValue(net.minecraft.world.level.block.LightBlock.LEVEL, 10), 2);
+			}
+		}
 	}
 
 	/** The bell of the city: in the morning, at noon and when the evening begins. */

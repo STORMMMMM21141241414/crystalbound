@@ -276,7 +276,7 @@ public class CityLifeTest implements FabricClientGameTest {
 			game.getServer().runCommand("time set " + time);
 			context.waitTicks(260);
 			context.takeScreenshot("mood_" + city.id + "_" + time);
-			game.getServer().runOnServer(s -> System.out.println("[city] at " + time + ": " + people(s).stream().filter(person -> !person.isSleeping() && person.job() == Job.CITIZEN).count() + " citizens are up"));
+			game.getServer().runOnServer(s -> System.out.println("[city] at " + time + ": " + people(s).stream().filter(person -> !person.isSleeping() && person.job() == Job.CITIZEN).count() + " citizens are up, " + people(s).stream().filter(CityPerson::isSleeping).count() + " people sleep"));
 			beside(context, game, crowd, crowd.add(crowd.subtract(bard)), time + "_back");
 			beside(context, game, crowd, bard, time + "_bard");
 		}
