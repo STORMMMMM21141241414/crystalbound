@@ -377,6 +377,16 @@ public class PlaceTest implements FabricClientGameTest {
 		check(open(player, piece) == -1, "the chest is locked at first");
 	}
 
+	private static void until(ClientGameTestContext context, TestSingleplayerContext game, java.util.function.Predicate<MinecraftServer> condition, int ticks) {
+		for (int i = 0; i < ticks; i += 5) {
+			if (game.getServer().computeOnServer(condition::test)) {
+				return;
+			}
+			context.waitTicks(5);
+		}
+		throw new AssertionError("waited too long");
+	}
+
 	private static void watchtower(ClientGameTestContext context, TestSingleplayerContext game, PlacePiece piece) {
 		game.getServer().runOnServer(s -> {
 			walk(s.overworld(), piece, piece.middle().offset(0, 1, -8), piece.mark("top"), false);
@@ -385,7 +395,7 @@ public class PlaceTest implements FabricClientGameTest {
 			player(s).teleportTo(s.overworld(), top.getX() + 0.5, top.getY() + 1, top.getZ() + 0.5, Set.of(), 0, 0, true);
 		});
 		// A flat world has no places far away, so there is nothing to mark.
-		context.waitFor(mc -> game.getServer().computeOnServer(s -> !Places.state(s.overworld(), piece).players().isEmpty()), 1200);
+		until(context, game, s -> !Places.state(s.overworld(), piece).players().isEmpty(), 1200);
 		game.getServer().runOnServer(s -> check(open(player(s), piece) > 5, "the chest on top opens"));
 	}
 
@@ -480,11 +490,11 @@ public class PlaceTest implements FabricClientGameTest {
 		game.getServer().runCommand("time set 16000");
 		for (int wave = 1; wave <= 3; wave++) {
 			int now = wave;
-			context.waitFor(mc -> game.getServer().computeOnServer(s -> {
+			until(context, game, s -> {
 				BlockPos in = piece.mark("middle");
 				player(s).teleportTo(s.overworld(), in.getX() + 0.5, in.getY(), in.getZ() + 0.5, Set.of(), 180, 0, true);
 				return Places.state(s.overworld(), piece).stage() == now;
-			}), 400);
+			}, 400);
 			context.waitTicks(10);
 			game.getServer().runOnServer(s -> {
 				List<Mob> soldiers = mobs(s.overworld(), piece);
@@ -580,6 +590,18 @@ public class PlaceTest implements FabricClientGameTest {
 		game.getServer().runOnServer(s -> check(open(player(s), piece) > 5, "after a trade the chest opens"));
 	}
 
+	/** Whether nothing is in the way of a whole player at the height of a jump. */
+	private static boolean leap(ServerLevel level, BlockPos from, BlockPos to) {
+		Vec3 start = Vec3.atBottomCenterOf(from).add(0, 1.05, 0);
+		Vec3 way = Vec3.atBottomCenterOf(to.atY(from.getY())).subtract(Vec3.atBottomCenterOf(from));
+		for (double part = 0; part <= 1; part += 0.05) {
+			if (!level.noCollision(AABB.ofSize(start.add(way.scale(part)).add(0, 0.9, 0), 0.6, 1.8, 0.6))) {
+				return false;
+			}
+		}
+		return true;
+	}
+
 	/** Whether somebody can walk and jump from one block to another without building. {@code jumps}: with a run, over gaps of up to three blocks. */
 	private static void walk(ServerLevel level, PlacePiece piece, BlockPos from, BlockPos to, boolean jumps) {
 		ArrayDeque<BlockPos> open = new ArrayDeque<>(List.of(floor(level, from)));
@@ -604,7 +626,7 @@ public class PlaceTest implements FabricClientGameTest {
 					}
 				}
 			}
-			if (climb(level, at) || climb(level, at.below())) {
+			if (climb(level, at) || climb(level, at.below()) || level.getBlockState(at.below()).is(net.minecraft.tags.BlockTags.TRAPDOORS)) {
 				next.add(at.above());
 				next.add(at.below());
 			}
@@ -614,7 +636,7 @@ public class PlaceTest implements FabricClientGameTest {
 						double far = Math.hypot(dx, dz);
 						for (int up = 1; up >= -2 && far > 1 && far <= 4; up--) {
 							BlockPos land = at.offset(dx, up, dz);
-							if (stand(level, land) && level.noCollision(new AABB(Vec3.atCenterOf(at.above()), Vec3.atCenterOf(land.atY(at.getY() + 1))).inflate(0.3, 0.6, 0.3).move(0, 0.4, 0))) {
+							if (stand(level, land) && leap(level, at, land)) {
 								next.add(land);
 							}
 						}
@@ -644,18 +666,18 @@ public class PlaceTest implements FabricClientGameTest {
 	}
 
 	private static boolean free(ServerLevel level, BlockPos pos) {
-		return low(level, pos) && level.getBlockState(pos.above()).getCollisionShape(level, pos.above()).isEmpty();
+		return low(level, pos) && (climb(level, pos.above()) || level.getBlockState(pos.above()).is(net.minecraft.tags.BlockTags.TRAPDOORS) || level.getBlockState(pos.above()).getCollisionShape(level, pos.above()).isEmpty());
 	}
 
-	/** Slabs, stairs and carpets are no obstacle. */
+	/** Slabs, stairs, carpets and ladders are no obstacle, and hatches can be opened. */
 	private static boolean low(ServerLevel level, BlockPos pos) {
 		var shape = level.getBlockState(pos).getCollisionShape(level, pos);
-		return shape.isEmpty() || shape.max(Direction.Axis.Y) <= 0.5 || level.getBlockState(pos).is(net.minecraft.tags.BlockTags.TRAPDOORS);
+		return shape.isEmpty() || climb(level, pos) || shape.max(Direction.Axis.Y) <= 0.5 || level.getBlockState(pos).is(net.minecraft.tags.BlockTags.TRAPDOORS);
 	}
 
 	private static boolean stand(ServerLevel level, BlockPos pos) {
 		var below = level.getBlockState(pos.below()).getCollisionShape(level, pos.below());
-		return free(level, pos) && (!below.isEmpty() && below.max(Direction.Axis.Y) >= 0.4 && below.max(Direction.Axis.Y) <= 1 || climb(level, pos));
+		return free(level, pos) && (!below.isEmpty() && below.max(Direction.Axis.Y) >= 0.4 && below.max(Direction.Axis.Y) <= 1 || climb(level, pos) || climb(level, pos.below()));
 	}
 
 	// ---- in a real world ----
@@ -761,7 +783,9 @@ public class PlaceTest implements FabricClientGameTest {
 
 	private static void map(ClientGameTestContext context, TestSingleplayerContext game, PlacePiece piece, int marks) {
 		long begin = System.nanoTime();
-		context.waitFor(mc -> game.getServer().computeOnServer(s -> !Places.state(s.overworld(), piece).players().isEmpty()), 3600);
+		for (int i = 0; i < 360 && game.getServer().computeOnServer(s -> Places.state(s.overworld(), piece).players().isEmpty()); i++) {
+			context.waitTicks(10);
+		}
 		game.getServer().runOnServer(s -> {
 			ItemStack map = player(s).getInventory().getItem(0);
 			check(map.is(Items.FILLED_MAP) && map.get(DataComponents.MAP_DECORATIONS).decorations().size() == marks, "a map with " + marks + " marks after " + (System.nanoTime() - begin) / 1_000_000 + " ms: " + map.get(DataComponents.MAP_DECORATIONS));

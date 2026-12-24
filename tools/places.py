@@ -48,6 +48,9 @@ TREASURES = {
 M = "message.crystalbound.place."
 TEXTS = {
     **{f"structure.crystalbound.place_{name}": title for name, (_, _, title, _) in PLACES.items()},
+    # Camps too small for a title on the screen, but not for a mark on the map of a watchtower
+    "structure.crystalbound.camp_small": "Small Camp of the Cosmos",
+    "structure.crystalbound.camp_shrine": "Shrine of the Cosmos",
     **{f"block.crystalbound.{name}": title for name, title in TREASURES.items()},
     "block.crystalbound.travelers_chest": "Traveler's Chest",
     "block.crystalbound.hunters_notice": "Notice of the Hunter Guild",
