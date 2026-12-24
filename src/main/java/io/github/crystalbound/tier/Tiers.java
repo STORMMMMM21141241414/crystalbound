@@ -38,6 +38,7 @@ public final class Tiers {
 		Wins.register();
 		MasterSmith.register();
 		TierEffects.register();
+		ChestLoot.register();
 	}
 
 	/** Everything that can have a tier: weapons, armor, shields and accessories, those of Minecraft as well. */

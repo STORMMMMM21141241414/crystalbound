@@ -39,6 +39,7 @@ public class Crystalbound implements ModInitializer {
 		PileRecipe.register();
 		Tiers.register();
 		Trophies.register();
+		io.github.crystalbound.place.Places.register();
 		Backpacks.register();
 		Waypoints.register();
 		Network.register();

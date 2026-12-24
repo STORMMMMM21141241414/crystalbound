@@ -29,6 +29,7 @@
     "JigsawPlacerMixin",
     "LevelMixin",
     "LivingEntityMixin",
+    "MobAccessor",
     "MobMixin",
     "MultiNoiseBiomeSourceMixin",
     "NoiseBasedChunkGeneratorMixin",

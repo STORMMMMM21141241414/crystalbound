@@ -140,7 +140,7 @@ public final class CampStructure extends Structure implements StoryPlace.Titled 
 	}
 
 	/** The chunks around a place in which one of a set may start. */
-	private static java.util.Set<ChunkPos> around(GenerationContext context, StructureSet set, BlockPos middle, int distance) {
+	public static java.util.Set<ChunkPos> around(GenerationContext context, StructureSet set, BlockPos middle, int distance) {
 		java.util.Set<ChunkPos> found = new java.util.HashSet<>();
 		if (!(set.placement() instanceof RandomSpreadStructurePlacement placement)) {
 			return found;

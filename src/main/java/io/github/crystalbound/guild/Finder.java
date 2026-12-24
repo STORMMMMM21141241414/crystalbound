@@ -28,12 +28,12 @@ import org.slf4j.LoggerFactory;
  * Looks for the nearest structure without holding up the server. Where a structure stands follows from the seed alone, and the threads
  * that generate the world ask the same, so a thread of its own can find it out. Only the last look into the saved chunk is done by the server.
  */
-final class Finder {
+public final class Finder {
 	/** All structures of one set that fit. */
-	record Goal(String set, Predicate<Structure> which) {
+	public record Goal(String set, Predicate<Structure> which) {
 	}
 
-	record Found(String set, BlockPos pos, ChunkPos start, Structure structure) {
+	public record Found(String set, BlockPos pos, ChunkPos start, Structure structure) {
 	}
 
 	/** One possible place. */
@@ -64,7 +64,7 @@ final class Finder {
 	}
 
 	/** The nearest one within {@code reach} blocks that the server finds {@code good}, or nothing. */
-	static CompletableFuture<Optional<Found>> nearest(ServerLevel level, List<Goal> goals, BlockPos from, int reach, Predicate<Found> good) {
+	public static CompletableFuture<Optional<Found>> nearest(ServerLevel level, List<Goal> goals, BlockPos from, int reach, Predicate<Found> good) {
 		return look(level, goals, from, reach, good, new HashMap<>(), TRIES);
 	}
 
