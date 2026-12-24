@@ -137,9 +137,11 @@ public class StoryBossTest extends BeastTest {
 		});
 		context.waitTicks(20);
 		server(s -> {
+			check(Cosmos.waiting(s.overworld(), Arenas.site(story)) != null, "it stands there already");
 			check(Cosmos.fighting(s.overworld(), Arenas.site(story)) == null && open(s), "it sleeps until somebody comes closer, and the gate is open");
 			stand(player(s), new Vec3(0, 0, 38));
 		});
+		context.takeScreenshot(story.id() + "_waits");
 		for (int t = 0; t < 40 && !game.getServer().computeOnServer(s -> Cosmos.fighting(s.overworld(), Arenas.site(story)) != null); t++) {
 			context.waitTick();
 		}

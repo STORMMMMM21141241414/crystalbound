@@ -147,7 +147,7 @@ public final class ModAttachments {
 
 	private static PlayerProgress progress(int version, int level, int experience, int recipePoints, int statPoints, List<Integer> stats, Set<String> packs, Set<String> known, SkillBook skills) {
 		PlayerProgress progress = new PlayerProgress(level, experience, recipePoints, statPoints, stats, packs, known, skills);
-		return version < PlayerProgress.VERSION ? progress.migrated() : progress;
+		return version < PlayerProgress.VERSION ? progress.migrated(version) : progress;
 	}
 
 	/**

@@ -1,5 +1,8 @@
 package io.github.crystalbound.client;
 
+import java.util.Map;
+import java.util.HashMap;
+import io.github.crystalbound.RecipePages;
 import com.mojang.blaze3d.platform.InputConstants;
 import io.github.crystalbound.Crystalbound;
 import io.github.crystalbound.ModAttachments;
@@ -34,6 +37,8 @@ public class CrystalboundClient implements ClientModInitializer {
 	public static final KeyMapping DODGE = key("dodge", GLFW.GLFW_KEY_LEFT_ALT);
 
 	private static List<Network.PackInfo> packs = List.of();
+	/** What the recipes of the packs look like, as far as somebody has looked at them. */
+	private static final Map<String, List<RecipePages.Page>> PAGES = new HashMap<>();
 
 	static KeyMapping key(String name, int code) {
 		return KeyMappingHelper.registerKeyMapping(new KeyMapping("key.crystalbound." + name, InputConstants.Type.KEYSYM, code, CATEGORY));
@@ -79,7 +84,11 @@ public class CrystalboundClient implements ClientModInitializer {
 		HeraldScene.register();
 		HeraldView.register();
 		NetherView.register();
-		ClientPlayNetworking.registerGlobalReceiver(Network.PacksPayload.TYPE, (payload, context) -> packs = payload.packs());
+		ClientPlayNetworking.registerGlobalReceiver(Network.PacksPayload.TYPE, (payload, context) -> {
+			packs = payload.packs();
+			PAGES.clear();
+		});
+		ClientPlayNetworking.registerGlobalReceiver(RecipePages.PagesPayload.TYPE, (payload, context) -> PAGES.put(payload.pack(), payload.pages()));
 		ClientPlayNetworking.registerGlobalReceiver(Network.DangerPayload.TYPE, (payload, context) -> DangerHud.show(payload));
 		ClientPlayNetworking.registerGlobalReceiver(Network.CooldownPayload.TYPE, (payload, context) -> SkillKeys.start(payload));
 		ClientPlayNetworking.registerGlobalReceiver(Network.BoardPayload.TYPE, (payload, context) -> context.client().setScreen(new QuestScreen()));
@@ -105,6 +114,15 @@ public class CrystalboundClient implements ClientModInitializer {
 		if (ClientPlayNetworking.canSend(Network.ActionPayload.TYPE)) {
 			ClientPlayNetworking.send(new Network.ActionPayload(action, argument));
 		}
+	}
+
+	/** The recipes of a pack. Empty until the server has answered; it is asked only once. */
+	static List<RecipePages.Page> pages(String pack) {
+		if (!PAGES.containsKey(pack)) {
+			PAGES.put(pack, List.of());
+			send(Network.Action.PAGES, pack);
+		}
+		return PAGES.get(pack);
 	}
 
 	public static List<Network.PackInfo> packs() {

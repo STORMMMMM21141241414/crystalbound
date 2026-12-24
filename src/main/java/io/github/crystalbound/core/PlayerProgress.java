@@ -14,7 +14,10 @@ public record PlayerProgress(int level, int experience, int recipePoints, int st
 	public static final PlayerProgress EMPTY = new PlayerProgress(1, 0, 0, 0, List.of(), Set.of(), Set.of(), SkillBook.EMPTY);
 
 	/** Raised when old saves have to be changed, see {@link #migrated}. */
-	public static final int VERSION = 1;
+	public static final int VERSION = 2;
+	/** Packs of version 1 with what called the bosses, and what they cost. */
+	private static final Map<String, Integer> SIGIL_PACKS = Map.of("bog_sigil", 1, "canyon_sigil", 1, "ash_sigil", 1, "spore_sigil", 1, "crystal_sigil", 1,
+			"titan_sigil", 1, "abyss_sigil", 1, "glacier_sigil", 1, "void_sigil", 1, "dragon_sigils", 4);
 	/** Packs of version 0 that only served to catch companions, and what they cost. */
 	private static final Map<String, Integer> CATCHING_PACKS = Map.of("catch_crystal", 2, "catching_aids", 3, "iron_crystal", 3);
 
@@ -91,8 +94,23 @@ public record PlayerProgress(int level, int experience, int recipePoints, int st
 		return new PlayerProgress(level, experience, recipePoints, statPoints, stats, packs, next, skills);
 	}
 
+	/** From an older version. */
+	public PlayerProgress migrated(int version) {
+		return (version < 1 ? withoutCatching() : this).withoutSigils();
+	}
+
+	/** Bosses wait in their arenas since version 2: gives back the points spent on calling them. */
+	private PlayerProgress withoutSigils() {
+		Set<String> kept = new LinkedHashSet<>(packs);
+		int refund = 0;
+		for (Map.Entry<String, Integer> pack : SIGIL_PACKS.entrySet()) {
+			refund += kept.remove(pack.getKey()) ? pack.getValue() : 0;
+		}
+		return new PlayerProgress(level, experience, recipePoints + refund, statPoints, stats, kept, knownSpecies, skills);
+	}
+
 	/** From version 0, when companions could be caught: gives back the points spent on that. */
-	public PlayerProgress migrated() {
+	private PlayerProgress withoutCatching() {
 		Set<String> kept = new LinkedHashSet<>(packs);
 		int refund = 0;
 		for (Map.Entry<String, Integer> pack : CATCHING_PACKS.entrySet()) {

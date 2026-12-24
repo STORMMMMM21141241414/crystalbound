@@ -65,6 +65,9 @@ public abstract class Boss extends Monster {
 	private static final EntityDataAccessor<Integer> MOVE = SynchedEntityData.defineId(Boss.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Boolean> ENRAGED = SynchedEntityData.defineId(Boss.class, EntityDataSerializers.BOOLEAN);
 	private static final EntityDataAccessor<Integer> FORM = SynchedEntityData.defineId(Boss.class, EntityDataSerializers.INT);
+	private static final EntityDataAccessor<Boolean> WAITING = SynchedEntityData.defineId(Boss.class, EntityDataSerializers.BOOLEAN);
+	/** Every awakening begins with a still pose. A boss that waits stays in it. */
+	private static final float STILL = 10;
 
 	private final BossKind bossKind;
 	private final ServerBossEvent bar;
@@ -74,6 +77,8 @@ public abstract class Boss extends Monster {
 	private int previous;
 	private int previousStart;
 	private DamageSource killedBy;
+	/** On the client: for so many ticks it did not even breathe. */
+	private int held;
 
 	protected Boss(EntityType<? extends Boss> type, Level level, BossKind kind) {
 		super(type, level);
@@ -108,11 +113,47 @@ public abstract class Boss extends Monster {
 		data.define(MOVE, 0);
 		data.define(ENRAGED, false);
 		data.define(FORM, 0);
+		data.define(WAITING, false);
 	}
 
 	// ---- What the client shows ----
 	public BossKind bossKind() {
 		return bossKind;
+	}
+
+	/** It stands in its arena like a statue until somebody comes in: no attacks, no bar, no harm. */
+	public boolean waiting() {
+		return entityData.get(WAITING);
+	}
+
+	/** Called before it comes into the world. The middle of the arena is {@code center} on the fighting ground. */
+	void waitIn(Vec3 center) {
+		fight.enterArena(center, false);
+		entityData.set(WAITING, true);
+		bar.setVisible(false);
+		// He sleeps below the ground, so nobody would see him wait.
+		play(bossKind.move(bossKind == BossKind.GULGRATH ? BossMove.IDLE : BossMove.AWAKEN), false);
+	}
+
+	/** Somebody has come. From here on everything is as if it had just appeared. */
+	public void wake() {
+		if (waiting()) {
+			entityData.set(WAITING, false);
+			tickCount = 0;
+			play(bossKind.move(BossMove.AWAKEN), false);
+			bar.setVisible(true);
+		}
+	}
+
+	/** Age for everything in the model that never stops moving. */
+	public float age(float partialTick) {
+		return tickCount - held + (waiting() ? 0 : partialTick);
+	}
+
+	/** It is put into its arena anew with the next visit. */
+	@Override
+	public boolean shouldBeSaved() {
+		return !waiting() && super.shouldBeSaved();
 	}
 
 	/** What it wears. Only its own fight and its model know what the number means. */
@@ -141,7 +182,7 @@ public abstract class Boss extends Monster {
 
 	/** Ticks since the move began, or more of them if it is played faster. */
 	public float moveTime(float partialTick) {
-		return (tickCount - currentStart + partialTick) * pace();
+		return waiting() ? STILL : (tickCount - currentStart + partialTick) * pace();
 	}
 
 	public BossMove previousMove() {
@@ -154,6 +195,10 @@ public abstract class Boss extends Monster {
 
 	/** Keeps counting after the move has ended. */
 	public float previousMoveTime(float partialTick) {
+		if (previousMove().ordinal() <= BossMove.AWAKEN && move().ordinal() == BossMove.AWAKEN) {
+			// It has waited until now.
+			return STILL;
+		}
 		return (tickCount - previousStart + partialTick) * pace(previous);
 	}
 
@@ -312,6 +357,12 @@ public abstract class Boss extends Monster {
 			if (refuses(source)) {
 				return false;
 			}
+			if (waiting()) {
+				if (source.getEntity() instanceof Player) {
+					wake();
+				}
+				return false;
+			}
 			damage *= helper(source) ? HELPERS : 1;
 			damage *= AttackChoice.damageFactor(move().helpless(), fight.playerCount()) * fight.damageFactor(source);
 		}
@@ -346,6 +397,9 @@ public abstract class Boss extends Monster {
 				Progression.addExperience(player, bossKind.experience());
 			}
 			won(fight.participants());
+			if (bossKind.rare() && fight.arena) {
+				ArenaWatch.won((ServerLevel) level(), BlockPos.containing(fight.home()).above(ArenaWatch.ALTAR_HEIGHT));
+			}
 		}
 		super.die(source);
 	}
@@ -440,7 +494,11 @@ public abstract class Boss extends Monster {
 	public void tick() {
 		super.tick();
 		if (level().isClientSide()) {
-			feelWeight();
+			if (waiting()) {
+				held++;
+			} else {
+				feelWeight();
+			}
 		} else {
 			// Time stands still for it while nobody is near.
 			entityData.set(MOVE_START, (int) level().getGameTime() - (tickCount - currentStart));

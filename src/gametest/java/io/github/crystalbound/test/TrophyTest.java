@@ -477,6 +477,7 @@ public class TrophyTest implements FabricClientGameTest {
 			p.getInventory().setItem(3, stack("quill_blade"));
 			p.getInventory().setItem(12, stack("keeping_gravestone"));
 			p.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
+			p.giveExperienceLevels(12);
 			p.kill(p.level());
 		});
 		context.waitTicks(20);
@@ -488,7 +489,7 @@ public class TrophyTest implements FabricClientGameTest {
 			BlockPos grave = BlockPos.betweenClosedStream(BlockPos.containing(home).offset(-7, -7, -7), BlockPos.containing(home).offset(7, 7, 7)).filter(pos -> p.level().getBlockState(pos).is(block("keeping_gravestone"))).findFirst().orElseThrow().immutable();
 			use(p, grave);
 			check(Gear.is(p.getInventory().getItem(3), "quill_blade") && p.getItemBySlot(EquipmentSlot.HEAD).is(Items.IRON_HELMET) && p.getInventory().countItem(stack("keeping_gravestone").getItem()) == 1
-					&& !p.level().getBlockState(grave).is(block("keeping_gravestone")), "the stone gives everything back to its place");
+					&& !p.level().getBlockState(grave).is(block("keeping_gravestone")) && p.experienceLevel >= 12, "the stone gives everything back to its place");
 			p.getInventory().clearContent();
 			p.teleportTo(p.level(), home.x, home.y, home.z, Set.of(), 0, 0, true);
 			// Antidote.

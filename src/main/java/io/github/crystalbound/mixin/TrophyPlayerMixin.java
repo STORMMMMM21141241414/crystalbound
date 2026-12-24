@@ -14,12 +14,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(Player.class)
 abstract class TrophyPlayerMixin {
-	/** Keeping Gravestone. */
+	/** Everything goes into a grave. */
 	@Inject(method = "dropEquipment", at = @At("HEAD"))
 	private void crystalbound$grave(ServerLevel level, CallbackInfo info) {
 		if ((Object) this instanceof ServerPlayer player) {
 			io.github.crystalbound.boss.DeathSpot.died(player);
 			Graves.died(player);
+			io.github.crystalbound.boss.DeathSpot.tell(player);
 		}
 	}
 

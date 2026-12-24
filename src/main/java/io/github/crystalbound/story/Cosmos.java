@@ -5,6 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.github.crystalbound.ModAttachments;
 import io.github.crystalbound.ModBlocks;
 import io.github.crystalbound.ModEntities;
+import io.github.crystalbound.boss.ArenaWatch;
 import io.github.crystalbound.boss.Boss;
 import io.github.crystalbound.story.arena.StoryArena;
 import io.github.crystalbound.story.last.LastTemple;
@@ -38,7 +39,7 @@ import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-/** The arenas of the story below the temples. Whoever enters one awakens its boss, and the gate stays closed until one side has lost. */
+/** The arenas of the story below the temples. Its boss stands there in the dark, and whoever enters awakens it, and the gate stays closed until one side has lost. */
 public final class Cosmos {
 	/** Whoever fights comes no further than this from the middle. */
 	public static final int EDGE = 42;
@@ -102,7 +103,16 @@ public final class Cosmos {
 
 	/** The boss that is awake in an arena, or null. */
 	public static Boss fighting(ServerLevel level, ArenaSite site) {
-		return level.getEntitiesOfClass(Boss.class, site.box(), boss -> !boss.isRemoved() && StoryBoss.of(boss.bossKind()) == site.boss()).stream().findFirst().orElse(null);
+		return boss(level, site, false);
+	}
+
+	/** The boss that still stands there in the dark, or null. */
+	public static Boss waiting(ServerLevel level, ArenaSite site) {
+		return boss(level, site, true);
+	}
+
+	private static Boss boss(ServerLevel level, ArenaSite site, boolean waiting) {
+		return level.getEntitiesOfClass(Boss.class, site.box(), boss -> !boss.isRemoved() && boss.waiting() == waiting && StoryBoss.of(boss.bossKind()) == site.boss()).stream().findFirst().orElse(null);
 	}
 
 	// ---- what happens there ----
@@ -117,6 +127,10 @@ public final class Cosmos {
 		}
 		Boss enemy = fighting(level, site);
 		boolean peaceful = level.getDifficulty() == Difficulty.PEACEFUL;
+		if (enemy == null && !peaceful && rest(level, site) == 0 && level.isPositionEntityTicking(site.center()) && waiting(level, site) == null) {
+			ready(level, site);
+			ArenaWatch.put(level, site.boss().kind(), site.middle(), 0, null);
+		}
 		if (site.onStairs(at)) {
 			if (!player.onGround() && player.getDeltaMovement().y < 0) {
 				// The light in the middle carries whoever jumps.
@@ -154,13 +168,23 @@ public final class Cosmos {
 		return rest == null || rest.cycle != Story.world(level.getServer()).cycle() ? 0 : Math.max(0, rest.until - level.getGameTime());
 	}
 
-	/** Everything a former fight has changed is as it was, and the boss stands in the middle. */
-	public static Boss awaken(ServerLevel level, ArenaSite site) {
-		Vec3 center = site.middle();
+	/** Everything a former fight has changed is as it was. */
+	private static void ready(ServerLevel level, ArenaSite site) {
 		if (isLit(level, site)) {
 			level.removeBlock(site.center(), false);
 		}
-		StoryArena.of(site.boss()).prepare(level, center);
+		StoryArena.of(site.boss()).prepare(level, site.middle());
+	}
+
+	/** The boss in the middle awakens. */
+	public static Boss awaken(ServerLevel level, ArenaSite site) {
+		Boss asleep = waiting(level, site);
+		if (asleep != null) {
+			asleep.wake();
+			return asleep;
+		}
+		Vec3 center = site.middle();
+		ready(level, site);
 		Boss enemy = ModEntities.boss(site.boss().kind()).create(level, EntitySpawnReason.TRIGGERED);
 		enemy.snapTo(center.x, center.y, center.z, 0, 0);
 		enemy.enterArena(center, false);

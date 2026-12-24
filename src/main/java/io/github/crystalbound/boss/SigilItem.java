@@ -19,11 +19,8 @@ import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-/** Summons a boss at the altar in the middle of its arena. */
+/** From the time when bosses had to be called. Nobody can make one any more, but it still brings a beaten boss back before its time. */
 public final class SigilItem extends Item {
-	/** From the block of the altar down to the fighting ground. */
-	private static final int ALTAR_HEIGHT = 3;
-
 	public final BossKind kind;
 	public final RareBiome home;
 
@@ -68,8 +65,8 @@ public final class SigilItem extends Item {
 
 	private void summon(ServerLevel level, BlockPos altar, boolean paid) {
 		Boss boss = ModEntities.boss(kind).create(level, EntitySpawnReason.TRIGGERED);
-		Vec3 center = Vec3.atBottomCenterOf(altar.below(ALTAR_HEIGHT));
-		boss.snapTo(center.x, center.y + ALTAR_HEIGHT, center.z, 0, 0);
+		Vec3 center = ArenaWatch.center(altar);
+		boss.snapTo(center.x, center.y + ArenaWatch.ALTAR_HEIGHT, center.z, 0, 0);
 		boss.enterArena(center, paid);
 		level.addFreshEntity(boss);
 	}

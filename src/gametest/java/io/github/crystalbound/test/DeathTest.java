@@ -1,5 +1,6 @@
 package io.github.crystalbound.test;
 
+import io.github.crystalbound.ModItems;
 import static io.github.crystalbound.test.PlayTest.check;
 
 import io.github.crystalbound.Crystalbound;
@@ -71,7 +72,7 @@ public class DeathTest implements FabricClientGameTest {
 		return List.of(NetherKind.values()).stream().filter(kind -> kind.id().equals(place)).findFirst().orElse(null);
 	}
 
-	private static Vec3 home(ServerLevel level, String place) {
+	static Vec3 home(ServerLevel level, String place) {
 		if (place.equals("story")) {
 			return Arenas.build(level, StoryBoss.MORROWICK).middle();
 		}
@@ -114,7 +115,7 @@ public class DeathTest implements FabricClientGameTest {
 		context.waitTicks(30);
 		game.getServer().runOnServer(s -> {
 			ServerLevel level = s.getLevel(dimension);
-			if (!place.equals("story")) {
+			if (place.equals("end") || place.equals("last")) {
 				boss = ModEntities.boss(kind).create(level, EntitySpawnReason.TRIGGERED);
 				boss.snapTo(home.x, home.y, home.z, 0, 0);
 				boss.enterArena(home, false);
@@ -123,7 +124,7 @@ public class DeathTest implements FabricClientGameTest {
 		});
 		context.waitTicks(50);
 		game.getServer().runOnServer(s -> {
-			if (place.equals("story")) {
+			if (!place.equals("end") && !place.equals("last")) {
 				boss = s.getLevel(dimension).getEntitiesOfClass(Boss.class, new AABB(BlockPos.containing(home)).inflate(60)).getFirst();
 			}
 			System.out.println("[death] " + place + " dies at " + player(s).position() + " in " + player(s).level().dimension().identifier() + ", boss at " + boss.position() + " removed " + boss.getRemovalReason() + " part " + boss.fight().within(player(s).position()) + " health " + player(s).getHealth());
@@ -161,24 +162,27 @@ public class DeathTest implements FabricClientGameTest {
 		game.getServer().runOnServer(s -> {
 			ServerLevel level = s.getLevel(dimension);
 			List<ItemEntity> things = level.getEntitiesOfClass(ItemEntity.class, AABB.ofSize(home, 500, 600, 500), item -> item.getItem().is(Items.DIAMOND) || item.getItem().is(Items.IRON_SWORD) || item.getItem().is(Backpacks.item(Backpack.SATCHEL).getItem()));
-			System.out.println("[death] " + place + " home " + home + " things " + things.stream().map(item -> item.getItem() + " at " + item.position() + " on " + level.getBlockState(item.blockPosition().below()).getBlock()).toList());
-			check(things.size() == 3 && things.stream().mapToInt(item -> item.getItem().getCount()).sum() == 42, place + ": nothing is lost");
-			for (ItemEntity item : things) {
-				Vec3 at = item.position();
-				boolean apart = kind.human() ? at.distanceTo(home) > 55 : !boss.fight().within(at) && at.distanceTo(home) > 25;
-				check(apart, place + ": it lies outside of the arena, " + (int) at.distanceTo(home) + " blocks from the middle");
-				check(!item.isInLava() && !item.isOnFire(), place + ": it does not burn");
-			}
-			check(level.getEntitiesOfClass(net.minecraft.world.entity.ExperienceOrb.class, things.getFirst().getBoundingBox().inflate(8)).size() > 0, place + ": the experience lies there, too");
-			BlockPos death = BlockPos.containing(lies);
-			check(death.closerToCenterThan(things.getFirst().position(), 6), place + ": the compass leads there");
-			ArenaSite site = io.github.crystalbound.story.Cosmos.at(level, things.getFirst().position());
-			check(site == null, place + ": not in the hollow of a temple");
-			BlockPos ground = things.getFirst().blockPosition();
-			// Whoever comes back can stand there.
-			check(level.getBlockState(ground.above()).getCollisionShape(level, ground.above()).isEmpty(), place + ": there is room to stand");
+			BlockPos grave = BlockPos.containing(lies);
+			System.out.println("[death] " + place + " home " + home + " grave " + grave + " on " + level.getBlockState(grave.below()).getBlock() + " things " + things.size());
+			check(level.getBlockState(grave).is(ModItems.byName("keeping_gravestone") instanceof net.minecraft.world.item.BlockItem item ? item.getBlock() : null) && things.isEmpty(), place + ": the compass leads to a grave, and nothing lies around");
+			check(kind.human() ? lies.distanceTo(home) > 55 : !boss.fight().within(lies) && lies.distanceTo(home) > 25, place + ": it stands outside of the arena, " + (int) lies.distanceTo(home) + " blocks from the middle");
+			check(level.getEntitiesOfClass(net.minecraft.world.entity.ExperienceOrb.class, new AABB(grave).inflate(8)).size() > 0, place + ": the experience lies there, too");
+			check(io.github.crystalbound.story.Cosmos.at(level, lies) == null, place + ": not in the hollow of a temple");
 		});
 		context.takeScreenshot("death_" + place);
+		game.getServer().runCommand("gamemode survival @a");
+		game.getServer().runOnServer(s -> {
+			ServerLevel level = s.getLevel(dimension);
+			BlockPos grave = BlockPos.containing(lies);
+			ServerPlayer player = player(s);
+			player.getInventory().clearContent();
+			player.getInventory().setItem(0, new ItemStack(Items.DIRT, 5));
+			player.gameMode.useItemOn(player, level, player.getMainHandItem(), net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(grave), net.minecraft.core.Direction.UP, grave, false));
+			check(player.getInventory().getItem(0).is(Items.DIAMOND) && player.getInventory().getItem(0).getCount() == 40 && player.getInventory().getItem(1).is(Items.IRON_SWORD) && Backpacks.worn(player).is(Backpacks.item(Backpack.SATCHEL).getItem())
+					&& player.getInventory().countItem(Items.DIRT) == 5, place + ": one click, and everything is where it was before");
+			check(level.getBlockState(grave).isAir() && player.getInventory().countItem(ModItems.byName("keeping_gravestone")) == 0, place + ": the grave is gone, and nobody gets a stone for it");
+			player.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
+		});
 		game.getServer().runOnServer(s -> s.getLevel(dimension).getEntitiesOfClass(ItemEntity.class, AABB.ofSize(home, 500, 600, 500)).forEach(ItemEntity::discard));
 		game.getServer().runOnServer(s -> boss.discard());
 	}

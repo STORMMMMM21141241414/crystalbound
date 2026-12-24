@@ -35,7 +35,7 @@ public enum BossKind {
 	SAINT(50, SaintFight.Move.values(), 1, BossBarColor.BLUE, false),
 	/** Waits in the End. As large as a player, and the last one of the story. */
 	HERALD(50, HeraldFight.Move.values(), 1, BossBarColor.WHITE, false),
-	// Those of the Nether. Nobody has to fight them, and each is called in its own way.
+	// Those of the Nether. Nobody has to fight them.
 	VATMOTHER(36, VatmotherFight.Move.values(), 3.3F, BossBarColor.GREEN, false),
 	ACHROMA(38, AchromaFight.Move.values(), 3.3F, BossBarColor.WHITE, false),
 	MORTHANE(40, MorthaneFight.Move.values(), 3.3F, BossBarColor.WHITE, false),
@@ -57,12 +57,17 @@ public enum BossKind {
 		this.darkSky = darkSky;
 	}
 
+	/** One of the eleven in the arenas of the rare biomes. */
+	public boolean rare() {
+		return ordinal() <= NIHILEX.ordinal();
+	}
+
 	/** One of the twelve bosses of the story: no sigil and no gear, but a Keystone. */
 	public boolean story() {
 		return ordinal() > NIHILEX.ordinal() && ordinal() < SAINT.ordinal();
 	}
 
-	/** One of the five that are called in the halls of the Nether. */
+	/** One of the five in the halls of the Nether. */
 	public boolean nether() {
 		return ordinal() > HERALD.ordinal();
 	}

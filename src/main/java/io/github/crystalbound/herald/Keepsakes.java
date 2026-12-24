@@ -53,13 +53,18 @@ public final class Keepsakes extends SavedData {
 		});
 	}
 
+	/** Whether this is a death in the last fight. */
+	public static boolean keeps(ServerPlayer player) {
+		ServerLevel level = player.level();
+		return player.isDeadOrDying() && level.dimension() == Level.END && Island.inside(player.getX(), player.getZ()) && !(Ending.herald(level) == null && Island.of(level).whole());
+	}
+
 	/** Called instead of dropping something at a death. True if it is kept. */
 	public static boolean keep(ServerPlayer player, ItemStack stack) {
-		if (stack.isEmpty() || !player.isDeadOrDying() || !(player.level() instanceof ServerLevel level) || level.dimension() != Level.END || !Island.inside(player.getX(), player.getZ())
-				|| Ending.herald(level) == null && Island.of(level).whole()) {
+		if (stack.isEmpty() || !keeps(player)) {
 			return false;
 		}
-		Keepsakes all = of(level.getServer());
+		Keepsakes all = of(player.level().getServer());
 		all.kept.computeIfAbsent(player.getUUID(), id -> new ArrayList<>()).add(stack.copy());
 		all.setDirty();
 		return true;

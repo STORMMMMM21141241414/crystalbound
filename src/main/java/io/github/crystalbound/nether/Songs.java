@@ -114,7 +114,7 @@ public final class Songs {
 		}
 		Boss boss = Halls.boss(level, pos);
 		if (boss != null) {
-			if (boss.fight() instanceof AchromaFight fight) {
+			if (!boss.waiting() && boss.fight() instanceof AchromaFight fight) {
 				ring(level, heart, tone, true);
 				fight.played(level, tone);
 			}

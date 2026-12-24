@@ -2,14 +2,13 @@ package io.github.crystalbound.nether;
 
 import io.github.crystalbound.ModEntities;
 import io.github.crystalbound.ModSounds;
+import io.github.crystalbound.boss.ArenaWatch;
 import io.github.crystalbound.boss.Boss;
 import io.github.crystalbound.boss.BossKind;
 import io.github.crystalbound.boss.PyrrhexFight;
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
@@ -33,12 +32,14 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
-/** How the bosses of the Nether are called in their halls, and what their halls can do. */
+/** The bosses of the Nether in their halls, and what their halls can do. */
 public final class Halls {
 	/** From anything in a hall to its middle. */
 	private static final int REACH = 34;
 	/** After a victory a hall is quiet for one day. */
-	private static final int REST = 24000;
+	private static final int REST = ArenaWatch.REST;
+	/** From here on somebody could see who waits in a hall. */
+	private static final int SIGHT = 64;
 	/** So long somebody sits on the throne before the queen notices. */
 	private static final int SITTING = 40;
 
@@ -118,30 +119,34 @@ public final class Halls {
 			say(player, "peaceful");
 			return false;
 		}
-		long quiet = level.getAttachedOrElse(NetherPlaces.QUIET, Map.of()).getOrDefault(key(heart), 0L);
-		if (level.getGameTime() < quiet && (player == null || !player.isCreative())) {
-			say(player, "quiet", (quiet - level.getGameTime()) / 1200 + 1);
+		long rest = ArenaWatch.rest(level, heart);
+		if (rest > 0 && (player == null || !player.isCreative())) {
+			say(player, "quiet", rest / 1200 + 1);
 			return false;
 		}
 		return true;
-	}
-
-	private static String key(BlockPos heart) {
-		return heart.getX() + " " + heart.getY() + " " + heart.getZ();
 	}
 
 	/** After a victory. */
 	public static void won(ServerLevel level, Vec3 home) {
 		BlockPos heart = heart(level, BlockPos.containing(home));
 		if (heart != null) {
-			Map<String, Long> quiet = new HashMap<>(level.getAttachedOrElse(NetherPlaces.QUIET, Map.of()));
-			quiet.values().removeIf(until -> until < level.getGameTime());
-			quiet.put(key(heart), level.getGameTime() + REST);
-			level.setAttached(NetherPlaces.QUIET, Map.copyOf(quiet));
+			ArenaWatch.won(level, heart);
 		}
 	}
 
-	/** Lets the boss of a hall rise in its middle. */
+	/** Lets the boss of a hall wait there as soon as somebody comes near. */
+	public static void watch(ServerLevel level, ServerPlayer player) {
+		for (BlockPos heart : blocks(level, player.blockPosition(), SIGHT, state -> state.is(NetherPlaces.HEART))) {
+			BossKind kind = kind(level, heart).boss;
+			if (kind != null && boss(level, heart) == null && level.isPositionEntityTicking(heart)
+					&& !ArenaWatch.rests(level, player, heart, kind, player.position().distanceTo(floor(heart)) < 24)) {
+				ArenaWatch.put(level, kind, floor(heart), 0, player);
+			}
+		}
+	}
+
+	/** Lets the boss of a hall rise in its middle at once. */
 	public static @Nullable Boss call(ServerLevel level, BlockPos heart, BossKind kind, @Nullable Player player) {
 		if (!awake(level, heart, player) || boss(level, heart) != null) {
 			return null;
@@ -207,7 +212,7 @@ public final class Halls {
 
 	/** Somebody has hit or touched an anvil. */
 	static void anvil(ServerLevel level, BlockPos pos, Player player) {
-		if (boss(level, pos) instanceof Boss boss && boss.fight() instanceof PyrrhexFight fight) {
+		if (boss(level, pos) instanceof Boss boss && !boss.waiting() && boss.fight() instanceof PyrrhexFight fight) {
 			fight.anvil(level, pos, player);
 		} else {
 			level.playSound(null, pos, SoundEvents.ANVIL_LAND, SoundSource.BLOCKS, 0.4F, 1.4F);

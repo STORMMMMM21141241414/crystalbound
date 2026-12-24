@@ -44,7 +44,7 @@ public final class NetherView {
 			boolean hunted = false;
 			if (client.level != null && client.player != null) {
 				for (var entity : client.level.entitiesForRendering()) {
-					hunted |= entity instanceof Boss boss && boss.bossKind() == BossKind.MORTHANE && !boss.isDeadOrDying() && boss.distanceToSqr(client.player) < 60 * 60;
+					hunted |= entity instanceof Boss boss && boss.bossKind() == BossKind.MORTHANE && !boss.waiting() && !boss.isDeadOrDying() && boss.distanceToSqr(client.player) < 60 * 60;
 				}
 			}
 			now = client.level == null ? 0 : Mth.clamp(now + (hunted ? SPEED : -SPEED), 0, 1);

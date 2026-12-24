@@ -55,6 +55,9 @@
 			"io.github.crystalbound.test.VillageTownTest",
 			"io.github.crystalbound.test.DioramaTest",
 			"io.github.crystalbound.test.PieceSaveTest",
+			"io.github.crystalbound.test.WaitTest",
+			"io.github.crystalbound.test.BookTest",
+			"io.github.crystalbound.test.GraveTest",
 			"io.github.crystalbound.test.DeathTest",
 			"io.github.crystalbound.test.WaterLookTest",
       "io.github.crystalbound.test.DashTest"

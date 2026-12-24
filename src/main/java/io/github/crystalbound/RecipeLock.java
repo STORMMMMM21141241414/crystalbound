@@ -6,6 +6,7 @@ import io.github.crystalbound.entity.PalEntity;
 import io.github.crystalbound.tier.GearRecipe;
 import io.github.crystalbound.tier.Wins;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
@@ -96,9 +97,13 @@ public final class RecipeLock {
 
 	/** Shows a newly bought pack in the recipe book. */
 	static void awardPack(ServerPlayer player, RecipePack pack) {
-		List<RecipeHolder<?>> recipes = player.level().getServer().getRecipeManager().getRecipes().stream()
-				.filter(r -> packOf(r).filter(pack::equals).isPresent()).toList();
-		player.awardRecipes(recipes);
+		player.awardRecipes(recipes(player, pack));
+	}
+
+	/** In the order of their names. */
+	static List<RecipeHolder<?>> recipes(ServerPlayer player, RecipePack pack) {
+		return player.level().getServer().getRecipeManager().getRecipes().stream().filter(r -> packOf(r).filter(pack::equals).isPresent())
+				.sorted(Comparator.comparing((RecipeHolder<?> r) -> r.id().identifier().toString())).toList();
 	}
 
 	/** After the first victory over a species. */

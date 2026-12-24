@@ -39,6 +39,7 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
@@ -171,9 +172,26 @@ public final class TrophyBlocks {
 	/** Of Mournhild. Stands up where somebody died who carried it, see {@link Graves}. */
 	static final class Gravestone extends Facing {
 		private static final MapCodec<Gravestone> CODEC = simpleCodec(Gravestone::new);
+		/** Whether it came by itself when somebody died. Then nobody gets the stone. */
+		static final BooleanProperty GRAVE = BooleanProperty.create("grave");
 
 		Gravestone(BlockBehaviour.Properties properties) {
 			super(properties, Block.box(1, 0, 3, 15, 14, 12), Block.box(4, 0, 1, 13, 14, 15));
+			registerDefaultState(defaultBlockState().setValue(GRAVE, false));
+		}
+
+		@Override
+		protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+			super.createBlockStateDefinition(builder);
+			builder.add(GRAVE);
+		}
+
+		/** The other mouse button does the same, so that nobody has to break it. */
+		@Override
+		protected void attack(BlockState state, Level level, BlockPos pos, Player player) {
+			if (player instanceof ServerPlayer owner && Graves.isOwner(owner, pos)) {
+				Graves.open(owner, pos);
+			}
 		}
 
 		@Override

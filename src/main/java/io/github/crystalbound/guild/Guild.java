@@ -392,7 +392,7 @@ public final class Guild {
 			return true;
 		}
 		return !player.level().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(48), mob -> mob.isAlive() && mob.getTarget() == player).isEmpty()
-				|| !player.level().getEntitiesOfClass(Boss.class, player.getBoundingBox().inflate(80), Boss::isAlive).isEmpty();
+				|| !player.level().getEntitiesOfClass(Boss.class, player.getBoundingBox().inflate(80), boss -> boss.isAlive() && !boss.waiting()).isEmpty();
 	}
 
 	// ---- texts ----

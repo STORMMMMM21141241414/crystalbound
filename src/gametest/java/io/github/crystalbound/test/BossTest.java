@@ -594,14 +594,11 @@ public class BossTest implements FabricClientGameTest {
 			player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(sigil, 2));
 			player.teleportTo(level, middle.getX() + 0.5, middle.getY() - 3, middle.getZ() - 14, Set.of(), 0, -10, true);
 		});
-		context.waitTicks(60);
+		until(kind.id() + " awakens without being called", 200, () -> game.getServer().computeOnServer(s -> !s.overworld().getEntitiesOfClass(DragonBoss.class, new AABB(middle).inflate(20), b -> !b.waiting()).isEmpty()));
 		server(s -> {
-			check(!use(s, middle.offset(12, -4, 0)).consumesAction(), "the " + sigil + " needs the altar");
-			check(use(s, middle).consumesAction(), "the " + sigil + " works on the altar");
-			check(player(s).getMainHandItem().getCount() == 1, "the sigil is used up");
-			check(!use(s, middle).consumesAction(), "there is only one dragon at a time");
 			dragon = s.overworld().getEntitiesOfClass(DragonBoss.class, new AABB(middle).inflate(20)).getFirst();
 			check(dragon.kind() == kind, kind.id() + " appears");
+			check(!use(s, middle).consumesAction() && player(s).getMainHandItem().getCount() == 2, "there is only one dragon at a time");
 		});
 		context.waitTicks(76);
 		context.takeScreenshot("boss_" + kind.id() + "_altar");
@@ -630,15 +627,11 @@ public class BossTest implements FabricClientGameTest {
 		}
 		server(s -> player(s).setGameMode(GameType.SPECTATOR));
 		until(kind.id() + " leaves when nobody is there", 230, () -> dragon.isRemoved());
-		server(s -> check(!s.overworld().getEntitiesOfClass(ItemEntity.class, new AABB(middle).inflate(3), e -> e.getItem().is(sigil)).isEmpty(), "the sigil lies on the altar again"));
 		// The damage stays until the next dragon awakens.
 		check(game.getServer().computeOnServer(s -> dragon.fight().wreckage(s.overworld()).size()) > 100, "the arena stays destroyed");
-		server(s -> {
-			player(s).setGameMode(GameType.SURVIVAL);
-			player(s).setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(sigil, 1));
-			check(use(s, middle).consumesAction(), "the dragon can be called again");
-			dragon = s.overworld().getEntitiesOfClass(DragonBoss.class, new AABB(middle).inflate(20)).getFirst();
-		});
+		server(s -> player(s).setGameMode(GameType.SURVIVAL));
+		until("the dragon comes again", 80, () -> game.getServer().computeOnServer(s -> !s.overworld().getEntitiesOfClass(DragonBoss.class, new AABB(middle).inflate(20), b -> !b.waiting()).isEmpty()));
+		server(s -> dragon = s.overworld().getEntitiesOfClass(DragonBoss.class, new AABB(middle).inflate(20)).getFirst());
 		until("the arena repairs itself", 90, () -> dragon.move() == DragonMove.AWAKEN && dragon.fight().wreckage((ServerLevel) dragon.level()).size() == 0);
 	}
 

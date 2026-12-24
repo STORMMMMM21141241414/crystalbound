@@ -82,6 +82,7 @@ public final class GulgrathFight extends BossFight {
 
 	/** The current dive is the big attack: afterwards it is out of breath. */
 	private boolean exhausting;
+	private boolean waited;
 	private LivingEntity caught;
 	private Vec3 from = Vec3.ZERO;
 	private Vec3 to = Vec3.ZERO;
@@ -348,12 +349,19 @@ public final class GulgrathFight extends BossFight {
 
 	private void awaken(ServerLevel level, int age) {
 		if (age == 0) {
-			altitude = TUNNEL_DEPTH - 1.2;
+			// Whoever has seen him sit there sees him dive first.
+			waited = boss.previousMove() == GulgrathMove.IDLE && Math.abs(boss.getY() - floorAt(boss.position())) < 0.5;
+			altitude = waited ? 0 : TUNNEL_DEPTH - 1.2;
+			if (waited) {
+				boss.sound(ModSounds.SPLAT, 0.8F);
+			}
 		}
 		if (age == 10 || age == 26) {
 			boss.sound(ModSounds.BURROW, 0.8F);
 		}
-		if (age < AWAKEN_BURST - LAG) {
+		if (age < 8 && waited) {
+			altitude = (TUNNEL_DEPTH - 1.2) * smooth(age / 8.0);
+		} else if (age < AWAKEN_BURST - LAG) {
 			// Rises a little with every breath, like something that turns over in its sleep.
 			altitude = TUNNEL_DEPTH - 1.2 + 0.7 * smooth((age - 8) / 26.0);
 		} else if (age <= AWAKEN_LAND - LAG) {

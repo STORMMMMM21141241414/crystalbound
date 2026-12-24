@@ -1,5 +1,7 @@
 package io.github.crystalbound.client;
 
+import net.minecraft.util.Util;
+import io.github.crystalbound.RecipePages;
 import io.github.crystalbound.Crystalbound;
 import io.github.crystalbound.ModItems;
 import io.github.crystalbound.Network.Action;
@@ -63,6 +65,9 @@ public final class SkillScreen extends Screen {
 
 	private static final int PACK_ROWS = 10;
 	private static final int PACK_HEIGHT = 13;
+	private static final int SLOT = 18;
+	/** Middle of the number of the recipe, from the edge of the page. */
+	private static final int TURN = 98;
 	private static final int STAT_HEIGHT = 30;
 
 	private static final int TREE_TOP = 29;
@@ -93,6 +98,8 @@ public final class SkillScreen extends Screen {
 
 	private static Tab tab = Tab.RECIPES;
 	private static String openPack = "";
+	/** Which recipe of it. */
+	private static int openPage;
 	private static Skill openSkill = Skill.DASH;
 
 	private final boolean fromInventory;
@@ -101,6 +108,8 @@ public final class SkillScreen extends Screen {
 	private int left;
 	private int top;
 	private int scrollRow;
+	/** Whether there are several recipes to turn through. The server may still have to say so. */
+	private boolean turning;
 
 	public SkillScreen(boolean fromInventory) {
 		super(Component.translatable("screen.crystalbound.title"));
@@ -193,8 +202,13 @@ public final class SkillScreen extends Screen {
 			ItemStack icon = icon(pack);
 			addRenderableWidget(new PaintedButton(left + LEFT_PAGE - 2, top + LIST_TOP + (i - scrollRow) * PACK_HEIGHT, PAGE + 4, PACK_HEIGHT, name(pack), () -> {
 				openPack = pack.id();
+				openPage = 0;
 				rebuildWidgets();
 			}, (graphics, self, mouseX, mouseY) -> paintPackRow(graphics, self, pack, icon, pack == open)));
+		}
+		if (open != null && CrystalboundClient.pages(open.id()).size() > 1) {
+			addTurn(-1, "recipe_before", left + RIGHT_PAGE + TURN - 25);
+			addTurn(1, "recipe_after", left + RIGHT_PAGE + TURN + 15);
 		}
 		if (open != null && !owned(open) && progress.level() >= open.level() && progress.recipePoints() >= open.cost()) {
 			addRenderableWidget(inkButton(left + RIGHT_PAGE, top + 140, PAGE, Component.translatable("screen.crystalbound.unlock"), RED, () -> {
@@ -202,6 +216,16 @@ public final class SkillScreen extends Screen {
 				CrystalboundClient.send(Action.BUY, open.id());
 			}));
 		}
+	}
+
+	/** Turns to the next or the last recipe of the pack. */
+	private void addTurn(int step, String name, int x) {
+		addRenderableWidget(new PaintedButton(x, top + PAGE_TOP + 43, 10, 11, Component.translatable("screen.crystalbound." + name), () -> openPage += step, (graphics, self, mouseX, mouseY) -> {
+			for (int i = 0; i < 4; i++) {
+				int column = self.getX() + (step > 0 ? 6 - i : 3 + i);
+				graphics.fill(column, self.getY() + 5 - i, column + 1, self.getY() + 6 + i, self.isHoveredOrFocused() ? RED : INK);
+			}
+		}));
 	}
 
 	private void addStats() {
@@ -422,13 +446,48 @@ public final class SkillScreen extends Screen {
 		inkCentered(graphics, Component.literal(String.valueOf(number)), left + LEFT_PAGE + PAGE / 2, top + FOOTER + 4, FADED);
 		inkCentered(graphics, Component.literal(String.valueOf(number + 1)), left + RIGHT_PAGE + PAGE / 2, top + FOOTER + 4, FADED);
 		switch (tab) {
-			case RECIPES -> paintPack(graphics);
+			case RECIPES -> paintPack(graphics, mouseX, mouseY);
 			case STATS -> paintStats(graphics);
 			case SKILLS -> paintSkills(graphics, mouseX, mouseY);
 		}
 	}
 
-	private void paintPack(GuiGraphicsExtractor graphics) {
+	/** Ingredients on the left, on the right what becomes of them and below it where it is made. */
+	private void paintRecipe(GuiGraphicsExtractor graphics, RecipePages.Page page, int x, int y, int mouseX, int mouseY) {
+		int wide = Math.clamp(page.wide(), 1, 4);
+		int rows = Math.max(1, (page.slots().size() + wide - 1) / wide);
+		int gridX = x + 3 + (72 - Math.max(3, wide) * SLOT) / 2 + (Math.max(3, wide) - wide) * SLOT / 2;
+		int gridY = y + 1 + (3 - Math.min(3, rows)) * SLOT / 2;
+		for (int i = 0; i < Math.min(page.slots().size(), wide * 3); i++) {
+			List<ItemStack> any = page.slots().get(i);
+			int sx = gridX + i % wide * SLOT;
+			int sy = gridY + i / wide * SLOT;
+			graphics.fill(sx + 1, sy + 1, sx + SLOT - 1, sy + SLOT - 1, MARKER);
+			if (!any.isEmpty()) {
+				recipeItem(graphics, any.get((int) (Util.getMillis() / 1000 % any.size())), sx + 1, sy + 1, mouseX, mouseY);
+			}
+		}
+		int arrow = x + 78;
+		graphics.fill(arrow, y + 13, arrow + 9, y + 15, LINE);
+		for (int i = 0; i < 5; i++) {
+			graphics.fill(arrow + 9 + i, y + 9 + i, arrow + 10 + i, y + 19 - i, LINE);
+		}
+		box(graphics, x + 96, y + 4, 22, 20, MARKER_LIGHT, LINE);
+		recipeItem(graphics, page.result(), x + 99, y + 6, mouseX, mouseY);
+		if (!page.station().isEmpty()) {
+			recipeItem(graphics, page.station(), x + TURN - 8, y + 26, mouseX, mouseY);
+		}
+	}
+
+	private void recipeItem(GuiGraphicsExtractor graphics, ItemStack stack, int x, int y, int mouseX, int mouseY) {
+		graphics.item(stack, x, y);
+		graphics.itemDecorations(font, stack, x, y);
+		if (mouseX >= x && mouseX < x + 16 && mouseY >= y && mouseY < y + 16) {
+			graphics.setTooltipForNextFrame(font, stack, mouseX, mouseY);
+		}
+	}
+
+	private void paintPack(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
 		PackInfo pack = openPack();
 		if (pack == null) {
 			return;
@@ -436,7 +495,15 @@ public final class SkillScreen extends Screen {
 		int x = left + RIGHT_PAGE;
 		int y = top + PAGE_TOP;
 		picture(graphics, x, y, PAGE, 56);
-		bigItem(graphics, icon(pack), x + PAGE / 2 - 24, y + 4, 3);
+		List<RecipePages.Page> pages = CrystalboundClient.pages(pack.id());
+		if (pages.isEmpty()) {
+			bigItem(graphics, icon(pack), x + PAGE / 2 - 24, y + 4, 3);
+		} else {
+			paintRecipe(graphics, pages.get(Math.floorMod(openPage, pages.size())), x, y, mouseX, mouseY);
+			if (pages.size() > 1) {
+				inkCentered(graphics, Component.literal(Math.floorMod(openPage, pages.size()) + 1 + "/" + pages.size()), x + TURN, y + 45, FADED);
+			}
+		}
 		ink(graphics, name(pack).copy().withStyle(ChatFormatting.BOLD), x, y + 62, INK);
 		graphics.textWithWordWrap(font, Component.translatable("pack.crystalbound." + pack.id() + ".info"), x, y + 73, PAGE, FADED, false);
 		boolean high = progress.level() < pack.level();
@@ -573,7 +640,9 @@ public final class SkillScreen extends Screen {
 
 	@Override
 	public void tick() {
-		if (!CrystalboundClient.progress().equals(progress) || !CrystalboundClient.packs().equals(packs)) {
+		boolean turns = tab == Tab.RECIPES && openPack() != null && CrystalboundClient.pages(openPack().id()).size() > 1;
+		if (!CrystalboundClient.progress().equals(progress) || !CrystalboundClient.packs().equals(packs) || turns != turning) {
+			turning = turns;
 			rebuildWidgets();
 		}
 	}
@@ -581,6 +650,10 @@ public final class SkillScreen extends Screen {
 	@Override
 	public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
 		int next = Math.clamp(scrollRow - (int) Math.signum(scrollY), 0, maxScroll());
+		if (tab == Tab.RECIPES && x >= left + RIGHT_PAGE) {
+			openPage -= (int) Math.signum(scrollY);
+			return true;
+		}
 		if (tab == Tab.RECIPES && next != scrollRow) {
 			scrollRow = next;
 			rebuildWidgets();

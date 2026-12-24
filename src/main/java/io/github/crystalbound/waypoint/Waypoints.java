@@ -235,7 +235,7 @@ public final class Waypoints {
 		if (site != null && Cosmos.fighting(player.level(), site) != null) {
 			return true;
 		}
-		return player.level().getEntitiesOfClass(Boss.class, player.getBoundingBox().inflate(160), Boss::isAlive).stream()
+		return player.level().getEntitiesOfClass(Boss.class, player.getBoundingBox().inflate(160), boss -> boss.isAlive() && !boss.waiting()).stream()
 				.anyMatch(boss -> boss.distanceTo(player) < 80 || boss.fight().participants().contains(player));
 	}
 

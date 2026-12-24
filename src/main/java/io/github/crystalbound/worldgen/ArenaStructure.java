@@ -40,6 +40,10 @@ public final class ArenaStructure extends Structure {
 		this.biome = biome;
 	}
 
+	public RareBiome biome() {
+		return biome;
+	}
+
 	@Override
 	protected Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
 		int x = context.chunkPos().getMiddleBlockX();

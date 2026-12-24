@@ -7,7 +7,7 @@ Im Spiel ist alles auf Englisch, die Kreaturen heißen dort „Monsters“.
 
 1. Im Prism Launcher **Instanz hinzufügen**, Version **26.1.2**, Mod-Loader **Fabric**.
 2. Instanz **bearbeiten › Mods › Mods herunterladen**: **Fabric API** installieren.
-3. Unter **Mods › Datei hinzufügen** die Datei `crystalbound-1.0.7.jar` auswählen.
+3. Unter **Mods › Datei hinzufügen** die Datei `crystalbound-1.0.8.jar` auswählen.
 4. Unter **Einstellungen › Java** muss **Java 25** eingestellt sein. Prism kann es selbst herunterladen.
 5. Instanz starten und eine **neue Welt** anlegen, zum schnellen Ausprobieren mit erlaubten Cheats. In alten Welten gilt die neue Verteilung der Biome nur für neu erzeugte Gebiete.
 
@@ -45,9 +45,6 @@ Passt eine andere Version von Diorama nicht, schaltet sich der betroffene Teil a
 /give @s crystalbound:reinforcing_forge
 /give @s crystalbound:whisperfield_scroll
 /give @s crystalbound:alpha_trail
-/give @s crystalbound:bog_sigil
-/give @s crystalbound:sun_sigil
-/give @s crystalbound:storm_sigil
 /locate biome crystalbound:whisperfield
 /locate biome crystalbound:lanternwood
 /locate biome crystalbound:candlefen
@@ -193,13 +190,15 @@ Mit **Incendium** (eigener Download, nicht nötig) bekommt der Nether acht neue 
 
 Jedes steht etwa einmal pro 900 × 900 Blöcke seines Bioms. Die **Nether Map** der Hunter Guild (14 Smaragde) zeigt das nächste.
 
-| Boss | Level | So kommt er | So schlägst du ihn |
-|---|---|---|---|
-| Vatmother, the Boiling Brood | 36 | alle drei Ventile öffnen | Hebel öffnen Abflüsse, die ihre Teile wegspülen |
-| Achroma, the White Choir | 38 | die Melodie nachspielen | ihre Melodie an den Säulen nachspielen |
-| Morthane, the Hollow Huntsman | 40 | die Trophäe von der Wand nehmen | den Spuren folgen und von hinten zuschlagen |
-| Pyrrhex, the Chained Forge | 42 | Netherite Scrap in den Ofen werfen | die glühende Waffe auf dem Amboss zerschlagen |
-| Nadirra, the Upside Queen | 44 | auf den Thron an der Decke setzen | im richtigen Moment springen und von oben treffen |
+Ihre Bosse stehen still in ihren Hallen und erwachen, wenn du hereinkommst.
+
+| Boss | Level | So schlägst du ihn |
+|---|---|---|
+| Vatmother, the Boiling Brood | 36 | Hebel öffnen Abflüsse, die ihre Teile wegspülen |
+| Achroma, the White Choir | 38 | ihre Melodie an den Säulen nachspielen |
+| Morthane, the Hollow Huntsman | 40 | den Spuren folgen und von hinten zuschlagen |
+| Pyrrhex, the Chained Forge | 42 | die glühende Waffe auf dem Amboss zerschlagen |
+| Nadirra, the Upside Queen | 44 | im richtigen Moment springen und von oben treffen |
 
 Einstellung **Calm camera**: das Bild dreht sich nicht mit, wenn Nadirra oben und unten vertauscht, und neigt sich beim Ausweichen nicht.
 
@@ -301,7 +300,15 @@ Fünf Größen, jede mit eigenem Aussehen auf dem Rücken. Getragen wird genau e
 | Behemoth Pack | 54 | Level 15, 1 Punkt | Expedition Pack, 4 Hide, 2 Wild Bone, 1 Essenz, 1 Truhe |
 
 - Der Inhalt bleibt im Gegenstand, auch beim Aufrüsten. Rucksäcke und Shulkerkisten passen nicht hinein.
-- Beim Tod fällt der Rucksack samt Inhalt zu Boden, mit `keepInventory` bleibt er an.
+- Beim Tod kommt der Rucksack mit ins Grab, mit `keepInventory` bleibt er an.
+
+## Gräber
+
+Wenn du stirbst, steht dort ein Grab mit allem, was du dabeihattest. Die Stelle steht im Chat, und der Bergungskompass zeigt hin. Ein Klick (links oder rechts) legt alles wieder genau dorthin, wo es war: Leiste, Rüstung, Zweithand und Rucksack. Was du inzwischen eingesammelt hast, rückt zur Seite.
+
+- Stirbst du in einer Boss-Arena, steht das Grab davor. Es steht nie in Lava oder unter Wasser, und wer aus der Welt fällt, findet es auf festem Boden.
+- Die Erfahrung von Minecraft fällt wie immer zu Boden. Trägst du einen **Keeping Gravestone** bei dir, bewahrt das Grab sie vollständig auf.
+- Im letzten Kampf gegen den Herald bekommst du alles beim Aufwachen zurück, ohne Grab.
 
 ## Wegpunkte
 
@@ -453,7 +460,6 @@ In den Ribbon Rivers fliegen Flüsse in Bögen durch die Luft. Man kann in ihnen
 - Die **Recipe Scroll** eines Bioms lehrt alle seine Rezepte. Monsters dort lassen sie selten fallen, ihr Alpha viel öfter. Man kann die Rezepte auch im Buch für 2 Punkte lernen.
 - Neue Rezepte brauchen **ganze Stapel**: Alle Teile einer Zutat liegen in einem Feld. Das Rezeptbuch legt sie von selbst richtig hin.
 - Die **Alpha Trail** verkauft der Hunter im Dorf für 6 Smaragde. In einem neuen Biom führt sie zum Alpha, sonst zeigt sie den Weg zum nächsten neuen Biom.
-- Das **Bog Sigil** für Gulgrath besteht jetzt aus Teilen der fünf Arten im Candlefen, das **Canyon Sigil** für Vespergong aus denen der Chime Hollows, das **Ash Sigil** für Cindrak aus denen der Kiln Barrens, das **Spore Sigil** für Mycelia aus denen der Dream Meadow, das **Crystal Sigil** für Prismara aus denen der Mirror Lakes, das **Titan Sigil** für Ossuron aus denen von Giant's Garden, das **Abyss Sigil** für Karkathel aus denen der Sunken Library, das **Glacier Sigil** für Hrimgard aus denen der Frostglass Spires, das **Void Sigil** für Nihilex aus denen des Shattered Moor, das **Sun Sigil** für Solareth aus denen der Worldroot und das **Storm Sigil** für Noctyrr aus denen der Tempest Crown.
 
 ## Dörfer
 
@@ -510,29 +516,19 @@ Erfüllte Aufträge für ein Dorf lassen es über Nacht wachsen. Gebaut wird nur
 
 ## Bosse
 
-Jeder Boss wird mit seinem Sigil am Altarblock in der Mitte der Arena gerufen, beliebig oft.
+Jeder Boss steht schon in seiner Arena, still wie eine Statue. Er erwacht, sobald du die Kampffläche betrittst oder ihn triffst. Das gilt für die Bosse der seltenen Biome, der Geschichte und des Nethers. Man muss nichts herstellen und nichts opfern.
 
-| Sigil | Rezeptpaket | Zutaten |
-|---|---|---|
-| Bog Sigil | Bog Sigil | je 4 Teile der fünf Arten im Candlefen |
-| Canyon Sigil | Canyon Sigil | je 4 Teile der fünf Arten in den Chime Hollows |
-| Ash Sigil | Ash Sigil | je 4 Teile der fünf Arten in den Kiln Barrens |
-| Spore Sigil | Spore Sigil | je 4 Teile der fünf Arten in der Dream Meadow |
-| Crystal Sigil | Crystal Sigil | je 4 Teile der fünf Arten in den Mirror Lakes |
-| Titan Sigil | Titan Sigil | je 4 Teile der fünf Arten in Giant's Garden |
-| Abyss Sigil | Abyss Sigil | je 4 Teile der fünf Arten in der Sunken Library |
-| Glacier Sigil | Glacier Sigil | je 4 Teile der fünf Arten in den Frostglass Spires |
-| Void Sigil | Void Sigil | je 4 Teile der fünf Arten im Shattered Moor |
-| Sun Sigil | Dragon Sigils | je 4 Teile der fünf Arten in der Worldroot |
-| Storm Sigil | Dragon Sigils | je 4 Teile der fünf Arten in der Tempest Crown |
+- Nach einem Sieg kommt ein Boss der Biome oder des Nethers nach einem Minecraft-Tag zurück, einer der Geschichte nach drei Tagen.
+- Die Rezepte für Sigils gibt es nicht mehr. Wer ein Paket davon gekauft hatte, bekommt die Punkte zurück. Ein altes Sigil holt einen besiegten Boss vor der Zeit zurück.
+- Auf Friedlich steht kein Boss in den Arenen.
 
 - Leuchtende Flächen aus Ender-Partikeln zeigen, wo gleich etwas einschlägt. Eine zweite Linie läuft auf den Rand zu. Kommt sie an, schlägt es ein.
 - Wenn ein Boss erwacht, erscheint sein Name groß zwischen zwei Linien, mit eigenem Spruch, eigenen Farben und seinem Siegel. Die Lebensleiste kommt gleich danach.
 - Angriffe mit roter Markierung lassen sich nicht blocken.
 - Jeder leuchtende Ring, der über den Boden nach außen läuft, macht Schaden. Mit einem Sprung im richtigen Moment kommt man darüber.
 - Betäubt nehmen Bosse 1,5-fachen Schaden. Jeder weitere Spieler zählt wie 50 % mehr Leben.
-- Sind 10 Sekunden lang alle Spieler tot oder fort, verschwindet der Boss und das Sigil liegt wieder auf dem Altar.
-- Die Arena geht zu Bruch und setzt sich bei der nächsten Beschwörung wieder zusammen. Mit `/gamerule minecraft:mob_griefing false` bleibt der Boden ganz.
+- Sind 10 Sekunden lang alle Spieler tot oder fort, verschwindet der Boss und steht gleich wieder still in der Mitte, mit vollem Leben.
+- Die Arena geht zu Bruch und setzt sich wieder zusammen, sobald der Boss das nächste Mal erwacht. Mit `/gamerule minecraft:mob_griefing false` bleibt der Boden ganz.
 
 **Gulgrath** (Level 5, 235 Leben) ist eine Riesenkröte mit einem Schrein auf dem Rücken. Er zieht mit der Zunge, springt mit einer Welle auf den Bauch und spuckt Schlamm. Ab halbem Leben taucht er in den Boden und springt unter dir hoch.
 
@@ -645,7 +641,7 @@ Nach einer Änderung das Skript laufen lassen und neu bauen. Direkt geänderte D
 Braucht Java 25.
 
 ```
-./gradlew build                # fertige Datei: build/libs/crystalbound-1.0.7.jar
+./gradlew build                # fertige Datei: build/libs/crystalbound-1.0.8.jar
 ./gradlew test                 # Formeln und Daten
 ./gradlew runClientGameTest    # spielt die Kernpunkte in einem echten Client durch
 python3 tools/make_textures.py # Texturen neu zeichnen

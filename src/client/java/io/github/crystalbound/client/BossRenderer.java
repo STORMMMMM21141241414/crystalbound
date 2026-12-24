@@ -70,6 +70,7 @@ final class BossRenderer extends MobRenderer<Boss, BossRenderState, BossModel> {
 	@Override
 	public void extractRenderState(Boss boss, BossRenderState state, float partialTick) {
 		super.extractRenderState(boss, state, partialTick);
+		state.ageInTicks = boss.age(partialTick);
 		state.move = boss.move();
 		state.mirrored = boss.mirrored();
 		state.moveTime = boss.moveTime(partialTick);

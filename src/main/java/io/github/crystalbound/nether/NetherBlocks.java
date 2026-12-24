@@ -1,5 +1,6 @@
 package io.github.crystalbound.nether;
 
+import io.github.crystalbound.boss.Boss;
 import com.mojang.serialization.MapCodec;
 import java.util.function.Function;
 import net.minecraft.core.BlockPos;
@@ -385,7 +386,7 @@ public final class NetherBlocks {
 
 		@Override
 		protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-			if (Halls.boss(level, pos) == null) {
+			if (!(Halls.boss(level, pos) instanceof Boss boss) || boss.waiting()) {
 				level.removeBlock(pos, false);
 			} else {
 				level.scheduleTick(pos, this, 100);

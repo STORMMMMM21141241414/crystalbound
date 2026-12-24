@@ -36,6 +36,8 @@ public abstract class BossFight {
 	static final double NETHER_EDGE = 26;
 	private static final double FIGHT_RADIUS = 80;
 	private static final int RESET_TICKS = 200;
+	/** In so many ticks a boss that waits has come down to the ground. */
+	private static final int SETTLING = 40;
 	/** Tick of every roar at which the shout begins. */
 	private static final int SHOUT = 24;
 
@@ -232,7 +234,7 @@ public abstract class BossFight {
 
 	/** Whether players may build here against it. */
 	boolean building(BlockPos pos) {
-		return arena && !boss.isRemoved() && !boss.isDeadOrDying() && within(Vec3.atCenterOf(pos)) && pos.getY() >= home.y - 3;
+		return arena && !boss.waiting() && !boss.isRemoved() && !boss.isDeadOrDying() && within(Vec3.atCenterOf(pos)) && pos.getY() >= home.y - 3;
 	}
 
 	public PlacedBlocks placed(ServerLevel level) {
@@ -346,6 +348,7 @@ public abstract class BossFight {
 
 	/** For tests and commands: plays one move with everything that belongs to it and then waits for the next order. */
 	public void order(BossMove move) {
+		boss.wake();
 		manual = true;
 		repeats = 0;
 		start(move);
@@ -432,6 +435,10 @@ public abstract class BossFight {
 			leave(level);
 			return;
 		}
+		if (boss.waiting()) {
+			lurk(level);
+			return;
+		}
 		if (boss.tickCount <= 1) {
 			start(boss.bossKind().move(BossMove.AWAKEN));
 		}
@@ -487,6 +494,34 @@ public abstract class BossFight {
 			placed(level).smash(block -> Math.hypot(block.x - at.x, block.z - at.z) < body && block.y > at.y - 0.6 && block.y < at.y + headHeight());
 		}
 		settle();
+	}
+
+	/** While it waits. It has to do as little as possible, because it may take long. */
+	private void lurk(ServerLevel level) {
+		if (boss.tickCount <= SETTLING) {
+			if (boss.tickCount == 1) {
+				act(level, boss.move(), 0);
+			}
+			settle();
+		}
+		if (boss.tickCount % 4 != 0) {
+			return;
+		}
+		if (level.getDifficulty() == Difficulty.PEACEFUL) {
+			boss.discard();
+		} else if (!boss.bossKind().story() && !level.getPlayers(p -> boss.canHit(p) && enters(level, p)).isEmpty()) {
+			boss.wake();
+		}
+	}
+
+	/** Those of the story are awakened by their arena. */
+	private boolean enters(ServerLevel level, ServerPlayer player) {
+		double up = player.getY() - home.y;
+		if (!within(player.position()) || up < -8 || up > (boss.bossKind().nether() ? 14 : 24)) {
+			return false;
+		}
+		// Whoever walks past a hall of the Nether behind its walls has not come in yet.
+		return !boss.bossKind().nether() || flat(player.position().subtract(home)) < 12 || boss.hasLineOfSight(player);
 	}
 
 	/** False if the boss has left. */

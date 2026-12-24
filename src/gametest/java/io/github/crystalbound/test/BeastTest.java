@@ -482,7 +482,7 @@ public class BeastTest implements FabricClientGameTest {
 	}
 
 	// ---- Altar ----
-	/** Its sigil works only at the altar of its own arena, where it fights for a while and then leaves. */
+	/** It waits in its own arena, fights there for a while and then leaves. */
 	protected void altar() {
 		SigilItem sigil = (SigilItem) ModItems.sigil(kind);
 		server(s -> {
@@ -499,15 +499,12 @@ public class BeastTest implements FabricClientGameTest {
 			middle = chunk.getStartForStructure(arena.value()).getPieces().getFirst().getLocatorPosition();
 			player(s).teleportTo(level, middle.getX() + 0.5, middle.getY() - 3, middle.getZ() - 14, Set.of(), 0, -10, true);
 		});
-		context.waitTicks(60);
+		until("awakens without being called", 200, () -> game.getServer().computeOnServer(s -> !s.overworld().getEntitiesOfClass(Boss.class, new AABB(middle).inflate(20), b -> !b.waiting()).isEmpty()));
 		server(s -> {
-			player(s).setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.BOG_SIGIL, 1));
-			check(!use(s, middle).consumesAction() && s.overworld().getEntitiesOfClass(Boss.class, new AABB(middle).inflate(20)).isEmpty(), "the bog sigil does not work for " + kind.id());
-			player(s).setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(sigil, 2));
-			check(use(s, middle).consumesAction(), sigil + " works on its altar");
-			check(player(s).getMainHandItem().getCount() == 1, sigil + " is used up");
 			boss = s.overworld().getEntitiesOfClass(Boss.class, new AABB(middle).inflate(20)).getFirst();
 			check(boss.bossKind() == kind, "the right boss comes: " + boss.bossKind());
+			player(s).setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(sigil, 2));
+			check(!use(s, middle).consumesAction() && player(s).getMainHandItem().getCount() == 2, "there is only one at a time");
 		});
 		for (int tick : new int[] {20, 50, 75}) {
 			until("altar " + tick, 120, () -> boss.moveTime(0) >= tick);
@@ -533,7 +530,6 @@ public class BeastTest implements FabricClientGameTest {
 		check(damaged > 10, kind.id() + " leaves traces in the arena: " + damaged);
 		server(s -> player(s).setGameMode(GameType.SPECTATOR));
 		until("leaves when nobody is there", 230, () -> boss.isRemoved());
-		server(s -> check(!s.overworld().getEntitiesOfClass(ItemEntity.class, new AABB(middle).inflate(3), e -> e.getItem().is(sigil)).isEmpty(), sigil + " lies on the altar again"));
 	}
 
 	protected static InteractionResult use(MinecraftServer server, BlockPos pos) {

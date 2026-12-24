@@ -17,7 +17,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
 
 public final class Network {
-	public enum Action { BUY, SPEND, CHARGE, HEAVY, CAST, LEARN, ASSIGN, USE, MOVE, CLAIM, BACKPACK }
+	public enum Action { BUY, SPEND, CHARGE, HEAVY, CAST, LEARN, ASSIGN, USE, MOVE, CLAIM, BACKPACK, PAGES }
 
 	/** A button or key press. The server checks everything itself. */
 	public record ActionPayload(Action action, String argument) implements CustomPacketPayload {
@@ -104,6 +104,7 @@ public final class Network {
 	static void register() {
 		PayloadTypeRegistry.serverboundPlay().register(ActionPayload.TYPE, ActionPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(PacksPayload.TYPE, PacksPayload.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(RecipePages.PagesPayload.TYPE, RecipePages.PagesPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(DangerPayload.TYPE, DangerPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(CooldownPayload.TYPE, CooldownPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(BoardPayload.TYPE, BoardPayload.CODEC);
@@ -125,6 +126,7 @@ public final class Network {
 			case MOVE -> Movement.handle(player, payload.argument());
 			case CLAIM -> Quests.claim(player, payload.argument());
 			case BACKPACK -> Backpacks.open(player);
+			case PAGES -> RecipePages.send(player, payload.argument());
 		}
 	}
 

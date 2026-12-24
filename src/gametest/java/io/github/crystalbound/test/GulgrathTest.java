@@ -470,7 +470,7 @@ public class GulgrathTest implements FabricClientGameTest {
 	}
 
 	// ---- Altar ----
-	/** The bog sigil works only at the altar of the mist marsh, and the sigils of the dragons do not work there. */
+	/** He waits in his arena and awakens as soon as somebody comes in. */
 	private void altar() {
 		server(s -> {
 			ServerLevel level = s.overworld();
@@ -486,18 +486,11 @@ public class GulgrathTest implements FabricClientGameTest {
 			middle = chunk.getStartForStructure(arena.value()).getPieces().getFirst().getLocatorPosition();
 			player(s).teleportTo(level, middle.getX() + 0.5, middle.getY() - 3, middle.getZ() - 14, Set.of(), 0, -10, true);
 		});
-		context.waitTicks(60);
+		until("gulgrath awakens without being called", 200, () -> game.getServer().computeOnServer(s -> !s.overworld().getEntitiesOfClass(GulgrathBoss.class, new AABB(middle).inflate(20), b -> !b.waiting()).isEmpty()));
 		server(s -> {
-			for (Item other : new Item[] {ModItems.SUN_SIGIL, ModItems.STORM_SIGIL}) {
-				player(s).setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(other, 1));
-				check(!use(s, middle).consumesAction() && s.overworld().getEntitiesOfClass(Boss.class, new AABB(middle).inflate(20)).isEmpty(), "the " + other + " does not work in the mist marsh");
-			}
-			player(s).setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.BOG_SIGIL, 2));
-			check(!use(s, middle.offset(12, -4, 0)).consumesAction(), "the bog sigil needs the altar");
-			check(use(s, middle).consumesAction(), "the bog sigil works on the altar");
-			check(player(s).getMainHandItem().getCount() == 1, "the bog sigil is used up");
-			check(!use(s, middle).consumesAction(), "there is only one boss at a time");
 			boss = s.overworld().getEntitiesOfClass(GulgrathBoss.class, new AABB(middle).inflate(20)).getFirst();
+			player(s).setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.BOG_SIGIL, 2));
+			check(!use(s, middle).consumesAction() && player(s).getMainHandItem().getCount() == 2, "there is only one boss at a time");
 		});
 		for (int tick : new int[] {34, 48, 90}) {
 			until("altar " + tick, 120, () -> boss.moveTime(0) >= tick);
@@ -523,7 +516,6 @@ public class GulgrathTest implements FabricClientGameTest {
 		check(game.getServer().computeOnServer(s -> s.overworld().getBlockState(middle).is(RareBiome.MIST_MARSH.arena.trim())), "the altar stays whole");
 		server(s -> player(s).setGameMode(GameType.SPECTATOR));
 		until("gulgrath leaves when nobody is there", 230, () -> boss.isRemoved());
-		server(s -> check(!s.overworld().getEntitiesOfClass(ItemEntity.class, new AABB(middle).inflate(3), e -> e.getItem().is(ModItems.BOG_SIGIL)).isEmpty(), "the sigil lies on the altar again"));
 	}
 
 	private static InteractionResult use(MinecraftServer server, BlockPos pos) {

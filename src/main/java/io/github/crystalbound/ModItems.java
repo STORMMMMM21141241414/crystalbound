@@ -180,6 +180,10 @@ public final class ModItems {
 	}
 
 	/** What calls this boss. */
+	public static java.util.List<SigilItem> sigils() {
+		return ALL.stream().filter(SigilItem.class::isInstance).map(SigilItem.class::cast).toList();
+	}
+
 	public static Item sigil(BossKind kind) {
 		return ALL.stream().filter(item -> item instanceof SigilItem sigil && sigil.kind == kind).findFirst().orElseThrow();
 	}

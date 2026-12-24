@@ -52,7 +52,7 @@ public final class ArenaLanternBlock extends Block implements ArenaTouch {
 	}
 
 	private static MorrowickFight fight(Level level, BlockPos pos) {
-		return level.getEntitiesOfClass(Boss.class, new AABB(pos).inflate(70), boss -> boss.fight() instanceof MorrowickFight && !boss.isDeadOrDying()).stream()
+		return level.getEntitiesOfClass(Boss.class, new AABB(pos).inflate(70), boss -> boss.fight() instanceof MorrowickFight && !boss.waiting() && !boss.isDeadOrDying()).stream()
 				.map(boss -> (MorrowickFight) boss.fight()).findFirst().orElse(null);
 	}
 

@@ -49,14 +49,14 @@ public final class ArenaPiece extends StructurePiece {
 		tag.putIntArray("Rim", site.rim());
 	}
 
-	/** The altar in the middle, where a boss can be summoned. */
+	/** The altar in the middle, where a boss waits. */
 	@Override
 	public BlockPos getLocatorPosition() {
 		return new BlockPos(site.x(), site.floor() + 4, site.z());
 	}
 
 	/** Whether the altar stands. A chunk without it has no part of the arena. */
-	boolean hasAltar(ChunkAccess chunk) {
+	public boolean hasAltar(ChunkAccess chunk) {
 		return chunk.getBlockState(getLocatorPosition()).is(site.biome().arena.trim());
 	}
 

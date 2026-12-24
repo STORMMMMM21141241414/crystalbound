@@ -29,7 +29,7 @@ import org.jspecify.annotations.Nullable;
 /** Whoever dies in a fight against a boss finds everything outside of the arena and does not have to go back in without it. */
 public final class DeathSpot {
 	/** Everybody arrives here in the End. */
-	private static final Vec3 END = new Vec3(100.5, 49.1, 0.5);
+	public static final Vec3 END = new Vec3(100.5, 49.1, 0.5);
 	/** Before the first steps of the last temple. */
 	private static final BlockPos TEMPLE = new BlockPos(0, 0, -106);
 	private static final Map<ServerPlayer, Vec3> SPOTS = new WeakHashMap<>();
@@ -54,10 +54,19 @@ public final class DeathSpot {
 		Vec3 spot = find(player);
 		if (spot != null) {
 			SPOTS.put(player, spot);
-			if (!player.getInventory().isEmpty() || !Backpacks.worn(player).isEmpty()) {
-				BlockPos at = BlockPos.containing(spot);
-				player.sendSystemMessage(Component.translatable("message.crystalbound.arena.things", at.getX(), at.getY(), at.getZ()));
-			}
+		}
+	}
+
+	/** Where the grave of a player stands. */
+	public static void leads(ServerPlayer player, BlockPos grave) {
+		SPOTS.put(player, Vec3.atBottomCenterOf(grave));
+	}
+
+	/** Only if there was no room for a grave. */
+	public static void tell(ServerPlayer player) {
+		if (of(player) instanceof Vec3 spot && (!player.getInventory().isEmpty() || !Backpacks.worn(player).isEmpty())) {
+			BlockPos at = BlockPos.containing(spot);
+			player.sendSystemMessage(Component.translatable("message.crystalbound.arena.things", at.getX(), at.getY(), at.getZ()));
 		}
 	}
 

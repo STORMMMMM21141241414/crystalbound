@@ -50,7 +50,7 @@ public final class CityPeace {
 	/** Whether nothing can happen to this player right now, because the city protects them. */
 	public static boolean safe(ServerPlayer player) {
 		CitySite site = Cities.at(player.level(), player.blockPosition());
-		return site != null && Crime.of(player, site.city()) == null && player.level().getEntitiesOfClass(Boss.class, player.getBoundingBox().inflate(BOSS)).isEmpty();
+		return site != null && Crime.of(player, site.city()) == null && player.level().getEntitiesOfClass(Boss.class, player.getBoundingBox().inflate(BOSS), boss -> !boss.waiting()).isEmpty();
 	}
 
 	/** Once a second. */

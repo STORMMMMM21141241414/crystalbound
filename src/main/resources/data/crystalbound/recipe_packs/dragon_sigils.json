@@ -1,9 +1,0 @@
-{
-  "icon": "crystalbound:sun_sigil",
-  "level": 45,
-  "cost": 4,
-  "recipes": [
-    "crystalbound:sun_sigil",
-    "crystalbound:storm_sigil"
-  ]
-}

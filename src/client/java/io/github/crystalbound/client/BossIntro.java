@@ -121,7 +121,7 @@ public final class BossIntro implements HudElement {
 		if (client.player == null || client.level == null || client.options.hideGui) {
 			return null;
 		}
-		return client.level.getEntitiesOfClass(Boss.class, client.player.getBoundingBox().inflate(SIGHT), boss -> boss.move().ordinal() == BossMove.AWAKEN && time(boss, 0) >= 0 && time(boss, 0) < GONE)
+		return client.level.getEntitiesOfClass(Boss.class, client.player.getBoundingBox().inflate(SIGHT), boss -> !boss.waiting() && boss.move().ordinal() == BossMove.AWAKEN && time(boss, 0) >= 0 && time(boss, 0) < GONE)
 				.stream().min(Comparator.comparingDouble(client.player::distanceToSqr)).orElse(null);
 	}
 
