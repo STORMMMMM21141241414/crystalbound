@@ -68,6 +68,8 @@ public abstract class BossFight {
 	private final Announcer announcer;
 	/** What it has already shown in this fight. The first time everything comes more slowly. */
 	private final Set<BossMove> shown = new HashSet<>();
+	/** So high above the middle the fight ends. */
+	private double top = 60;
 	/** Who died in this fight. They wait outside until it is over. */
 	private final Set<UUID> fallen = new HashSet<>();
 
@@ -208,7 +210,7 @@ public abstract class BossFight {
 			return false;
 		}
 		double far = Math.hypot(at.x - home.x, at.z - home.z);
-		return arena && !boss.bossKind().human() ? far <= edge() && at.y > home.y - 30 && at.y < home.y + 60 : far < FIGHT_RADIUS && Math.abs(at.y - home.y) < 60;
+		return arena && !boss.bossKind().human() ? far <= edge() && at.y > home.y - 30 && at.y < home.y + top : far < FIGHT_RADIUS && Math.abs(at.y - home.y) < 60;
 	}
 
 	/** The middle of the fighting ground. */
@@ -287,6 +289,11 @@ public abstract class BossFight {
 		home = center;
 		arena = true;
 		this.paid = paid;
+		// The temple above does not belong to it. Whoever fell waits there.
+		io.github.crystalbound.story.ArenaSite site = io.github.crystalbound.story.Cosmos.at(boss.level(), center);
+		if (site != null && site.exit().getY() > center.y + 20) {
+			top = Math.min(top, site.exit().getY() - center.y - 3);
+		}
 	}
 
 	void save(ValueOutput output) {

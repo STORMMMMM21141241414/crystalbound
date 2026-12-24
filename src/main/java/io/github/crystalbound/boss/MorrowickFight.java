@@ -389,10 +389,11 @@ public final class MorrowickFight extends StoryFight {
 		}
 		carry(level);
 		swarms(level);
+		boolean trail = carries > 0 && --carries % 3 == 0;
 		if (!staged()) {
 			return;
 		}
-		if (carries > 0 && --carries % 3 == 0) {
+		if (trail) {
 			Vec3 chest = part("cage", 0, -12, 0);
 			level.sendParticles(ParticleTypes.END_ROD, chest.x, chest.y, chest.z, 3, 2, 2.5, 2, 0.02);
 		}

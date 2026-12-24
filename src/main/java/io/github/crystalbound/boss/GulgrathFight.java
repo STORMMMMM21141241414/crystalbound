@@ -72,7 +72,7 @@ public final class GulgrathFight extends BossFight {
 	/** So long somebody stays in its belly if they do nothing. */
 	private static final int DIGESTS = 160;
 	/** Its belly lies high above everything, where nobody else gets. */
-	private static final double INSIDE = 60;
+	private static final double INSIDE = 40;
 	private static final int DEEP_MUD = 420;
 	private static final double PATCH = 4.2;
 

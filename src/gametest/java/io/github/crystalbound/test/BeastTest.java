@@ -350,9 +350,13 @@ public class BeastTest implements FabricClientGameTest {
 		int[] children = {0};
 		List<String> when = new ArrayList<>();
 		summon(new Vec3(0, 0, 14), false);
-		List<BossMove> all = attackMoves().stream().filter(move -> !kind.id().equals("lethewyn") || !move.id().equals("tide")).toList();
-		// What it does is chance, so it gets some more time if something is missing.
+		List<BossMove> all = attackMoves().stream().filter(move -> !kind.id().equals("lethewyn") || !move.id().equals("tide")).filter(move -> !move.id().equals("scales")).toList();
+		// Tzakuru only weighs somebody who has hit him often. What it does is chance, so it gets some more time if something is missing.
 		for (int t = 0; t < 3000 || t < 6000 && !seen.containsAll(all); t++) {
+			if (t % 1500 == 1499) {
+				// A silent game counts as stuck.
+				System.out.println("[crystalbound-test] " + kind.id() + " has used " + when);
+			}
 			double angle = t * 0.15 / 13;
 			double radius = 13 + 9 * Math.sin(t / 150.0);
 			int now = t;

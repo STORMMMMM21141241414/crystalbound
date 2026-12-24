@@ -446,6 +446,8 @@ public class BossTest implements FabricClientGameTest {
 		context.waitTicks(110);
 		server(s -> {
 			FakePlayer friend = FakePlayer.get(player(s).level());
+			// Nobody can strike it from outside.
+			friend.setPos(player(s).position());
 			dragon.fight().order(DragonMove.IDLE);
 			check(hurtBy(player(s), 10) > 0, "a first hit counts");
 			check(hurtBy(friend, 10) > 0, "the hit of a friend right after it counts too");

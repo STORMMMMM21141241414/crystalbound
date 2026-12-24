@@ -136,7 +136,7 @@ public final class RuleTest extends BeastTest {
 		wrong("swallow", new Vec3(0, 0, 12), 0);
 		float freed = play("swallow", new Vec3(0, 0, 12), false, 0, (t, player) -> {
 			if (t == 70) {
-				check(player.getY() > middle.getY() + 40, "somebody lands in its belly");
+				check(player.getY() > middle.getY() + 30, "somebody lands in its belly");
 			}
 			if (t > 80 && t % 10 == 0) {
 				things(Look.HEART).forEach(heart -> strike(heart, player));
