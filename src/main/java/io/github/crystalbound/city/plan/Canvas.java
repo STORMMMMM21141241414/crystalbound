@@ -209,7 +209,7 @@ public final class Canvas {
 		if (y == g) {
 			return (g < water(x, z) ? Blocks.DIRT : Blocks.GRASS_BLOCK).defaultBlockState();
 		}
-		return (y > g - 4 ? Blocks.DIRT : Blocks.STONE).defaultBlockState();
+		return y > g - 4 ? Blocks.DIRT.defaultBlockState() : stone.at(x, y, z);
 	}
 
 	// ---- the blocks ----

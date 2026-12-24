@@ -12,7 +12,7 @@ public final class CityPlans {
 		return switch (city) {
 			case CAIRNHOLD -> new Cairnhold().draw();
 			case THORNWALL -> new Thornwall().draw();
-			case BELLMERE -> new Cairnhold().draw();
+			case BELLMERE -> new Bellmere().draw();
 		};
 	}
 }

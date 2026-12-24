@@ -207,4 +207,57 @@ public final class Nature {
 			}
 		}
 	}
+
+	/**
+	 * A pool, and a waterfall that comes down the slope behind it.
+	 *
+	 * @param r the size of the pool
+	 * @param tx where the water comes from, seen from the pool
+	 * @param length how far the water runs down the slope
+	 */
+	public void fall(int px, int pz, double r, int tx, int tz, int length) {
+		int reach = (int) (r * 1.25) + 6;
+		int level = canvas.ground(px, pz);
+		for (int x = px - reach; x <= px + reach; x++) {
+			for (int z = pz - reach; z <= pz + reach; z++) {
+				level = Math.min(level, Math.hypot((x - px) / 1.25, z - pz) < r + 2 ? canvas.ground(x, z) : level);
+			}
+		}
+		for (int x = px - reach; x <= px + reach; x++) {
+			for (int z = pz - reach; z <= pz + reach; z++) {
+				double d = Math.hypot((x - px) / 1.25, z - pz) + (Shapes.noise(x / 4.0, 2, z / 4.0) - 0.5) * 3;
+				if (d < r + 1.5) {
+					canvas.ground(x, z, level - (d < r - 0.5 ? 4 : 2));
+					canvas.water(x, z, level - 1);
+					canvas.use(x, z, Canvas.WATER);
+					canvas.rock(x, z, false);
+					canvas.top(x, z, (Shapes.chance(x, 1, z) < 0.5 ? Blocks.GRAVEL : Blocks.CLAY).defaultBlockState());
+				} else if (d < r + 4 && !canvas.rock(x, z)) {
+					canvas.ground(x, z, level);
+				}
+			}
+		}
+		double ex = tx - px;
+		double ez = tz - pz;
+		double far = Math.hypot(ex, ez);
+		int last = level - 1;
+		for (double s = r - 2; s < length; s += 0.5) {
+			int x = (int) Math.floor(px + ex / far * s);
+			int z = (int) Math.floor(pz + ez / far * s);
+			int y = Math.max(last, canvas.ground(x, z));
+			for (int dx = -1; dx <= 1; dx++) {
+				for (int dz = -1; dz <= 1; dz++) {
+					if (canvas.use(x + dx, z + dz) == Canvas.WATER) {
+						continue;
+					}
+					for (int v = Math.min(last, canvas.ground(x + dx, z + dz)); v <= y; v++) {
+						canvas.set(x + dx, v, z + dz, Blocks.WATER);
+					}
+					canvas.set(x + dx, y + 1, z + dz, Blocks.AIR);
+					canvas.use(x + dx, z + dz, Canvas.KEPT);
+				}
+			}
+			last = y;
+		}
+	}
 }

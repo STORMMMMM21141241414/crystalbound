@@ -15,7 +15,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
@@ -60,7 +59,8 @@ final class Thornwall {
 
 	Canvas draw() {
 		land();
-		fall();
+		// Water falls over the western cliff into a pool at the edge of the lower town.
+		nature.fall(-98, 40, 6, HILL_X, HILL_Z, 62);
 		wall();
 		castle();
 		roads();
@@ -127,48 +127,6 @@ final class Thornwall {
 		}
 	}
 
-	/** Water falls over the western cliff into a pool at the edge of the lower town. */
-	private void fall() {
-		int px = -98;
-		int pz = 40;
-		for (int x = px - 10; x <= px + 10; x++) {
-			for (int z = pz - 8; z <= pz + 10; z++) {
-				double d = Math.hypot((x - px) / 1.25, z - pz) + (noise(x / 4.0, 2, z / 4.0) - 0.5) * 3;
-				if (d < 7.5) {
-					canvas.ground(x, z, d < 5.5 ? -4 : -2);
-					canvas.water(x, z, -1);
-					canvas.use(x, z, Canvas.WATER);
-					canvas.top(x, z, (chance(x, 1, z) < 0.5 ? Blocks.GRAVEL : Blocks.CLAY).defaultBlockState());
-				} else if (d < 10) {
-					canvas.ground(x, z, Math.min(canvas.ground(x, z), 0));
-				}
-			}
-		}
-		// Straight up the slope from the pool to the middle of the cliff.
-		double ex = HILL_X - px;
-		double ez = HILL_Z - pz;
-		double length = Math.hypot(ex, ez);
-		int last = -1;
-		for (double s = 4; s < 62; s += 0.5) {
-			int x = (int) Math.floor(px + ex / length * s);
-			int z = (int) Math.floor(pz + ez / length * s);
-			int y = Math.max(last, canvas.ground(x, z));
-			for (int dx = -1; dx <= 1; dx++) {
-				for (int dz = -1; dz <= 1; dz++) {
-					if (canvas.use(x + dx, z + dz) == Canvas.WATER) {
-						continue;
-					}
-					for (int v = Math.min(last, canvas.ground(x + dx, z + dz)); v <= y; v++) {
-						canvas.set(x + dx, v, z + dz, Blocks.WATER);
-					}
-					canvas.set(x + dx, y + 1, z + dz, Blocks.AIR);
-					canvas.use(x + dx, z + dz, Canvas.KEPT);
-				}
-			}
-			last = y;
-		}
-	}
-
 	// ---- the wall ----
 	private void wall() {
 		for (int i = 0; i < CORNERS.length - 1; i++) {
@@ -182,7 +140,7 @@ final class Thornwall {
 				int z = (int) a[1];
 				if (canvas.ground(x, z) < WALL_TOP - 4) {
 					masonry.tower(x, z, 5, WALL_TOP + 4, false, WALL, Math.abs(x) > Math.abs(z) ? Direction.Axis.Z : Direction.Axis.X, WALL_TOP);
-					watchtower(x, z, 3, WALL_TOP + 4, 9 + i % 3 * 3, i % 2 == 0);
+					watchtower(x, z, 2, WALL_TOP + 4, 11 + i % 3 * 3, true);
 					canvas.spots.add(new Canvas.Spot("archer", new BlockPos(x + 1, WALL_TOP + 5, z + 4), 0));
 				}
 			}
@@ -194,7 +152,7 @@ final class Thornwall {
 					int x = (int) mix(a[0], b[0], t);
 					int z = (int) mix(a[1], b[1], t);
 					if (canvas.ground(x, z) < WALL_TOP - 2) {
-						watchtower(x, z, 2, WALL_TOP, 11 + (i + k) % 3 * 3, true);
+						watchtower(x, z, 1, WALL_TOP, 11 + (i + k) % 3 * 3, k == 1);
 					}
 				}
 			}
@@ -231,11 +189,11 @@ final class Thornwall {
 			canvas.set(cx, v, cz, Blocks.LADDER.defaultBlockState().setValue(net.minecraft.world.level.block.LadderBlock.FACING, Direction.SOUTH));
 			canvas.set(cx, v, cz - 1, Blocks.SPRUCE_LOG);
 		}
-		masonry.cone(cx, cz, r + 2, floor + 5, false, 1.5, GOLDEN);
+		masonry.cone(cx, cz, r + 2, floor + 5, false, 1.8, GOLDEN);
 		canvas.set(cx, floor + 4, cz, Style.LAMP);
 		canvas.set(cx, floor + 5, cz, Blocks.OAK_PLANKS);
 		if (flag) {
-			int top = floor + 5 + (int) Math.ceil((r + 3) * 1.5);
+			int top = floor + 5 + (int) Math.ceil((r + 3) * 1.8);
 			masonry.flag(cx, top, cz, 6, Blocks.RED_WOOL, Blocks.SPRUCE_FENCE);
 		}
 	}
@@ -290,7 +248,7 @@ final class Thornwall {
 		for (int s = -1; s <= 1; s += 2) {
 			int x = GATE_X + s * 14;
 			masonry.tower(x, GATE_Z, 5, WALL_TOP + 10, false, WALL, Direction.Axis.X, WALL_TOP);
-			watchtower(x, GATE_Z, 3, WALL_TOP + 10, 7, true);
+			watchtower(x, GATE_Z, 2, WALL_TOP + 10, 7, true);
 			canvas.set(GATE_X + s * 5, 7, GATE_Z + 5, hung(Blocks.STONE_BRICK_STAIRS, s > 0 ? Direction.EAST : Direction.WEST));
 			canvas.set(GATE_X + s * 5, 6, GATE_Z + 5, Style.LAMP);
 			for (int z = GATE_Z + 7; z < GATE_Z + 10; z++) {
