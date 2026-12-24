@@ -29,6 +29,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /** What a tier does besides the numbers: particles of a strike, and the new move of everything Legendary. */
@@ -157,7 +158,8 @@ public final class TierEffects {
 
 	/** Sword: a crescent of light flies ahead through everybody. */
 	private static void crescent(ServerPlayer player) {
-		Vec3 way = player.getLookAngle();
+		// Looking down a little must not send it into the ground.
+		Vec3 way = Vec3.directionFromRotation(player.getXRot() > 0 && player.onGround() ? Math.max(0, player.getXRot() - 35) : player.getXRot(), player.getYRot());
 		Vec3 side = Vec3.directionFromRotation(0, player.getYRot() + 90);
 		Vec3 start = player.position().add(0, player.getEyeHeight() * 0.65, 0);
 		Element element = Combat.element(player);
@@ -177,7 +179,7 @@ public final class TierEffects {
 					Abilities.hurt(player, enemy, element, 0.8, 12);
 				}
 			}
-			return age < 12 && player.isAlive() && player.level().noBlockCollision(null, player.getBoundingBox().move(middle.subtract(player.getBoundingBox().getCenter())).deflate(0.25));
+			return age < 12 && player.isAlive() && player.level().noBlockCollision(null, AABB.ofSize(middle, 0.6, 0.6, 0.6));
 		});
 	}
 

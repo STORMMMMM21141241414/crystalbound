@@ -90,7 +90,7 @@ public final class TrailItem extends Item {
 		return null;
 	}
 
-	public static Component way(ServerPlayer player, Vec3 goal) {
+	public static Component way(Player player, Vec3 goal) {
 		double angle = Math.toDegrees(Math.atan2(player.getX() - goal.x, goal.z - player.getZ()));
 		return Component.translatable("message.crystalbound.way." + WAYS[Math.floorMod((int) Math.round(angle / 45), 8)]);
 	}

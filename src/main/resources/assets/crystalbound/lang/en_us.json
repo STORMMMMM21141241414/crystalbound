@@ -3008,5 +3008,6 @@
   "subtitles.crystalbound.boss.legend_strike": "Golden light rings",
   "subtitles.crystalbound.boss.legend_move": "Golden light breaks out",
   "subtitles.crystalbound.boss.legend_drop": "Something Legendary appears",
-  "message.crystalbound.trophy.behind": "Behind you: %s"
+  "message.crystalbound.trophy.behind": "Behind you: %s",
+  "screen.crystalbound.tier.health": "Health while worn +%s → +%s"
 }

@@ -96,6 +96,7 @@ TEXTS = {
     "screen.crystalbound.tier.damage": "Damage %s → %s",
     "screen.crystalbound.tier.armor": "Armor %s → %s",
     "screen.crystalbound.tier.guard": "Posture per block −%s %% → −%s %%",
+    "screen.crystalbound.tier.health": "Health while worn +%s → +%s",
     "screen.crystalbound.tier.effect": "Effect +%s %% → +%s %%",
     "screen.crystalbound.tier.new_move": "And a new move!",
     "screen.crystalbound.tier.any_core": "Core of any boss",
@@ -177,6 +178,8 @@ def main():
     armour()
     screen()
     shard()
+    # TierSprites makes the overlays from the pictures of all gear.
+    write(RES / "assets/minecraft/atlases/items.json", {"sources": [{"type": "crystalbound:tiers"}]})
     lang_file = RES / "assets/crystalbound/lang/en_us.json"
     write(lang_file, json.loads(lang_file.read_text()) | TEXTS)
     print("tiers written")

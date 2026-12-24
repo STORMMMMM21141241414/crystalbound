@@ -303,6 +303,7 @@ public final class TrophyEffects {
 
 	/** After a perfect block. */
 	public static void parried(ServerPlayer player, DamageSource source) {
+		blocked(player, source);
 		if (Gear.is(player.getMainHandItem(), "duelists_rose")) {
 			state(player).rose = player.tickCount + 60;
 			burst(player, player.getEyePosition().add(player.getLookAngle()), new DustParticleOptions(0xFF6078, 1.2F), 16, 0.4, 0);
