@@ -176,8 +176,20 @@ public final class Ending {
 		Island.of(end).heartWaits(true);
 	}
 
+	/** So far from the middle nobody touches the portal. */
+	private static final double CLEAR = 5.5;
+
 	/** After the ending the way out and the way to the outer islands are open. */
 	static void open(ServerLevel end, EnderDragonFightAccessor fight) {
+		// Whoever stands where it opens is set next to it. Everybody decides on their own when to go home.
+		Vec3 center = middle(fight);
+		for (ServerPlayer player : end.getPlayers(p -> p.isAlive() && !p.isSpectator())) {
+			Vec3 way = player.position().subtract(center).multiply(1, 0, 1);
+			if (way.length() < CLEAR && Math.abs(player.getY() - center.y) < 6) {
+				Vec3 spot = center.add((way.length() < 0.1 ? new Vec3(1, 0, 0) : way.normalize()).scale(CLEAR));
+				player.teleportTo(spot.x, HeraldStage.floor() + 1, spot.z);
+			}
+		}
 		fight.crystalbound$exitPortal(true);
 		fight.crystalbound$gateway();
 		Vec3 at = middle(fight);
