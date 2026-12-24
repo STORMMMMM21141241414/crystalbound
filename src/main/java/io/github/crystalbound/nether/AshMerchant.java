@@ -3,7 +3,6 @@ package io.github.crystalbound.nether;
 import io.github.crystalbound.ModItems;
 import io.github.crystalbound.tier.ChestLoot;
 import io.github.crystalbound.tier.Tier;
-import io.github.crystalbound.tier.Tiers;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -73,14 +72,11 @@ public final class AshMerchant extends AbstractVillager {
 		return InteractionResult.SUCCESS;
 	}
 
-	/** One Epic piece, and what a traveller of the Nether needs. */
+	/** One scroll of an Epic biome, and what a traveller of the Nether needs. */
 	@Override
 	protected void updateTrades(ServerLevel level) {
-		// Epic gear of a biome. What bosses leave has to be won.
-		ItemStack part;
-		do {
-			part = ChestLoot.of(Tier.EPIC, DANGER, getRandom());
-		} while (!Tiers.isGear(part));
+		// The recipes of a dangerous biome. Gear has to be made or won from bosses.
+		ItemStack part = ChestLoot.scroll(Tier.EPIC, DANGER, getRandom());
 		getOffers().add(new MerchantOffer(new ItemCost(Items.EMERALD, PRICE), part, 1, 0, 0));
 		getOffers().add(new MerchantOffer(new ItemCost(Items.GOLD_INGOT, 6), new ItemStack(Items.FIRE_CHARGE, 4), 8, 0, 0));
 		getOffers().add(new MerchantOffer(new ItemCost(Items.EMERALD, 5), new ItemStack(Items.GOLDEN_CARROT, 6), 6, 0, 0));

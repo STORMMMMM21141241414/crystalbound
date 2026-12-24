@@ -178,7 +178,7 @@ TEXTS |= {
 }
 # About one per 500, 700, 1500 and 4000 blocks
 # Closer than the plan says, because two of three places are in the sea, too steep or too close to something else.
-CAMPS = {"shrine": (22, 10, 408811230), "small": (31, 14, 92113347), "large": (66, 32, 615920118), "fortress": (180, 90, 337701562)}
+CAMPS = {"shrine": (80, 32, 408811230), "small": (110, 44, 92113347), "large": (160, 70, 615920118), "fortress": (260, 120, 337701562)}
 
 
 def entry(item, weight, low, high, **more):
@@ -188,12 +188,10 @@ def entry(item, weight, low, high, **more):
 
 def chest(rolls, medallions, emeralds, shards):
     """Always some medallions and emeralds, then a few things of everyday life."""
-    essence = {"type": "minecraft:tag", "name": "crystalbound:essences", "expand": True,
-               "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 1 + rolls // 2}}]}
     pools = [{"rolls": 1, "entries": [entry("crystalbound:cult_medallion", 1, *medallions)]},
              {"rolls": 1, "entries": [entry("minecraft:emerald", 1, *emeralds)]},
              {"rolls": {"type": "minecraft:uniform", "min": rolls - 1, "max": rolls + 1}, "entries": [
-                 essence, entry("minecraft:bread", 3, 1, 4), entry("minecraft:cooked_beef", 2, 1, 3), entry("minecraft:arrow", 3, 4, 14), entry("minecraft:iron_ingot", 3, 1, 5),
+                 entry("minecraft:bread", 3, 1, 4), entry("minecraft:cooked_beef", 2, 1, 3), entry("minecraft:arrow", 3, 4, 14), entry("minecraft:iron_ingot", 3, 1, 5),
                  entry("minecraft:gold_ingot", 2, 1, 4), entry("minecraft:lapis_lazuli", 2, 2, 8), entry("minecraft:candle", 1, 1, 3), entry("minecraft:spyglass", 1, 1, 1)]}]
     if shards:
         pools.append({"rolls": 1, "entries": [entry("crystalbound:memory_shard", 1, *shards)]})

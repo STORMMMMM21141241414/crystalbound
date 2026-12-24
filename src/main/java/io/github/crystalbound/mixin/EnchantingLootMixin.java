@@ -17,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 abstract class EnchantingLootMixin {
 	@Inject(method = "run", at = @At("HEAD"), cancellable = true)
 	private void crystalbound$instead(ItemStack stack, LootContext context, CallbackInfoReturnable<ItemStack> info) {
-		ItemStack result = NoEnchanting.instead(stack, context.getRandom());
+		ItemStack result = NoEnchanting.instead(stack);
 		if (!context.hasParameter(LootContextParams.ADDITIONAL_COST_COMPONENT_ALLOWED)) {
 			result.remove(DataComponents.ADDITIONAL_TRADE_COST);
 		}

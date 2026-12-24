@@ -484,6 +484,8 @@ public class PackTest implements FabricClientGameTest {
 		// Burned things are gone, but a backpack that a cactus or an explosion destroys leaves its content.
 		game.getServer().runOnServer(s -> {
 			ServerPlayer p = player(s);
+			p.getInventory().clearContent();
+			Backpacks.wear(p, ItemStack.EMPTY);
 			p.level().getEntitiesOfClass(ItemEntity.class, p.getBoundingBox().inflate(60)).forEach(ItemEntity::discard);
 			ItemStack full = pack(Backpack.SATCHEL);
 			full.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(List.of(new ItemStack(Items.DIAMOND, DIAMONDS))));

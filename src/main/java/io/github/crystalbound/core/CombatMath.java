@@ -59,37 +59,88 @@ public final class CombatMath {
 		return 3 + 0.3 * level;
 	}
 
-	/** Hits from this share of the strongest on count as such. */
-	private static final double STRONG = 0.73;
-	/** The great attacks of a fight may do this much more than the others of the strongest. */
-	private static final double GREATEST = 1.35;
+	/** Damage of a hit of a boss, compared to one of its strongest, and which share of the health it takes from {@link #health}. */
+	private static final double[][] BLOWS = {{0, 0}, {0.48, 0.25}, {0.73, 0.36}, {1, 0.5}, {1.35, 0.6}};
+	/** Nobody loses more than this share of the full health to a single hit. */
+	private static final double WORST = 0.9;
 
-	/**
-	 * What one of the strongest hits takes from somebody with the armor of this level: two to four of them defeat every player, with
-	 * the 20 health points of the beginning as well as with every point in health.
-	 */
-	public static double blowTaken(int level) {
-		return Math.min(14, 5.5 + 0.5 * level);
+	/** The health somebody has who fights a boss of this level: twenty hearts at level 50. */
+	public static double health(int level) {
+		return 20 + 0.4 * level;
 	}
 
-	/** The damage of a hit of a boss before the armor. Only the strongest ones change. */
-	public static float blow(float damage, int level) {
-		double strongest = bossHit(level) * 2.1;
-		if (damage < strongest * STRONG) {
-			return damage;
+	/** Armor of that player: the tier and the steps of the forge count as well. */
+	public static double fullArmor(int level) {
+		return Math.min(30, armor(level) * gear(level) * Reinforcing.armor(level / 5));
+	}
+
+	public static double fullToughness(int level) {
+		return Math.min(20, toughness(level) * gear(level) * Reinforcing.armor(level / 5));
+	}
+
+	/** What the tier of the gear adds that belongs to this level. */
+	private static double gear(int level) {
+		return level <= 16 ? 1 : level <= 30 ? 1.1 : level <= 40 ? 1.2 : 1.35;
+	}
+
+	/** What a hit takes from that player: two of the greatest, three of the usual and four of the light ones defeat them. The first bosses are kinder. */
+	public static double blowTaken(double damage, int level) {
+		double strength = Math.min(damage / (bossHit(level) * 2.1), BLOWS[BLOWS.length - 1][0]);
+		int i = 1;
+		while (strength > BLOWS[i][0]) {
+			i++;
 		}
-		double wanted = blowTaken(level) * Math.clamp(damage / strongest, 1, GREATEST);
+		double part = (strength - BLOWS[i - 1][0]) / (BLOWS[i][0] - BLOWS[i - 1][0]);
+		double share = BLOWS[i - 1][1] + part * (BLOWS[i][1] - BLOWS[i - 1][1]);
+		return share * health(level) * Math.clamp(0.75 + 0.01 * (level - 5), 0.75, 1);
+	}
+
+	/** The damage of a hit of a boss before the armor. */
+	public static float blow(float damage, int level) {
+		return damage <= 0 ? damage : (float) before(blowTaken(damage, level), fullArmor(level), fullToughness(level));
+	}
+
+	/** The same for somebody with this armor and health. Even without any armor one hit does not kill from full health. */
+	public static float blow(float damage, int level, double armor, double toughness, double most) {
+		return (float) Math.min(blow(damage, level), before(most * WORST, armor, toughness));
+	}
+
+	/** How strong a hit has to be so that this much gets through the armor. */
+	private static double before(double wanted, double armor, double toughness) {
 		double low = 0;
-		double high = 200;
+		double high = 400;
 		for (int i = 0; i < 30; i++) {
 			double middle = (low + high) / 2;
-			if (afterArmor(middle, armor(level), toughness(level)) < wanted) {
+			if (afterArmor(middle, armor, toughness) < wanted) {
 				low = middle;
 			} else {
 				high = middle;
 			}
 		}
-		return (float) high;
+		return high;
+	}
+
+	// ---- what a boss withstands ----
+	/** The hit of somebody with the best weapon of this level and some points in strength. */
+	public static double fullHit(int level) {
+		return weaponDamage(level) * gear(level) * Reinforcing.damage(level / 5) * (1 + 0.04 * Math.min(30, 0.3 * level));
+	}
+
+	/** So many of those hits a boss would take without its armor, with it about a quarter more. */
+	public static double bossHits(int level) {
+		return 22 + 0.85 * level;
+	}
+
+	/**
+	 * What is left of a hit against a boss with this much health. The health of an entity ends at 1024, so the bosses of high levels
+	 * take less of every hit instead. Hits beyond {@link #fullHit} count less and less, so that strength still helps, but does not end
+	 * a fight in a few blows.
+	 */
+	public static float withstood(float damage, int level, double maxHealth) {
+		double full = fullHit(level);
+		double worth = maxHealth / bossHits(level);
+		double strength = damage / full;
+		return (float) Math.min(damage, worth * (strength <= 1 ? strength : Math.pow(strength, 0.65)));
 	}
 
 	/** The formula of the game. */

@@ -1,4 +1,4 @@
-"""The ten places between the cities: blocks, the treasure of each place, texts, and where in the world they stand.
+"""The ten places between the cities: blocks, texts, and where in the world they stand.
 Run from the root of the project after pals.py, story.py and trophies.py: python3 tools/places.py"""
 import json
 import random
@@ -28,21 +28,16 @@ OWN_WATER = ["ribbon_rivers", "mirror_lakes", "serpent_mangroves", *CLIMATE["sea
 
 # name: (blocks from one to the next, spacing in chunks, title, biomes). Not every try finds good ground, so the spacing is closer than the distance.
 PLACES = {
-    "fallen_watchtower": (500, 23, "Fallen Watchtower", ["#minecraft:is_overworld"]),
-    "hunters_rest": (700, 33, "Hunter's Rest", ([*FORESTS, *PLAINS], [*CLIMATE["temperate"], *CLIMATE["cold"], *CLIMATE["wet"], "amber_steppe", "petalfall_vale", "elder_grove", "crystal_forest", "glowshroom_hollow"])),
-    "sunken_caravan": (800, 42, "Sunken Caravan", ([*COAST, *RIVERS, *SEAS], OWN_WATER)),
-    "toll_bridge": (900, 33, "Toll Bridge", ([*RIVERS, *CANYONS], ["ribbon_rivers", "mirror_lakes", "serpent_mangroves", "bubble_marsh", "echo_canyon", "saffron_mesas", "soulwillow_valley", "mist_marsh"])),
-    "old_battlefield": (900, 34, "Old Battlefield", ([*PLAINS, *MOORS, "windswept_savanna"], [*CLIMATE["wet"], "whisperfield", "gravewood", "amber_steppe", "shattered_moor", "moonsnow_fields", "twilight_reach", "ash_basin", "titan_boneyard", "mist_marsh"])),
-    "windmill_farm": (700, 28, "Windmill Farm", (PLAINS, ["whisperfield", "amber_steppe", "dream_meadow", "giants_garden", "petalfall_vale", "ember_orchard", "moonsnow_fields"])),
-    "star_observatory": (1200, 36, "Star Observatory", (MOUNTAINS, [*CLIMATE["mountain"], "glacier_crown", "frostglass_spires", "aurora_shelf", "starfall_crater"])),
-    "forgotten_mine": (700, 33, "Forgotten Mine", ([*FORESTS, *PLAINS, *CANYONS, *MOUNTAINS, "desert", "windswept_savanna", "ice_spikes"], [*CLIMATE["temperate"], *CLIMATE["warm"], *CLIMATE["cold"], *CLIMATE["mountain"], "ash_basin", "echo_canyon", "crystal_forest", "titan_boneyard"])),
-    "giants_table": (1500, 48, "Giant's Table", (HIGHLANDS, [*CLIMATE["mountain"], "giants_garden", "amber_steppe", "titan_boneyard", "worldroot"])),
-    "smugglers_den": (1200, 41, "Smuggler's Den", ["#minecraft:is_overworld"]),
-}
-
-TREASURES = {
-    "watch_banner": "Banner of the Watch", "stag_trophy": "Stag Trophy", "bottled_ship": "Ship in a Bottle", "toll_bell": "Toll Bell", "soldiers_helm": "Helm of an Unknown Soldier",
-    "little_windmill": "Little Windmill", "brass_orrery": "Brass Orrery", "crystal_cart": "Crystal Cart", "thimble_vase": "Thimble Vase", "smugglers_lantern": "Smuggler's Lantern",
+    "fallen_watchtower": (1800, 80, "Fallen Watchtower", ["#minecraft:is_overworld"]),
+    "hunters_rest": (2400, 116, "Hunter's Rest", ([*FORESTS, *PLAINS], [*CLIMATE["temperate"], *CLIMATE["cold"], *CLIMATE["wet"], "amber_steppe", "petalfall_vale", "elder_grove", "crystal_forest", "glowshroom_hollow"])),
+    "sunken_caravan": (2800, 147, "Sunken Caravan", ([*COAST, *RIVERS, *SEAS], OWN_WATER)),
+    "toll_bridge": (3200, 116, "Toll Bridge", ([*RIVERS, *CANYONS], ["ribbon_rivers", "mirror_lakes", "serpent_mangroves", "bubble_marsh", "echo_canyon", "saffron_mesas", "soulwillow_valley", "mist_marsh"])),
+    "old_battlefield": (3200, 119, "Old Battlefield", ([*PLAINS, *MOORS, "windswept_savanna"], [*CLIMATE["wet"], "whisperfield", "gravewood", "amber_steppe", "shattered_moor", "moonsnow_fields", "twilight_reach", "ash_basin", "titan_boneyard", "mist_marsh"])),
+    "windmill_farm": (2400, 98, "Windmill Farm", (PLAINS, ["whisperfield", "amber_steppe", "dream_meadow", "giants_garden", "petalfall_vale", "ember_orchard", "moonsnow_fields"])),
+    "star_observatory": (4200, 126, "Star Observatory", (MOUNTAINS, [*CLIMATE["mountain"], "glacier_crown", "frostglass_spires", "aurora_shelf", "starfall_crater"])),
+    "forgotten_mine": (2400, 116, "Forgotten Mine", ([*FORESTS, *PLAINS, *CANYONS, *MOUNTAINS, "desert", "windswept_savanna", "ice_spikes"], [*CLIMATE["temperate"], *CLIMATE["warm"], *CLIMATE["cold"], *CLIMATE["mountain"], "ash_basin", "echo_canyon", "crystal_forest", "titan_boneyard"])),
+    "giants_table": (5200, 168, "Giant's Table", (HIGHLANDS, [*CLIMATE["mountain"], "giants_garden", "amber_steppe", "titan_boneyard", "worldroot"])),
+    "smugglers_den": (4200, 144, "Smuggler's Den", ["#minecraft:is_overworld"]),
 }
 
 M = "message.crystalbound.place."
@@ -51,13 +46,11 @@ TEXTS = {
     # Camps too small for a title on the screen, but not for a mark on the map of a watchtower
     "structure.crystalbound.camp_small": "Small Camp of the Cosmos",
     "structure.crystalbound.camp_shrine": "Shrine of the Cosmos",
-    **{f"block.crystalbound.{name}": title for name, title in TREASURES.items()},
     "block.crystalbound.travelers_chest": "Traveler's Chest",
     "block.crystalbound.hunters_notice": "Notice of the Hunter Guild",
     "block.crystalbound.sunken_cargo": "Sunken Cargo",
     "block.crystalbound.stuck_weapon": "Weapon of a Fallen Soldier",
     "block.crystalbound.star_telescope": "Star Telescope",
-    "item.crystalbound.place_treasure": "Only found at: %s",
     "item.crystalbound.merchant_cargo": "Merchant's Cargo",
     "item.crystalbound.merchant_cargo.info": "Sealed and dry inside. Give it to somebody in a village",
     "item.crystalbound.watchtower_map": "Map from the Watchtower",
@@ -246,83 +239,6 @@ def telescope(assets, data):
     write(assets / "blockstates/star_telescope.json", {"variants": states})
 
 
-def treasures(assets, data):
-    B = lambda name, textures, elements, **kw: block(assets, data, name, textures, elements, **kw)
-
-    def tower(d, img):
-        d.rectangle((0, 0, 15, 15), fill=(86, 156, 206))
-        d.rectangle((0, 0, 15, 0), fill=(236, 206, 120))
-        white = (240, 246, 250)
-        d.rectangle((6, 5, 9, 13), fill=white)
-        for x in (5, 7, 8, 10):
-            d.point((x, 3), fill=white)
-        d.rectangle((5, 4, 10, 5), fill=white)
-        d.rectangle((7, 10, 8, 13), fill=(52, 98, 140))
-        d.point([(7, 7), (3, 4), (12, 4), (2, 9), (13, 9)], fill=(255, 224, 120))
-    cloth = faces([3, 2, 7.3], [13, 14, 7.8], "cloth")
-    picture(cloth, "north", "cloth")
-    picture(cloth, "south", "cloth")
-    B("watch_banner", {"cloth": tex("watch_cloth", (86, 156, 206), .05, tower), "pole": mc("stripped_spruce_log"), "gold": mc("gold_block"), "stone": mc("stone_bricks")},
-      [cloth, faces([7.3, 0, 7.9], [8.7, 15.4, 9.3], "pole"), faces([2, 13.6, 7.1], [14, 14.8, 8.5], "pole"), faces([5, 0, 6], [11, 1.4, 11], "stone"), faces([7, 15.4, 7.6], [9, 17, 9.6], "gold"),
-       faces([1.4, 13.4, 6.9], [2.4, 15, 8.7], "gold"), faces([13.6, 13.4, 6.9], [14.6, 15, 8.7], "gold"), *[faces([x, .6, 7.3], [x + 2, 2, 7.8], "gold") for x in (3, 7, 11)]])
-
-    fur = tex("stag_fur", (134, 92, 56), .09, lambda d, i: [d.line((x, y, x, y + 2), fill=(112, 74, 44)) for x, y in ((3, 2), (7, 6), (11, 1), (13, 9), (5, 11))])
-    antlers = []
-    for s in (-1, 1):
-        def a(x1, y1, x2, y2, z1=8.6, z2=9.8, s=s):
-            low, high = sorted((8 + s * x1, 8 + s * x2))
-            return faces([low, y1, z1], [high, y2, z2], "horn")
-        antlers += [a(1.4, 10, 2.6, 12.4), a(2.2, 12, 5.2, 13.2), a(4.4, 12.6, 5.6, 16.4), a(5.2, 14, 7.4, 15), a(6.6, 14.6, 7.6, 17), a(2.6, 13, 3.5, 15.6)]
-    B("stag_trophy", {"wood": mc("dark_oak_planks"), "fur": fur, "horn": mc("bone_block_side"), "snout": tex("stag_snout", (74, 50, 36), .08), "eye": mc("black_concrete"), "gold": mc("gold_block")},
-      [faces([3, 2, 14.6], [13, 13, 16], "wood"), faces([4.4, 1, 14.8], [11.6, 14, 16], "wood"), faces([5.6, 3.4, 11], [10.4, 9, 14.6], "fur"), faces([5.8, 5.4, 7], [10.2, 10, 12.4], "fur"), faces([6.6, 5.4, 3.6], [9.4, 8.2, 7], "fur"),
-       faces([6.5, 6.4, 3], [9.5, 8, 4], "snout"), faces([5.6, 8, 8], [5.9, 9, 9], "eye"), faces([10.1, 8, 8], [10.4, 9, 9], "eye"), faces([3.6, 8.4, 9.6], [5.8, 10, 10.4], "fur"), faces([10.2, 8.4, 9.6], [12.4, 10, 10.4], "fur"),
-       faces([6.6, 2.2, 14.3], [9.4, 3.2, 14.6], "gold"), *antlers])
-
-    glass = {"force_translucent": True, "sprite": mc("light_blue_stained_glass")}
-    B("bottled_ship", {"wood": mc("dark_oak_planks"), "hull": mc("stripped_oak_log"), "sail": mc("white_wool"), "cork": mc("stripped_jungle_log"), "sea": tex("bottle_sea", (46, 120, 170), .1, lambda d, i: [d.line((x, y, x + 3, y), fill=(150, 214, 236)) for x, y in ((1, 3), (8, 6), (3, 10), (11, 13))]), "flag": mc("red_wool"), "glass": glass},
-      [faces([3, 0, 5], [4.6, 3, 11], "wood"), faces([10.4, 0, 5], [12, 3, 11], "wood"), faces([3, .4, 7.4], [12, 1.4, 8.6], "wood"), faces([2.4, 3.2, 5.2], [11.6, 5, 10.8], "sea"), faces([4, 4.8, 7], [10, 6, 9], "hull"), faces([3.4, 5.6, 7.3], [4.6, 6.7, 8.7], "hull"),
-       faces([9.4, 5.6, 7.3], [10.8, 6.5, 8.7], "hull"), faces([5.2, 6, 7.8], [5.6, 9.6, 8.2], "hull"), faces([8, 6, 7.8], [8.4, 9.8, 8.2], "hull"), faces([4.9, 6.7, 6.6], [5.2, 9, 9.4], "sail"), faces([7.7, 6.7, 6.4], [8, 9.3, 9.6], "sail"), faces([8.4, 9.3, 7.9], [9.6, 9.8, 8.1], "flag"),
-       faces([13.6, 5.9, 7], [15.6, 8.1, 9], "cork"), faces([2, 3, 5], [12, 10.4, 11], "glass"), faces([12, 5.4, 6.5], [14.2, 8.6, 9.5], "glass")])
-
-    B("toll_bell", {"wood": mc("stripped_dark_oak_log"), "gold": mc("gold_block"), "iron": mc("iron_block"), "stone": mc("polished_andesite")},
-      [faces([2.6, 0, 5], [13.4, 1.6, 11], "stone"), faces([3, 1.6, 7], [4.6, 14, 9], "wood"), faces([11.4, 1.6, 7], [13, 14, 9], "wood"), faces([2.2, 13, 6.6], [13.8, 14.8, 9.4], "wood"), faces([7.5, 11.4, 7.5], [8.5, 13, 8.5], "iron"),
-       faces([6, 9.8, 6], [10, 11.4, 10], "gold"), faces([5.6, 5.4, 5.6], [10.4, 9.8, 10.4], "gold"), faces([5, 4.2, 5], [11, 5.4, 11], "gold"), faces([7.3, 2.8, 7.3], [8.7, 4.4, 8.7], "iron"), faces([7, 14.8, 7], [9, 15.6, 9], "iron")])
-
-    B("soldiers_helm", {"wood": mc("stripped_oak_log"), "iron": tex("helm_iron", (158, 162, 170), .07, lambda d, i: [d.point(p, fill=(134, 92, 62)) for p in ((3, 4), (4, 5), (11, 9), (12, 8), (8, 13))]), "dark": mc("black_concrete"), "plume": mc("red_wool"), "gold": tex("old_guard", (120, 88, 48), .14)},
-      [faces([7, 0, 7], [9, 7, 9], "wood"), faces([4.6, 0, 4.6], [11.4, 1.2, 11.4], "wood"), faces([4.4, 5, 4.4], [11.6, 11.4, 11.6], "iron"), faces([5.2, 11.4, 5.2], [10.8, 12.6, 10.8], "iron"), faces([4.9, 8.2, 4.2], [11.1, 9.4, 4.5], "dark"),
-       faces([7.6, 5.2, 4.15], [8.4, 8.4, 4.45], "dark"), faces([4, 9.6, 4], [12, 10.6, 12], "gold"), faces([7.3, 5, 3.8], [8.7, 12.4, 4.4], "iron"), faces([7.2, 12.4, 5], [8.8, 15.4, 12.6], "plume"), faces([7.2, 9, 11.6], [8.8, 14.4, 13.6], "plume")])
-
-    sails = []
-    for angle in (45, -45):
-        sails += [faces([7.5, 3.4, 2.8], [8.5, 17.4, 3.4], "wood", turned=([8, 10.4, 3], "z", angle)), faces([8.5, 12.2, 3], [10.8, 17, 3.2], "sail", turned=([8, 10.4, 3], "z", angle)),
-                  faces([5.2, 3.8, 3], [7.5, 8.6, 3.2], "sail", turned=([8, 10.4, 3], "z", angle))]
-    B("little_windmill", {"wall": mc("white_terracotta"), "wood": mc("stripped_spruce_log"), "roof": mc("spruce_planks"), "stone": mc("cobblestone"), "sail": mc("white_wool"), "grass": mc("moss_block"), "light": mc("shroomlight")},
-      [faces([2.6, 0, 2.6], [13.4, 1, 13.4], "grass"), faces([4.4, 1, 4.6], [11.6, 4, 11.8], "stone"), faces([5, 4, 5.2], [11, 11, 11.2], "wall"), faces([4.4, 11, 4.6], [11.6, 12.2, 11.8], "roof"), faces([5.4, 12.2, 5.6], [10.6, 13.6, 10.8], "roof"), faces([6.6, 13.6, 6.8], [9.4, 14.8, 9.6], "roof"),
-       faces([7.2, 9.7, 2.4], [8.8, 11.2, 5.4], "wood"), faces([7, 1, 4.3], [9, 4, 4.7], "wood"), faces([7.2, 6, 5], [8.8, 7.6, 5.3], "light", glow=8), faces([10.9, 6.6, 7.4], [11.2, 8.2, 9], "light", glow=8), *sails])
-
-    ring = [faces([1.4, 8.6, 7.6], [14.6, 9.2, 8.4], "brass", turned=([8, 9, 8], "y", a)) for a in (0, 45, 90, -45)]
-    B("brass_orrery", {"brass": tex("brass", (206, 158, 74), .06, lambda d, i: (d.line((0, 2, 15, 2), fill=(248, 212, 128)), d.line((0, 13, 15, 13), fill=(142, 98, 40)))), "dark": mc("polished_blackstone"), "sun": mc("ochre_froglight_top"), "blue": mc("lapis_block"), "red": mc("red_terracotta"), "moon": mc("calcite"), "green": mc("moss_block")},
-      [faces([4, 0, 4], [12, 1.4, 12], "dark"), faces([5.4, 1.4, 5.4], [10.6, 2.4, 10.6], "brass"), faces([7.3, 2.4, 7.3], [8.7, 7, 8.7], "brass"), faces([6, 7, 6], [10, 11, 10], "sun", glow=15), *ring,
-       faces([12.4, 8, 7], [14.6, 10.2, 9.2], "blue"), faces([14.7, 10, 8.6], [15.6, 10.9, 9.5], "moon"), faces([1.8, 8, 5.4], [3.4, 9.6, 7], "red"), faces([6.6, 7.8, 13], [9, 10.2, 15.4], "green"), faces([9.6, 8.2, 1.6], [11, 9.6, 3], "moon"), faces([7.6, 11, 7.6], [8.4, 14, 8.4], "brass")])
-
-    crystals = [faces([x, 6, z], [x + w, h, z + w], "crystal", glow=9, turned=([8, 6, 8], axis, angle)) for x, z, w, h, axis, angle in ((6.6, 6.4, 2.8, 14.6, "z", 0), (4.6, 5, 2.2, 11.6, "z", 14), (9.4, 5.6, 2.2, 12, "z", -14), (6, 9.4, 2, 11.4, "x", 14), (8.6, 9, 2, 10.6, "x", 18), (7, 3.6, 1.8, 10.6, "x", -18))]
-    B("crystal_cart", {"iron": tex("cart_iron", (92, 94, 104), .08, lambda d, i: (d.rectangle((0, 0, 15, 1), fill=(140, 142, 152)), [d.point((x, 5), fill=(170, 172, 180)) for x in range(1, 16, 4)])), "wheel": mc("polished_blackstone"), "crystal": mc("amethyst_block"), "wood": mc("spruce_planks"), "rail": mc("iron_block")},
-      [faces([3, 2.4, 2], [13, 3.6, 14], "iron"), faces([3, 3.6, 2], [4, 8, 14], "iron"), faces([12, 3.6, 2], [13, 8, 14], "iron"), faces([4, 3.6, 2], [12, 8, 3], "iron"), faces([4, 3.6, 13], [12, 8, 14], "iron"), faces([4, 3.6, 3], [12, 6.4, 13], "crystal"),
-       *[faces([x, .9, z], [x + 1, 3.4, z + 2.6], "wheel") for x in (2.6, 12.4) for z in (3, 10.4)], *[faces([1, 0, z], [15, .6, z + 2], "wood") for z in (1.4, 7, 12.6)], *[faces([x, .5, .4], [x + .9, 1, 15.6], "rail") for x in (2.7, 12.4)], *crystals])
-
-    dents = tex("thimble", (186, 190, 200), .04, lambda d, i: [d.point((x + y // 3 % 2 * 2, y), fill=(118, 122, 134)) for x in range(1, 16, 4) for y in range(1, 16, 3)] + [d.point((x + y // 3 % 2 * 2 + 1, y + 1), fill=(236, 240, 246)) for x in range(1, 14, 4) for y in range(1, 13, 3)])
-    B("thimble_vase", {"dents": dents, "rim": mc("gold_block"), "iron": mc("iron_block"), "flower": mc("pink_wool"), "leaf": mc("moss_block")},
-      [faces([2.2, 0, 2.2], [13.8, 1.6, 13.8], "rim"), faces([2.8, 1.6, 2.8], [13.2, 6, 13.2], "dents"), faces([3.3, 6, 3.3], [12.7, 10.4, 12.7], "dents"), faces([3.9, 10.4, 3.9], [12.1, 13.6, 12.1], "dents"), faces([4.9, 13.6, 4.9], [11.1, 14.8, 11.1], "dents"), faces([6, 14.8, 6], [10, 15.2, 10], "iron"),
-       # A flower as large as those that a giant sews
-       faces([7.6, 15.2, 7.6], [8.4, 18.6, 8.4], "leaf"), faces([6.8, 18, 6.8], [9.2, 19.4, 9.2], "rim"), faces([5.2, 18.2, 6.8], [6.8, 19, 9.2], "flower"), faces([9.2, 18.2, 6.8], [10.8, 19, 9.2], "flower"), faces([6.8, 18.2, 5.2], [9.2, 19, 6.8], "flower"), faces([6.8, 18.2, 9.2], [9.2, 19, 10.8], "flower")])
-
-    B("smugglers_lantern", {"dark": mc("polished_blackstone"), "gold": mc("gold_block"), "glow": tex("violet_fire", (176, 96, 240), .08, lambda d, i: (d.ellipse((3, 2, 12, 14), fill=(214, 150, 255)), d.ellipse((5, 6, 10, 13), fill=(250, 232, 255)))), "shutter": mc("dark_oak_planks")},
-      [faces([4.4, 0, 4.4], [11.6, 1.6, 11.6], "dark"), faces([5.4, 1.6, 5.4], [10.6, 9, 10.6], "glow", glow=15), *[faces([x, 1.6, z], [x + 1, 9, z + 1], "dark") for x in (4.6, 10.4) for z in (4.6, 10.4)], faces([4.2, 9, 4.2], [11.8, 10.2, 11.8], "dark"),
-       faces([5.6, 10.2, 5.6], [10.4, 11.6, 10.4], "gold"), faces([7.4, 11.6, 6], [8.6, 14, 6.8], "dark"), faces([7.4, 11.6, 9.2], [8.6, 14, 10], "dark"), faces([7.4, 13.4, 6], [8.6, 14.2, 10], "dark"),
-       # One shutter is half closed
-       faces([4.2, 1.6, 5.4], [4.7, 9, 8.2], "shutter"), faces([5.4, 6, 4.2], [10.6, 9, 4.7], "shutter")])
-
-
 def cargo_item(assets):
     rows = ["................", ".....oo..oo.....", "....orroorro....", ".....orrrro.....", "..oooooRRooooo..", ".obbbboRRobbbbo.", ".obBBboRRobBBbo.", ".obBbboRRobbBbo.",
             ".oRRRRggggRRRRo.", ".oRRRRgyygRRRRo.", ".obbbbggggbbbbo.", ".obBbboRRobbBbo.", ".obBBboRRobBBbo.", ".obbbboRRobbbbo.", "..oooooooooooo..", "................"]
@@ -347,7 +263,7 @@ def world(data):
 
 def main():
     assets, data = RES / "assets/crystalbound", RES / "data/crystalbound"
-    for draw in (chest, notice, cargo, weapon, telescope, treasures):
+    for draw in (chest, notice, cargo, weapon, telescope):
         draw(assets, data)
     cargo_item(assets)
     world(data)

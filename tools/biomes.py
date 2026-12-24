@@ -8,6 +8,7 @@ The files of the biomes without an arena are written here too, but all about the
 import json
 from pathlib import Path
 
+import rarity
 import realms
 
 RES = Path(__file__).parent.parent / "src/main/resources"
@@ -164,6 +165,7 @@ def main():
     for name, (home, shape, first, second, light, low, high, chance) in ALL_LANDMARKS.items():
         write(DATA / f"worldgen/configured_feature/{name}.json", {"type": "crystalbound:landmark", "config": {
             "shape": shape, "main": block(first), "second": block(second), "light": block(light), "min": low, "max": high}})
+        chance = rarity.chance(name, chance)
         often = {"type": "minecraft:rarity_filter", "chance": chance} if chance > 0 else {"type": "minecraft:count", "count": -chance}
         where = [{"type": "minecraft:heightmap", "heightmap": "OCEAN_FLOOR_WG"}]
         if home in CAVES:

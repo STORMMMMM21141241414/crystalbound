@@ -35,7 +35,7 @@ public final class Loot {
 		List<ItemStack> loot = roll(pal.species(), pal.palLevel(), luck, pal.getRandom());
 		double more = killer instanceof ServerPlayer player ? GearEffects.essence(player, pal) : 1;
 		if (more > 1 && !loot.isEmpty() && loot.getFirst().is(ModItems.ESSENCE_TAG)) {
-			loot.getFirst().setCount((int) Math.ceil(loot.getFirst().getCount() * more));
+			loot.getFirst().setCount((int) (loot.getFirst().getCount() * more + pal.getRandom().nextDouble()));
 		}
 		if (killer != null && Skills.has(killer, Skill.SKINNER) && pal.getRandom().nextDouble() < 0.25) {
 			add(loot, secondary(pal.species()), 1);
@@ -54,7 +54,6 @@ public final class Loot {
 			add(loot, ModItems.byName(realm.material()), LootRules.MATERIAL.roll(species.alpha(), level, luck, random::nextDouble));
 			add(loot, ModItems.byName("pristine_" + species.part()), LootRules.PRISTINE.roll(species.alpha(), level, luck, random::nextDouble));
 			add(loot, ModItems.byName(realm.id() + "_scroll"), LootRules.SCROLL.roll(species.alpha(), level, luck, random::nextDouble));
-			add(loot, ModItems.byName(realm.gear().get(random.nextInt(realm.gear().size()))), LootRules.GEAR.roll(species.alpha(), level, luck, random::nextDouble));
 		}
 		return loot;
 	}

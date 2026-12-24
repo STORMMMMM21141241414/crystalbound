@@ -63,10 +63,6 @@ public final class TravelersChest extends BlockEntity {
 		return loot.computeIfAbsent(player.getUUID(), id -> {
 			setChanged();
 			List<ItemStack> all = new ArrayList<>(ChestLoot.chest(ChestLoot.danger(player.level(), worldPosition), ChestLoot.luck(player), player.getRandom()));
-			PlacePiece place = Places.at(player.level(), worldPosition);
-			if (place != null) {
-				all.add(1, new ItemStack(PlaceBlocks.treasure(place.kind())));
-			}
 			// Spread over the chest, as anywhere else
 			List<ItemStack> spread = new ArrayList<>(java.util.Collections.nCopies(SLOTS, ItemStack.EMPTY));
 			for (int i = 0; i < all.size(); i++) {

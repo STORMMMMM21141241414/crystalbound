@@ -15,6 +15,7 @@ import io.github.crystalbound.place.Places;
 import io.github.crystalbound.place.TravelersChest;
 import io.github.crystalbound.tier.ChestLoot;
 import io.github.crystalbound.tier.Tier;
+import io.github.crystalbound.tier.Tiers;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -69,9 +70,9 @@ import net.minecraft.world.phys.Vec3;
  * PLACE=a,b takes only some, SEED repeats a world.
  */
 public class PlaceTest implements FabricClientGameTest {
-	private static final int AREA = 8000;
-	private static final Map<PlaceKind, Integer> PLANNED = Map.of(PlaceKind.FALLEN_WATCHTOWER, 500, PlaceKind.HUNTERS_REST, 700, PlaceKind.SUNKEN_CARAVAN, 800, PlaceKind.TOLL_BRIDGE, 900,
-			PlaceKind.OLD_BATTLEFIELD, 900, PlaceKind.WINDMILL_FARM, 700, PlaceKind.STAR_OBSERVATORY, 1200, PlaceKind.FORGOTTEN_MINE, 700, PlaceKind.GIANTS_TABLE, 1500, PlaceKind.SMUGGLERS_DEN, 1200);
+	private static final int AREA = 26000;
+	private static final Map<PlaceKind, Integer> PLANNED = Map.of(PlaceKind.FALLEN_WATCHTOWER, 1800, PlaceKind.HUNTERS_REST, 2400, PlaceKind.SUNKEN_CARAVAN, 2800, PlaceKind.TOLL_BRIDGE, 3200,
+			PlaceKind.OLD_BATTLEFIELD, 3200, PlaceKind.WINDMILL_FARM, 2400, PlaceKind.STAR_OBSERVATORY, 4200, PlaceKind.FORGOTTEN_MINE, 2400, PlaceKind.GIANTS_TABLE, 5200, PlaceKind.SMUGGLERS_DEN, 4200);
 
 	private static List<PlaceKind> kinds() {
 		String only = System.getenv().getOrDefault("PLACE", "");
@@ -222,7 +223,21 @@ public class PlaceTest implements FabricClientGameTest {
 				i++;
 			}
 			player(s).getInventory().setItem(10, new ItemStack(ModItems.byName("merchant_cargo")));
-			check(PlaceBlocks.all().size() == 15, "fifteen blocks");
+			check(PlaceBlocks.all().size() == 5, "five blocks");
+			// Old worlds: the little blocks from before are air, and in inventories an emerald.
+			check(BuiltInRegistries.BLOCK.getValue(Crystalbound.id("brass_orrery")) == Blocks.AIR && BuiltInRegistries.ITEM.getValue(Crystalbound.id("brass_orrery")) == Items.EMERALD, "the orrery is gone");
+			var ops = s.registryAccess().createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE);
+			net.minecraft.nbt.CompoundTag old = new net.minecraft.nbt.CompoundTag();
+			old.putString("id", "crystalbound:toll_bell");
+			old.putInt("count", 3);
+			ItemStack read = ItemStack.CODEC.parse(ops, old).getOrThrow();
+			check(read.is(Items.EMERALD) && read.getCount() == 3, "an old stack is read as " + read);
+			net.minecraft.nbt.CompoundTag state = new net.minecraft.nbt.CompoundTag();
+			state.putString("Name", "crystalbound:watch_banner");
+			net.minecraft.nbt.CompoundTag facing = new net.minecraft.nbt.CompoundTag();
+			facing.putString("facing", "east");
+			state.put("Properties", facing);
+			check(net.minecraft.world.level.block.state.BlockState.CODEC.parse(ops, state).getOrThrow().isAir(), "an old block is read as air");
 		});
 		Vec3 middle = Vec3.atCenterOf(home.get());
 		for (int i = 0; i < 3; i++) {
@@ -247,23 +262,14 @@ public class PlaceTest implements FabricClientGameTest {
 	private static void loot(MinecraftServer s) {
 		ServerLevel level = s.overworld();
 		RandomSource random = RandomSource.create(7);
-		double[][] wanted = {{88, 12, 0, 0}, {65, 30, 5, 0}, {40, 42, 17, 1}, {20, 45, 32, 3}};
-		int[] dangers = {5, 18, 33, 47};
-		int rolls = 3000;
-		for (int group = 0; group < 4; group++) {
-			int[] count = new int[4];
-			for (int i = 0; i < rolls; i++) {
-				List<ItemStack> chest = ChestLoot.chest(dangers[group], 0, random);
-				count[ChestLoot.tierOf(chest.getFirst()).ordinal()]++;
-				check2(chest.stream().noneMatch(stack -> stack.isEmpty() || stack.isEnchanted() || ChestLoot.tierOf(stack) == Tier.LEGENDARY && stack.isDamageableItem()), "a chest without finished Legendary things");
+		int[] dangers = {1, 5, 18, 33, 47};
+		for (int danger : dangers) {
+			for (int i = 0; i < 3000; i++) {
+				List<ItemStack> chest = ChestLoot.chest(danger, 0, random);
+				check2(chest.stream().noneMatch(stack -> stack.isEmpty() || stack.isEnchanted() || Tiers.isGear(stack) || stack.isDamageableItem() || stack.is(ModItems.ESSENCE_TAG)), "danger " + danger + " gives no gear and no essence: " + chest);
 			}
-			String line = "danger " + dangers[group] + ":";
-			for (int tier = 0; tier < 4; tier++) {
-				line += String.format(" %.1f", count[tier] * 100.0 / rolls);
-				check2(Math.abs(count[tier] * 100.0 / rolls - wanted[group][tier]) < 3, line + " instead of " + wanted[group][tier]);
-			}
-			check(true, line + " % of " + rolls + " chests are Common, Rare, Epic and Legendary parts");
 		}
+		check(true, "15000 chests without gear and essence");
 		ChestLoot.Danger high = ChestLoot.Danger.of(33);
 		check(high.chance(Tier.RARE, 0.5) == 63 && high.chance(Tier.COMMON, 0.5) == 19 && high.chance(Tier.LEGENDARY, 0.5) == 1 && high.chance(Tier.EPIC, 0.5) == 17, "luck only makes Rare things more likely");
 		// Everything the game itself puts into chests
@@ -281,13 +287,12 @@ public class PlaceTest implements FabricClientGameTest {
 				items += found.size();
 				for (ItemStack stack : found) {
 					String name = BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
-					check2(!stack.isEnchanted() && !stack.is(Items.ENCHANTED_BOOK) && !((name.startsWith("diamond_") || name.startsWith("netherite_")) && stack.isDamageableItem()), id + " holds " + stack);
+					check2(!stack.is(ModItems.ESSENCE_TAG) && !Tiers.isGear(stack) && !stack.isEnchanted() && !stack.is(Items.ENCHANTED_BOOK) && !((name.startsWith("diamond_") || name.startsWith("netherite_")) && stack.isDamageableItem()), id + " holds " + stack);
 				}
-				// More if the game wanted something enchanted, that becomes essence.
-				check2(found.stream().filter(stack -> BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace().equals(Crystalbound.MOD_ID)).count() >= 3, id + " has the three things of the mod: " + found);
+				check2(found.stream().filter(stack -> BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace().equals(Crystalbound.MOD_ID)).count() >= 2, id + " has the two things of the mod: " + found);
 			}
 		}
-		check(tables > 30, tables + " tables of the game with " + items + " stacks hold no diamond gear, nothing enchanted and always one good slot, essence and a part");
+		check(tables > 30, tables + " tables of the game with " + items + " stacks hold no diamond gear, no gear, no essence, nothing enchanted and always one good slot and a part");
 	}
 
 	/** Quiet, because it is asked thousands of times. */
@@ -316,13 +321,10 @@ public class PlaceTest implements FabricClientGameTest {
 			return -1;
 		}
 		int stacks = 0;
-		boolean treasure = false;
 		for (int i = 0; i < 27; i++) {
 			ItemStack stack = player.containerMenu.getSlot(i).getItem();
 			stacks += stack.isEmpty() ? 0 : 1;
-			treasure |= stack.is(PlaceBlocks.treasure(piece.kind()).asItem());
 		}
-		check(treasure, "its chest holds the thing that only this place gives");
 		player.closeContainer();
 		return stacks;
 	}
@@ -433,7 +435,7 @@ public class PlaceTest implements FabricClientGameTest {
 			}
 			var result = net.fabricmc.fabric.api.event.player.UseEntityCallback.EVENT.invoker().interact(player(s), s.overworld(), InteractionHand.MAIN_HAND, villager, new EntityHitResult(villager));
 			check(result.consumesAction() && player(s).getInventory().countItem(ModItems.byName("merchant_cargo")) == 0, "a villager takes it");
-			check(player(s).getInventory().countItem(Items.EMERALD) >= 8 && player(s).getInventory().countItem(PlaceBlocks.treasure(PlaceKind.SUNKEN_CARAVAN).asItem()) == 1, "and pays with emeralds, a ship in a bottle and more");
+			check(player(s).getInventory().countItem(Items.EMERALD) >= 8, "and pays with emeralds and more");
 			villager.discard();
 		});
 	}

@@ -2,28 +2,18 @@ package io.github.crystalbound.place;
 
 import com.mojang.serialization.MapCodec;
 import io.github.crystalbound.Crystalbound;
-import io.github.crystalbound.ModItems;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.function.Function;
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.Rarity;
-import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -44,8 +34,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** The blocks of the places. Models and textures come from tools/places.py. */
 public final class PlaceBlocks {
-	/** What only one kind of place gives. */
-	private static final Map<PlaceKind, Block> TREASURES = new LinkedHashMap<>();
+	/** Little blocks from before 1.0.8 that only stood around. In old worlds they turn into air and in inventories into an emerald. */
+	private static final List<String> GONE = List.of("watch_banner", "stag_trophy", "bottled_ship", "toll_bell", "soldiers_helm", "little_windmill", "brass_orrery", "crystal_cart", "thimble_vase", "smugglers_lantern");
 
 	static final Block CHEST = block("travelers_chest", ChestBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.GOLD).strength(-1, 3600000)
 			.sound(SoundType.WOOD).lightLevel(state -> 5).noOcclusion().noLootTable().pushReaction(PushReaction.BLOCK));
@@ -69,40 +59,16 @@ public final class PlaceBlocks {
 		return Registry.register(BuiltInRegistries.BLOCK, key, factory.apply(properties.setId(key)));
 	}
 
-	private static void treasure(PlaceKind kind, String name, MapColor color, SoundType sound, int light, VoxelShape shape, VoxelShape turned) {
-		Block block = block(name, p -> new Facing(p, shape, turned), BlockBehaviour.Properties.of().mapColor(color).strength(1, 6).sound(sound).lightLevel(state -> light).noOcclusion());
-		TREASURES.put(kind, block);
-	}
-
-	static {
-		treasure(PlaceKind.FALLEN_WATCHTOWER, "watch_banner", MapColor.COLOR_LIGHT_BLUE, SoundType.WOOD, 0, Block.box(2, 0, 6, 14, 16, 10), Block.box(6, 0, 2, 10, 16, 14));
-		treasure(PlaceKind.HUNTERS_REST, "stag_trophy", MapColor.WOOD, SoundType.WOOD, 0, Block.box(2, 1, 8, 14, 15, 16), Block.box(1, 1, 2, 16, 15, 14));
-		treasure(PlaceKind.SUNKEN_CARAVAN, "bottled_ship", MapColor.COLOR_CYAN, SoundType.GLASS, 3, Block.box(1, 0, 4, 15, 11, 12), Block.box(4, 0, 1, 12, 11, 15));
-		treasure(PlaceKind.TOLL_BRIDGE, "toll_bell", MapColor.GOLD, SoundType.METAL, 0, Block.box(3, 0, 5, 13, 16, 11), Block.box(5, 0, 3, 11, 16, 13));
-		treasure(PlaceKind.OLD_BATTLEFIELD, "soldiers_helm", MapColor.METAL, SoundType.METAL, 0, Block.box(4, 0, 4, 12, 16, 12), Block.box(4, 0, 4, 12, 16, 12));
-		treasure(PlaceKind.WINDMILL_FARM, "little_windmill", MapColor.WOOD, SoundType.WOOD, 0, Block.box(3, 0, 3, 13, 16, 13), Block.box(3, 0, 3, 13, 16, 13));
-		treasure(PlaceKind.STAR_OBSERVATORY, "brass_orrery", MapColor.GOLD, SoundType.METAL, 11, Block.box(2, 0, 2, 14, 14, 14), Block.box(2, 0, 2, 14, 14, 14));
-		treasure(PlaceKind.FORGOTTEN_MINE, "crystal_cart", MapColor.COLOR_PURPLE, SoundType.METAL, 9, Block.box(2, 0, 1, 14, 14, 15), Block.box(1, 0, 2, 15, 14, 14));
-		treasure(PlaceKind.GIANTS_TABLE, "thimble_vase", MapColor.METAL, SoundType.METAL, 0, Block.box(2, 0, 2, 14, 15, 14), Block.box(2, 0, 2, 14, 15, 14));
-		treasure(PlaceKind.SMUGGLERS_DEN, "smugglers_lantern", MapColor.COLOR_PURPLE, SoundType.LANTERN, 13, Block.box(4, 0, 4, 12, 14, 12), Block.box(4, 0, 4, 12, 14, 12));
-	}
-
-	/** The blocks exist as soon as the class is loaded, now come their items. */
 	static void register() {
-		TREASURES.forEach((kind, block) -> ModItems.item(BuiltInRegistries.BLOCK.getKey(block).getPath(), p -> new BlockItem(block, p), new Item.Properties().useBlockDescriptionPrefix().rarity(Rarity.UNCOMMON).component(DataComponents.LORE,
-				new ItemLore(List.of(Component.translatable("item.crystalbound.place_treasure", Component.translatable("structure.crystalbound.place_" + kind.id()))
-						.withStyle(style -> style.withColor(ChatFormatting.GRAY).withItalic(false)))))));
+		for (String name : GONE) {
+			BuiltInRegistries.BLOCK.addAlias(Crystalbound.id(name), Identifier.withDefaultNamespace("air"));
+			BuiltInRegistries.ITEM.addAlias(Crystalbound.id(name), Identifier.withDefaultNamespace("emerald"));
+		}
 		TravelersChest.register();
 	}
 
-	public static Block treasure(PlaceKind kind) {
-		return TREASURES.get(kind);
-	}
-
 	public static List<Block> all() {
-		List<Block> all = new ArrayList<>(TREASURES.values());
-		all.addAll(List.of(CHEST, NOTICE, CARGO, WEAPON, TELESCOPE));
-		return all;
+		return List.of(CHEST, NOTICE, CARGO, WEAPON, TELESCOPE);
 	}
 
 	/** Looks at whoever places it. */

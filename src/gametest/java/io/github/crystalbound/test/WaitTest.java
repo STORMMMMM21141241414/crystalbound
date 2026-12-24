@@ -78,6 +78,8 @@ public class WaitTest implements FabricClientGameTest {
 		check(false, what);
 	}
 
+	private BlockPos middle0;
+
 	private void visit(String place, BossKind kind) {
 		boolean nether = kind.nether();
 		game.getServer().runOnServer(s -> {
@@ -135,9 +137,20 @@ public class WaitTest implements FabricClientGameTest {
 		context.waitTicks(50);
 		game.getServer().runOnServer(s -> {
 			BlockPos heart = BlockPos.containing(home).below(nether ? 2 : 0).above(nether ? 0 : 3);
-			check(all(s).isEmpty() && ArenaWatch.rest(s.getLevel(dimension), nether ? io.github.crystalbound.nether.Halls.heart(s.getLevel(dimension), heart) : heart) > ArenaWatch.REST - 400, place + ": a beaten boss rests for a day");
+			middle0 = nether ? io.github.crystalbound.nether.Halls.heart(s.getLevel(dimension), heart) : heart;
+			check(all(s).isEmpty() && ArenaWatch.beaten(s.getLevel(dimension), middle0), place + ": a beaten boss stays away while somebody is there");
+			net.minecraft.world.item.Item tome = io.github.crystalbound.ModItems.RECIPE_TOME;
+			int books = player(s).getInventory().countItem(tome) + s.getLevel(dimension).getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, AABB.ofSize(home, 60, 60, 60), item -> item.getItem().is(tome)).size();
+			check(books == 1, place + ": it leaves one book of recipe points: " + books);
+			var progress = io.github.crystalbound.Progression.get(player(s)).recipePoints();
+			player(s).setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(tome));
+			tome.use(s.getLevel(dimension), player(s), net.minecraft.world.InteractionHand.MAIN_HAND);
+			check(io.github.crystalbound.Progression.get(player(s)).recipePoints() == progress + 2, place + ": it gives two points");
+			player(s).getInventory().clearContent();
+			s.getLevel(dimension).getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, AABB.ofSize(home, 60, 60, 60)).forEach(net.minecraft.world.entity.Entity::discard);
+			player(s).teleportTo(s.getLevel(dimension), home.x, home.y + (nether ? 4 : 30), home.z + (nether ? 58 : 90), Set.of(), 180, 8, true);
 		});
-		game.getServer().runCommand("time add 24000");
+		until(place + ": it is back once everybody has left", 100, s -> !ArenaWatch.beaten(s.getLevel(dimension), middle0) && all(s).size() == 1 && all(s).getFirst().waiting());
 		game.getServer().runOnServer(s -> player(s).teleportTo(s.overworld(), 0, 200, 0, Set.of(), 0, 0, true));
 		context.waitTicks(10);
 	}

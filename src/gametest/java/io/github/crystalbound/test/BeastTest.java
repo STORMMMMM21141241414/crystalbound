@@ -158,8 +158,12 @@ public class BeastTest implements FabricClientGameTest {
 	// ---- Attacks ----
 	/** Somebody who only stands there is hit by every attack at some distance, and nothing kills at once. */
 	protected void attacks() {
-		// About what somebody of this level can take, and twice that for the big attack.
-		double most = (20 + kind.level * 0.8) * 1.2;
+		// The health of somebody with all the gear of this level who takes a whole attack without moving, and twice that for the big one.
+		double most = io.github.crystalbound.core.CombatMath.health(kind.level) * 1.2;
+		server(s -> {
+			player(s).getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR).setBaseValue(io.github.crystalbound.core.CombatMath.fullArmor(kind.level));
+			player(s).getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR_TOUGHNESS).setBaseValue(io.github.crystalbound.core.CombatMath.fullToughness(kind.level));
+		});
 		for (BossMove move : attackMoves()) {
 			if (move.rule()) {
 				// RuleTest plays those.

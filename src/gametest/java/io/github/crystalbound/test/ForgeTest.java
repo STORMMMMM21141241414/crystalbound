@@ -220,9 +220,6 @@ public class ForgeTest implements FabricClientGameTest {
 					items++;
 					if (stack.is(ModItems.ESSENCE_TAG)) {
 						essences++;
-						if (stack.has(DataComponents.ADDITIONAL_TRADE_COST)) {
-							throw new AssertionError("essence does not stack");
-						}
 					}
 					if (EnchantmentHelper.hasAnyEnchantments(stack)) {
 						throw new AssertionError("enchanted: " + stack + " in " + table);
@@ -230,7 +227,7 @@ public class ForgeTest implements FabricClientGameTest {
 				}
 			}
 		}
-		check(items > 500 && essences > 20, items + " items from chests and fishing, nothing enchanted, " + essences + " times essence instead");
+		check(items > 500 && essences == 0, items + " items from chests and fishing, nothing enchanted and no essence: " + essences);
 		BlockPos far = p.blockPosition().offset(20, 0, 20);
 		for (int i = 0; i < 300; i++) {
 			var zombie = EntityType.ZOMBIE.create(level, EntitySpawnReason.NATURAL);
@@ -258,15 +255,12 @@ public class ForgeTest implements FabricClientGameTest {
 				for (var offer : villager.getOffers()) {
 					offers++;
 					essence += offer.getResult().is(ModItems.ESSENCE_TAG) ? 1 : 0;
-					if (offer.getResult().is(ModItems.ESSENCE_TAG) && offer.getCostA().getCount() < 8) {
-						throw new AssertionError("too cheap: " + offer.getResult() + " for " + offer.getCostA());
-					}
 					if (EnchantmentHelper.hasAnyEnchantments(offer.getResult())) {
 						throw new AssertionError(job + " sells " + offer.getResult());
 					}
 				}
 			}
 		}
-		check(offers > 150, "nor among " + offers + " offers of villagers, " + essence + " of them sell essence");
+		check(offers > 150 && essence == 0, "nor among " + offers + " offers of villagers, " + essence + " of them sell essence");
 	}
 }

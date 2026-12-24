@@ -34,10 +34,10 @@ import org.jspecify.annotations.Nullable;
 
 /** The bosses of the Nether in their halls, and what their halls can do. */
 public final class Halls {
+	/** Ticks until a shrine helps the same player again: one day. */
+	private static final int PRAYER = 24000;
 	/** From anything in a hall to its middle. */
 	private static final int REACH = 34;
-	/** After a victory a hall is quiet for one day. */
-	private static final int REST = ArenaWatch.REST;
 	/** From here on somebody could see who waits in a hall. */
 	private static final int SIGHT = 64;
 	/** So long somebody sits on the throne before the queen notices. */
@@ -119,9 +119,8 @@ public final class Halls {
 			say(player, "peaceful");
 			return false;
 		}
-		long rest = ArenaWatch.rest(level, heart);
-		if (rest > 0 && (player == null || !player.isCreative())) {
-			say(player, "quiet", rest / 1200 + 1);
+		if (ArenaWatch.beaten(level, heart) && (player == null || !player.isCreative())) {
+			say(player, "quiet");
 			return false;
 		}
 		return true;
@@ -273,7 +272,7 @@ public final class Halls {
 			say(player, "shrine_later", (next - now) / 1200 + 1);
 			return;
 		}
-		player.setAttached(NetherPlaces.PRAYED, now + REST);
+		player.setAttached(NetherPlaces.PRAYED, now + PRAYER);
 		player.setHealth(player.getMaxHealth());
 		player.getFoodData().eat(20, 1);
 		List.copyOf(player.getActiveEffects()).stream().filter(e -> e.getEffect().value().getCategory() == MobEffectCategory.HARMFUL).forEach(e -> player.removeEffect(e.getEffect()));

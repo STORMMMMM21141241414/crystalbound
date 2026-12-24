@@ -30,8 +30,9 @@ import net.minecraft.world.phys.Vec3;
  * comes in. Such a boss is never saved: it is put there anew with every visit. Those of the story are in {@link io.github.crystalbound.story.Cosmos}.
  */
 public final class ArenaWatch {
-	/** Ticks until a beaten boss is back: one day. */
-	public static final int REST = 24000;
+	/** A beaten boss stays away until nobody is this close to the middle of its arena anymore. */
+	private static final double LEFT = 60;
+	private static final double LEFT_NETHER = 42;
 	/** From the block of the altar down to the fighting ground. */
 	static final int ALTAR_HEIGHT = 3;
 	/** So many chunks around a player are looked at. */
@@ -46,7 +47,11 @@ public final class ArenaWatch {
 
 	public static void register() {
 		ServerTickEvents.END_LEVEL_TICK.register(level -> {
-			if (level.getGameTime() % 20 != 7 || level.getDifficulty() == Difficulty.PEACEFUL) {
+			if (level.getGameTime() % 20 != 7) {
+				return;
+			}
+			leave(level);
+			if (level.getDifficulty() == Difficulty.PEACEFUL) {
 				return;
 			}
 			for (ServerPlayer player : level.players()) {
@@ -123,26 +128,44 @@ public final class ArenaWatch {
 		return middle.getX() + " " + middle.getY() + " " + middle.getZ();
 	}
 
-	/** Ticks until the boss of an arena is back, 0 if it is there. */
-	public static long rest(ServerLevel level, BlockPos middle) {
-		return Math.max(0, level.getAttachedOrElse(NetherPlaces.QUIET, Map.of()).getOrDefault(key(middle), 0L) - level.getGameTime());
+	/** Whether the boss of an arena is beaten and somebody is still there. */
+	public static boolean beaten(ServerLevel level, BlockPos middle) {
+		return level.getAttachedOrElse(NetherPlaces.QUIET, Map.of()).containsKey(key(middle));
 	}
 
 	/** Whether the boss is still away. {@code inside}: then the player hears about it, once with every visit. */
 	public static boolean rests(ServerLevel level, ServerPlayer player, BlockPos middle, BossKind kind, boolean inside) {
-		long rest = rest(level, middle);
+		boolean beaten = beaten(level, middle);
 		if (!inside) {
 			TOLD.remove(player, middle);
-		} else if (rest > 0 && !middle.equals(TOLD.put(player, middle))) {
-			player.sendOverlayMessage(Component.translatable("message.crystalbound.arena.back", ModEntities.boss(kind).getDescription(), rest / 1200 + 1));
+		} else if (beaten && !middle.equals(TOLD.put(player, middle))) {
+			player.sendOverlayMessage(Component.translatable("message.crystalbound.arena.back", ModEntities.boss(kind).getDescription()));
 		}
-		return rest > 0;
+		return beaten;
 	}
 
 	public static void won(ServerLevel level, BlockPos middle) {
 		Map<String, Long> quiet = new HashMap<>(level.getAttachedOrElse(NetherPlaces.QUIET, Map.of()));
-		quiet.values().removeIf(until -> until < level.getGameTime());
-		quiet.put(key(middle), level.getGameTime() + REST);
+		quiet.put(key(middle), level.getGameTime());
 		level.setAttached(NetherPlaces.QUIET, Map.copyOf(quiet));
+	}
+
+	/** Once everybody has left an arena, its boss may come back. */
+	private static void leave(ServerLevel level) {
+		Map<String, Long> quiet = level.getAttachedOrElse(NetherPlaces.QUIET, Map.of());
+		if (quiet.isEmpty()) {
+			return;
+		}
+		double far = level.dimension() == Level.NETHER ? LEFT_NETHER : LEFT;
+		Map<String, Long> left = new HashMap<>(quiet);
+		left.keySet().removeIf(key -> {
+			String[] at = key.split(" ");
+			double x = Integer.parseInt(at[0]) + 0.5;
+			double z = Integer.parseInt(at[2]) + 0.5;
+			return level.players().stream().noneMatch(player -> Math.hypot(player.getX() - x, player.getZ() - z) < far);
+		});
+		if (left.size() < quiet.size()) {
+			level.setAttached(NetherPlaces.QUIET, Map.copyOf(left));
+		}
 	}
 }

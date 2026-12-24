@@ -223,8 +223,8 @@ public final class Cultist extends PalEntity {
 		int more = rank.ordinal() * 2 + (brute ? 1 : 0);
 		drop(level, new ItemStack(ModItems.CULT_MEDALLION, more + (random.nextFloat() < 0.45F ? 1 : 0)));
 		drop(level, new ItemStack(Items.EMERALD, more + (random.nextFloat() < 0.4F ? 1 : 0)));
-		if (random.nextFloat() < 0.5F || more > 0) {
-			drop(level, new ItemStack(ModItems.essence(Element.values()[random.nextInt(Element.NEUTRAL.ordinal())]), 1 + more));
+		if (random.nextFloat() < 0.25F || rank != Rank.MEMBER) {
+			drop(level, new ItemStack(ModItems.essence(Element.values()[random.nextInt(Element.NEUTRAL.ordinal())]), 1 + rank.ordinal()));
 		}
 		if (rank != Rank.MEMBER) {
 			drop(level, new ItemStack(ModItems.MEMORY_SHARD, rank.ordinal() * 2));

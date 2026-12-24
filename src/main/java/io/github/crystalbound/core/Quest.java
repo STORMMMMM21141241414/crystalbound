@@ -62,6 +62,6 @@ public record Quest(Kind kind, String what, int needed, int have, boolean done) 
 	}
 
 	public static int essences(int level) {
-		return 3 + level / 10;
+		return 2 + level / 15;
 	}
 }

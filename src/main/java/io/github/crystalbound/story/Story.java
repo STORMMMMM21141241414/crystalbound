@@ -103,7 +103,7 @@ public final class Story {
 			loot.add(keystone(server, boss));
 		}
 		loot.add(new ItemStack(ModItems.MEMORY_SHARD, 2 + boss.level / 10 + random.nextInt(3)));
-		loot.add(new ItemStack(ModItems.essence(boss.element), 4 + boss.level / 6 + random.nextInt(4)));
+		loot.add(new ItemStack(ModItems.essence(boss.element), 3 + boss.level / 15 + random.nextInt(2)));
 		return loot;
 	}
 

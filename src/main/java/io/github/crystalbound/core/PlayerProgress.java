@@ -45,6 +45,10 @@ public record PlayerProgress(int level, int experience, int recipePoints, int st
 		return new PlayerProgress(r.level(), r.experience(), recipePoints + points, statPoints + points, stats, packs, knownSpecies, skills);
 	}
 
+	public PlayerProgress addRecipePoints(int amount) {
+		return new PlayerProgress(level, experience, recipePoints + amount, statPoints, stats, packs, knownSpecies, skills);
+	}
+
 	public boolean canBuy(RecipePack pack) {
 		return !packs.contains(pack.id()) && level >= pack.level() && recipePoints >= pack.cost();
 	}

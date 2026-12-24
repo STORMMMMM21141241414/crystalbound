@@ -94,6 +94,9 @@ public final class ModItems {
 		MEMORY_SHARD = item("memory_shard", Item::new, new Item.Properties().rarity(Rarity.UNCOMMON));
 	}
 
+	/** Every boss leaves one for everybody who fought it. */
+	public static final Item RECIPE_TOME = item("recipe_tome", RecipeTome::new, new Item.Properties().stacksTo(16).rarity(Rarity.RARE).fireResistant()
+			.component(DataComponents.LORE, new ItemLore(List.of(Component.translatable("item.crystalbound.recipe_tome.info", RecipeTome.POINTS).withStyle(style -> style.withColor(ChatFormatting.GRAY).withItalic(false))))));
 	/** Leads to the last temple. */
 	public static final Item UNKNOWN_COMPASS = item("unknown_compass", Item::new, new Item.Properties().stacksTo(1).fireResistant().rarity(Rarity.EPIC).component(DataComponents.LORE, info("unknown_compass")));
 	/** Lies in the End after the last fight. It begins the cycle again. */

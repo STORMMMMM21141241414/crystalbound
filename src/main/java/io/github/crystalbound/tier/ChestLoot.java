@@ -6,9 +6,7 @@ import io.github.crystalbound.ModItems;
 import io.github.crystalbound.PlaceLevel;
 import io.github.crystalbound.Progression;
 import io.github.crystalbound.core.BossTrophy;
-import io.github.crystalbound.core.Element;
 import io.github.crystalbound.core.PlayerStat;
-import io.github.crystalbound.gear.Gear;
 import io.github.crystalbound.realm.Realms;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -38,7 +36,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 
-/** What lies in a chest. The danger of the place decides, not the kind of structure. Every chest has one slot for gear, a recipe or a Legendary part. */
+/** What lies in a chest. The danger of the place decides, not the kind of structure. Every chest has one slot for a recipe, materials or a Legendary part. Gear and essence are never in chests. */
 public final class ChestLoot {
 	/** Chances in percent for the one good slot, up to this level of danger. */
 	public enum Danger {
@@ -70,7 +68,7 @@ public final class ChestLoot {
 
 	/** Every place in the Nether counts as at least this dangerous. */
 	private static final int NETHER = 41;
-	/** Gear may come from biomes a little more dangerous than the place. */
+	/** Things may come from biomes a little more dangerous than the place. */
 	private static final int ABOVE = 6;
 	/** And from these many levels below the best that is allowed. */
 	private static final int BELOW = 14;
@@ -95,7 +93,7 @@ public final class ChestLoot {
 	static void register() {
 		LootTableEvents.MODIFY_DROPS.register((table, context, drops) -> table.unwrapKey().ifPresent(key -> {
 			Identifier id = key.identifier();
-			// These bring food, essence and emeralds of their own.
+			// These bring food and emeralds of their own.
 			boolean own = id.getNamespace().equals(Crystalbound.MOD_ID) && (id.getPath().startsWith("chests/camp_") || id.getPath().startsWith("chests/nether_"));
 			// The chest at the start only holds tools of wood and stone.
 			if (own || id.getNamespace().equals("minecraft") && id.getPath().startsWith("chests/") && !id.getPath().equals("chests/spawn_bonus_chest")) {
@@ -113,18 +111,17 @@ public final class ChestLoot {
 		List<ItemStack> more = new ArrayList<>();
 		more.add(slot(danger, luck, context.getRandom()));
 		if (!own) {
-			more.add(essence(danger, context.getRandom()));
 			more.add(part(danger, context.getRandom()));
 		}
 		added.addAll(more);
 		drops.addAll(more);
 	}
 
-	/** Gear that skips the recipes of the mod, and everything enchanted. */
+	/** Gear that skips the recipes of the mod, essence, and everything enchanted. */
 	private static boolean forbidden(ItemStack stack) {
 		String name = BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
 		boolean precious = (name.startsWith("diamond_") || name.startsWith("netherite_")) && (stack.isDamageableItem() || name.endsWith("_armor"));
-		return precious || stack.isEnchanted() || stack.is(Items.ENCHANTED_BOOK) || Tiers.isGear(stack);
+		return precious || stack.is(ModItems.ESSENCE_TAG) || stack.isEnchanted() || stack.is(Items.ENCHANTED_BOOK) || Tiers.isGear(stack);
 	}
 
 	public static int danger(ServerLevel level, BlockPos pos) {
@@ -148,57 +145,43 @@ public final class ChestLoot {
 		return Tier.COMMON;
 	}
 
-	/** The tier a thing from the good slot counts as. */
-	public static Tier tierOf(ItemStack stack) {
-		String name = BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
-		if (name.endsWith("_scroll") && LEVELS.containsKey(name.substring(0, name.length() - 7))) {
-			return ofLevel(LEVELS.get(name.substring(0, name.length() - 7)));
-		}
-		return Tiers.isGear(stack) ? Tier.of(stack) : Tier.LEGENDARY;
-	}
-
-	/** Gear of biomes gets its tier in the same way. */
+	/** The tier of the recipes and materials of a biome. */
 	private static Tier ofLevel(int level) {
 		return level <= 16 ? Tier.COMMON : level <= 30 ? Tier.RARE : Tier.EPIC;
 	}
 
-	/** The one slot for gear, a recipe or a part of something Legendary. */
+	/** The one slot for a recipe, materials or a part of something Legendary. */
 	public static ItemStack slot(int danger, double luck, RandomSource random) {
 		return of(tier(danger, luck, random), danger, random);
 	}
 
-	/** Something for the good slot in a tier that is certain. */
+	/** Something for the good slot in a tier that is certain: a scroll or materials. Never something finished, that is made or won from bosses. */
 	public static ItemStack of(Tier tier, int danger, RandomSource random) {
 		if (tier == Tier.LEGENDARY) {
-			// Never the finished thing, otherwise nobody would need the bosses.
 			List<BossTrophy> bosses = List.of(BossTrophy.KARKATHEL, BossTrophy.HRIMGARD, BossTrophy.NIHILEX, BossTrophy.SOLARETH, BossTrophy.NOCTYRR);
 			return random.nextInt(3) > 0 ? new ItemStack(ModItems.CROWN_FRAGMENT) : new ItemStack(ModItems.byName(bosses.get(random.nextInt(bosses.size())).material), 2);
 		}
 		if (random.nextInt(4) == 0) {
-			List<Realms.Realm> recipes = Realms.ALL.stream().filter(realm -> level(realm) <= danger + ABOVE && ofLevel(level(realm)) == tier).toList();
-			if (!recipes.isEmpty()) {
-				return new ItemStack(ModItems.byName(recipes.get(random.nextInt(recipes.size())).id() + "_scroll"));
+			ItemStack scroll = scroll(tier, danger, random);
+			if (!scroll.isEmpty()) {
+				return scroll;
 			}
 		}
-		// Weaker gear in a better quality rather than something too strong for the place.
+		// More of a weaker material rather than something too good for the place.
 		List<Realms.Realm> realms = Realms.ALL.stream().filter(realm -> level(realm) <= Math.max(danger, 1) + ABOVE && ofLevel(level(realm)).compareTo(tier) <= 0).toList();
 		int best = realms.stream().mapToInt(ChestLoot::level).max().orElseThrow();
-		List<Item> gear = Gear.origins().entrySet().stream().filter(e -> e.getValue().realm() != null && realms.stream()
-				.anyMatch(realm -> realm.id().equals(e.getValue().realm()) && level(realm) > best - BELOW)).map(Map.Entry::getKey)
-				.sorted(Comparator.comparing(item -> BuiltInRegistries.ITEM.getKey(item).toString())).toList();
-		ItemStack stack = new ItemStack(gear.get(random.nextInt(gear.size())));
-		if (Tier.of(stack) != tier) {
-			Tiers.set(stack, tier);
-		}
-		return stack;
+		List<Realms.Realm> good = realms.stream().filter(realm -> level(realm) > best - BELOW).toList();
+		return new ItemStack(ModItems.byName(good.get(random.nextInt(good.size())).material()), 1 + tier.ordinal() + random.nextInt(2));
+	}
+
+	/** The recipes of a biome of this tier, or nothing if there is none near this danger. */
+	public static ItemStack scroll(Tier tier, int danger, RandomSource random) {
+		List<Realms.Realm> recipes = Realms.ALL.stream().filter(realm -> level(realm) <= danger + ABOVE && ofLevel(level(realm)) == tier).toList();
+		return recipes.isEmpty() ? ItemStack.EMPTY : new ItemStack(ModItems.byName(recipes.get(random.nextInt(recipes.size())).id() + "_scroll"));
 	}
 
 	private static int level(Realms.Realm realm) {
 		return LEVELS.getOrDefault(realm.id(), 50);
-	}
-
-	private static ItemStack essence(int danger, RandomSource random) {
-		return new ItemStack(ModItems.essence(Element.values()[random.nextInt(Element.NEUTRAL.ordinal())]), 2 + danger / 10 + random.nextInt(3));
 	}
 
 	/** Of a creature from a biome about as dangerous as this place, now and then an untouched one. */
@@ -216,15 +199,14 @@ public final class ChestLoot {
 		return new ItemStack(ModItems.byName("pristine_" + parts.get(random.nextInt(parts.size()))));
 	}
 
-	/** Everything for a whole chest: the good slot first, then essence, parts, food and emeralds. */
+	/** Everything for a whole chest: the good slot first, then parts, food and emeralds. */
 	public static List<ItemStack> chest(int danger, double luck, RandomSource random) {
 		List<ItemStack> loot = new ArrayList<>();
 		loot.add(slot(danger, luck, random));
-		loot.add(essence(danger, random));
 		loot.add(part(danger, random));
 		loot.add(part(danger, random));
 		if (random.nextBoolean()) {
-			loot.add(essence(danger, random));
+			loot.add(part(danger, random));
 		}
 		List<Item> food = danger > 25 ? List.of(Items.GOLDEN_CARROT, Items.COOKED_BEEF, Items.PUMPKIN_PIE) : List.of(Items.BREAD, Items.COOKED_BEEF, Items.APPLE, Items.BAKED_POTATO);
 		loot.add(new ItemStack(food.get(random.nextInt(food.size())), 2 + random.nextInt(4)));

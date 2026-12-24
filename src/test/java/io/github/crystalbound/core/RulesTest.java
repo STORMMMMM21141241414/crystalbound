@@ -30,27 +30,51 @@ class RulesTest {
 	}
 
 	@Test
-	void twoToFourOfTheStrongestHitsOfABossDefeatAPlayer() {
+	void twoToFourHitsOfABossDefeatAFullyGearedPlayer() {
+		assertEquals(40, CombatMath.health(50), 1e-9);
 		for (int level = 5; level <= 50; level++) {
-			double most = 20 + Math.min(30, 2 * (level - 1));
-			for (double share = 0.75; share <= 4; share += 0.05) {
-				double raw = CombatMath.blow((float) (CombatMath.bossHit(level) * 2.1 * share), level);
-				double taken = CombatMath.afterArmor(raw, CombatMath.armor(level), CombatMath.toughness(level));
-				assertTrue(Math.ceil(20 / taken - 1e-3) >= 2 && Math.ceil(most / taken - 1e-3) <= 4, "level " + level + " share " + share + " takes " + taken);
+			double strongest = CombatMath.bossHit(level) * 2.1;
+			double before = 0;
+			for (double strength = 0.05; strength <= 4; strength += 0.05) {
+				float raw = CombatMath.blow((float) (strongest * strength), level);
+				double taken = CombatMath.afterArmor(raw, CombatMath.fullArmor(level), CombatMath.fullToughness(level));
+				double hits = Math.ceil(CombatMath.health(level) / taken - 1e-3);
+				assertTrue(hits >= 2 && taken >= before - 1e-3, "level " + level + " strength " + strength + " takes " + taken);
+				if (level >= 30 && strength >= 0.5) {
+					assertTrue(hits <= 4, "level " + level + " strength " + strength + " takes " + taken);
+				}
+				before = taken;
+				// Somebody without armor and with ten hearts does not die at once either.
+				double bare = CombatMath.afterArmor(CombatMath.blow((float) (strongest * strength), level, 0, 0, 20), 0, 0);
+				assertTrue(bare < 18.1, "level " + level + " takes " + bare);
 			}
 		}
-		assertEquals(20F, CombatMath.blow(20, 50));
+	}
+
+	@Test
+	void strengthDoesNotEndAFightInAFewBlows() {
+		for (int level : new int[] {15, 30, 50}) {
+			double most = 0;
+			double full = CombatMath.weaponDamage(level) * (1 + 0.04 * Math.min(30, 2 * (level - 1))) * 1.35 * Reinforcing.damage(level / 5);
+			float hit = CombatMath.withstood((float) full, level, 1000);
+			assertTrue(1000 / hit >= 30, "level " + level + ": " + 1000 / hit);
+			for (float damage = 1; damage < 500; damage++) {
+				float left = CombatMath.withstood(damage, level, 1000);
+				assertTrue(left > most && left <= damage, "more damage always does more");
+				most = left;
+			}
+		}
 	}
 
 	@Test
 	void lootFollowsTheTable() {
-		assertEquals(1, LootRules.ESSENCE.chance(false, 1, 0));
+		assertEquals(0.4, LootRules.ESSENCE.chance(false, 1, 0));
 		assertEquals(0.65, LootRules.SECONDARY.chance(false, 1, 0.3), 1e-9);
 		assertEquals(0, LootRules.MEMORY_SHARD.chance(false, 14, 0));
 		assertEquals(0.05, LootRules.MEMORY_SHARD.chance(false, 15, 0), 1e-9);
 		assertEquals(1, LootRules.ESSENCE.roll(false, 1, 0, () -> 0));
-		assertEquals(2, LootRules.ESSENCE.roll(false, 1, 0, () -> 0.99));
-		assertEquals(6, LootRules.ESSENCE.roll(true, 1, 0, () -> 0.99));
+		assertEquals(0, LootRules.ESSENCE.roll(false, 1, 0, () -> 0.99));
+		assertEquals(3, LootRules.ESSENCE.roll(true, 1, 0, () -> 0.99));
 		assertEquals(0, LootRules.SECONDARY.roll(false, 1, 0, () -> 0.5));
 	}
 

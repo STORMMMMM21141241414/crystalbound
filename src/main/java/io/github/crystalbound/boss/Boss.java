@@ -272,7 +272,7 @@ public abstract class Boss extends Monster {
 
 	/** A hit by this boss or one of its effects. Without damage nothing happens, for effects that only warn. */
 	public final boolean strike(ServerLevel level, LivingEntity target, float damage, double knockback, boolean unblockable) {
-		damage = CombatMath.blow(damage, bossKind().level);
+		damage = target instanceof Player player ? CombatMath.blow(damage, bossKind().level, player.getArmorValue(), player.getAttributeValue(Attributes.ARMOR_TOUGHNESS), player.getMaxHealth()) : damage;
 		if (damage <= 0 || !canHit(target) || !target.hurtServer(level, new BossDamage(this, unblockable), damage)) {
 			return false;
 		}
@@ -364,6 +364,8 @@ public abstract class Boss extends Monster {
 				return false;
 			}
 			damage *= helper(source) ? HELPERS : 1;
+			// First what it withstands, so that a hit at the right moment is worth all the more.
+			damage = CombatMath.withstood(damage, bossKind().level, getMaxHealth());
 			damage *= AttackChoice.damageFactor(move().helpless(), fight.playerCount()) * fight.damageFactor(source);
 		}
 		if (source.is(DamageTypeTags.BYPASSES_COOLDOWN) || source.getEntity() == null) {
@@ -481,6 +483,9 @@ public abstract class Boss extends Monster {
 			if (deathTime >= bossKind.move(BossMove.DEATH).length(bossKind) && !isRemoved()) {
 				vanish(level);
 				dropLoot(level, killedBy != null ? killedBy : damageSources().generic(), fight.participants());
+				for (ServerPlayer player : fight.participants()) {
+					give(level, player, ModItems.RECIPE_TOME, 1);
+				}
 				level.broadcastEntityEvent(this, (byte) 60);
 				remove(RemovalReason.KILLED);
 			}

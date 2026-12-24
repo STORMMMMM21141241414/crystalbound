@@ -26,7 +26,7 @@ STRUCTURES = {
     "shrine": ("Weeping Shrine", "weeping_valley", "crimson_forest", 379518642),
 }
 # In chunks: once in about 900 x 900 blocks.
-SPACING, SEPARATION = 56, 20
+SPACING, SEPARATION = 110, 40
 
 # boss: name, words under it, what is heard at roar, hurt and death, colours of the egg
 BOSSES = {
@@ -54,7 +54,7 @@ TEXTS = {
     "entity.crystalbound.vat_slime": "Vat Slime",
     "entity.crystalbound.root_hound": "Root Hound",
     "message.crystalbound.nether.peaceful": "Nobody comes while the world is peaceful",
-    "message.crystalbound.nether.quiet": "The hall is quiet. Come back in %s min",
+    "message.crystalbound.nether.quiet": "The hall is quiet. Its boss returns once you leave",
     "message.crystalbound.nether.valve": "One valve is still open",
     "message.crystalbound.nether.valves": "%s valves are still open",
     "message.crystalbound.nether.trophy_back": "You put the trophy back",
@@ -336,7 +336,7 @@ def loot():
             e["functions"] = [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": least, "max": most}}]
         return e
 
-    common = [entry("gold_ingot", 3, 9, 6), entry("blaze_rod", 1, 4, 4), entry("golden_carrot", 2, 6, 4), entry("obsidian", 2, 6, 3), entry("crystalbound:essences", 2, 5, 1, "tag"), entry("diamond", 1, 3, 3),
+    common = [entry("gold_ingot", 3, 9, 6), entry("blaze_rod", 1, 4, 4), entry("golden_carrot", 2, 6, 4), entry("obsidian", 2, 6, 3), entry("diamond", 1, 3, 3),
               entry("fire_charge", 2, 6, 3), entry("ender_pearl", 1, 3, 2), entry("ancient_debris", 1, 1, 1), entry("golden_apple", 1, 1, 2), entry("iron_ingot", 4, 10, 4)]
     own = {
         "refinery": [entry("slime_ball", 4, 12, 6), entry("copper_ingot", 6, 16, 6), entry("glass_bottle", 3, 8, 3)],

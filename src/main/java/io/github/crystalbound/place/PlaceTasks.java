@@ -305,7 +305,6 @@ final class PlaceTasks {
 		int danger = Math.max(1, cargo.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getIntOr("danger", 1));
 		cargo.shrink(1);
 		give(player, new ItemStack(Items.EMERALD, 8 + danger / 3));
-		give(player, new ItemStack(PlaceBlocks.treasure(PlaceKind.SUNKEN_CARAVAN)));
 		ChestLoot.chest(danger, ChestLoot.luck(player), player.getRandom()).stream().filter(stack -> !stack.is(Items.EMERALD)).forEach(stack -> give(player, stack));
 		player.level().playSound(null, merchant.blockPosition(), SoundEvents.VILLAGER_CELEBRATE, SoundSource.NEUTRAL, 1, 1);
 		player.level().sendParticles(ParticleTypes.HAPPY_VILLAGER, merchant.getX(), merchant.getY() + 1.4, merchant.getZ(), 20, 0.4, 0.5, 0.4, 0);
@@ -496,20 +495,15 @@ final class PlaceTasks {
 		return soldier;
 	}
 
-	/** A weapon of this place, almost broken. Materials or a repair kit bring it back. */
+	/** An old weapon, almost broken, and what is left of somebody who fought here. */
 	private static void weapon(Site site, ServerPlayer player, BlockPos pos) {
-		ItemStack weapon = new ItemStack(Items.IRON_SWORD);
-		for (int i = 0; i < 60; i++) {
-			ItemStack found = ChestLoot.of(i < 40 && danger(site) > 10 ? Tier.RARE : Tier.COMMON, danger(site), site.level.getRandom());
-			if (found.isDamageableItem() && !found.has(DataComponents.EQUIPPABLE)) {
-				weapon = found;
-				break;
-			}
-		}
+		RandomSource random = site.level.getRandom();
+		ItemStack weapon = new ItemStack(List.of(Items.IRON_SWORD, Items.IRON_AXE, Items.IRON_SPEAR).get(random.nextInt(3)));
 		weapon.setDamageValue(weapon.getMaxDamage() - 3);
 		site.level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
 		site.level.playSound(null, pos, SoundEvents.TRIDENT_HIT_GROUND, SoundSource.BLOCKS, 1, 0.8F);
 		give(player, weapon);
+		give(player, ChestLoot.of(danger(site) > 10 ? Tier.RARE : Tier.COMMON, danger(site), random));
 		player.sendOverlayMessage(text("weapon"));
 	}
 
@@ -721,7 +715,7 @@ final class PlaceTasks {
 			int danger = danger(site);
 			RandomSource random = site.level.getRandom();
 			MerchantOffers goods = new MerchantOffers();
-			goods.add(offer(ModItems.CULT_MEDALLION, 1, new ItemStack(ModItems.essence(Element.values()[random.nextInt(Element.NEUTRAL.ordinal())]), 8 + danger / 6)));
+			goods.add(offer(ModItems.CULT_MEDALLION, 1, new ItemStack(ModItems.essence(Element.values()[random.nextInt(Element.NEUTRAL.ordinal())]), 2)));
 			goods.add(offer(ModItems.CULT_MEDALLION, 1, new ItemStack(Items.ENDER_PEARL, 4)));
 			goods.add(offer(ModItems.CULT_MEDALLION, 2, new ItemStack(Items.GOLDEN_APPLE, 2)));
 			goods.add(offer(ModItems.CULT_MEDALLION, 3, ChestLoot.pristine(danger, random)));

@@ -514,7 +514,7 @@ final class OddPlans {
 		p.set(9, CELLAR + 2, 4, barrel(Direction.UP));
 		p.set(9, CELLAR + 1, -1, barrel(Direction.WEST));
 		p.set(9, CELLAR + 1, -2, Blocks.DECORATED_POT);
-		p.set(8, CELLAR + 1, -4, facing(PlaceBlocks.treasure(PlaceKind.SMUGGLERS_DEN), Direction.WEST));
+		p.set(8, CELLAR + 1, -4, Blocks.SOUL_LANTERN);
 		p.fill(7, CELLAR + 1, 0, 8, CELLAR + 1, 2, Blocks.PURPLE_CARPET);
 	}
 
