@@ -127,6 +127,32 @@ Die Häufigkeit der Tempel steht in `data/crystalbound/worldgen/structure_set/te
 /locate structure crystalbound:temple_morrowick
 ```
 
+## Regeln der Bosse
+
+Kein Boss lässt sich mehr nur mit Ausweichen oder mit einem Trick schlagen.
+
+- Höchstens jeder dritte Angriff kündigt sich mit einer Markierung am Boden an. Die anderen erkennt man an Haltung, Geräuschen, Licht oder Dingen in der Arena. Ein kurzer Hinweis erklärt jeden davon.
+- Beim ersten Mal kommt jeder neue Angriff langsam und allein. Derselbe Angriff kommt nie zweimal hintereinander, außer es ist die Art des Bosses.
+- Bosse zerschlagen gesetzte Blöcke. Danach stellt sich die Arena wieder her.
+- Unter halbem Leben wird die Regel schwerer.
+- Gegen Bosse der Geschichte macht das Element, das ihres schlägt, 1,5-fachen Schaden.
+
+| Boss | Seine Regel | So nutzt man sie gegen ihn |
+|---|---|---|
+| Calligrave | schreibt ein Wort auf den Boden und blättert die halbe Arena um | durch die Tintenflecken laufen, das Wort ist durchgestrichen und er benommen |
+| Cervane | jagt unsichtbar, nur seine Schritte sind zu hören | auf einen Geisterhirsch steigen und in ihn hineinreiten |
+| Mournhild | begräbt dich, ihre Glocke findet jeden, der sich bewegt | sich mit Schlägen ausgraben; beim Läuten still stehen |
+| Tzakuru | gibt Befehle und bestraft die Angriffsart, die du am meisten nutzt | dreimal gehorchen; Waffe, Schuss und Skill abwechseln |
+| Horolith | hält Geschosse in der Luft an und dreht seinen langen Zeiger | über den Zeiger zu ihm hochlaufen |
+| Skaelor | schickt Stürme über den Boden und wirft Gebetsperlen | mit dem Aufwind auf die Wolken; Perlen mit schweren Schlägen zurückschicken |
+| Vipressa | versteckt sich unter fünf Häuten und zieht ihren Körper zusammen | die Haut treffen, die atmet; über ihren Körper springen |
+| Lethewyn | nimmt dir Leben- und Skill-Anzeige und zeigt falsche Bilder | das ruhige Porträt treffen |
+| Vhoor | schlägt dorthin, wo es am lautesten ist | schleichen oder still stehen, mit Geschossen ablenken |
+| Orrevane | zieht Bruchstücke in eine Umlaufbahn und stürzt in sich zusammen | über die Stücke nach oben; hinter dem erkalteten Stern verstecken |
+| Gulgrath | verschluckt dich | sein Herz von innen schlagen; Gasblasen vor seine Zunge bringen |
+| Solareth | kämpft vom Morgen bis zum Abend, am Mittag brennt alles | in den Schatten; am Abend nimmt er mehr Schaden |
+| Noctyrr | setzt den Boden unter Strom und jagt aus den Wolken | auf trockene Steine; abgebrochene Zacken als Blitzableiter aufstellen |
+
 ## Beute und Skills
 
 - Monsters geben immer **Essenz** ihres Elements, oft ein Nebenmaterial (Hide, Claw, Shell, Feather, Silk, Bone, Sap, Core Dust) und ab Level 15 selten einen **Memory Shard**.
