@@ -2,6 +2,8 @@ package io.github.crystalbound.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.mojang.datafixers.util.Either;
+import io.github.crystalbound.city.Cities;
+import io.github.crystalbound.city.CitySite;
 import io.github.crystalbound.worldgen.BiomeHolders;
 import io.github.crystalbound.worldgen.BiomeLevels;
 import io.github.crystalbound.worldgen.WorldBiomes;
@@ -45,6 +47,10 @@ abstract class MultiNoiseBiomeSourceMixin {
 		BiomeHolders holders = world == null ? null : crystalbound$holders(world.table);
 		if (holders == null) {
 			return normal;
+		}
+		CitySite site = Cities.near(QuartPos.toBlock(quartX), QuartPos.toBlock(quartZ), 14);
+		if (site != null && quartY > 8) {
+			return holders.city(site.city());
 		}
 		return holders.replace(normal, world.column(QuartPos.toBlock(quartX), QuartPos.toBlock(quartZ),
 				(x, z) -> BiomeHolders.isOcean(getNoiseBiome(world.sampler.sample(QuartPos.fromBlock(x), QuartPos.fromBlock(64), QuartPos.fromBlock(z))))));

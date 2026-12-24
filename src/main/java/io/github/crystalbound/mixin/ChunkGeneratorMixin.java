@@ -1,5 +1,6 @@
 package io.github.crystalbound.mixin;
 
+import io.github.crystalbound.city.Cities;
 import io.github.crystalbound.cult.CampStructure;
 import io.github.crystalbound.story.last.LastTemple;
 import io.github.crystalbound.story.last.LastTempleStructure;
@@ -16,6 +17,7 @@ import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
+import net.minecraft.world.level.levelgen.structure.structures.MineshaftStructure;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -29,6 +31,11 @@ abstract class ChunkGeneratorMixin {
 	private void crystalbound$keepArenasFree(StructureSet.StructureSelectionEntry selected, StructureManager manager, RegistryAccess registries, RandomState random,
 			StructureTemplateManager templates, long seed, ChunkAccess center, ChunkPos chunk, SectionPos section, ResourceKey<Level> level, CallbackInfoReturnable<Boolean> info) {
 		var structure = selected.structure().value();
+		if (level == Level.OVERWORLD && (structure.step() == GenerationStep.Decoration.SURFACE_STRUCTURES || structure instanceof MineshaftStructure)
+				&& Cities.blocks(chunk.getMiddleBlockX(), chunk.getMiddleBlockZ())) {
+			info.setReturnValue(false);
+			return;
+		}
 		if (level == Level.OVERWORLD && structure.step() == GenerationStep.Decoration.SURFACE_STRUCTURES && !(structure instanceof ArenaStructure) && !(structure instanceof CampStructure)
 				&& !(structure instanceof LastTempleStructure)
 				&& (LastTemple.near(chunk) || ArenaStructure.near((ChunkGenerator) (Object) this, registries, random, seed, chunk)

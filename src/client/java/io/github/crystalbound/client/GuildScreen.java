@@ -6,6 +6,7 @@ import io.github.crystalbound.core.Quest;
 import io.github.crystalbound.guild.Good;
 import io.github.crystalbound.guild.Guild;
 import io.github.crystalbound.guild.Quarry;
+import io.github.crystalbound.guild.contract.Standing;
 import io.github.crystalbound.story.StoryBoss;
 import java.util.List;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -62,6 +63,14 @@ class GuildScreen extends Screen {
 				centered(graphics, self.getMessage(), self.getX() + 19, self.getY() + 3, here ? 0xFFFFFFFF : DIM);
 			}));
 		}
+		Component contracts = Component.translatable("screen.crystalbound.contracts");
+		int wide = font.width(contracts) + 14;
+		addRenderableWidget(new PaintedButton(left + 8, top - 14, wide, 15, contracts, () -> deal(Guild.CONTRACTS, false), (graphics, self, x, y) -> {
+			graphics.fill(self.getX(), self.getY(), self.getX() + wide, self.getY() + 15, 0xFF2A1C10);
+			graphics.fill(self.getX() + 1, self.getY() + 1, self.getX() + wide - 1, self.getY() + 15, on(self) ? 0xFFF0CC78 : 0xFF8A6A3C);
+			graphics.fill(self.getX() + 2, self.getY() + 2, self.getX() + wide - 2, self.getY() + 15, on(self) ? 0xFF56703A : 0xFF3E4A2A);
+			graphics.text(font, self.getMessage(), self.getX() + 7, self.getY() + 5, LIGHT, false);
+		}));
 		if (selling) {
 			for (int i = 0; i < Quest.MATERIALS.size(); i++) {
 				String material = Quest.MATERIALS.get(i);
@@ -104,7 +113,12 @@ class GuildScreen extends Screen {
 	}
 
 	private boolean enough(Good good, boolean medallions) {
-		return have(medallions ? ModItems.CULT_MEDALLION : Items.EMERALD) >= good.price(medallions);
+		return have(medallions ? ModItems.CULT_MEDALLION : Items.EMERALD) >= price(good, medallions);
+	}
+
+	/** Higher ranks of the guild pay less. */
+	private int price(Good good, boolean medallions) {
+		return medallions ? good.medallions : Standing.price(minecraft.player, good.emeralds);
 	}
 
 	private int today(String what) {
@@ -165,7 +179,7 @@ class GuildScreen extends Screen {
 			shown = good.id();
 		}
 		cell(graphics, self, new ItemStack(ModItems.byName(good.id()), good.count), problem == null, hot && !onSecond);
-		price(graphics, first ? EMERALD : MEDALLION, good.price(!first), x + 24, y + 14, problem != null ? DIM : payable ? 0xFF8CE07C : RED);
+		price(graphics, first ? EMERALD : MEDALLION, price(good, !first), x + 24, y + 14, problem != null ? DIM : payable ? 0xFF8CE07C : RED);
 		if (both) {
 			graphics.fill(x + CELL - 35, y + 12, x + CELL - 2, y + 23, onSecond ? 0xFFF0CC78 : 0xFF8A6A3C);
 			graphics.fill(x + CELL - 34, y + 13, x + CELL - 3, y + 22, onSecond ? 0xFF5A4830 : 0xFF2A1E12);

@@ -167,6 +167,9 @@ public final class Camps {
 		}
 		List<UUID> left = state.alive().stream().filter(id -> !id.equals(who)).toList();
 		put(level, key, !left.isEmpty() ? new CampState(left, -1) : fallen ? new CampState(left, level.getGameTime()) : null);
+		if (left.isEmpty() && fallen) {
+			io.github.crystalbound.guild.contract.Contracts.cleared(level, key);
+		}
 	}
 
 	// ---- temples ----

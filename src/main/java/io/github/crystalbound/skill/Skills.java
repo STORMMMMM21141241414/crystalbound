@@ -204,9 +204,10 @@ public final class Skills {
 			player.level().playSound(null, player, SoundEvents.DISPENSER_FAIL, SoundSource.PLAYERS, 0.5F, 1.4F);
 			return;
 		}
-		if (!Abilities.use(player, skill)) {
+		if (skill == Skill.BLINK && io.github.crystalbound.city.life.NetProjectile.isCaught(player) || !Abilities.use(player, skill)) {
 			return;
 		}
+		io.github.crystalbound.guild.contract.Fights.usedAbility(player);
 		if (ECHOES.contains(skill)) {
 			fighter.lastSkill = skill;
 		}

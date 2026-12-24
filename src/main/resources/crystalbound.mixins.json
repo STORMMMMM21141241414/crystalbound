@@ -13,6 +13,12 @@
     "BucketItemMixin",
     "ChunkBiomesMixin",
     "ChunkGeneratorMixin",
+    "BossTrialMixin",
+    "CityCarverMixin",
+    "CityExplosionMixin",
+    "CityFarmlandMixin",
+    "CitySpawnMixin",
+    "MasterNameMixin",
     "ClimateSamplerMixin",
     "CrafterBlockMixin",
     "CraftingContainerMixin",
@@ -54,6 +60,7 @@
     "TrophyHandsMixin",
     "TrophyLivingMixin",
     "TrophyPlayerMixin",
+    "VillagerPriceMixin",
     "WorldGenRegionMixin"
   ],
   "injectors": {

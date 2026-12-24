@@ -28,6 +28,6 @@ abstract class ServerLevelMixin {
 		if (may && entity instanceof Player builder && PlacedBlocks.allows(level, builder, pos)) {
 			return true;
 		}
-		return may && (!LastTemple.isProtected(level, pos) || entity instanceof Player builder && builder.isCreative() || level.getBlockState(pos).getBlock() instanceof ArenaTouch) && (!Cosmos.isProtected(level, pos) || entity instanceof Player player && player.isCreative() || level.getBlockState(pos).getBlock() instanceof ArenaTouch);
+		return may && (!(entity instanceof Player visitor) || io.github.crystalbound.city.Protection.allows(level, visitor, pos)) && (!LastTemple.isProtected(level, pos) || entity instanceof Player builder && builder.isCreative() || level.getBlockState(pos).getBlock() instanceof ArenaTouch) && (!Cosmos.isProtected(level, pos) || entity instanceof Player player && player.isCreative() || level.getBlockState(pos).getBlock() instanceof ArenaTouch);
 	}
 }

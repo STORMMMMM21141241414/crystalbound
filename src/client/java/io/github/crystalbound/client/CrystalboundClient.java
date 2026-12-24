@@ -45,6 +45,7 @@ public class CrystalboundClient implements ClientModInitializer {
 		CultRenderer.register();
 		BossRenderer.register();
 		TownRenderers.register();
+		CityClient.register();
 		Marks.register();
 		Telegraphs.register();
 		Attacking.register();

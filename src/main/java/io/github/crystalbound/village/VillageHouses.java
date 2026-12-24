@@ -29,6 +29,9 @@ public final class VillageHouses {
 	/** These need the widest gaps, so they choose first. */
 	private static final Pattern LARGE = Pattern.compile("village/\\w+/(smithy|training_yard)\\b");
 
+	/** Places that stay empty until the village grows, see {@code village.town.Lots}. */
+	private static final Pattern LOTS = Pattern.compile("village/\\w+/lot_");
+
 	private VillageHouses() {
 	}
 
@@ -67,7 +70,13 @@ public final class VillageHouses {
 		List<StructurePoolElement> all = new ArrayList<>(own.getShuffledTemplates(random));
 		all.removeIf(built::contains);
 		all.sort(Comparator.comparing(house -> !LARGE.matcher(house.toString()).find()));
-		all.addAll(usual);
+		List<StructurePoolElement> lots = new ArrayList<>(all.stream().filter(house -> LOTS.matcher(house.toString()).find()).toList());
+		lots.sort(Comparator.comparing(StructurePoolElement::toString));
+		all.removeAll(lots);
+		// Between the empty places somebody lives, too.
+		boolean room = random.nextInt(5) < 3;
+		all.addAll(room ? lots : usual);
+		all.addAll(room ? usual : lots);
 		return all;
 	}
 
