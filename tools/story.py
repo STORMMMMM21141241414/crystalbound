@@ -59,7 +59,7 @@ TEXTS = {
     "block.crystalbound.cosmos_portal": "Cosmos Portal",
     "item.crystalbound.unknown_compass": "Compass to ???",
     "item.crystalbound.unknown_compass.info": "Its needle does not care about north",
-    "item.crystalbound.heart_of_the_herald": "Heart of the Herald",
+    "item.crystalbound.heart_of_the_herald": "Heart of the Cosmos",
     "item.crystalbound.heart_of_the_herald.info": "It still beats. Use it where Herald of the Cosmos fell",
     "message.crystalbound.rest_stone": "You will wake up here",
     "message.crystalbound.portal.silent": "The portal stays silent",

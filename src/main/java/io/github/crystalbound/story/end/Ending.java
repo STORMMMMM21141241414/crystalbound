@@ -27,10 +27,10 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.phys.Vec3;
 
-/** What happens on the main island of the End: the Herald waits there, and after him comes the ending. */
+/** What happens on the main island of the End: Herald of the Cosmos waits there, and after him comes the ending. */
 public final class Ending {
 	private static final double AROUND = 130;
-	/** Ticks between the first player on the island and the Herald. */
+	/** Ticks between the first player on the island and Herald of the Cosmos. */
 	private static final int CALM = 60;
 	/** The island is loaded this many chunks around the middle while somebody is there. */
 	private static final int LOADED = 7;

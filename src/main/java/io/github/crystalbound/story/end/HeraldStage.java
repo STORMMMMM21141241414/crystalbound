@@ -9,7 +9,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** The pale round floor on which the Herald waits. It replaces the hills in the middle of the island. */
+/** The pale round floor on which Herald of the Cosmos waits. It replaces the hills in the middle of the island. */
 public final class HeraldStage {
 	private static final int FLOOR = 62;
 	/** The black pillars of the island stand from 37 blocks on. */

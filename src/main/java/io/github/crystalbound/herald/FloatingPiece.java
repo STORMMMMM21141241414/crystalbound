@@ -204,11 +204,11 @@ public final class FloatingPiece extends Entity {
 	}
 
 	public Vec3 place(double partial) {
-		return before == null ? at(level().getGameTime()) : before.lerp(now, partial);
+		return before == null || now == null ? at(level().getGameTime()) : before.lerp(now, partial);
 	}
 
 	public Vec3 moved() {
-		return before == null ? Vec3.ZERO : now.subtract(before);
+		return before == null || now == null ? Vec3.ZERO : now.subtract(before);
 	}
 
 	/** From the middle to one of its halves. */

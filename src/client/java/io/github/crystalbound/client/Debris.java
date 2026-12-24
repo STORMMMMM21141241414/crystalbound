@@ -141,6 +141,10 @@ public final class Debris {
 
 	private static void draw(PoseStack pose, VertexConsumer buffer, Piece piece, Vec3 camera, float partial) {
 		Vec3 at = piece.before.lerp(piece.at, partial).subtract(camera);
+		if (at.lengthSqr() < 6) {
+			// It would fill the whole picture.
+			return;
+		}
 		float age = piece.age + partial;
 		// Small at the end instead of gone at once.
 		float size = piece.size * Mth.clamp((LIFE - age) / 12, 0, 1);

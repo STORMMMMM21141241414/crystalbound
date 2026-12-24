@@ -7,11 +7,11 @@ Work in progress on `claude/umbau`, version 0.14.0. Phases as in the story guide
 | 1 Morrowick, arena, temple, texts | Done and tested. |
 | 2 Temple of “???” | Built and tested (`LastTempleTest`). |
 | 3 Portal and locked End | Written: End portals in the Overworld are blocked, stronghold rooms ruined. Test is part of `LastTempleTest`. |
-| 4 Whole story | Dragon off, Herald, ending, Heart, next cycle. |
+| 4 Whole story | Dragon off, Herald of the Cosmos, ending, Heart, next cycle. |
 | 5 Cult and Saint | Built: three kinds of people, four kinds of camps, guards of the temples, the Saint. Tests: `CultTest`, `SaintTest`, `BeastTest` with `BEAST=saint`. |
 | 6 Hunter Guild, bosses 12 to 29 | Calligrave, Cervane, Mournhild, Tzakuru and Horolith are built. The guild knows all twelve bosses. Tests: `StoryBossTest`, `GuildTest`. |
 | 7 Bosses 33 to 50 | Skaelor, Vipressa, Rosmarrow, Lethewyn, Vhoor and Orrevane are built with their arenas. Tests: `StoryBossTest` with `BEAST=<name>` and `PART=attacks, dodge, pictures, journey`. |
-| 8 Herald | His shadow (phase 2) and the inside of him (phase 3) are written: `HeraldFight`, `HeraldInside`, `HeraldSky`. Test: `StoryEndTest`. |
+| 8 Herald of the Cosmos | Three phases: him, his shadow in the sky, and unveiled with six wings over the broken island. `HeraldFight`, package `herald`, `EndSky` (the eyes), `HeraldScene`. Tests: `StoryEndTest` (PART), `StoryEndScreenTest`. |
 | 9 Final checks | From the second cycle on the six hint lines are different. Texts searched for spoilers. `StoryRunTest` plays the whole story in a real world up to the second cycle. |
 
 ## Decisions

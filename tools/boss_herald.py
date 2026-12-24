@@ -1,4 +1,4 @@
-"""The Herald of the Cosmos: as tall as a player, white and gold, with a halo and a long horn. Under the hood is only open space with one star.
+"""Herald of the Cosmos: as tall as a player, white and gold, with a halo and a long horn. Under the hood is only open space with one star.
 
 16 pixels are one block in the game, not 5 as with the other bosses.
 """

@@ -180,11 +180,11 @@ public class StoryRunTest implements FabricClientGameTest {
 	}
 
 	private void herald() {
-		until("the Herald is there", 600, s -> Ending.herald(player(s).level()) != null);
+		until("Herald of the Cosmos is there", 600, s -> Ending.herald(player(s).level()) != null);
 		context.waitTicks(20);
 		context.takeScreenshot("run_end_arrival");
 		// On foot from the platform to him.
-		until("the Herald's road is there", 200, s -> !player(s).level().getBlockState(new BlockPos(90, 55, 0)).isAir());
+		until("the road to him is there", 200, s -> !player(s).level().getBlockState(new BlockPos(90, 55, 0)).isAir());
 		context.waitTicks(20);
 		server(s -> player(s).teleportTo(player(s).level(), 100.5, 49, 0.5, Set.of(), 90, 0, true));
 		context.waitTicks(5);

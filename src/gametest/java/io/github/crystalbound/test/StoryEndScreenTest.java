@@ -181,11 +181,11 @@ public class StoryEndScreenTest implements FabricClientGameTest {
 	private static void eyes(ClientGameTestContext context, TestSingleplayerContext game) {
 		game.getServer().runOnServer(s -> {
 			ServerLevel end = s.getLevel(Level.END);
-			// Far from the island, where the Herald would open and close them.
-			for (BlockPos pos : BlockPos.betweenClosed(288, 100, -12, 312, 100, 12)) {
+			// Far from the island, where Herald of the Cosmos would open and close them.
+			for (BlockPos pos : BlockPos.betweenClosed(288, 200, -12, 312, 200, 12)) {
 				end.setBlockAndUpdate(pos, Blocks.END_STONE.defaultBlockState());
 			}
-			player(s).teleportTo(end, 300.5, 101, 0.5, Set.of(), 180, -20, true);
+			player(s).teleportTo(end, 300.5, 201, 0.5, Set.of(), 180, -20, true);
 		});
 		context.waitTicks(80);
 		game.getClientLevel().waitForChunksRender();
@@ -218,6 +218,7 @@ public class StoryEndScreenTest implements FabricClientGameTest {
 		context.waitTicks(20);
 		check(open(context) == 0, "all are closed");
 		context.takeScreenshot("end_eyes_closed");
+		context.waitTicks(40);
 		check(context.computeOnClient(mc -> !StoryHud.alone()), "nothing is hidden before the words");
 		send(game, new EyesPayload(660, true, false, false));
 		context.waitTicks(40);

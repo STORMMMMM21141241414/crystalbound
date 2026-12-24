@@ -87,7 +87,7 @@ public class BeastTest implements FabricClientGameTest {
 					kind = beast;
 					run(part, "attacks", this::attacks);
 					run(part, "dodge", this::dodges);
-					// StoryEndTest plays the three phases of the Herald.
+					// StoryEndTest plays the three phases of Herald of the Cosmos.
 					if (kind != BossKind.HERALD) {
 						run(part, "fight", this::fight);
 					}

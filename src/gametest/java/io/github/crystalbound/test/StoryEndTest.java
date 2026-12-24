@@ -39,7 +39,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.phys.Vec3;
 
-/** The End: the Herald instead of the dragon, his three phases, the ending, and the beginning of the next cycle. PART=one, two, three or ending: only this part and what leads to it. */
+/** The End: Herald of the Cosmos instead of the dragon, his three phases, the ending, and the beginning of the next cycle. PART=one, two, three or ending: only this part and what leads to it. */
 public class StoryEndTest implements FabricClientGameTest {
 	private ClientGameTestContext context;
 	private TestSingleplayerContext game;
@@ -81,7 +81,7 @@ public class StoryEndTest implements FabricClientGameTest {
 
 	private void arrive() {
 		go(20);
-		until("the Herald comes", 600, s -> herald(s) != null);
+		until("Herald of the Cosmos comes", 600, s -> herald(s) != null);
 		server(s -> {
 			ServerLevel end = end(s);
 			check(end.getDragons().isEmpty(), "there is no dragon");
@@ -486,7 +486,7 @@ public class StoryEndTest implements FabricClientGameTest {
 		});
 		context.takeScreenshot("again_home");
 		go(20);
-		until("the Herald waits again", 600, s -> herald(s) != null);
+		until("Herald of the Cosmos waits again", 600, s -> herald(s) != null);
 		server(s -> check(BlockPos.betweenClosedStream(-4, 55, -4, 4, 70, 4).noneMatch(pos -> end(s).getBlockState(pos).is(Blocks.END_PORTAL)), "and the way home is closed"));
 	}
 

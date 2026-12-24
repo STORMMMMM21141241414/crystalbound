@@ -174,7 +174,7 @@ public final class Reveal {
 		return age++ >= times[LINES] + SAVED;
 	}
 
-	/** On the island, while the Herald is beaten. */
+	/** On the island, while Herald of the Cosmos is beaten. */
 	static void tick(ServerLevel end, EnderDragonFightAccessor fight) {
 		Island island = Island.of(end);
 		if (island.heartWaits()) {
