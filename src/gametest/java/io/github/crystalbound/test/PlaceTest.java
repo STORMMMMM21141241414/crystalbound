@@ -64,7 +64,7 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The ten places. PART=gallery (pictures in a flat world), blocks, tasks, loot, spread (how many there are) or world (real ones).
+ * The ten places. PART=gallery (pictures in a flat world), blocks, tasks, loot, flat (these four), spread (how many there are) or world (real ones).
  * PLACE=a,b takes only some, SEED repeats a world.
  */
 public class PlaceTest implements FabricClientGameTest {
@@ -80,14 +80,21 @@ public class PlaceTest implements FabricClientGameTest {
 	@Override
 	public void runTest(ClientGameTestContext context) {
 		String part = System.getenv().getOrDefault("PART", "gallery");
-		if (List.of("gallery", "blocks", "tasks", "loot").contains(part)) {
+		if (List.of("flat", "gallery", "blocks", "tasks", "loot").contains(part)) {
 			try (TestSingleplayerContext game = context.worldBuilder().create()) {
 				prepare(context, game, 12);
-				switch (part) {
-					case "gallery" -> gallery(context, game);
-					case "blocks" -> blocks(context, game);
-					case "tasks" -> tasks(context, game);
-					default -> game.getServer().runOnServer(PlaceTest::loot);
+				boolean all = part.equals("flat");
+				if (all || part.equals("blocks")) {
+					blocks(context, game);
+				}
+				if (all || part.equals("gallery")) {
+					gallery(context, game);
+				}
+				if (all || part.equals("loot")) {
+					game.getServer().runOnServer(PlaceTest::loot);
+				}
+				if (all || part.equals("tasks")) {
+					tasks(context, game);
 				}
 			}
 			return;
@@ -322,7 +329,7 @@ public class PlaceTest implements FabricClientGameTest {
 	}
 
 	private static void tasks(ClientGameTestContext context, TestSingleplayerContext game) {
-		int x = 0;
+		int x = 2000;
 		for (PlaceKind kind : kinds()) {
 			x += 100;
 			int at = x;
