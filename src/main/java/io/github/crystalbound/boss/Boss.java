@@ -131,8 +131,8 @@ public abstract class Boss extends Monster {
 		fight.enterArena(center, false);
 		entityData.set(WAITING, true);
 		bar.setVisible(false);
-		// He sleeps below the ground, so nobody would see him wait.
-		play(bossKind.move(bossKind == BossKind.GULGRATH ? BossMove.IDLE : BossMove.AWAKEN), false);
+		// Gulgrath sleeps below the ground and Prismara lies there in pieces, so nobody would see them wait.
+		play(bossKind.move(bossKind == BossKind.GULGRATH || bossKind == BossKind.PRISMARA ? BossMove.IDLE : BossMove.AWAKEN), false);
 	}
 
 	/** Somebody has come. From here on everything is as if it had just appeared. */

@@ -594,7 +594,7 @@ public class BossTest implements FabricClientGameTest {
 			player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(sigil, 2));
 			player.teleportTo(level, middle.getX() + 0.5, middle.getY() - 3, middle.getZ() - 14, Set.of(), 0, -10, true);
 		});
-		until(kind.id() + " awakens without being called", 200, () -> game.getServer().computeOnServer(s -> !s.overworld().getEntitiesOfClass(DragonBoss.class, new AABB(middle).inflate(20), b -> !b.waiting()).isEmpty()));
+		until(kind.id() + " awakens without being called", 200, () -> !home().getEntitiesOfClass(DragonBoss.class, new AABB(middle).inflate(20), b -> !b.waiting()).isEmpty());
 		server(s -> {
 			dragon = s.overworld().getEntitiesOfClass(DragonBoss.class, new AABB(middle).inflate(20)).getFirst();
 			check(dragon.kind() == kind, kind.id() + " appears");
@@ -630,7 +630,7 @@ public class BossTest implements FabricClientGameTest {
 		// The damage stays until the next dragon awakens.
 		check(game.getServer().computeOnServer(s -> dragon.fight().wreckage(s.overworld()).size()) > 100, "the arena stays destroyed");
 		server(s -> player(s).setGameMode(GameType.SURVIVAL));
-		until("the dragon comes again", 80, () -> game.getServer().computeOnServer(s -> !s.overworld().getEntitiesOfClass(DragonBoss.class, new AABB(middle).inflate(20), b -> !b.waiting()).isEmpty()));
+		until("the dragon comes again", 80, () -> !home().getEntitiesOfClass(DragonBoss.class, new AABB(middle).inflate(20), b -> !b.waiting()).isEmpty());
 		server(s -> dragon = s.overworld().getEntitiesOfClass(DragonBoss.class, new AABB(middle).inflate(20)).getFirst());
 		until("the arena repairs itself", 90, () -> dragon.move() == DragonMove.AWAKEN && dragon.fight().wreckage((ServerLevel) dragon.level()).size() == 0);
 	}
@@ -680,6 +680,10 @@ public class BossTest implements FabricClientGameTest {
 		}
 		DragonMove move = game.getServer().computeOnServer(s -> dragon.move());
 		check(false, what + ", but it is at " + move);
+	}
+
+	private static net.minecraft.server.level.ServerLevel home() {
+		return net.minecraft.client.Minecraft.getInstance().getSingleplayerServer().overworld();
 	}
 
 	private static ServerPlayer player(MinecraftServer server) {

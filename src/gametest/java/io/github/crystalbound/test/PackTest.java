@@ -468,12 +468,19 @@ public class PackTest implements FabricClientGameTest {
 		act(context, 1, 0, ContainerInput.PICKUP);
 		game.getServer().runOnServer(s -> player(s).kill(player(s).level()));
 		context.waitTicks(20);
-		on(game, p -> Backpacks.worn(p).isEmpty() && p.level().getEntitiesOfClass(ItemEntity.class, p.getBoundingBox().inflate(20), i -> i.getItem().is(ModItems.byName("explorers_pack"))).size() == 1,
-				"without it the backpack falls to the ground, once");
-		all(game, "a death with the backpack open");
+		on(game, p -> Backpacks.worn(p).isEmpty() && p.level().getEntitiesOfClass(ItemEntity.class, p.getBoundingBox().inflate(20), i -> i.getItem().is(ModItems.byName("explorers_pack")) || i.getItem().is(Items.DIAMOND)).isEmpty(),
+				"without it nothing falls to the ground, not even from the mouse");
 		context.runOnClient(mc -> mc.player.respawn());
 		context.waitTicks(20);
 		on(game, p -> p.isAlive() && Backpacks.worn(p).isEmpty(), "and the player has none any more");
+		game.getServer().runOnServer(s -> {
+			ServerPlayer p = player(s);
+			var grave = p.getLastDeathLocation().orElseThrow().pos();
+			p.teleportTo(grave.getX() + 0.5, grave.getY() + 1.2, grave.getZ() + 0.5);
+			p.gameMode.useItemOn(p, p.level(), p.getMainHandItem(), net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.phys.BlockHitResult(grave.getCenter(), net.minecraft.core.Direction.UP, grave, false));
+			check(!Backpacks.worn(p).isEmpty(), "the grave gives it back");
+		});
+		all(game, "a death with the backpack open");
 		// Burned things are gone, but a backpack that a cactus or an explosion destroys leaves its content.
 		game.getServer().runOnServer(s -> {
 			ServerPlayer p = player(s);

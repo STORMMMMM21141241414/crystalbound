@@ -69,6 +69,8 @@ public final class Graves {
 	public static void died(ServerPlayer player) {
 		ServerLevel level = player.level();
 		Inventory inventory = player.getInventory();
+		// What hangs at the mouse or lies in a crafting grid goes back to the inventory.
+		player.closeContainer();
 		ItemStack worn = Backpacks.worn(player);
 		if (level.getGameRules().get(GameRules.KEEP_INVENTORY) || inventory.isEmpty() && worn.isEmpty() || Keepsakes.keeps(player)) {
 			return;

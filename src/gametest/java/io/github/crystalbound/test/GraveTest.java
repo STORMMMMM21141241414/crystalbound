@@ -55,7 +55,7 @@ public class GraveTest implements FabricClientGameTest {
 			game.getServer().runOnServer(s -> {
 				PlayerProgress old = ModAttachments.PROGRESS.persistenceCodec().parse(com.mojang.serialization.JsonOps.INSTANCE, com.google.gson.JsonParser.parseString("""
 						{"version": 1, "level": 50, "experience": 5, "recipe_points": 1, "stat_points": 2, "stats": [3, 0, 0, 0, 0],
-						 "packs": ["wood", "bog_sigil", "dragon_sigils"]}""")).getOrThrow();
+						 "packs": ["wood", "bog_sigil", "dragon_sigils"], "caught_species": []}""")).getOrThrow();
 				check(old.recipePoints() == 6 && old.packs().equals(java.util.Set.of("wood")), "points spent on sigils come back: " + old);
 				check(s.getRecipeManager().getRecipes().stream().noneMatch(r -> r.id().identifier().getPath().endsWith("_sigil") && !r.id().identifier().getPath().startsWith("heartwood")), "no recipes for sigils");
 			});

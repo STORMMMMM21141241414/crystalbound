@@ -521,7 +521,7 @@ public abstract class BossFight {
 			return false;
 		}
 		// Whoever walks past a hall of the Nether behind its walls has not come in yet.
-		return !boss.bossKind().nether() || flat(player.position().subtract(home)) < 12 || boss.hasLineOfSight(player);
+		return !boss.bossKind().nether() || flat(player.position().subtract(home)) < 20 || boss.hasLineOfSight(player);
 	}
 
 	/** False if the boss has left. */

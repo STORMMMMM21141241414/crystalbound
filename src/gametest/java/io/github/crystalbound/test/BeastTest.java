@@ -499,7 +499,7 @@ public class BeastTest implements FabricClientGameTest {
 			middle = chunk.getStartForStructure(arena.value()).getPieces().getFirst().getLocatorPosition();
 			player(s).teleportTo(level, middle.getX() + 0.5, middle.getY() - 3, middle.getZ() - 14, Set.of(), 0, -10, true);
 		});
-		until("awakens without being called", 200, () -> game.getServer().computeOnServer(s -> !s.overworld().getEntitiesOfClass(Boss.class, new AABB(middle).inflate(20), b -> !b.waiting()).isEmpty()));
+		until("awakens without being called", 200, () -> !home().getEntitiesOfClass(Boss.class, new AABB(middle).inflate(20), b -> !b.waiting()).isEmpty());
 		server(s -> {
 			boss = s.overworld().getEntitiesOfClass(Boss.class, new AABB(middle).inflate(20)).getFirst();
 			check(boss.bossKind() == kind, "the right boss comes: " + boss.bossKind());
@@ -631,5 +631,9 @@ public class BeastTest implements FabricClientGameTest {
 
 	static ServerPlayer player(MinecraftServer server) {
 		return server.getPlayerList().getPlayers().getFirst();
+	}
+
+	private static net.minecraft.server.level.ServerLevel home() {
+		return net.minecraft.client.Minecraft.getInstance().getSingleplayerServer().overworld();
 	}
 }

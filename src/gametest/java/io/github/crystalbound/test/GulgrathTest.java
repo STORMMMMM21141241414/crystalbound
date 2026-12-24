@@ -486,7 +486,7 @@ public class GulgrathTest implements FabricClientGameTest {
 			middle = chunk.getStartForStructure(arena.value()).getPieces().getFirst().getLocatorPosition();
 			player(s).teleportTo(level, middle.getX() + 0.5, middle.getY() - 3, middle.getZ() - 14, Set.of(), 0, -10, true);
 		});
-		until("gulgrath awakens without being called", 200, () -> game.getServer().computeOnServer(s -> !s.overworld().getEntitiesOfClass(GulgrathBoss.class, new AABB(middle).inflate(20), b -> !b.waiting()).isEmpty()));
+		until("gulgrath awakens without being called", 200, () -> !home().getEntitiesOfClass(GulgrathBoss.class, new AABB(middle).inflate(20), b -> !b.waiting()).isEmpty());
 		server(s -> {
 			boss = s.overworld().getEntitiesOfClass(GulgrathBoss.class, new AABB(middle).inflate(20)).getFirst();
 			player(s).setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.BOG_SIGIL, 2));
@@ -585,6 +585,10 @@ public class GulgrathTest implements FabricClientGameTest {
 			context.waitTick();
 		}
 		check(false, what + ", but it is at " + game.getServer().computeOnServer(s -> boss.move()));
+	}
+
+	private static net.minecraft.server.level.ServerLevel home() {
+		return net.minecraft.client.Minecraft.getInstance().getSingleplayerServer().overworld();
 	}
 
 	private static ServerPlayer player(MinecraftServer server) {
