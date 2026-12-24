@@ -338,6 +338,8 @@ public class TrickTest extends BeastTest {
 		calm();
 		BlockPos ground = middle.offset(20, -1, 0);
 		server(s -> check(place(s, ground, Items.STONE), "one more block"));
+		// Far away the arena would be unloaded, and a fight that was interrupted like that is over.
+		game.getServer().runCommand("spawnpoint @a " + middle.getX() + " " + middle.getY() + " " + (middle.getZ() + 20));
 		server(s -> player(s).kill(s.overworld()));
 		context.waitTicks(10);
 		context.runOnClient(mc -> mc.player.respawn());
