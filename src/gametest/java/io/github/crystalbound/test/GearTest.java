@@ -498,7 +498,7 @@ public class GearTest implements FabricClientGameTest {
 				least = Math.min(least, lost);
 				most = Math.max(most, lost);
 			}
-			check(near(most / least, 1.25), "one side is weak: " + least + " " + most);
+			check(near(most / least, 1 + 0.25 * Accessories.power(p, "sixth_eye")), "one side is weak: " + least + " " + most);
 			relic(p, "still_heart");
 			p.setHealth(20);
 			bite(p, z, 1000);

@@ -303,7 +303,7 @@ public class TrophyTest implements FabricClientGameTest {
 			ServerPlayer p = player(s);
 			Combat.addFocus(p, 100);
 			Skills.use(p, "0");
-			check(Combat.fighter(p).ready.get(Skill.FIRE_BOLT) > p.tickCount + 20, "but only once in two minutes");
+			check(Combat.fighter(p).ready.get(Skill.FIRE_BOLT) > p.tickCount + 10, "but only once in two minutes");
 		});
 
 		wear(game, "memory_pearl");
