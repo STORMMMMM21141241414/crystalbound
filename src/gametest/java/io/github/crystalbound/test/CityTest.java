@@ -25,6 +25,7 @@ public class CityTest implements FabricClientGameTest {
 	@Override
 	public void runTest(ClientGameTestContext context) {
 		ServerTickEvents.START_SERVER_TICK.register(s -> began = System.nanoTime());
+		ServerTickEvents.START_SERVER_TICK.register(CityTest::hurry);
 		ServerTickEvents.END_SERVER_TICK.register(s -> LONGEST.accumulateAndGet((int) ((System.nanoTime() - began) / 1000), Math::max));
 		String seed = System.getenv().getOrDefault("SEED", "4711");
 		City city = City.valueOf(System.getenv().getOrDefault("CITY", "CAIRNHOLD"));
@@ -53,6 +54,19 @@ public class CityTest implements FabricClientGameTest {
 				context.waitTicks(20);
 				System.out.println("[city] fps " + context.computeOnClient(mc -> mc.getFps() + ", " + mc.level.getChunkSource().getLoadedChunksCount() + " chunks here, sections " + mc.levelRenderer.getSectionStatistics()));
 				context.takeScreenshot("city_" + city.id + "_" + i);
+			}
+		}
+	}
+
+	/** A client that draws slowly asks for its chunks one by one. For a picture of a whole city they have to come faster. */
+	static void hurry(MinecraftServer server) {
+		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+			try {
+				var speed = net.minecraft.server.network.PlayerChunkSender.class.getDeclaredField("desiredChunksPerTick");
+				speed.setAccessible(true);
+				speed.setFloat(player.connection.chunkSender, 8);
+			} catch (ReflectiveOperationException e) {
+				throw new IllegalStateException(e);
 			}
 		}
 	}

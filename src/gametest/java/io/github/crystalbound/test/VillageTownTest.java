@@ -46,6 +46,7 @@ public class VillageTownTest implements FabricClientGameTest {
 	@Override
 	public void runTest(ClientGameTestContext context) {
 		ServerTickEvents.START_SERVER_TICK.register(s -> began = System.nanoTime());
+		ServerTickEvents.START_SERVER_TICK.register(CityTest::hurry);
 		ServerTickEvents.END_SERVER_TICK.register(s -> longest = Math.max(longest, System.nanoTime() - began));
 		City city = City.valueOf(System.getenv().getOrDefault("CITY", "CAIRNHOLD"));
 		boolean raid = System.getenv().getOrDefault("PART", "grow").equals("raid");
