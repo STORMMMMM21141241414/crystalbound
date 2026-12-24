@@ -3106,5 +3106,7 @@
   "message.crystalbound.place.stars_near": "Almost sharp",
   "message.crystalbound.place.mine_boss": "Digger of the Deep",
   "message.crystalbound.place.smuggler": "Smuggler",
-  "block.crystalbound.thimble_vase": "Thimble Vase"
+  "block.crystalbound.thimble_vase": "Thimble Vase",
+  "structure.crystalbound.camp_small": "Small Camp of the Cosmos",
+  "structure.crystalbound.camp_shrine": "Shrine of the Cosmos"
 }
