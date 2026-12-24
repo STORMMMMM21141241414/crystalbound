@@ -165,6 +165,11 @@ public class TierGameTest implements FabricClientGameTest {
 			for (var trophy : others) {
 				Wins.won(p, trophy.id());
 			}
+			for (var kind : io.github.crystalbound.boss.BossKind.values()) {
+				if (kind.nether()) {
+					Wins.won(p, kind.id());
+				}
+			}
 			for (var pack : io.github.crystalbound.ModData.packs()) {
 				Progression.set(p, Progression.get(p).withPack(pack.id()));
 			}

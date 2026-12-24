@@ -36,6 +36,9 @@ public final class RuleTest extends BeastTest {
 	public void runTest(ClientGameTestContext context) {
 		this.context = context;
 		String one = System.getenv().getOrDefault("BEAST", "all");
+		for (String id : one.split("\\+")) {
+			check(one.equals("all") || List.of(BossKind.values()).stream().anyMatch(known -> known.id().equals(id)), "there is a boss called " + id);
+		}
 		try (TestSingleplayerContext world = context.worldBuilder().create()) {
 			game = world;
 			world.getClientLevel().waitForChunksRender();

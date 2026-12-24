@@ -72,6 +72,7 @@ public class BeastTest implements FabricClientGameTest {
 		String one = System.getenv().getOrDefault("BEAST", "all");
 		String part = System.getenv().getOrDefault("PART", "all");
 		List<BossKind> kinds = List.of(BossKind.values()).stream().filter(k -> k.ordinal() > BossKind.GULGRATH.ordinal() && k.story() == story() && !k.nether() && (one.equals("all") || List.of(one.split("\\+")).contains(k.id()))).toList();
+		check(!kinds.isEmpty() && (one.equals("all") || kinds.size() == one.split("\\+").length), "every boss of BEAST=" + one + " is known");
 		if (!part.equals("altar") && !part.equals("journey")) {
 			try (TestSingleplayerContext world = context.worldBuilder().create()) {
 				game = world;
