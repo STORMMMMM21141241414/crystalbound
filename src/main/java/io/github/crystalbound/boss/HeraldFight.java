@@ -875,6 +875,11 @@ public final class HeraldFight extends BeastFight {
 		}
 	}
 
+	/** Three of these follow each other without a rest, so one alone is weaker. */
+	private float echoing() {
+		return light() * 0.7F;
+	}
+
 	/** Ghosts in lanes side by side. */
 	private void herd(int age) {
 		if (age != 2) {
@@ -889,14 +894,14 @@ public final class HeraldFight extends BeastFight {
 			double off = through + i * 8;
 			if (Math.abs(off) < 28) {
 				double half = Math.sqrt(34 * 34 - off * off);
-				BossEffect.herd(boss, ground(home.add(side.scale(off)).subtract(way.scale(half))), yaw, (float) half * 2, 3, 30, (int) Math.ceil((half * 2 + BossEffect.HERD_DEPTH) / 1.5), light());
+				BossEffect.herd(boss, ground(home.add(side.scale(off)).subtract(way.scale(half))), yaw, (float) half * 2, 3, 30, (int) Math.ceil((half * 2 + BossEffect.HERD_DEPTH) / 1.5), echoing());
 			}
 		}
 	}
 
 	private void stars(ServerLevel level, int age) {
 		if (age <= 36 && age % 6 == 0) {
-			victims(level).forEach(victim -> lob(boss.position(), age % 12 == 0 ? victim.position() : around(victim.position(), 3, 11), 2.6F, 28, 0, light()));
+			victims(level).forEach(victim -> lob(boss.position(), age % 12 == 0 ? victim.position() : around(victim.position(), 3, 11), 2.6F, 28, 0, echoing()));
 		}
 	}
 
@@ -904,7 +909,7 @@ public final class HeraldFight extends BeastFight {
 		if (age >= 2 && age <= 38 && age % 12 == 2) {
 			for (LivingEntity victim : victims(level)) {
 				Vec3 at = ground(inside(victim.position(), CHARGE_RADIUS));
-				BossEffect.circle(boss, at, 2.8F, 17, light() * 0.75F);
+				BossEffect.circle(boss, at, 2.8F, 17, echoing() * 0.75F);
 				level.sendParticles(ParticleTypes.DUST_PLUME, true, true, at.x, at.y + 0.1, at.z, 16, 1.2, 0.05, 1.2, 0.02);
 			}
 		}
@@ -914,9 +919,9 @@ public final class HeraldFight extends BeastFight {
 		if (age == 2 || age == 18 || age == 34) {
 			// Where somebody stands, and where the way out would be.
 			victims(level).forEach(victim -> {
-				BossEffect.pillar(boss, ground(inside(victim.position(), CHARGE_RADIUS)), 1.8F, 22, 14, light(), false);
+				BossEffect.pillar(boss, ground(inside(victim.position(), CHARGE_RADIUS)), 1.8F, 22, 14, echoing(), false);
 				for (int i = 0; i < 2; i++) {
-					BossEffect.pillar(boss, ground(inside(around(victim.position(), 4, 9), CHARGE_RADIUS)), 1.8F, 22, 14, light(), false);
+					BossEffect.pillar(boss, ground(inside(around(victim.position(), 4, 9), CHARGE_RADIUS)), 1.8F, 22, 14, echoing(), false);
 				}
 			});
 		}
@@ -926,10 +931,10 @@ public final class HeraldFight extends BeastFight {
 		if (age == 2 || age == 24) {
 			boss.sound(ModSounds.SOUL_WARNING, 1);
 			for (LivingEntity victim : victims(level)) {
-				BossEffect.circle(boss, ground(inside(victim.position(), CHARGE_RADIUS)), 3.4F, 21, light() * 0.8F);
+				BossEffect.circle(boss, ground(inside(victim.position(), CHARGE_RADIUS)), 3.4F, 21, echoing() * 0.8F);
 				for (int i = 0; i < 3; i++) {
 					double angle = i * Math.PI * 2 / 3 + age;
-					BossEffect.circle(boss, ground(inside(victim.position().add(Math.cos(angle) * 8, 0, Math.sin(angle) * 8), CHARGE_RADIUS)), 2.4F, 21, light() * 0.8F);
+					BossEffect.circle(boss, ground(inside(victim.position().add(Math.cos(angle) * 8, 0, Math.sin(angle) * 8), CHARGE_RADIUS)), 2.4F, 21, echoing() * 0.8F);
 				}
 			}
 		}
@@ -946,7 +951,7 @@ public final class HeraldFight extends BeastFight {
 			glimmer(level);
 		}
 		if (age == 8) {
-			BossEffect.blow(boss, ground(ahead(2.2, 0)), 2.5F, 14, light());
+			BossEffect.blow(boss, ground(ahead(2.2, 0)), 2.5F, 14, echoing());
 		}
 	}
 
