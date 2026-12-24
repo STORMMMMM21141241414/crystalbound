@@ -2,6 +2,7 @@ package io.github.crystalbound.client.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
+import io.github.crystalbound.client.HeraldView;
 import io.github.crystalbound.client.StoryHud;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.GameRenderer;
@@ -13,6 +14,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /** Neither the hand nor the outline of a block is seen while the narrator speaks. */
 @Mixin(GameRenderer.class)
 abstract class GameRendererMixin {
+	/** On a heavy hit the last picture stays for a moment. */
+	@Inject(method = "render", at = @At("HEAD"), cancellable = true)
+	private void crystalbound$stand(CallbackInfo info) {
+		if (HeraldView.stands()) {
+			info.cancel();
+		}
+	}
+
 	@ModifyExpressionValue(method = {"extractOptions", "shouldRenderBlockOutline"}, at = @At(value = "FIELD", target = "Lnet/minecraft/client/Options;hideGui:Z"))
 	private boolean crystalbound$alone(boolean hidden) {
 		return hidden || StoryHud.alone();

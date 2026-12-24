@@ -1,0 +1,39 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "legendary",
+  "boss": "morthane",
+  "ingredients": [
+    {
+      "item": "crystalbound:thornwood",
+      "count": 8
+    },
+    {
+      "item": "crystalbound:singing_quartz",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:crown_fragment",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:abyss_core",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:glacier_core",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_false_flame",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:pristine_prayer_pebble",
+      "count": 3
+    }
+  ],
+  "result": {
+    "id": "crystalbound:huntsmans_bow",
+    "count": 1
+  }
+}

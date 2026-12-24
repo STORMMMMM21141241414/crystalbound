@@ -16,7 +16,6 @@ import io.github.crystalbound.cult.Cultist;
 import io.github.crystalbound.entity.Habitat;
 import io.github.crystalbound.entity.PalEntity;
 import io.github.crystalbound.boss.FallenKnight;
-import io.github.crystalbound.boss.FleshStrand;
 import io.github.crystalbound.boss.OpenGrave;
 import io.github.crystalbound.boss.PaperCopy;
 import io.github.crystalbound.boss.ShedSkin;
@@ -97,6 +96,11 @@ public final class ModEntities {
 		beast(BossKind.ORREVANE, 6, 14);
 		beast(BossKind.SAINT, 0.7F, 1.95F);
 		beast(BossKind.HERALD, 0.8F, 2.1F);
+		beast(BossKind.VATMOTHER, 6, 7);
+		beast(BossKind.ACHROMA, 4.5F, 12);
+		beast(BossKind.MORTHANE, 3.5F, 11);
+		beast(BossKind.PYRRHEX, 5.5F, 12);
+		beast(BossKind.NADIRRA, 5, 17);
 	}
 
 	/** Mycelia's children. */
@@ -117,18 +121,12 @@ public final class ModEntities {
 	public static final EntityType<ShedSkin> SHED_SKIN = register("shed_skin",
 			EntityType.Builder.<ShedSkin>of(ShedSkin::new, MobCategory.MONSTER).noLootTable().noSave().sized(5, 9).clientTrackingRange(10).updateInterval(1));
 
-	/** What holds the Herald in the last phase. */
-	public static final EntityType<FleshStrand> FLESH_STRAND = register("flesh_strand",
-			EntityType.Builder.<FleshStrand>of(FleshStrand::new, MobCategory.MONSTER).noLootTable().noSave().sized(2.2F, 3).clientTrackingRange(10));
-
-	/** What belongs to the rules of the bosses: gongs, mirrors, stars. */
-	/** Nobody can ride what cannot be saved. That it is not saved is said in the class itself. */
+	/** What belongs to the rules of the bosses: gongs, mirrors, stars. Nobody can ride what cannot be saved. That it is not saved is said in the class itself. */
 	public static final EntityType<ArenaThing> ARENA_THING = register("arena_thing",
 			EntityType.Builder.<ArenaThing>of(ArenaThing::new, MobCategory.MISC).noLootTable().noSummon().fireImmune().sized(1, 1).clientTrackingRange(16).updateInterval(1));
 
 	static {
 		FabricDefaultAttributeRegistry.register(ARENA_THING, ArenaThing.createAttributes());
-		FabricDefaultAttributeRegistry.register(FLESH_STRAND, FleshStrand.createAttributes());
 		FabricDefaultAttributeRegistry.register(SHED_SKIN, ShedSkin.createAttributes());
 		FabricDefaultAttributeRegistry.register(OPEN_GRAVE, OpenGrave.createAttributes());
 		FabricDefaultAttributeRegistry.register(FALLEN_KNIGHT, FallenKnight.createAttributes());

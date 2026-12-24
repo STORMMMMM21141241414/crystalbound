@@ -3,6 +3,7 @@ import random
 
 from PIL import Image
 
+import nether_gear
 import realms
 import tiers
 import trophies
@@ -44,6 +45,8 @@ BOSSES = {
                 ("gazebreaker", "Gazebreaker", "staff", "neutral", "Heavy bolts become a look that goes through everybody behind the enemy"),
                 ("fifth_hand", "Fifth Hand", "Holds a third accessory for you"), "hollow_iris", 45),
 }
+# Those of the Nether have a file of their own.
+BOSSES |= nether_gear.BOSSES
 # id: name, kind, boss, text
 SHIELDS = {
     "slag_bulwark": ("Slag Bulwark", "kite", "cindrak", "Keeps the damage it blocks. Your next heavy hit gives it back as fire"),
@@ -104,6 +107,9 @@ RELICS |= {
     "fifth_hand": drawn(lambda x, y: ("G" if x * x + (y - 2) ** 2 < 2 else lit(x, y)) if abs(x) < 3.6 and -.6 < y < 5 else "b" if y <= -.6 and any(abs(x - a) < .8 and y > b for a, b in ((-3, -4.6), (-1, -6.6), (1, -6.2), (3, -4.4))) else
                         "d" if 3.6 <= x < 6.6 and abs(y - 5 + x) < 1.4 else "t" if abs(x) < 3 and 5 <= y < 6.6 else None),
 }
+
+
+RELICS |= nether_gear.pictures(drawn, lit)
 
 
 # Width and height of the plate, and the size of a buckler, kite shield and tower shield in the hand is one pixel for each of these.
@@ -398,11 +404,11 @@ def generate(write, assets, data, lang, item):
     low = tiers.Low(realms.REALMS)
     owners = {r.boss: r for r in realms.REALMS if r.boss}
 
-    def recipe(result, count, boss, material, level):
+    def recipe(result, count, boss, material, level, more=()):
         """Boss gear: its material and what the tier asks for. The parts from its own biome may be of any kind."""
         tier = tiers.tier_of(level, True)
         own = "#crystalbound:" + realms.tag(owners[boss]) if boss in owners else None
-        tiers.recipe(write, data, result, tier, [(material, count)] + tiers.extras(tier, low, own, level, boss), boss)
+        tiers.recipe(write, data, result, tier, [(material, count), *more] + tiers.extras(tier, low, own, level, boss), boss)
 
     # What follows makes the pictures and texts of one thing and notes it for the game. origin: where it comes from, {"boss": id} or {"realm": id}, and its tier.
     def armor(name, title, bonus, colors, level, material, seed, **origin):
@@ -459,7 +465,8 @@ def generate(write, assets, data, lang, item):
         accessory(relic, relic_name, relic_text, colors, RELICS[relic], **origin)
         for part, count in counts.items():
             recipe(f"{set_id}_{part}", count, boss, material, level)
-        recipe(arm, 8, boss, material, level)
+        # The weapon of a boss of the Nether also asks for a piece of another one.
+        recipe(arm, 8, boss, material, level, [(nether_gear.OTHER[arm], 2)] if arm in nether_gear.OTHER else [])
     for name, (title, kind, boss, text) in SHIELDS.items():
         colors, material, level = BOSSES[boss][1], BOSSES[boss][4], BOSSES[boss][5]
         guard(name, title, kind, text, colors, level + 5, material, boss=boss, tier=tiers.tier_of(level, True))
@@ -477,4 +484,5 @@ def generate(write, assets, data, lang, item):
     trophies.gear(write, assets, data, lang, item, arms, accessory, guard, low, drawn)
     realms.recipes(write, data, low)
     write(data / "tags/item/boss_cores.json", {"values": ["crystalbound:" + c for _, c, _ in tiers.CORES]})
+    nether_gear.generate(write, assets, data, lang, item, sprite, palette, drawn, lit)
     write(assets.parent.parent / "crystalbound_gear.json", {"sets": sets, "weapons": weapons, "accessories": accessories, "shields": shields})

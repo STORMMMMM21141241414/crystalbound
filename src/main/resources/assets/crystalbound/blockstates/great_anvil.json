@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "crystalbound:block/great_anvil"
+    },
+    "facing=east": {
+      "model": "crystalbound:block/great_anvil",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "crystalbound:block/great_anvil",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "crystalbound:block/great_anvil",
+      "y": 270
+    }
+  }
+}

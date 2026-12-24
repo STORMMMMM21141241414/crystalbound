@@ -5,6 +5,8 @@ import com.google.gson.JsonObject;
 import io.github.crystalbound.boss.BossAnimation;
 import io.github.crystalbound.boss.BossKind;
 import io.github.crystalbound.boss.BossMove;
+import io.github.crystalbound.boss.HeraldFight;
+import io.github.crystalbound.boss.PyrrhexFight;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -38,6 +40,10 @@ final class BossModel extends EntityModel<BossRenderState> {
 	private final List<ModelPart> counts = new ArrayList<>();
 	/** Of the five masks: the right half, the left half and the one on the ring. */
 	private final ModelPart[][] masks;
+	/** Only for Herald of the Cosmos. */
+	private final Unveiled herald;
+	/** Pyrrhex holds what he has forged, and his chains break one after the other. */
+	private final boolean smith;
 	private final Map<String, BossAnimation> animations;
 	private final float hip;
 
@@ -48,12 +54,14 @@ final class BossModel extends EntityModel<BossRenderState> {
 		super(root);
 		animations = BossAnimation.read(kind);
 		hip = switch (kind) {
-			case NIHILEX, CALLIGRAVE, MOURNHILD, TZAKURU, SKAELOR, HOROLITH, VIPRESSA, ROSMARROW, LETHEWYN, VHOOR, ORREVANE -> 0;
+			case NIHILEX, CALLIGRAVE, MOURNHILD, TZAKURU, SKAELOR, HOROLITH, VIPRESSA, ROSMARROW, LETHEWYN, VHOOR, ORREVANE, VATMOTHER, ACHROMA, NADIRRA -> 0;
 			case PRISMARA -> 4;
 			case GULGRATH, MYCELIA, KARKATHEL -> 5;
 			case VESPERGONG, CINDRAK -> 8;
 			case OSSURON, HRIMGARD -> 22;
 			case SOLARETH, NOCTYRR -> HIP;
+			case MORTHANE -> 24;
+			case PYRRHEX -> 20;
 			case MORROWICK -> 12;
 			case CERVANE -> 24;
 			case SAINT, HERALD -> 10;
@@ -83,7 +91,27 @@ final class BossModel extends EntityModel<BossRenderState> {
 				joints.add(new Joint(model, name, anim.get("kind").getAsString(), anim.get("phase").getAsFloat(), anim.get("amount").getAsFloat()));
 			}
 		}
+		herald = kind == BossKind.HERALD ? new Unveiled(parts) : null;
+		smith = kind == BossKind.PYRRHEX;
 		masks = kind == BossKind.TZAKURU ? IntStream.range(0, 5).mapToObj(n -> mask(parts, n)).toArray(ModelPart[][]::new) : new ModelPart[0][];
+	}
+
+	/** Both of his bodies are in one model: the robe of the first two phases, and what is below it. Of a broken wing only a stump is left. */
+	private record Unveiled(Map<String, ModelPart> parts) {
+		private static final String[] PAIRS = {"u", "m", "d"};
+
+		void show(int form) {
+			boolean bare = (form & HeraldFight.BARE) != 0;
+			parts.get("body").visible = !bare;
+			parts.get("bare").visible = bare;
+			for (int pair = 0; pair < PAIRS.length; pair++) {
+				boolean broken = (form >> 2 + pair & 1) == 1;
+				for (String side : new String[] {"_r", "_l"}) {
+					parts.get("wing_" + PAIRS[pair] + side).visible = !broken;
+					parts.get("stump_" + PAIRS[pair] + side).visible = broken;
+				}
+			}
+		}
 	}
 
 	private static ModelPart[] mask(Map<String, ModelPart> parts, int n) {
@@ -115,6 +143,17 @@ final class BossModel extends EntityModel<BossRenderState> {
 		for (int i = 0; i < stones.size(); i++) {
 			// They go out one after another as he loses his health.
 			stones.get(i).visible = i < Math.ceil(state.health * stones.size());
+		}
+		if (herald != null) {
+			herald.show(state.form);
+		}
+		if (smith) {
+			parts.get("hammer").visible = (state.form & PyrrhexFight.HAMMER) != 0;
+			parts.get("whip").visible = (state.form & PyrrhexFight.WHIP) != 0;
+			parts.get("bow").visible = (state.form & PyrrhexFight.BOW) != 0;
+			for (int i = 0; i < 4; i++) {
+				parts.get("chain" + i).visible = i >= state.form >> PyrrhexFight.CHAINS;
+			}
 		}
 		float blend = blend(state);
 		// The keyframes are made for a boss that otherwise stands still, or beams and blows would miss their aim.

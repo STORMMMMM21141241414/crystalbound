@@ -1,0 +1,12 @@
+{
+  "type": "crystalbound:nether",
+  "kind": "refinery",
+  "biomes": "#crystalbound:has_structure/nether_refinery",
+  "step": "surface_structures",
+  "spawn_overrides": {
+    "monster": {
+      "bounding_box": "full",
+      "spawns": []
+    }
+  }
+}

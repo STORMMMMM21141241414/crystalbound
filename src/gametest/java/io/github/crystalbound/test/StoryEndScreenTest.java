@@ -181,11 +181,11 @@ public class StoryEndScreenTest implements FabricClientGameTest {
 	private static void eyes(ClientGameTestContext context, TestSingleplayerContext game) {
 		game.getServer().runOnServer(s -> {
 			ServerLevel end = s.getLevel(Level.END);
-			// Far from the island, where the Herald would open and close them.
-			for (BlockPos pos : BlockPos.betweenClosed(288, 100, -12, 312, 100, 12)) {
+			// Far from the island, where Herald of the Cosmos would open and close them.
+			for (BlockPos pos : BlockPos.betweenClosed(288, 200, -12, 312, 200, 12)) {
 				end.setBlockAndUpdate(pos, Blocks.END_STONE.defaultBlockState());
 			}
-			player(s).teleportTo(end, 300.5, 101, 0.5, Set.of(), 180, -20, true);
+			player(s).teleportTo(end, 300.5, 201, 0.5, Set.of(), 180, -20, true);
 		});
 		context.waitTicks(80);
 		game.getClientLevel().waitForChunksRender();
@@ -193,11 +193,11 @@ public class StoryEndScreenTest implements FabricClientGameTest {
 		look(context, 192, -24);
 		context.takeScreenshot("end_sky_without");
 		check(open(context) == 0, "no eyes at first");
-		send(game, new EyesPayload(0.15F, false));
+		send(game, new EyesPayload(7, false, false, false));
 		context.waitTicks(40);
 		look(context, 192, -24);
 		context.takeScreenshot("end_eyes_few");
-		send(game, new EyesPayload(1, false));
+		send(game, new EyesPayload(420, false, false, false));
 		context.waitTicks(12);
 		context.takeScreenshot("end_eyes_opening");
 		context.waitTicks(28);
@@ -205,21 +205,22 @@ public class StoryEndScreenTest implements FabricClientGameTest {
 			look(context, turn, -24);
 			context.takeScreenshot("end_eyes_many_" + turn);
 		}
-		send(game, new EyesPayload(1, true));
+		send(game, new EyesPayload(660, true, false, false));
 		context.waitTicks(40);
 		look(context, 192, -24);
 		context.takeScreenshot("end_eyes_stare");
 		look(context, 192, -88);
 		context.takeScreenshot("end_eyes_above");
 		look(context, 192, -24);
-		send(game, new EyesPayload(0, true));
+		send(game, new EyesPayload(0, true, false, false));
 		context.waitTicks(4);
 		context.takeScreenshot("end_eyes_closing");
 		context.waitTicks(20);
 		check(open(context) == 0, "all are closed");
 		context.takeScreenshot("end_eyes_closed");
+		context.waitTicks(40);
 		check(context.computeOnClient(mc -> !StoryHud.alone()), "nothing is hidden before the words");
-		send(game, new EyesPayload(1, true));
+		send(game, new EyesPayload(660, true, false, false));
 		context.waitTicks(40);
 		context.runOnClient(mc -> mc.options.hideGui = false);
 		check(context.computeOnClient(mc -> StoryHud.alone()), "the eyes hide everything else");
@@ -256,7 +257,7 @@ public class StoryEndScreenTest implements FabricClientGameTest {
 			context.takeScreenshot("end_reveal_" + number);
 		}
 		context.waitFor(mc -> StoryHud.shown() == null, 200);
-		send(game, new EyesPayload(0, false));
+		send(game, new EyesPayload(0, false, false, false));
 		context.waitTicks(80);
 		check(context.computeOnClient(mc -> StoryHud.alone()), "the hand does not come back at once");
 		game.getServer().runOnServer(s -> StoryText.show(List.of(player(s)), Kind.ENDING, 0xB08CFF, Component.translatable("story.crystalbound.saved"),

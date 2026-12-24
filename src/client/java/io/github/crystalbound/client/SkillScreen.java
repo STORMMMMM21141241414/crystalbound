@@ -122,6 +122,13 @@ public final class SkillScreen extends Screen {
 					(graphics, self, mouseX, mouseY) -> paintBookmark(graphics, self, target)));
 			x += tabWidth + 4;
 		}
+		Component settings = Component.translatable("screen.crystalbound.settings");
+		int wide = font.width(settings) + 12;
+		addRenderableWidget(new PaintedButton(left + WIDTH - 18 - wide, top - 14, wide, 14, settings, () -> minecraft.setScreen(new SettingsScreen(new SkillScreen(false))), (graphics, self, mouseX, mouseY) -> {
+			graphics.fill(self.getX(), self.getY(), self.getRight(), self.getBottom(), 0xFF26110A);
+			graphics.fill(self.getX() + 1, self.getY() + 1, self.getRight() - 1, self.getBottom(), self.isHoveredOrFocused() ? 0xFF7A5A40 : 0xFF5C4230);
+			graphics.text(font, self.getMessage(), self.getX() + 6, self.getY() + 3, CREAM);
+		}));
 		if (tab.ordinal() > 0) {
 			addPageArrow(left + LEFT_PAGE, "previous", Tab.values()[tab.ordinal() - 1], "widget/page_backward");
 		}

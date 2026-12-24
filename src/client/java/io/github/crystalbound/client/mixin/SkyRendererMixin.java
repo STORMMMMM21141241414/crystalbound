@@ -13,12 +13,15 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** The arenas of the story have the kind of sky of the End, but one of their own. Eyes can open in that of the End itself. */
+/** The arenas of the story have the kind of sky of the End, but one of their own. That of the End itself is black around the main island, and eyes can open in it. */
 @Mixin(SkyRenderer.class)
 abstract class SkyRendererMixin {
 	@Inject(method = "renderEndSky", at = @At("HEAD"), cancellable = true)
 	private void crystalbound$cosmos(CallbackInfo info) {
 		if (CosmosSky.render()) {
+			info.cancel();
+		} else if (EndSky.black()) {
+			EndSky.render();
 			info.cancel();
 		}
 	}
@@ -30,10 +33,8 @@ abstract class SkyRendererMixin {
 			state.skybox = DimensionType.Skybox.END;
 			state.endFlashIntensity = 0;
 		}
-	}
-
-	@Inject(method = "renderEndSky", at = @At("TAIL"))
-	private void crystalbound$eyes(CallbackInfo info) {
-		EndSky.render();
+		if (EndSky.black()) {
+			state.endFlashIntensity = 0;
+		}
 	}
 }

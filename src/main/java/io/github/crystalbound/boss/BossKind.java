@@ -33,8 +33,14 @@ public enum BossKind {
 	ORREVANE(50, OrrevaneFight.Move.values(), 3.3F, BossBarColor.YELLOW, false),
 	/** Guards the last temple. A human, as large as a player. */
 	SAINT(50, SaintFight.Move.values(), 1, BossBarColor.BLUE, false),
-	/** Waits in the End. As large as a player, and always the last one here. */
-	HERALD(50, HeraldFight.Move.values(), 1, BossBarColor.WHITE, false);
+	/** Waits in the End. As large as a player, and the last one of the story. */
+	HERALD(50, HeraldFight.Move.values(), 1, BossBarColor.WHITE, false),
+	// Those of the Nether. Nobody has to fight them, and each is called in its own way.
+	VATMOTHER(36, VatmotherFight.Move.values(), 3.3F, BossBarColor.GREEN, false),
+	ACHROMA(38, AchromaFight.Move.values(), 3.3F, BossBarColor.WHITE, false),
+	MORTHANE(40, MorthaneFight.Move.values(), 3.3F, BossBarColor.WHITE, false),
+	PYRRHEX(42, PyrrhexFight.Move.values(), 3.3F, BossBarColor.RED, false),
+	NADIRRA(44, NadirraFight.Move.values(), 3.3F, BossBarColor.PINK, false);
 
 	public final int level;
 	/** The model is drawn this much larger than companions. */
@@ -54,6 +60,11 @@ public enum BossKind {
 	/** One of the twelve bosses of the story: no sigil and no gear, but a Keystone. */
 	public boolean story() {
 		return ordinal() > NIHILEX.ordinal() && ordinal() < SAINT.ordinal();
+	}
+
+	/** One of the five that are called in the halls of the Nether. */
+	public boolean nether() {
+		return ordinal() > HERALD.ordinal();
 	}
 
 	/** As small as the player. */

@@ -38,6 +38,10 @@ final class Marks {
 	private static final int[] CLOCK = {0xFFFFFF, 0xFFD070, 0xFFF0B8, 0xF0A040};
 	private static final int[] SKY = {0xD8ECFF, 0x8CC4F0, 0xFFFFFF, 0xF0D890};
 	private static final int[] HERALD = {0xFFE49A, 0xD9A83C, 0xFFF4C8, 0xFFFFFF};
+	private static final int[] SLIME = {0x7CE048, 0x4CB838, 0xC8F880, 0xF4FFC8};
+	private static final int[] QUARTZ = {0xFFFFFF, 0xA8E8FF, 0xEFE8DC, 0x74B8F0};
+	private static final int[] THORNS = {0xE8D0A8, 0xB08C60, 0xFFF4DC, 0x8C7050};
+	private static final int[] ROOTS = {0xFF6070, 0xD82848, 0xFFB0A0, 0xFFE4DC};
 	/** Not to be blocked, only to be left. The same for every boss. */
 	static final int[] RED = {0xFF1E1E, 0xFF4A3A, 0xD80A18, 0xFF8A7A};
 	private static final double FLOOR = 0.12;
@@ -137,6 +141,11 @@ final class Marks {
 			case ORREVANE -> ORREVANE;
 			case SAINT -> SPIRIT;
 			case HERALD -> HERALD;
+			case VATMOTHER -> SLIME;
+			case ACHROMA -> QUARTZ;
+			case MORTHANE -> THORNS;
+			case PYRRHEX -> ASH;
+			case NADIRRA -> ROOTS;
 		};
 	}
 

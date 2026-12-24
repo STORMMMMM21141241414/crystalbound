@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "crystalbound:block/ceiling_throne"
+    },
+    "facing=east": {
+      "model": "crystalbound:block/ceiling_throne",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "crystalbound:block/ceiling_throne",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "crystalbound:block/ceiling_throne",
+      "y": 270
+    }
+  }
+}

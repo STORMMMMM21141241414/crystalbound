@@ -182,11 +182,11 @@ public class StoryRunTest implements FabricClientGameTest {
 	}
 
 	private void herald() {
-		until("the Herald is there", 600, s -> Ending.herald(player(s).level()) != null);
+		until("Herald of the Cosmos is there", 600, s -> Ending.herald(player(s).level()) != null);
 		context.waitTicks(20);
 		context.takeScreenshot("run_end_arrival");
 		// On foot from the platform to him.
-		until("the Herald's road is there", 200, s -> !player(s).level().getBlockState(new BlockPos(90, 55, 0)).isAir());
+		until("the road to him is there", 200, s -> !player(s).level().getBlockState(new BlockPos(90, 55, 0)).isAir());
 		context.waitTicks(20);
 		server(s -> player(s).teleportTo(player(s).level(), 100.5, 49, 0.5, Set.of(), 90, 0, true));
 		context.waitTicks(5);
@@ -204,18 +204,12 @@ public class StoryRunTest implements FabricClientGameTest {
 		server(s -> check(player(s).position().horizontalDistance() < 36 && player(s).getY() > 62, "and the road to the stage: " + player(s).position() + ", hurt by " + player(s).getLastDamageSource() + ", " + player(s).getHealth()));
 		server(s -> go(s, player(s).level(), new Vec3(0.5, 63, 14.5)));
 		context.waitTicks(100);
-		// Three bars, and the strands between the second and the third.
+		// Three bars, with a scene after each of the first two.
 		for (int blow = 0; blow < 400 && !game.getServer().computeOnServer(s -> Story.world(s).finished()); blow++) {
 			server(s -> {
 				player(s).setHealth(1024);
 				Beast herald = Ending.herald(player(s).level());
-				if (herald == null) {
-					return;
-				}
-				var strands = herald.level().getEntitiesOfClass(io.github.crystalbound.boss.FleshStrand.class, new AABB(herald.blockPosition()).inflate(60));
-				if (herald.move() == HeraldFight.Move.HANG && !strands.isEmpty()) {
-					strands.getFirst().hurtServer(player(s).level(), player(s).damageSources().playerAttack(player(s)), 5);
-				} else if (!herald.isDeadOrDying()) {
+				if (herald != null && !herald.isDeadOrDying()) {
 					herald.invulnerableTime = 0;
 					herald.setHealth(1);
 					herald.hurtServer(player(s).level(), player(s).damageSources().playerAttack(player(s)), 100_000);
@@ -223,11 +217,13 @@ public class StoryRunTest implements FabricClientGameTest {
 			});
 			context.waitTicks(11);
 		}
-		server(s -> check(Story.world(s).finished() && Reveal.isRunning(player(s)), "the Herald has fallen"));
+		server(s -> check(Story.world(s).finished(), "Herald of the Cosmos has fallen"));
+		until("his Heart lies there", 600, s -> !player(s).level().getEntities(EntityTypeTest.forClass(ItemEntity.class), e -> e.getItem().is(ModItems.HEART)).isEmpty());
+		collect(ModItems.HEART);
+		until("the Heart begins the ending", 100, s -> Reveal.isRunning(player(s)));
 		until("everything was said", 2500, s -> Story.progress(player(s)).reveal());
 		until("the ending is over", 400, s -> !Reveal.isRunning());
 		context.waitTicks(80);
-		collect(ModItems.HEART);
 		server(s -> check(player(s).getInventory().contains(stack -> stack.is(ModItems.HEART)), "the Heart is picked up"));
 	}
 

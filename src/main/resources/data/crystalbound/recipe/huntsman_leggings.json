@@ -1,0 +1,35 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "legendary",
+  "boss": "morthane",
+  "ingredients": [
+    {
+      "item": "crystalbound:thornwood",
+      "count": 7
+    },
+    {
+      "item": "crystalbound:crown_fragment",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:abyss_core",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:glacier_core",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_folded_fin",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:pristine_boiling_lip",
+      "count": 3
+    }
+  ],
+  "result": {
+    "id": "crystalbound:huntsman_leggings",
+    "count": 1
+  }
+}

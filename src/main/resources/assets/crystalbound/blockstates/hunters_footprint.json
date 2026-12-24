@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,open=false": {
+      "model": "crystalbound:block/hunters_footprint"
+    },
+    "facing=north,open=true": {
+      "model": "crystalbound:block/hunters_footprint"
+    },
+    "facing=east,open=false": {
+      "model": "crystalbound:block/hunters_footprint",
+      "y": 90
+    },
+    "facing=east,open=true": {
+      "model": "crystalbound:block/hunters_footprint",
+      "y": 90
+    },
+    "facing=south,open=false": {
+      "model": "crystalbound:block/hunters_footprint",
+      "y": 180
+    },
+    "facing=south,open=true": {
+      "model": "crystalbound:block/hunters_footprint",
+      "y": 180
+    },
+    "facing=west,open=false": {
+      "model": "crystalbound:block/hunters_footprint",
+      "y": 270
+    },
+    "facing=west,open=true": {
+      "model": "crystalbound:block/hunters_footprint",
+      "y": 270
+    }
+  }
+}

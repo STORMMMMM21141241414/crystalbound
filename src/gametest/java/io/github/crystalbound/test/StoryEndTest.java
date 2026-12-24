@@ -1,7 +1,9 @@
 package io.github.crystalbound.test;
 
-import io.github.crystalbound.boss.FleshStrand;
+import io.github.crystalbound.client.Debris;
 import io.github.crystalbound.client.EndSky;
+import io.github.crystalbound.client.HeraldScene;
+import io.github.crystalbound.client.StoryHud;
 import static io.github.crystalbound.test.PlayTest.check;
 
 import io.github.crystalbound.Crystalbound;
@@ -9,6 +11,10 @@ import io.github.crystalbound.ModItems;
 import io.github.crystalbound.boss.Beast;
 import io.github.crystalbound.boss.BossMove;
 import io.github.crystalbound.boss.HeraldFight;
+import io.github.crystalbound.herald.FloatingPiece;
+import io.github.crystalbound.herald.HeraldWing;
+import io.github.crystalbound.herald.Island;
+import io.github.crystalbound.herald.Pieces;
 import io.github.crystalbound.story.Story;
 import io.github.crystalbound.story.StoryProgress;
 import io.github.crystalbound.story.StoryWorld;
@@ -16,6 +22,7 @@ import io.github.crystalbound.story.end.Ending;
 import io.github.crystalbound.story.end.Reveal;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Stream;
 import java.util.function.Consumer;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -32,7 +39,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.phys.Vec3;
 
-/** The End: the Herald instead of the dragon, his three phases, the ending, and the beginning of the next cycle. PART=fight or ending only a part. */
+/** The End: Herald of the Cosmos instead of the dragon, his three phases, the ending, and the beginning of the next cycle. PART=one, two, three or ending: only this part and what leads to it. */
 public class StoryEndTest implements FabricClientGameTest {
 	private ClientGameTestContext context;
 	private TestSingleplayerContext game;
@@ -54,19 +61,27 @@ public class StoryEndTest implements FabricClientGameTest {
 			});
 			context.runOnClient(mc -> mc.options.hideGui = false);
 			arrive();
-			if (!part.equals("ending")) {
-				attacks();
+			boolean all = part.equals("all");
+			if (all || part.equals("one")) {
+				first();
 				alone();
 			}
-			phases();
-			ending();
-			again();
+			if (!part.equals("one")) {
+				second(all || part.equals("two"));
+			}
+			if (all || part.equals("three") || part.equals("ending")) {
+				third(all || part.equals("three"));
+			}
+			if (all || part.equals("ending")) {
+				ending();
+				again();
+			}
 		}
 	}
 
 	private void arrive() {
 		go(20);
-		until("the Herald comes", 600, s -> herald(s) != null);
+		until("Herald of the Cosmos comes", 600, s -> herald(s) != null);
 		server(s -> {
 			ServerLevel end = end(s);
 			check(end.getDragons().isEmpty(), "there is no dragon");
@@ -77,22 +92,27 @@ public class StoryEndTest implements FabricClientGameTest {
 		context.waitTicks(40);
 		context.takeScreenshot("herald_intro");
 		until("he is awake", 200, s -> herald(s).move().ordinal() > BossMove.AWAKEN || herald(s).move().ordinal() == BossMove.IDLE);
+		hud(false);
 		context.takeScreenshot("herald_idle");
 	}
 
-	/** Whoever stands still is hit by everything he does, but not killed at once. */
-	private void attacks() {
-		for (HeraldFight.Move move : HeraldFight.Move.values()) {
-			if (move.ordinal() <= BossMove.DEATH || move.helpless() || move == HeraldFight.Move.KNEEL || move == HeraldFight.Move.HANG) {
-				continue;
-			}
+	/** Whoever stands still is hit by everything he does in this phase, but not killed at once. */
+	private void attacks(HeraldFight.Move... moves) {
+		for (HeraldFight.Move move : moves) {
 			StringBuilder tried = new StringBuilder();
 			float worst = 0;
-			for (int distance : new int[] {2, 6, 12}) {
+			for (int distance : new int[] {2, 8}) {
 				server(s -> {
 					herald(s).fight().order(HeraldFight.Move.IDLE);
-					herald(s).setPos(0.5, 63, 0.5);
-					player(s).teleportTo(end(s), 0.5, 63, 0.5 + distance, Set.of(), 180, 0, true);
+					Vec3 spot = new Vec3(0.5, 63, 0.5 + distance);
+					if (herald(s).phase() == 3) {
+						FloatingPiece piece = Pieces.nearest(end(s), new Vec3(0.5, 63, 14));
+						spot = piece.stand(piece.place(1));
+						herald(s).setPos(spot.x, spot.y + 1, spot.z - distance);
+					} else {
+						herald(s).setPos(0.5, 63, 0.5);
+					}
+					player(s).teleportTo(end(s), spot.x, spot.y, spot.z, Set.of(), 180, 0, true);
 				});
 				context.waitTicks(25);
 				server(s -> {
@@ -101,7 +121,7 @@ public class StoryEndTest implements FabricClientGameTest {
 				});
 				for (int t = 0; t < move.length(null) + 30; t++) {
 					context.waitTick();
-					if (distance == 6 && t == move.length(null) / 2) {
+					if (distance == 8 && t == shot(move)) {
 						context.takeScreenshot("herald_" + move.id());
 					}
 				}
@@ -111,9 +131,49 @@ public class StoryEndTest implements FabricClientGameTest {
 			}
 			check(worst > 0, move.id() + " hits somebody who stands still: " + tried);
 			// The same as for the other bosses.
-			check(worst < (move == HeraldFight.Move.ANNOUNCE || move == HeraldFight.Move.DEVOUR ? 144 : 72), move.id() + " does not do too much: " + tried);
+			boolean big = move == HeraldFight.Move.JUDGEMENT || move == HeraldFight.Move.ECLIPSE || move == HeraldFight.Move.LAST || move == HeraldFight.Move.ECHO || move == HeraldFight.Move.SIX;
+			check(worst < (big ? 144 : 72), move.id() + " does not do too much: " + tried);
 		}
-		server(s -> herald(s).fight().resume());
+		server(s -> {
+			herald(s).fight().order(HeraldFight.Move.IDLE);
+			herald(s).fight().resume();
+		});
+	}
+
+	/** The tick of an attack that shows best what it is. */
+	private static int shot(HeraldFight.Move move) {
+		return switch (move) {
+			case HORN -> 34;
+			case JUDGEMENT -> 60;
+			case GRASP -> 44;
+			case ECLIPSE -> 60;
+			case BLADES -> 38;
+			case VOLLEY -> 52;
+			case GUARD -> 60;
+			case PULL -> 80;
+			default -> move.length(null) / 2;
+		};
+	}
+
+	private void hud(boolean on) {
+		context.runOnClient(mc -> mc.options.hideGui = !on);
+	}
+
+	private void first() {
+		look(-14);
+		context.takeScreenshot("phase_1");
+		eyes(5, 8, "a few eyes");
+		attacks(HeraldFight.Move.COMBO, HeraldFight.Move.THRUST, HeraldFight.Move.MIRROR, HeraldFight.Move.HORN, HeraldFight.Move.JUDGEMENT);
+		int gone = missing();
+		check(gone > 20 && gone <= 365, "trenches and craters, but not more than a tenth of the floor: " + gone);
+		look(-6);
+		context.takeScreenshot("phase_1_craters");
+	}
+
+	/** Blocks of the floor that are not there. */
+	private int missing() {
+		return game.getServer().computeOnServer(s -> (int) BlockPos.betweenClosedStream(-34, 62, -34, 34, 62, 34)
+				.filter(pos -> Math.hypot(pos.getX(), pos.getZ()) < 33 && end(s).getBlockState(pos).isAir()).count());
 	}
 
 	private void alone() {
@@ -126,146 +186,248 @@ public class StoryEndTest implements FabricClientGameTest {
 		// The old one is still there for a moment.
 		until("he is back", 600, s -> herald(s) != null && herald(s).move().ordinal() == BossMove.AWAKEN);
 		server(s -> check(herald(s).getHealth() == 1000 && herald(s).phase() == 1, "the fight begins again when everybody has left"));
+		check(missing() == 0, "on a whole floor");
 		until("he is awake", 300, s -> herald(s).move().ordinal() != BossMove.AWAKEN);
 	}
 
-	private void phases() {
-		for (int phase = 2; phase <= 3; phase++) {
-			int now = phase;
-			hit(5000);
-			server(s -> check(herald(s).isAlive() && herald(s).phase() == now && herald(s).move() == HeraldFight.Move.KNEEL, "he kneels down and phase " + now + " begins"));
-			context.waitTicks(50);
-			context.takeScreenshot("herald_kneel_" + phase);
-			server(s -> {
-				float before = herald(s).getHealth();
-				player(s).setHealth(1024);
-				herald(s).hurtServer(end(s), player(s).damageSources().playerAttack(player(s)), 100);
-				check(herald(s).getHealth() >= before, "nothing hurts him meanwhile");
-			});
-			context.waitTicks(75);
-			server(s -> check(herald(s).getHealth() == 1000 && herald(s).enraged(), "with all of his health"));
-			if (phase == 2) {
-				shadow();
-			} else {
-				inside();
-			}
-			// He fights on his own for a while.
-			for (int i = 0; i < 6; i++) {
-				context.waitTicks(50);
-				server(s -> player(s).setHealth(1024));
-			}
-			context.takeScreenshot("herald_phase_" + phase);
-		}
+	private void eyes(int least, int most, String what) {
+		context.waitTicks(20);
+		int open = context.computeOnClient(mc -> EndSky.open());
+		check(open >= least && open <= most, what + ": " + open);
 	}
 
-	/** His shadow stands behind him and lies on the ground, too. */
-	private void shadow() {
-		context.waitTicks(40);
-		context.runOnClient(mc -> check(EndSky.herald()[1] > 0.9F && EndSky.herald()[0] == 0, "his shadow stands behind him instead of the sun"));
+	/** To the edge of the island, with the eyes on the middle. */
+	private void look(float pitch) {
 		server(s -> {
-			long dark = BlockPos.betweenClosedStream(-34, 62, -34, 34, 62, 34).filter(pos -> end(s).getBlockState(pos).is(Blocks.BLACK_CONCRETE)).count();
-			check(dark > 700 && dark < 1900, "a part of the ground lies in the shadow, most of it does not: " + dark);
 			herald(s).fight().order(HeraldFight.Move.IDLE);
+			herald(s).setPos(0.5, 63, 0.5);
+			player(s).setHealth(1024);
+			player(s).teleportTo(end(s), 11.5, 63, 0.5, Set.of(), 90, pitch, true);
 		});
-		for (boolean dark : new boolean[] {true, false}) {
-			for (int t = 0; t < 60; t++) {
-				server(s -> {
-					if (place(s, dark) instanceof BlockPos spot) {
-						player(s).teleportTo(end(s), spot.getX() + 0.5, 63, spot.getZ() + 0.5, Set.of(), 180, -10, true);
-					}
-				});
-				context.waitTick();
-			}
-			float lost = game.getServer().computeOnServer(s -> 1024 - player(s).getHealth());
-			server(s -> player(s).setHealth(1024));
-			check(dark ? lost > 0 : lost == 0, (dark ? "hands reach out of the shadow: " : "bright ground is safe: ") + lost);
-		}
-		server(s -> player(s).teleportTo(end(s), 0.5, 63, 24.5, Set.of(), 180, -12, true));
 		context.waitTicks(30);
-		context.takeScreenshot("herald_shadow");
-		server(s -> herald(s).fight().order(HeraldFight.Move.HERD));
-		context.waitTicks(50);
-		context.takeScreenshot("herald_shadow_herd");
-		server(s -> herald(s).fight().resume());
 	}
 
-	/** A place that lies in the shadow, or far away from it, as near to the middle as possible. */
-	private static BlockPos place(MinecraftServer server, boolean dark) {
-		return BlockPos.betweenClosedStream(-26, 62, -26, 26, 62, 26).filter(pos -> pos.distToCenterSqr(0.5, 62, 0.5) > 100)
-				.filter(pos -> BlockPos.betweenClosedStream(pos.offset(-2, 0, -2), pos.offset(2, 0, 2)).allMatch(near -> end(server).getBlockState(near).is(Blocks.BLACK_CONCRETE) == dark))
-				.map(BlockPos::immutable).min(java.util.Comparator.comparingDouble(pos -> pos.distSqr(player(server).blockPosition()))).orElse(null);
-	}
-
-	private static java.util.List<FleshStrand> strands(MinecraftServer server) {
-		return end(server).getEntitiesOfClass(FleshStrand.class, new net.minecraft.world.phys.AABB(-30, 50, -30, 30, 90, 30));
-	}
-
-	/** Ribs instead of a sky, and he hangs in the middle until all strands are cut. */
-	private void inside() {
-		context.waitTicks(15);
-		context.runOnClient(mc -> check(EndSky.herald()[2] == 1 && EndSky.herald()[1] == 0, "there is no sky any more"));
+	/** A blow that would kill him, and the scene after it. */
+	private void next(int phase, HeraldFight.Move scene, int... shots) {
+		hit(5000);
+		server(s -> check(herald(s).isAlive() && herald(s).phase() == phase && herald(s).move() == scene, "phase " + phase + " begins with " + herald(s).move().id()));
+		context.waitTicks(3);
+		check(context.computeOnClient(mc -> HeraldScene.runs() && mc.gameRenderer.getMainCamera().isDetached()), "the camera shows it");
+		int age = 3;
+		for (int shot : shots) {
+			context.waitTicks(shot - age);
+			age = shot;
+			context.takeScreenshot("scene_" + phase + "_" + shot);
+		}
 		server(s -> {
-			check(herald(s).move() == HeraldFight.Move.HANG && herald(s).getY() > 72, "he hangs in the middle: " + herald(s).getY());
-			check(strands(s).size() == 6, "six strands: " + strands(s).size());
-			check(end(s).getBlockState(new BlockPos(0, 107, 0)).isSolid(), "ribs above");
-			player(s).teleportTo(end(s), 0.5, 63, 27.5, Set.of(), 180, -18, true);
+			float before = herald(s).getHealth();
+			player(s).setHealth(1024);
+			herald(s).hurtServer(end(s), player(s).damageSources().playerAttack(player(s)), 100);
+			check(herald(s).getHealth() >= before, "nothing hurts him meanwhile");
+		});
+		until("the scene ends", 200, s -> herald(s).move() != scene);
+		server(s -> check(herald(s).getHealth() > 900 && herald(s).enraged(), "with all of his health"));
+		context.waitTicks(3);
+		check(context.computeOnClient(mc -> !HeraldScene.runs()), "and the camera is back");
+	}
+
+	private void second(boolean all) {
+		next(2, HeraldFight.Move.RISE, 26, 66, 110, 134);
+		look(-12);
+		context.waitTicks(100);
+		look(-12);
+		eyes(70, 80, "about eighty eyes");
+		context.takeScreenshot("phase_2");
+		context.runOnClient(mc -> check(EndSky.shadow()[0] == 1, "his shadow stands behind him"));
+		if (all) {
+			attacks(HeraldFight.Move.GRASP, HeraldFight.Move.ECLIPSE, HeraldFight.Move.ECHO);
+			int gone = missing();
+			check(gone > 200 && gone < 1900, "whole edges have broken off, but never more than half of the floor: " + gone);
+			look(0);
+			context.takeScreenshot("phase_2_broken");
+		}
+	}
+
+	private void third(boolean all) {
+		next(3, HeraldFight.Move.UNVEIL, 40, 78, 116, 146);
+		server(s -> check(herald(s).move() == HeraldFight.Move.END, "the end of all things"));
+		// Behind one of the rocks.
+		context.waitTicks(30);
+		context.takeScreenshot("end_silence");
+		context.waitTicks(30);
+		server(s -> {
+			player(s).setHealth(1024);
+			Vec3 rock = rock(s);
+			// As close to it as there is room.
+			Vec3 behind = Stream.iterate(4.0, d -> d + 0.5).map(d -> rock.scale((rock.length() + d) / rock.length()))
+					.filter(at -> end(s).noCollision(player(s).getBoundingBox().move(new Vec3(at.x, 63, at.z).subtract(player(s).position())).inflate(0.3, 0, 0.3))).findFirst().orElseThrow();
+			player(s).teleportTo(end(s), behind.x, 63, behind.z, Set.of(), (float) Math.toDegrees(Math.atan2(rock.x, -rock.z)), -5, true);
+		});
+		context.waitTicks(60);
+		context.takeScreenshot("end_rock");
+		until("the explosion", 200, s -> fight(s).hollow());
+		server(s -> check(player(s).getHealth() > 1023, "behind a rock nothing happens: " + player(s).getHealth()));
+		context.waitTicks(8);
+		context.takeScreenshot("end_explosion");
+		context.runOnClient(mc -> check(Debris.count() <= Debris.MOST && Debris.count() > 50, "pieces fly: " + Debris.count()));
+		server(s -> check(Pieces.floating(end(s)).size() == 7, "seven pieces: " + Pieces.floating(end(s)).size()));
+		context.waitTicks(40);
+		server(s -> check(Island.of(end(s)).busiest() <= Island.MOST, "never too many blocks at once: " + Island.of(end(s)).busiest()));
+		until("he goes on", 300, s -> herald(s).move() != HeraldFight.Move.END && herald(s).move() != HeraldFight.Move.DAZED);
+		eyes(400, 420, "hundreds of eyes");
+		stand();
+		pictures();
+		if (all) {
+			server(s -> check(Pieces.floating(end(s)).stream().noneMatch(FloatingPiece::isCut), "no piece is split yet"));
+			attacks(HeraldFight.Move.CLAW, HeraldFight.Move.VOLLEY, HeraldFight.Move.GUARD, HeraldFight.Move.PULL, HeraldFight.Move.BLADES, HeraldFight.Move.SIX);
+			wings();
+			fall();
+		}
+		last();
+	}
+
+	/** The rock that is nearest to the player, by what stands on the floor. */
+	private static Vec3 rock(MinecraftServer server) {
+		return BlockPos.betweenClosedStream(-18, 66, -18, 18, 66, 18).filter(pos -> !end(server).getBlockState(pos).isAir()).map(BlockPos::immutable)
+				.min(java.util.Comparator.comparingDouble(pos -> pos.distSqr(player(server).blockPosition()))).map(pos -> new Vec3(pos.getX(), 0, pos.getZ())).orElseThrow();
+	}
+
+	/** Whoever stands on a piece moves with it and does not fall. */
+	private void stand() {
+		server(s -> {
+			herald(s).fight().order(HeraldFight.Move.IDLE);
+			FloatingPiece piece = Pieces.nearest(end(s), new Vec3(14, 63, 0));
+			Vec3 top = piece.stand(piece.place(1));
+			player(s).teleportTo(end(s), top.x, top.y, top.z, Set.of(), 90, 0, true);
 		});
 		context.waitTicks(20);
-		context.takeScreenshot("herald_inside");
-		for (int i = 0; i < 6; i++) {
-			int left = 6 - i;
-			server(s -> {
-				check(strands(s).size() == left && herald(s).move() == HeraldFight.Move.HANG, "still held by " + left);
-				Vec3 at = strands(s).getFirst().position();
-				player(s).setHealth(1024);
-				player(s).teleportTo(end(s), at.x * 1.2, 63, at.z * 1.2, Set.of(), (float) Math.toDegrees(Math.atan2(at.x, -at.z)), 0, true);
-			});
-			for (int blow = 0; blow < 3; blow++) {
-				context.waitTicks(8);
-				server(s -> {
-					FleshStrand strand = strands(s).stream().min(java.util.Comparator.comparingDouble(player(s)::distanceToSqr)).orElseThrow();
-					strand.hurtServer(end(s), player(s).damageSources().playerAttack(player(s)), 5);
-				});
+		Vec3 before = context.computeOnClient(mc -> mc.player.position());
+		int fell = 0;
+		double moved = 0;
+		double worst = 0;
+		for (int t = 0; t < 240; t++) {
+			context.waitTick();
+			if (t % 40 == 0) {
+				server(s -> herald(s).fight().order(HeraldFight.Move.IDLE));
 			}
-			context.waitTicks(3);
-			if (i == 2) {
-				context.takeScreenshot("herald_strands");
-			}
+			fell += context.computeOnClient(mc -> mc.player.onGround()) ? 0 : 1;
+			Vec3 now = context.computeOnClient(mc -> mc.player.position());
+			moved = Math.max(moved, now.distanceTo(before));
+			worst = Math.max(worst, now.distanceTo(game.getServer().computeOnServer(s -> player(s).position())));
 		}
-		server(s -> check(herald(s).move() == HeraldFight.Move.FALL, "the last one lets him fall"));
-		context.waitTicks(30);
-		context.takeScreenshot("herald_fallen");
-		server(s -> check(herald(s).getY() < 63.5, "he lies on the ground: " + herald(s).getY()));
-		until("he goes on", 200, s -> herald(s).move() != HeraldFight.Move.FALL);
-		int[] closed = new int[1];
-		server(s -> closed[0] = wall(s));
-		for (int i = 0; i < 7; i++) {
-			context.waitTicks(50);
-			server(s -> player(s).setHealth(1024));
-		}
-		server(s -> check(wall(s) < closed[0], "the walls come closer: " + closed[0] + ", " + wall(s)));
+		check(fell == 0, "somebody who stands on a piece never loses the ground: " + fell);
+		check(moved > 0.5 && worst < 1, "and moves with it: " + moved + ", client and server agree: " + worst);
+		context.getInput().holdKeyFor(options -> options.keyJump, 3);
+		context.waitTicks(25);
+		context.runOnClient(mc -> check(mc.player.onGround() && Pieces.under(mc.level, mc.player.position()) != null, "a jump ends on the piece"));
+		context.getInput().holdKeyFor(options -> options.keyUp, 6);
+		context.waitTicks(5);
+		context.runOnClient(mc -> check(mc.player.onGround(), "one can walk on it"));
 	}
 
-	/** Distance of the first tooth or gum from the middle. Further out stand the towers of the End. */
-	private static int wall(MinecraftServer server) {
-		for (int x = 5; x < 38; x++) {
-			if (!end(server).getBlockState(new BlockPos(x, 63, 0)).isAir()) {
-				return x;
-			}
+	/** The third phase from a piece, in all directions. */
+	private void pictures() {
+		server(s -> {
+			herald(s).fight().order(HeraldFight.Move.IDLE);
+			FloatingPiece piece = Pieces.nearest(end(s), new Vec3(14, 63, 0));
+			Vec3 top = piece.stand(piece.place(1));
+			player(s).teleportTo(end(s), top.x, top.y, top.z, Set.of(), (float) Math.toDegrees(Math.atan2(top.x, -top.z)), 0, true);
+			Vec3 way = new Vec3(-top.x, 0, -top.z).normalize();
+			herald(s).setPos(top.x + way.x * 10, top.y + 2.3, top.z + way.z * 10);
+			player(s).setHealth(1024);
+		});
+		context.waitTicks(12);
+		context.takeScreenshot("phase_3");
+		for (int turn = 1; turn < 4; turn++) {
+			int now = turn;
+			context.runOnClient(mc -> mc.player.setYRot(mc.player.getYRot() + 90));
+			context.waitTicks(4);
+			context.takeScreenshot("phase_3_turn_" + now);
 		}
-		return 99;
+		for (int pitch : new int[] {-80, 60}) {
+			context.runOnClient(mc -> mc.player.setXRot(pitch));
+			context.waitTicks(4);
+			context.takeScreenshot("phase_3_" + (pitch < 0 ? "above" : "below"));
+		}
+		context.runOnClient(mc -> mc.player.setXRot(0));
+	}
+
+	/** Each pair has its own health, he feels it, and it changes what he can do. */
+	private void wings() {
+		for (int pair : new int[] {HeraldFight.LOWER, HeraldFight.UPPER, HeraldFight.MIDDLE}) {
+			server(s -> {
+				herald(s).setHealth(1000);
+				herald(s).fight().order(HeraldFight.Move.IDLE);
+				herald(s).invulnerableTime = 0;
+				var wing = end(s).getEntitiesOfClass(HeraldWing.class, herald(s).getBoundingBox().inflate(8), one -> one.pair() == pair).getFirst();
+				wing.hurtServer(end(s), player(s).damageSources().playerAttack(player(s)), 260);
+				check(fight(s).broken(pair), "a pair of wings breaks: " + pair);
+				check(herald(s).getHealth() < 1000, "and he feels it: " + herald(s).getHealth());
+			});
+			context.waitTicks(10);
+			pictures();
+			server(s -> herald(s).fight().order(HeraldFight.Move.IDLE));
+		}
+		context.takeScreenshot("wings_broken");
+	}
+
+	/** Into the depth costs four hearts and ends on the nearest piece. */
+	private void fall() {
+		server(s -> {
+			herald(s).fight().order(HeraldFight.Move.IDLE);
+			player(s).setHealth(1024);
+			player(s).teleportTo(end(s), 0.5, 52, 0.5, Set.of(), 0, 0, true);
+		});
+		context.waitTicks(15);
+		server(s -> check(Math.abs(player(s).getHealth() - 1016) < 0.1 && Pieces.under(end(s), player(s).position()) != null, "falling costs four hearts and ends on a piece: " + player(s).getHealth()));
+	}
+
+	/** Once more, smaller, and only four pieces are left. */
+	private void last() {
+		server(s -> {
+			herald(s).fight().resume();
+			herald(s).setHealth(190);
+			player(s).setHealth(1024);
+			herald(s).fight().order(HeraldFight.Move.LAST);
+		});
+		context.waitTicks(80);
+		context.takeScreenshot("last_end");
+		context.waitTicks(140);
+		server(s -> check(Pieces.floating(end(s)).size() == 4, "four pieces are left: " + Pieces.floating(end(s)).size()));
+		server(s -> check(Pieces.under(end(s), player(s).position()) != null, "and the player stands on one of them"));
+		eyes(400, 420, "all eyes are still there");
 	}
 
 	private void ending() {
-		server(s -> player(s).teleportTo(end(s), 0.5, 63, 9.5, Set.of(), 180, -10, true));
-		hit(5000);
-		server(s -> check(Story.world(s).finished() && Reveal.isRunning(player(s)), "the last hit begins the ending"));
-		context.waitTicks(3);
-		server(s -> check(wall(s) == 99 && end(s).getBlockState(new BlockPos(0, 107, 0)).isAir() && end(s).getBlockState(new BlockPos(30, 62, 0)).isSolid(), "everything else has fallen away: " + wall(s)));
+		hud(true);
+		server(s -> {
+			herald(s).fight().order(HeraldFight.Move.IDLE);
+			herald(s).invulnerableTime = 0;
+			herald(s).hurtServer(end(s), player(s).damageSources().playerAttack(player(s)), 5000);
+			check(Story.world(s).finished() && !Reveal.isRunning(), "the last hit, and nothing is said yet");
+		});
+		for (int shot : new int[] {30, 80, 112}) {
+			until("tick " + shot + " of his death", 200, s -> herald(s) == null || herald(s).deathTime >= shot);
+			context.takeScreenshot("death_" + shot);
+		}
+		until("the island is whole again", 400, s -> Island.of(end(s)).whole() && Pieces.in(end(s)).isEmpty());
+		check(missing() == 0, "nothing is missing");
+		server(s -> check(Island.of(end(s)).busiest() <= Island.MOST, "never too many blocks at once: " + Island.of(end(s)).busiest()));
+		until("the Heart lies there", 200, s -> !hearts(s).isEmpty());
+		eyes(400, 420, "the eyes are still open");
+		context.takeScreenshot("ending_heart");
+		server(s -> {
+			Vec3 at = hearts(s).getFirst().position();
+			player(s).teleportTo(end(s), at.x, at.y, at.z, Set.of(), 90, -14, true);
+		});
+		until("the Heart begins the ending", 100, s -> Reveal.isRunning(player(s)));
+		eyes(640, 660, "everywhere");
+		context.takeScreenshot("ending_stare");
 		Vec3 spot = game.getServer().computeOnServer(s -> player(s).position());
 		context.getInput().holdKeyFor(options -> options.keyUp, 40);
 		server(s -> {
-			check(player(s).position().distanceTo(spot) < 0.8, "nobody can walk away: " + player(s).position().distanceTo(spot));
+			double way = player(s).position().distanceTo(spot);
+			check(way > 0.8 && way < 5, "one can only walk slowly: " + way);
 			float before = player(s).getHealth();
 			player(s).hurtServer(end(s), end(s).damageSources().generic(), 20);
 			check(player(s).getHealth() == before, "nobody can be hurt");
@@ -288,13 +450,13 @@ public class StoryEndTest implements FabricClientGameTest {
 			check(advancement != null && player(s).getAdvancements().getOrStartProgress(advancement).isDone(), "the hidden achievement is there");
 			check(player(s).getAttributeValue(Attributes.MOVEMENT_SPEED) > 0.05, "everybody can walk again");
 			check(BlockPos.betweenClosedStream(-4, 55, -4, 4, 70, 4).anyMatch(pos -> end(s).getBlockState(pos).is(Blocks.END_PORTAL)), "the way home is open");
-			check(!hearts(s).isEmpty(), "the Heart lies there");
-			hearts(s).forEach(item -> item.discard());
+			player(s).getInventory().clearContent();
 		});
 		context.runOnClient(mc -> check(mc.gui.getChat().getRecentChat().isEmpty(), "nothing in the chat"));
+		eyes(640, 660, "the eyes stay until one leaves");
+		context.runOnClient(mc -> check(!StoryHud.alone(), "but the hand comes back"));
 		context.waitTicks(60);
 		server(s -> check(hearts(s).size() == 1, "a lost Heart comes back"));
-		context.takeScreenshot("ending_heart");
 	}
 
 	private void again() {
@@ -324,7 +486,7 @@ public class StoryEndTest implements FabricClientGameTest {
 		});
 		context.takeScreenshot("again_home");
 		go(20);
-		until("the Herald waits again", 600, s -> herald(s) != null);
+		until("Herald of the Cosmos waits again", 600, s -> herald(s) != null);
 		server(s -> check(BlockPos.betweenClosedStream(-4, 55, -4, 4, 70, 4).noneMatch(pos -> end(s).getBlockState(pos).is(Blocks.END_PORTAL)), "and the way home is closed"));
 	}
 
@@ -347,6 +509,10 @@ public class StoryEndTest implements FabricClientGameTest {
 
 	private static java.util.List<? extends ItemEntity> hearts(MinecraftServer server) {
 		return end(server).getEntities(EntityTypeTest.forClass(ItemEntity.class), item -> item.getItem().is(ModItems.HEART));
+	}
+
+	private static HeraldFight fight(MinecraftServer server) {
+		return (HeraldFight) herald(server).fight();
 	}
 
 	private static Beast herald(MinecraftServer server) {

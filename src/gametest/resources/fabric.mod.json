@@ -18,6 +18,7 @@
       "io.github.crystalbound.test.BossTest",
       "io.github.crystalbound.test.GulgrathTest",
       "io.github.crystalbound.test.BeastTest",
+      "io.github.crystalbound.test.NetherTest",
       "io.github.crystalbound.test.LevelMapTest",
       "io.github.crystalbound.test.VillageTest",
       "io.github.crystalbound.test.RealmTest",

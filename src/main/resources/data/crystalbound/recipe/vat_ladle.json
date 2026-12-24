@@ -1,0 +1,39 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "legendary",
+  "boss": "vatmother",
+  "ingredients": [
+    {
+      "item": "crystalbound:living_slurry",
+      "count": 8
+    },
+    {
+      "item": "crystalbound:root_crystal",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:crown_fragment",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:titan_core",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:abyss_core",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_shrine_branch",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:pristine_khan_banner",
+      "count": 3
+    }
+  ],
+  "result": {
+    "id": "crystalbound:vat_ladle",
+    "count": 1
+  }
+}

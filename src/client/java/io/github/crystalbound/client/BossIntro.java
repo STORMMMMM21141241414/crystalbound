@@ -8,6 +8,7 @@ import io.github.crystalbound.boss.BossKind;
 import io.github.crystalbound.boss.BossMove;
 import io.github.crystalbound.boss.SigilItem;
 import io.github.crystalbound.boss.StoryFight;
+import io.github.crystalbound.nether.NetherGear;
 import io.github.crystalbound.story.StoryBoss;
 import io.github.crystalbound.story.StoryProgress;
 import java.util.Comparator;
@@ -74,6 +75,11 @@ public final class BossIntro implements HudElement {
 			case ORREVANE -> new Style(0xFFA850, 0xFFF4D0, 0x1C0C06, 0.3F, 1.2F, 4, false);
 			case SAINT -> new Style(0x9FD4FF, 0xFFE8A8, 0x0A1026, 0.2F, -0.4F, 1, true);
 			case HERALD -> new Style(0xF0D890, 0xFFFFFF, 0x141008, 0, -0.35F, 1, false);
+			case VATMOTHER -> new Style(0x7CE048, 0xE8FFB0, 0x0A1C0A, 0.1F, -0.6F, 3, false);
+			case ACHROMA -> new Style(0xEFE8DC, 0xA8E8FF, 0x14181E, 0, -0.8F, 1, true);
+			case MORTHANE -> new Style(0xB8A890, 0xFFE8C0, 0x12100C, -0.5F, 0.35F, 2, false);
+			case PYRRHEX -> new Style(0xFF7028, 0xFFD860, 0x1C0804, 0.2F, -1.2F, 1, true);
+			case NADIRRA -> new Style(0xF04058, 0xFFC0B0, 0x1C060C, 0.15F, 0.7F, 2, false);
 		};
 	}
 
@@ -203,7 +209,7 @@ public final class BossIntro implements HudElement {
 	/** Its sigil or its Keystone rises out of the upper line. */
 	private static void emblem(GuiGraphicsExtractor graphics, BossKind kind, int middle, float risen) {
 		int y = Math.round(TOP - 17 * risen);
-		Item item = kind.story() ? ModItems.byName(StoryBoss.of(kind).keystone()) : kind == BossKind.SAINT ? ModItems.CULT_MEDALLION : kind == BossKind.HERALD ? ModItems.HEART
+		Item item = kind.story() ? ModItems.byName(StoryBoss.of(kind).keystone()) : kind == BossKind.SAINT ? ModItems.CULT_MEDALLION : kind == BossKind.HERALD ? ModItems.HEART : kind.nether() ? NetherGear.material(kind)
 				: BuiltInRegistries.ITEM.stream().filter(i -> i instanceof SigilItem sigil && sigil.kind == kind).findFirst().orElse(Items.AIR);
 		graphics.enableScissor(middle - 10, 0, middle + 10, TOP);
 		graphics.item(new ItemStack(item), middle - 8, y);

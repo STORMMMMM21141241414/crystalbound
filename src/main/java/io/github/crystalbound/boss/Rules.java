@@ -12,7 +12,8 @@ final class Rules {
 			PrismaraFight.Move.ROPE, PrismaraFight.Move.LIGHTNET, OssuronFight.Move.SHAKE, NihilexFight.Move.OPENEYE, NihilexFight.Move.CLOSEDEYE, VespergongFight.Move.ECHO,
 			CalligraveFight.Move.WORD, CalligraveFight.Move.PAGE, CervaneFight.Move.RIDE, MournhildFight.Move.BURIED, MournhildFight.Move.BELL, TzakuruFight.Move.COMMAND, TzakuruFight.Move.SCALES,
 			HorolithFight.Move.FROZEN, HorolithFight.Move.LONGHAND, SkaelorFight.Move.UPDRAFT, SkaelorFight.Move.BEADS, VipressaFight.Move.FIVE, VipressaFight.Move.COIL, LethewynFight.Move.SCREEN, LethewynFight.Move.PORTRAITS, VhoorFight.Move.LOUD, VhoorFight.Move.BREATH, OrrevaneFight.Move.ORBIT, OrrevaneFight.Move.COLLAPSE,
-			GulgrathMove.SWALLOW, GulgrathMove.MUD, DragonMove.NOON, DragonMove.SURGE, DragonMove.HUNT));
+			GulgrathMove.SWALLOW, GulgrathMove.MUD, DragonMove.NOON, DragonMove.SURGE, DragonMove.HUNT,
+			HeraldFight.Move.END, HeraldFight.Move.LAST, HeraldFight.Move.GUARD, VatmotherFight.Move.SPLIT, AchromaFight.Move.CHOIR, NadirraFight.Move.TURN, NadirraFight.Move.OVERTHROW));
 
 	private Rules() {
 	}

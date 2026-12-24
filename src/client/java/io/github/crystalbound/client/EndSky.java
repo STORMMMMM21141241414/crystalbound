@@ -15,7 +15,6 @@ import io.github.crystalbound.story.last.EyesPayload;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -26,65 +25,105 @@ import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 /**
- * “His” eyes in the sky of the End: twelve tears with a large eye and smaller ones, and a few hundred small eyes between them. They are part of the
- * sky and no creatures. All of them are one mesh with one picture, built anew in every frame, because each eye moves on its own.
+ * The sky over the main island of the End: black like the cosmos, and in it “His” eyes. They are part of the sky and no creatures: a few hundred flat
+ * pictures that share one texture. All of them are one mesh, built anew in every frame, because every pupil follows the player at this computer.
  */
 public final class EndSky {
 	private static final RenderPipeline PIPELINE = RenderPipelines.register(RenderPipeline.builder(RenderPipelines.MATRICES_PROJECTION_SNIPPET)
 			.withLocation(Crystalbound.id("pipeline/end_eyes")).withVertexShader("core/position_tex_color").withFragmentShader("core/position_tex_color").withSampler("Sampler0")
 			.withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT)).withCull(false)
 			.withVertexFormat(DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS).build());
-	/** See tools/story.py: an eye of 64 x 32 pixels, its pupil of 32 x 32 and a white spot. */
+	/** See tools/herald.py: three openings of 32 x 16 pixels, the iris of 12 x 12, a white spot, and the light around an eye. */
 	private static final Identifier TEXTURE = Crystalbound.id("textures/environment/eyes.png");
-	private static final float PUPIL = 0.5F;
-	private static final float PUPIL_END = 0.75F;
-	static final float WHITE_U = 104 / 128F;
-	static final float WHITE_V = 0.25F;
+	private static final float TEX_WIDE = 128;
+	private static final float TEX_HIGH = 64;
+	private static final int WIDE = 32;
+	private static final int HIGH = 16;
+	private static final int IRIS = 12;
+	/** Half the height of the opening in each column from the corner to the middle, for all three. The same numbers as in the tool. */
+	private static final int[][] OPENING = {{0, 1, 2, 2, 3, 4, 4, 5, 5, 6, 6, 6, 7, 7, 7}, {0, 0, 1, 1, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4}, {0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2}};
 	private static final float FAR = 100;
-	private static final int TEARS = 12;
-	private static final int SMALL = 260;
-	/** Ticks from one state to the next, and until all are closed. */
-	private static final float FADE = 20;
-	private static final float CLOSE = 7;
-	/** How much of the way of {@link #level} one eye needs to open. */
-	private static final float OPENING = 0.12F;
-	private static final int BLACK = 0xFF020005;
+	/** The sky is black this far from the middle of the island. The outer islands keep theirs. */
+	private static final double AROUND = 220;
+	/** The first ones, those of the second phase, those of the third one, and all of them. */
+	private static final int FEW = 8;
+	private static final int MANY = 80;
+	private static final int HUNDREDS = 420;
+	private static final int ALL = 660;
+	/** So many of the second phase look out of the shadow itself. */
+	static final int INSIDE = 12;
+	/** With the setting for fewer eyes. In the last phase there are always more than forty. */
+	private static final int LEAST = 40;
+	private static final int SHARE = 7;
+	/** Ticks one eye needs to open, and all of them to blink. */
+	private static final float OPENS = 6;
+	private static final int BLINK = 9;
+	/** They look from a sphere of this size around the middle. */
+	private static final double SPHERE = 55;
 
-	private static final List<Tear> SKY = new ArrayList<>();
 	private static final List<Eye> EYES = new ArrayList<>();
-	private static ByteBufferBuilder bytes;
-	private static GpuBuffer buffer;
+	private static final float[] LIDS = new float[ALL];
+	private static final float[] LAST_LIDS = new float[ALL];
+	private static final Layer BEHIND = new Layer("End eyes");
+	private static final Layer SHADOW = new Layer("Shadow in the End");
+	private static final Layer FRONT = new Layer("End eyes in the shadow");
 
 	/** No eyes before the server has spoken of them. */
 	private static boolean active;
-	private static float target;
-	private static boolean staring;
+	private static int count;
+	private static boolean wide;
+	private static boolean hollow;
+	/** How many have opened so far. They open one after another. */
 	private static float level;
-	private static float lastLevel;
-	private static float lid;
-	private static float lastLid;
-	private static float stare;
-	private static float lastStare;
-	/** Where they look: a little behind the player. */
-	private static Vec3 seen = Vec3.ZERO;
-	private static Vec3 lastSeen = Vec3.ZERO;
+	private static int blink;
+	private static float stretch;
+	private static float lastStretch;
 
-	/** A place on the sky with its own right and up. */
-	private record Spot(Vector3f at, Vector3f side, Vector3f up) {
-		static Spot of(Vector3f direction, float tilt) {
-			Vector3f side = new Vector3f(direction).cross(0, 1, 0).normalize();
-			Vector3f up = new Vector3f(side).cross(direction).normalize();
-			side.rotateAxis(tilt, direction.x, direction.y, direction.z);
-			up.rotateAxis(tilt, direction.x, direction.y, direction.z);
-			return new Spot(new Vector3f(direction).mul(FAR), side, up);
+	/** One of the meshes of a frame. */
+	private static final class Layer {
+		private final String name;
+		private ByteBufferBuilder bytes;
+		private GpuBuffer buffer;
+
+		Layer(String name) {
+			this.name = name;
+		}
+
+		BufferBuilder begin() {
+			if (bytes == null) {
+				bytes = new ByteBufferBuilder(1 << 18);
+			}
+			return new BufferBuilder(bytes, VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+		}
+
+		void draw(BufferBuilder builder, Identifier texture) {
+			try (MeshData mesh = builder.build()) {
+				if (mesh == null) {
+					return;
+				}
+				int size = mesh.vertexBuffer().remaining();
+				if (buffer == null || buffer.size() < size) {
+					if (buffer != null) {
+						buffer.close();
+					}
+					buffer = RenderSystem.getDevice().createBuffer(() -> name, GpuBuffer.USAGE_VERTEX | GpuBuffer.USAGE_COPY_DST, size + size / 4L);
+				}
+				RenderSystem.getDevice().createCommandEncoder().writeToBuffer(buffer.slice(0, size), mesh.vertexBuffer());
+				CosmosSky.draw(name, PIPELINE, buffer, mesh.drawState().indexCount(), new Matrix4f(RenderSystem.getModelViewMatrix()), texture);
+			}
 		}
 	}
 
-	/** {@code upper} and {@code lower}: its torn edges from left to right. {@code cracks}: angle and length of each. */
-	private record Tear(Spot spot, float from, float length, float[] upper, float[] lower, float[] cracks) {
-	}
-
-	private record Eye(Spot spot, float x, float y, float wide, float high, float from, int seed) {
+	/** {@code size}: half of its width in blocks. */
+	private record Eye(Vector3f direction, Vector3f side, Vector3f up, float size, int seed) {
+		static Eye of(Vector3f direction, float degrees, float tilt, int seed) {
+			Vector3f side = new Vector3f(direction).cross(0, 1, 0);
+			side = side.lengthSquared() < 1.0E-4F ? new Vector3f(1, 0, 0) : side.normalize();
+			Vector3f up = new Vector3f(side).cross(direction).normalize();
+			side.rotateAxis(tilt, direction.x, direction.y, direction.z);
+			up.rotateAxis(tilt, direction.x, direction.y, direction.z);
+			return new Eye(direction, side, up, FAR * Mth.sin(degrees * 0.5F * Mth.DEG_TO_RAD), seed);
+		}
 	}
 
 	private EndSky() {
@@ -92,70 +131,76 @@ public final class EndSky {
 
 	/** Loads this class, so that its pipeline is known before the shaders are compiled. */
 	static void register() {
-		RandomSource random = RandomSource.create(3333);
-		List<Vector3f> middles = new ArrayList<>();
-		for (int i = 0; i < TEARS; i++) {
-			// All around, some low and some high, and the first ones far from each other.
-			Vector3f at = CosmosSky.towards(i * 137.5F + 12, new float[] {24, 40, 18, 58, 30}[i % 5] + random.nextFloat() * 6);
-			middles.add(at);
-			tear(Spot.of(at, (random.nextFloat() - 0.5F) * 1.5F), i / (float) TEARS * 0.85F, random);
+		RandomSource random = RandomSource.create(77);
+		// The first ones look over the shoulder of whoever comes from the road, which leads from the east to the west.
+		float[][] first = {{-78, 27, 14}, {-112, 21, 8.5F}, {-96, 38, 6}, {-52, 14, 7}, {-128, 40, 9}, {-20, 30, 10}, {68, 26, 12}, {150, 33, 8}};
+		for (float[] eye : first) {
+			EYES.add(Eye.of(CosmosSky.towards(eye[0], eye[1]), eye[2], (random.nextFloat() - 0.5F) * 0.2F, random.nextInt(1 << 16)));
 		}
-		for (int i = 0; i < SMALL; i++) {
-			Vector3f at = CosmosSky.towards(random.nextFloat() * 360, (float) Math.toDegrees(Math.asin(-0.12F + random.nextFloat() * 1.1F)));
-			if (middles.stream().allMatch(middle -> middle.dot(at) < 0.95F)) {
-				float wide = 0.9F + random.nextFloat() * random.nextFloat() * 2.4F;
-				EYES.add(new Eye(Spot.of(at, (random.nextFloat() - 0.5F) * 1.2F), 0, 0, wide, wide * 0.5F, random.nextFloat() * (1 - OPENING), random.nextInt(1 << 16)));
-			}
+		fill(random, MANY - INSIDE, new float[] {8.5F, 5.5F, 3.6F, 2.8F}, -0.05F, 0.86F);
+		for (int i = 0; i < INSIDE; i++) {
+			// Their place is in the shadow, see HeraldSky.
+			EYES.add(Eye.of(new Vector3f(0, 0, 1), 1, 0, random.nextInt(1 << 16)));
 		}
+		fill(random, HUNDREDS, new float[] {14, 8, 4.6F, 3.2F, 2.3F}, -1, 1);
+		fill(random, ALL, new float[] {5, 3.4F, 2.4F, 1.9F}, -1, 1);
 	}
 
-	private static void tear(Spot spot, float from, RandomSource random) {
-		int parts = 30;
-		float length = 21 + random.nextFloat() * 7;
-		float width = 6.4F + random.nextFloat() * 1.6F;
-		float[][] edges = new float[2][parts + 1];
-		for (float[] edge : edges) {
-			for (int i = 1; i < parts; i++) {
-				float along = Math.abs(i * 2F / parts - 1);
-				edge[i] = width * (1 - (float) Math.pow(along, 1.4)) * (i % 2 == 0 ? 0.72F + random.nextFloat() * 0.2F : 1 + random.nextFloat() * 0.4F);
+	/** Places where nobody looks yet, the large ones first. {@code low}, {@code high}: sine of the height above the horizon. */
+	private static void fill(RandomSource random, int until, float[] sizes, float low, float high) {
+		int from = EYES.size();
+		List<Eye> added = new ArrayList<>();
+		while (from + added.size() < until) {
+			float share = added.size() / (float) (until - from);
+			// Few large ones, many small ones.
+			float size = sizes[Math.min(sizes.length - 1, (int) (Math.pow(share, 0.45) * sizes.length))] * (0.85F + random.nextFloat() * 0.3F);
+			Vector3f best = null;
+			float widest = -99;
+			for (int attempt = 0; attempt < 40; attempt++) {
+				float h = low + (high - low) * random.nextFloat();
+				float a = random.nextFloat() * Mth.TWO_PI;
+				float flat = Mth.sqrt(1 - h * h);
+				Vector3f at = new Vector3f(Mth.sin(a) * flat, h, Mth.cos(a) * flat);
+				float room = 99;
+				for (List<Eye> all : List.of(EYES, added)) {
+					for (Eye eye : all) {
+						float away = (float) Math.toDegrees(Math.acos(Mth.clamp(at.dot(eye.direction), -1, 1)));
+						room = Math.min(room, away - (float) Math.toDegrees(eye.size / FAR) - size * 0.5F);
+					}
+				}
+				if (room > widest) {
+					widest = room;
+					best = at;
+				}
 			}
+			added.add(Eye.of(best, size, (random.nextFloat() - 0.5F) * 0.25F, random.nextInt(1 << 16)));
 		}
-		float[] cracks = new float[14];
-		for (int i = 0; i < cracks.length; i += 2) {
-			cracks[i] = i * Mth.PI / 7 + random.nextFloat() * 0.7F;
-			cracks[i + 1] = 4 + random.nextFloat() * 8;
+		// Large and small ones open in any order.
+		for (int i = added.size() - 1; i > 0; i--) {
+			java.util.Collections.swap(added, i, random.nextInt(i + 1));
 		}
-		SKY.add(new Tear(spot, from, length, edges[0], edges[1], cracks));
-		EYES.add(new Eye(spot, 0, 0, width * 1.25F, width * 0.68F, from + 0.02F, random.nextInt(1 << 16)));
-		for (int side = -1; side <= 1; side += 2) {
-			// Along the tear, smaller and smaller, and some that already look out of the dark around it.
-			for (int i = 0; i < 2; i++) {
-				float wide = 2.1F - i * 0.7F;
-				EYES.add(new Eye(spot, side * length * (0.55F + i * 0.2F), (random.nextFloat() - 0.5F) * 1.4F, wide, wide * 0.52F, from + 0.04F + i * 0.02F, random.nextInt(1 << 16)));
-			}
-			for (int i = 0; i < 3; i++) {
-				float wide = 1 + random.nextFloat() * 1.3F;
-				EYES.add(new Eye(spot, (i - 1) * length * 0.42F + random.nextFloat() * 4, side * (width * 1.35F + 1.5F + random.nextFloat() * 4), wide, wide * 0.5F, from + 0.05F + random.nextFloat() * 0.08F,
-						random.nextInt(1 << 16)));
-			}
-		}
+		EYES.addAll(added);
 	}
 
 	// ---- state ----
 	static void set(EyesPayload payload) {
-		if (!active) {
-			LocalPlayer player = Minecraft.getInstance().player;
-			lastSeen = seen = player == null ? Vec3.ZERO : player.getEyePosition();
-		}
 		active = true;
-		target = Mth.clamp(payload.open(), 0, 1);
-		staring = payload.stare();
+		if (payload.blink()) {
+			blink = BLINK;
+			return;
+		}
+		count = Math.min(payload.count(), ALL);
+		wide = payload.wide();
+		hollow = payload.hollow();
 	}
 
 	static void reset() {
-		active = staring = false;
+		active = wide = hollow = false;
 		HeraldSky.reset();
-		target = level = lastLevel = lid = lastLid = stare = lastStare = 0;
+		count = blink = 0;
+		level = stretch = lastStretch = 0;
+		java.util.Arrays.fill(LIDS, 0);
+		java.util.Arrays.fill(LAST_LIDS, 0);
 	}
 
 	static void tick(Minecraft client) {
@@ -167,213 +212,165 @@ public final class EndSky {
 			return;
 		}
 		HeraldSky.tick(client);
-		lastLevel = level;
-		lastLid = lid;
-		lastStare = stare;
-		lastSeen = seen;
-		if (target > 0) {
-			lid = Math.min(1, lid + 1 / CLOSE);
-			level = Mth.approach(level, target, 1 / FADE);
-		} else {
-			// Not one after the other, but all at once.
-			lid = Math.max(0, lid - 1 / CLOSE);
-			level = lid == 0 ? 0 : level;
+		System.arraycopy(LIDS, 0, LAST_LIDS, 0, ALL);
+		lastStretch = stretch;
+		stretch = Mth.approach(stretch, wide ? 1 : 0, 0.08F);
+		blink = Math.max(0, blink - 1);
+		// One after another: slowly as long as there are few of them, and then faster and faster. With the Heart all at once.
+		level = wide ? count : Math.min(count, level + Math.max(0.06F, (count - level) * 0.03F));
+		int step = step();
+		for (int i = 0; i < ALL; i++) {
+			boolean open = i < level && (step == 1 || i % step == 0 || i < FEW && count <= MANY);
+			LIDS[i] = Mth.approach(LIDS[i], open ? 1 : 0, 1 / OPENS);
 		}
-		stare = Mth.approach(stare, staring ? 1 : 0, 1 / FADE);
-		seen = seen.lerp(client.player.getEyePosition(), 0.1);
 	}
 
-	/** Whether all of them look at the player. */
+	/** With fewer eyes only every so many of them is there. */
+	private static int step() {
+		return ClientSettings.fewerEyes() && count > LEAST ? Math.max(1, Math.min(SHARE, count / LEAST)) : 1;
+	}
+
+	/** Whether all of them look at the player because of the Heart. */
 	static boolean stares() {
-		return active && staring && target > 0;
+		return active && wide;
 	}
 
-	/** The sky below them, for tests: the black sun, the shadow of the Herald and his inside. */
-	public static float[] herald() {
-		return HeraldSky.state();
+	/** There is no island any more, only what floats. */
+	public static boolean hollow() {
+		return active && hollow;
+	}
+
+	/** Near the main island of the End, where the sky is black. */
+	public static boolean black() {
+		Minecraft client = Minecraft.getInstance();
+		if (client.level == null || client.level.dimension() != Level.END || !client.gameRenderer.getMainCamera().isInitialized()) {
+			return false;
+		}
+		Vec3 camera = client.gameRenderer.getMainCamera().position();
+		return Math.hypot(camera.x, camera.z) < AROUND;
 	}
 
 	/** How many are open right now, for tests. */
-	public static float open() {
-		return level * lid;
+	public static int open() {
+		int open = 0;
+		for (float lid : LIDS) {
+			open += lid > 0.5F ? 1 : 0;
+		}
+		return open;
+	}
+
+	/** The shadow of Herald of the Cosmos, for tests: how much of it stands, and how far its arm is raised. */
+	public static float[] shadow() {
+		return HeraldSky.state();
 	}
 
 	// ---- drawing ----
-	/** Over the sky of the End. */
+	/** Instead of the sky of the End. */
 	public static void render() {
 		Minecraft client = Minecraft.getInstance();
-		LocalPlayer player = client.player;
-		if (!active || player == null || client.level == null || client.level.dimension() != Level.END) {
+		if (!active || client.player == null || client.level == null || client.level.dimension() != Level.END) {
 			return;
 		}
 		float partial = client.getDeltaTracker().getGameTimeDeltaPartialTick(false);
-		float open = Mth.lerp(partial, lastLevel, level) * (1 + OPENING);
-		float all = Mth.lerp(partial, lastLid, lid);
-		if (open * all <= 0 && !HeraldSky.visible()) {
+		float time = client.level.getGameTime() % 1_000_000 + partial;
+		Vec3 player = HeraldSky.stared() != null ? HeraldSky.stared() : client.player.getEyePosition(partial);
+		boolean shadow = HeraldSky.visible();
+		BufferBuilder builder = BEHIND.begin();
+		for (int i = 0; i < ALL; i++) {
+			if (i < MANY - INSIDE || i >= MANY) {
+				eye(builder, EYES.get(i), lid(i, partial, time), 1, time, player);
+			}
+		}
+		BEHIND.draw(builder, TEXTURE);
+		if (!shadow) {
 			return;
 		}
-		float still = Mth.lerp(partial, lastStare, stare);
-		float time = client.level.getGameTime() % 1_000_000 + partial;
-		Vector3f behind = lastSeen.lerp(seen, partial).subtract(player.getEyePosition(partial)).toVector3f();
-		if (bytes == null) {
-			bytes = new ByteBufferBuilder(1 << 18);
-		}
-		BufferBuilder builder = new BufferBuilder(bytes, VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
-		if (HeraldSky.visible()) {
-			HeraldSky.draw(builder, partial, time, player.getEyePosition(partial));
-		}
-		for (Tear tear : SKY) {
-			float share = share(open, tear.from) * all;
-			if (share > 0) {
-				draw(builder, tear, share, time);
+		Vec3 camera = client.gameRenderer.getMainCamera().position();
+		builder = SHADOW.begin();
+		HeraldSky.draw(builder, partial, time, camera);
+		SHADOW.draw(builder, HeraldSky.TEXTURE);
+		builder = FRONT.begin();
+		for (int i = MANY - INSIDE; i < MANY; i++) {
+			Eye eye = EYES.get(i);
+			HeraldSky.Spot spot = HeraldSky.eye(i - MANY + INSIDE, partial, camera);
+			if (spot != null) {
+				eye(builder, new Eye(spot.direction(), spot.side(), new Vector3f(0, 1, 0), FAR * spot.size(), eye.seed), lid(i, partial, time), 0.62F * spot.share(), time, player);
 			}
 		}
-		for (Eye eye : EYES) {
-			float share = share(open, eye.from) * all * (1 - blink(eye.seed, time) * (1 - still));
-			if (share > 0.03F) {
-				draw(builder, eye, share, still, time, behind);
-			}
-		}
-		try (MeshData mesh = builder.build()) {
-			if (mesh == null) {
-				return;
-			}
-			int size = mesh.vertexBuffer().remaining();
-			if (buffer == null || buffer.size() < size) {
-				if (buffer != null) {
-					buffer.close();
-				}
-				buffer = RenderSystem.getDevice().createBuffer(() -> "End eyes", GpuBuffer.USAGE_VERTEX | GpuBuffer.USAGE_COPY_DST, size + size / 4L);
-			}
-			RenderSystem.getDevice().createCommandEncoder().writeToBuffer(buffer.slice(0, size), mesh.vertexBuffer());
-			CosmosSky.draw("End eyes", PIPELINE, buffer, mesh.drawState().indexCount(), new Matrix4f(RenderSystem.getModelViewMatrix()), TEXTURE);
-		}
+		FRONT.draw(builder, TEXTURE);
 	}
 
-	private static float share(float open, float from) {
-		float share = Mth.clamp((open - from) / OPENING, 0, 1);
-		return share * share * (3 - 2 * share);
+	private static float lid(int i, float partial, float time) {
+		float lid = Mth.lerp(partial, LAST_LIDS[i], LIDS[i]);
+		if (lid <= 0) {
+			return 0;
+		}
+		float together = blink > 0 ? Math.abs((blink - partial) / BLINK * 2 - 1) : 1;
+		return lid * together * (1 - blink(EYES.get(i).seed, time) * (1 - stretch));
 	}
 
-	/** 1 while it is closed. Every eye has its own time between two blinks, and some blink twice. */
+	/** 1 while it is closed. Every eye has its own time between two blinks. */
 	private static float blink(int seed, float time) {
-		float period = 70 + seed % 150;
+		float period = 130 + seed % 190;
 		float at = (time + seed) % period;
-		float second = seed % 4 == 0 ? Math.abs(at - 14) : 99;
-		return Mth.clamp(1.3F - Math.min(Math.abs(at - 4), second) / 3, 0, 1);
+		return Mth.clamp(1.3F - Math.abs(at - 4) / 3, 0, 1);
 	}
 
-	private static void put(BufferBuilder builder, Spot spot, float x, float y, float u, float v, int color) {
-		builder.addVertex(spot.at.x + spot.side.x * x + spot.up.x * y, spot.at.y + spot.side.y * x + spot.up.y * y, spot.at.z + spot.side.z * x + spot.up.z * y).setUv(u, v).setColor(color);
+	private static void put(BufferBuilder builder, Eye eye, float x, float y, float u, float v, int color) {
+		builder.addVertex(eye.direction.x * FAR + eye.side.x * x + eye.up.x * y, eye.direction.y * FAR + eye.side.y * x + eye.up.y * y, eye.direction.z * FAR + eye.side.z * x + eye.up.z * y)
+				.setUv(u / TEX_WIDE, v / TEX_HIGH).setColor(color);
 	}
 
-	private static void plain(BufferBuilder builder, Spot spot, float x, float y, int color) {
-		put(builder, spot, x, y, WHITE_U, WHITE_V, color);
+	/** Corners in pixels of the eye from its middle, and in pixels of the picture. */
+	private static void quad(BufferBuilder builder, Eye eye, float px, float high, float left, float right, float top, float bottom, float u, float v, float u1, float v1, int color) {
+		put(builder, eye, left * px, top * high, u, v, color);
+		put(builder, eye, right * px, top * high, u1, v, color);
+		put(builder, eye, right * px, bottom * high, u1, v1, color);
+		put(builder, eye, left * px, bottom * high, u, v1, color);
 	}
 
-	private static int color(int rgb, float alpha) {
-		return Math.round(alpha * 255) << 24 | rgb;
-	}
-
-	private static void draw(BufferBuilder builder, Tear tear, float share, float time) {
-		Spot spot = tear.spot;
-		float long_ = tear.length * (0.35F + 0.65F * share);
-		float glow = share * (0.8F + 0.2F * Mth.sin(time * 0.06F + tear.from * 40));
-		for (int i = 0; i < tear.cracks.length; i += 2) {
-			// From inside the dark out into the sky.
-			float dx = Mth.cos(tear.cracks[i]);
-			float dy = Mth.sin(tear.cracks[i]);
-			float x = dx * long_ * 0.55F;
-			float y = dy * tear.upper[tear.upper.length / 2] * 0.5F * share;
-			float reach = tear.cracks[i + 1] * share + 3;
-			for (int layer = 0; layer < 2; layer++) {
-				float thick = layer == 0 ? 0.75F : 0.4F;
-				int inner = layer == 0 ? color(0x9A50F0, 0.7F * glow) : BLACK;
-				int outer = layer == 0 ? color(0x9A50F0, 0) : BLACK;
-				float end = layer == 0 ? reach * 1.12F : reach;
-				plain(builder, spot, x - dy * thick, y + dx * thick, inner);
-				plain(builder, spot, x + dy * thick, y - dx * thick, inner);
-				plain(builder, spot, x + dx * end + dy * 0.04F, y + dy * end - dx * 0.04F, outer);
-				plain(builder, spot, x + dx * end - dy * 0.04F, y + dy * end + dx * 0.04F, outer);
+	private static void eye(BufferBuilder builder, Eye eye, float lid, float alpha, float time, Vec3 player) {
+		if (lid < 0.12F || alpha <= 0) {
+			return;
+		}
+		int frame = lid > 0.8F ? 0 : lid > 0.42F ? 1 : 2;
+		float grown = 1 + 0.12F * stretch;
+		float px = eye.size * 2 / WIDE * grown;
+		// Open as far as they can.
+		float high = px * (1 + 0.42F * stretch);
+		float pulse = 0.85F + 0.15F * Mth.sin(time * 0.05F + eye.seed);
+		int white = Math.round(alpha * 255) << 24 | 0xFFFFFF;
+		int glow = Math.round(alpha * pulse * (0.34F + 0.2F * stretch) * Math.min(1, lid * 1.3F) * 255) << 24 | 0xFFFFFF;
+		quad(builder, eye, px, high, -32, 32, 16, -16, 0, 32, 64, 64, glow);
+		quad(builder, eye, px, high, -16, 16, 8, -8, frame * WIDE, 0, frame * WIDE + WIDE, HIGH, white);
+		// From where it is in the sky to the player, in whole pixels, as everything in this world.
+		Vector3f way = new Vector3f((float) (player.x - eye.direction.x * SPHERE), (float) (player.y - 64 - eye.direction.y * SPHERE), (float) (player.z - eye.direction.z * SPHERE)).normalize();
+		float loose = HeraldSky.stared() != null ? 0 : (1 - stretch) * 1.2F;
+		int dx = Math.round(Mth.clamp(way.dot(eye.side) * 14 + loose * wander(time, eye.seed), -7, 7));
+		int dy = Math.round(Mth.clamp(way.dot(eye.up) * 6 + loose * 0.6F * wander(time, eye.seed + 77), -2, 2));
+		int[] opening = OPENING[frame];
+		for (int strip = 0; strip < IRIS; strip += 2) {
+			// The lids cover what is above and below them.
+			int column = WIDE / 2 - IRIS / 2 + dx + strip;
+			int half = Math.min(half(opening, column), half(opening, column + 1)) - 1;
+			int top = Math.min(half + 1, IRIS / 2 + dy);
+			int bottom = Math.max(-half - 1, -IRIS / 2 + dy);
+			if (half < 0 || top <= bottom) {
+				continue;
 			}
-		}
-		for (int half = 0; half < 2; half++) {
-			float[] edge = half == 0 ? tear.upper : tear.lower;
-			float way = half == 0 ? share : -share;
-			int parts = edge.length - 1;
-			for (int i = 0; i < parts; i++) {
-				float x = (i * 2F / parts - 1) * long_;
-				float next = ((i + 1) * 2F / parts - 1) * long_;
-				float y = edge[i] * way;
-				float then = edge[i + 1] * way;
-				// The glow ends in a point, too.
-				float out = way * 3.4F * tip(i, parts);
-				float outer = way * 3.4F * tip(i + 1, parts);
-				band(builder, spot, x, next, y, then, y * 1.1F + out, then * 1.1F + outer, color(0x7A34E0, 0.55F * glow), color(0x4A18A0, 0));
-				band(builder, spot, x, next, 0, 0, y, then, 0xFF0B0416, BLACK);
-				band(builder, spot, x, next, y - way * 0.12F * tip(i, parts), then - way * 0.12F * tip(i + 1, parts), y + way * 0.32F * tip(i, parts), then + way * 0.32F * tip(i + 1, parts), color(0xD8A4FF, 0.95F * glow), color(0x8A3CF0, 0.7F * glow));
-			}
+			float v = IRIS / 2 + dy - top;
+			float left = column - WIDE / 2;
+			quad(builder, eye, px, high, left, left + 2, top, bottom, 96 + strip, v, 98 + strip, v + top - bottom, white);
 		}
 	}
 
-	/** 0 at both ends of a tear, and nearly 1 everywhere else. */
-	private static float tip(int part, int parts) {
-		float along = Math.abs(part * 2F / parts - 1);
-		return 1 - along * along * along * along;
-	}
-
-	private static void band(BufferBuilder builder, Spot spot, float left, float right, float leftIn, float rightIn, float leftOut, float rightOut, int in, int out) {
-		plain(builder, spot, left, leftIn, in);
-		plain(builder, spot, right, rightIn, in);
-		plain(builder, spot, right, rightOut, out);
-		plain(builder, spot, left, leftOut, out);
-	}
-
-	private static void draw(BufferBuilder builder, Eye eye, float share, float still, float time, Vector3f behind) {
-		Spot spot = eye.spot;
-		float high = eye.high * share;
-		float around = 1.45F;
-		// Something dark lies around each of them.
-		int dark = color(0x0A0214, 0.75F * share);
-		for (int i = 0; i < 8; i++) {
-			float a = i * Mth.HALF_PI / 2;
-			float b = a + Mth.HALF_PI / 2;
-			plain(builder, spot, eye.x, eye.y, dark);
-			plain(builder, spot, eye.x + Mth.cos(a) * eye.wide * around, eye.y + Mth.sin(a) * high * around * 1.2F, color(0x2A0A50, 0));
-			plain(builder, spot, eye.x + Mth.cos(b) * eye.wide * around, eye.y + Mth.sin(b) * high * around * 1.2F, color(0x2A0A50, 0));
-			plain(builder, spot, eye.x, eye.y, dark);
-		}
-		int white = color(0xFFFFFF, Math.min(1, share * 3));
-		put(builder, spot, eye.x - eye.wide, eye.y + high, 0, 0, white);
-		put(builder, spot, eye.x + eye.wide, eye.y + high, PUPIL, 0, white);
-		put(builder, spot, eye.x + eye.wide, eye.y - high, PUPIL, 1, white);
-		put(builder, spot, eye.x - eye.wide, eye.y - high, 0, 1, white);
-		// Follows the player a little late, and wanders as long as it is not sure.
-		float loose = 1 - still;
-		float quick = 0.1F + eye.seed % 5 * 0.02F;
-		float dx = behind.dot(spot.side) * quick + loose * 0.35F * wander(time, eye.seed);
-		float dy = behind.dot(spot.up) * quick + loose * 0.3F * wander(time, eye.seed + 77);
-		dx = Mth.clamp(dx, -1, 1) * eye.wide * 0.42F;
-		dy = Mth.clamp(dy, -1, 1) * eye.high * 0.3F;
-		float size = eye.high * (0.74F + 0.14F * still);
-		// The lids cover what is above and below them.
-		float beside = Math.min(1, (Math.abs(dx) + size * 0.55F) / eye.wide);
-		float lids = high * 0.88F * (1 - beside * beside);
-		float top = Math.min(dy + size, lids);
-		float bottom = Math.max(dy - size, -lids);
-		if (top > bottom) {
-			float v = (dy + size - top) / (2 * size);
-			float end = (dy + size - bottom) / (2 * size);
-			put(builder, spot, eye.x + dx - size, eye.y + top, PUPIL, v, white);
-			put(builder, spot, eye.x + dx + size, eye.y + top, PUPIL_END, v, white);
-			put(builder, spot, eye.x + dx + size, eye.y + bottom, PUPIL_END, end, white);
-			put(builder, spot, eye.x + dx - size, eye.y + bottom, PUPIL, end, white);
-		}
+	private static int half(int[] opening, int column) {
+		return column < 1 || column > WIDE - 2 ? -1 : opening[Math.min(column - 1, WIDE - 2 - column)];
 	}
 
 	/** Jumps from one direction to the next, as eyes do. */
 	private static float wander(float time, int seed) {
-		float at = time / (35 + seed % 40) + seed;
+		float at = time / (45 + seed % 60) + seed;
 		int step = Mth.floor(at);
 		return Mth.lerp(Math.min(1, (at - step) * 9), glance(step - 1, seed), glance(step, seed));
 	}

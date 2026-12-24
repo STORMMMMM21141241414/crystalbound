@@ -78,6 +78,41 @@
       "tier": "legendary"
     },
     {
+      "id": "brood",
+      "level": 41,
+      "material": "living_slurry",
+      "boss": "vatmother",
+      "tier": "legendary"
+    },
+    {
+      "id": "choir",
+      "level": 43,
+      "material": "singing_quartz",
+      "boss": "achroma",
+      "tier": "legendary"
+    },
+    {
+      "id": "huntsman",
+      "level": 45,
+      "material": "thornwood",
+      "boss": "morthane",
+      "tier": "legendary"
+    },
+    {
+      "id": "forge",
+      "level": 47,
+      "material": "chain_iron",
+      "boss": "pyrrhex",
+      "tier": "legendary"
+    },
+    {
+      "id": "upside",
+      "level": 49,
+      "material": "root_crystal",
+      "boss": "nadirra",
+      "tier": "legendary"
+    },
+    {
       "id": "whisper",
       "level": 4,
       "material": "whisper_seed",
@@ -456,6 +491,51 @@
       "element": "neutral",
       "material": "hollow_iris",
       "boss": "nihilex",
+      "tier": "legendary"
+    },
+    {
+      "id": "vat_ladle",
+      "kind": "staff",
+      "level": 41,
+      "element": "plant",
+      "material": "living_slurry",
+      "boss": "vatmother",
+      "tier": "legendary"
+    },
+    {
+      "id": "tuning_blade",
+      "kind": "sword",
+      "level": 43,
+      "element": "lightning",
+      "material": "singing_quartz",
+      "boss": "achroma",
+      "tier": "legendary"
+    },
+    {
+      "id": "huntsmans_bow",
+      "kind": "bow",
+      "level": 45,
+      "element": "neutral",
+      "material": "thornwood",
+      "boss": "morthane",
+      "tier": "legendary"
+    },
+    {
+      "id": "four_link_spear",
+      "kind": "spear",
+      "level": 47,
+      "element": "fire",
+      "material": "chain_iron",
+      "boss": "pyrrhex",
+      "tier": "legendary"
+    },
+    {
+      "id": "ceiling_staff",
+      "kind": "staff",
+      "level": 49,
+      "element": "earth",
+      "material": "root_crystal",
+      "boss": "nadirra",
       "tier": "legendary"
     },
     {
@@ -1323,6 +1403,31 @@
     {
       "id": "fifth_hand",
       "boss": "nihilex",
+      "tier": "legendary"
+    },
+    {
+      "id": "drain_valve",
+      "boss": "vatmother",
+      "tier": "legendary"
+    },
+    {
+      "id": "metronome",
+      "boss": "achroma",
+      "tier": "legendary"
+    },
+    {
+      "id": "hound_whistle",
+      "boss": "morthane",
+      "tier": "legendary"
+    },
+    {
+      "id": "furnace_heart",
+      "boss": "pyrrhex",
+      "tier": "legendary"
+    },
+    {
+      "id": "upside_crown",
+      "boss": "nadirra",
       "tier": "legendary"
     },
     {

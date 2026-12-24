@@ -2,6 +2,7 @@ package io.github.crystalbound.boss;
 
 import io.github.crystalbound.ModEntities;
 import io.github.crystalbound.ModSounds;
+import io.github.crystalbound.herald.Pieces;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -762,7 +763,7 @@ public class BossEffect extends Entity {
 	}
 
 	private boolean covered(LivingEntity e) {
-		return level().clip(new ClipContext(position(), e.getEyePosition(), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getType() != HitResult.Type.MISS;
+		return Pieces.covered(this, position(), e.getEyePosition());
 	}
 
 	private void strike(ServerLevel level, LivingEntity target, double knockback) {

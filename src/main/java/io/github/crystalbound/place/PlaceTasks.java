@@ -193,7 +193,7 @@ final class PlaceTasks {
 
 	// ---- Hunter's Rest ----
 
-	/** The contract: an old and strong creature of the biome. // LINK: Contracts (a camp could offer the daily contracts of the guild as well) */
+	/** The contract: an old and strong creature of the biome. */
 	private static void contract(Site site, ServerPlayer player) {
 		PlaceState state = site.state();
 		if (state.done()) {
@@ -541,7 +541,6 @@ final class PlaceTasks {
 		List<Mob> monsters = site.mobs(Places.INTERVAL);
 		if (site.state().mobs().isEmpty()) {
 			solved(site);
-			// LINK: Cities.near (the farmer could be known in the nearest city)
 			MerchantOffers food = new MerchantOffers();
 			food.add(offer(Items.EMERALD, 1, new ItemStack(Items.BREAD, 12)));
 			food.add(offer(Items.EMERALD, 1, new ItemStack(Items.BAKED_POTATO, 14)));

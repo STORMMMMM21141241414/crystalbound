@@ -1,0 +1,35 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "legendary",
+  "boss": "vatmother",
+  "ingredients": [
+    {
+      "item": "crystalbound:living_slurry",
+      "count": 5
+    },
+    {
+      "item": "crystalbound:crown_fragment",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:titan_core",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:abyss_core",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_drumskin",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:pristine_tide_fang",
+      "count": 3
+    }
+  ],
+  "result": {
+    "id": "crystalbound:brood_helmet",
+    "count": 1
+  }
+}

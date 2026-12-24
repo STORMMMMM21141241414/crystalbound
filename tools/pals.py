@@ -134,6 +134,11 @@ BIOMES = {
     "crimson_forest": "crimsprout magmaw ashwing cinderpuff",
     "warped_forest": "warpfawn soulisk ashwing cinderpuff",
     "soul_sand_valley": "soulisk ashwing basalting cinderpuff",
+    # Of Incendium, if it is installed.
+    "incendium:ash_barrens incendium:volcanic_deltas": "magmaw ashwing basalting cinderpuff",
+    "incendium:infernal_dunes incendium:quartz_flats": "soulisk ashwing basalting cinderpuff",
+    "incendium:inverted_forest incendium:weeping_valley": "crimsprout magmaw ashwing cinderpuff",
+    "incendium:toxic_heap incendium:withered_forest": "warpfawn soulisk ashwing cinderpuff",
     "the_end end_highlands end_midlands end_barrens small_end_islands": "voidray enderpup chorusprite starwisp shulkite",
     "crystalbound:ash_basin": "embernewt cindermane ashwing basalting cinderpuff",
     "crystalbound:mist_marsh": "mudgulp bogcroc lilyturtle gloomcap soulisk",
@@ -200,7 +205,7 @@ def main():
         write(DATA / f"pal_species/{name}.json", {"element": element, "health": health, "attack": attack, "speed": speed,
                                                  "role": extras[name][1], "secondary": extras[name][0], "abilities": abilities.split(),
                                                  **({"realm": realms.OWNER[name][0].id, "part": realms.OWNER[name][1].part} if name in realms.OWNER else {})})
-        write(DATA / f"tags/worldgen/biome/spawns_{name}.json", {"values": sorted(homes[name])})
+        write(DATA / f"tags/worldgen/biome/spawns_{name}.json", {"values": [{"id": home, "required": False} if home.startswith("incendium:") else home for home in sorted(homes[name])]})
         lang[f"entity.crystalbound.{name}"] = name.replace("_", " ").title()
         lang[f"item.crystalbound.{name}_spawn_egg"] = name.replace("_", " ").title() + " Spawn Egg"
         width, height = model.hitbox()

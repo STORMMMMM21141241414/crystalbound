@@ -1,0 +1,9 @@
+{
+  "values": [
+    {
+      "id": "incendium:toxic_heap",
+      "required": false
+    },
+    "minecraft:nether_wastes"
+  ]
+}

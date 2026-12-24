@@ -356,6 +356,11 @@ public abstract class BossFight {
 		later.add(new Later(boss.tickCount + ticks, what));
 	}
 
+	/** What {@link #after} was still waiting for does not happen any more. */
+	protected final void forgetLater() {
+		later.clear();
+	}
+
 	private void due() {
 		List<Later> now = later.stream().filter(one -> one.tick <= boss.tickCount).toList();
 		later.removeAll(now);

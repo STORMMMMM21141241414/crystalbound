@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "kind=refinery": {
+      "model": "crystalbound:block/hall_heart"
+    },
+    "kind=conservatory": {
+      "model": "crystalbound:block/hall_heart"
+    },
+    "kind=lodge": {
+      "model": "crystalbound:block/hall_heart"
+    },
+    "kind=chainworks": {
+      "model": "crystalbound:block/hall_heart"
+    },
+    "kind=palace": {
+      "model": "crystalbound:block/hall_heart"
+    },
+    "kind=caravan": {
+      "model": "crystalbound:block/hall_heart"
+    },
+    "kind=bridge": {
+      "model": "crystalbound:block/hall_heart"
+    },
+    "kind=shrine": {
+      "model": "crystalbound:block/hall_heart"
+    }
+  }
+}

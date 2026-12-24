@@ -1,0 +1,52 @@
+{
+  "variants": {
+    "lit=false,stage=false,tone=0": {
+      "model": "crystalbound:block/quartz_chime_0"
+    },
+    "lit=false,stage=true,tone=0": {
+      "model": "crystalbound:block/quartz_chime_0"
+    },
+    "lit=true,stage=false,tone=0": {
+      "model": "crystalbound:block/quartz_chime_0_lit"
+    },
+    "lit=true,stage=true,tone=0": {
+      "model": "crystalbound:block/quartz_chime_0_lit"
+    },
+    "lit=false,stage=false,tone=1": {
+      "model": "crystalbound:block/quartz_chime_1"
+    },
+    "lit=false,stage=true,tone=1": {
+      "model": "crystalbound:block/quartz_chime_1"
+    },
+    "lit=true,stage=false,tone=1": {
+      "model": "crystalbound:block/quartz_chime_1_lit"
+    },
+    "lit=true,stage=true,tone=1": {
+      "model": "crystalbound:block/quartz_chime_1_lit"
+    },
+    "lit=false,stage=false,tone=2": {
+      "model": "crystalbound:block/quartz_chime_2"
+    },
+    "lit=false,stage=true,tone=2": {
+      "model": "crystalbound:block/quartz_chime_2"
+    },
+    "lit=true,stage=false,tone=2": {
+      "model": "crystalbound:block/quartz_chime_2_lit"
+    },
+    "lit=true,stage=true,tone=2": {
+      "model": "crystalbound:block/quartz_chime_2_lit"
+    },
+    "lit=false,stage=false,tone=3": {
+      "model": "crystalbound:block/quartz_chime_3"
+    },
+    "lit=false,stage=true,tone=3": {
+      "model": "crystalbound:block/quartz_chime_3"
+    },
+    "lit=true,stage=false,tone=3": {
+      "model": "crystalbound:block/quartz_chime_3_lit"
+    },
+    "lit=true,stage=true,tone=3": {
+      "model": "crystalbound:block/quartz_chime_3_lit"
+    }
+  }
+}

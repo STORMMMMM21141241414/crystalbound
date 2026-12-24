@@ -38,6 +38,8 @@ public final class EffectMath {
 			case CERVANE -> 15;
 			case VIPRESSA -> 12;
 			case SAINT, HERALD -> 24;
+			case VATMOTHER -> 7;
+			case PYRRHEX -> 7.5;
 			default -> SPIT_UP;
 		};
 	}

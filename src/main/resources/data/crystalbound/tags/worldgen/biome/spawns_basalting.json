@@ -1,6 +1,22 @@
 {
   "values": [
     "crystalbound:ash_basin",
+    {
+      "id": "incendium:ash_barrens",
+      "required": false
+    },
+    {
+      "id": "incendium:infernal_dunes",
+      "required": false
+    },
+    {
+      "id": "incendium:quartz_flats",
+      "required": false
+    },
+    {
+      "id": "incendium:volcanic_deltas",
+      "required": false
+    },
     "minecraft:basalt_deltas",
     "minecraft:nether_wastes",
     "minecraft:soul_sand_valley"

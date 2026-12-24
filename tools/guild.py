@@ -21,6 +21,10 @@ TEXTS = {
     "item.crystalbound.rations": "Hunter's Rations",
     "item.crystalbound.boss_notes": "Boss Notes",
     "item.crystalbound.camp_map": "Camp Map",
+    "item.crystalbound.nether_map": "Nether Map",
+    "item.crystalbound.nether_map.info": "Shows a place when you hold it in the Nether",
+    "message.crystalbound.guild.no_building": "There is no old building near here. Your emeralds are back",
+    "screen.crystalbound.guild.nether_map": "Leads to the nearest old building in the Nether",
     "item.crystalbound.focus_tonic": "Focus Tonic",
     "item.crystalbound.repair_kit": "Repair Kit",
     "item.crystalbound.return_scroll": "Return Scroll",
@@ -206,6 +210,9 @@ SPRITES = {
     "camp_map": (["................", ".oooo......oooo.", ".olppooooooppqo.", ".olppppppppppqo.", ".olpgppppnppxqo.", ".olggppnnppxpqo.", ".olppppnpppppqo.", ".olppnnpprprpqo.",
                   ".olppnppprrppqo.", ".olpppppprrppqo.", ".olpwwpprprppqo.", ".olwppwpppppgqo.", ".olppppppppggqo.", ".oqqqppppppqqqo.", ".oooooqqqqooooo.", "......oooo......"],
                  dict(o=O, l=PAPER_LIGHT, p=PAPER, q=PAPER_DARK, g=GREEN_LIGHT, n=(150, 122, 86), r=(196, 48, 40), x=(150, 122, 86), w=(104, 150, 186))),
+    "nether_map": (["................", ".oooo......oooo.", ".olppooooooppqo.", ".olppppppppppqo.", ".olpgppppnppxqo.", ".olggppnnppxpqo.", ".olppppnpppppqo.", ".olppnnpprprpqo.",
+                  ".olppnppprrppqo.", ".olpppppprrppqo.", ".olpwwpprprppqo.", ".olwppwpppppgqo.", ".olppppppppggqo.", ".oqqqppppppqqqo.", ".oooooqqqqooooo.", "......oooo......"],
+                 dict(o=O, l=(150, 66, 58), p=(112, 42, 42), q=(74, 26, 30), g=(236, 128, 44), n=(66, 22, 26), r=(255, 206, 96), x=(66, 22, 26), w=(236, 96, 30))),
     "focus_tonic": (["......oooo......", "......obdo......", ".....oohhoo.....", "......ogGo......", "......ogGo......", ".....ogyGGo.....", "....ogyyyyGo....", "...ogyYyyyyGo...",
                      "...oyYYyyyydo...", "...oyYyyyyydo...", "...oyyyywyydo...", "...oyyyyyyydo...", "....oyyyyydo....", ".....oddddo.....", "......oooo......", "................"],
                     dict(o=(30, 28, 52), b=B, d=(176, 96, 20), h=H, g=(226, 236, 246), G=(150, 170, 196), y=(250, 176, 44), Y=(255, 232, 140), w=(255, 248, 214))),
@@ -319,7 +326,7 @@ def shop():
     for x in range(w):
         for y in range(h):
             edge = min(x, y, w - 1 - x, h - 1 - y)
-            plank = 0.8 if y % 27 == 24 else 1
+            plank = 0.8 if y % 23 == 1 else 1
             color = (74, 50, 30) if edge < 5 else (98, 68, 42)
             img.putpixel((x, y), shade(color, plank * rng.uniform(0.93, 1.07) * (1.35 if edge == 1 else 0.6 if edge in (0, 4) else 1)))
     d = ImageDraw.Draw(img)

@@ -11,6 +11,7 @@ import io.github.crystalbound.combat.Combat;
 import io.github.crystalbound.combat.Fighter;
 import io.github.crystalbound.entity.PalEntity;
 import io.github.crystalbound.core.Element;
+import io.github.crystalbound.nether.NetherGear;
 import io.github.crystalbound.skill.Abilities;
 import io.github.crystalbound.tier.TierEffects;
 import io.github.crystalbound.trophy.TrophyEffects;
@@ -69,6 +70,7 @@ public final class GearEffects {
 			reach(player);
 			modify(player, "origami", set, Attributes.FALL_DAMAGE_MULTIPLIER, -0.3, Operation.ADD_MULTIPLIED_BASE);
 			modify(player, "skybound", set, Attributes.FALL_DAMAGE_MULTIPLIER, -0.5, Operation.ADD_MULTIPLIED_BASE);
+			modify(player, "upside", set, Attributes.FALL_DAMAGE_MULTIPLIER, -1, Operation.ADD_MULTIPLIED_TOTAL);
 			modify(player, "bogmaw", set, Attributes.WATER_MOVEMENT_EFFICIENCY, 0.6, Operation.ADD_VALUE);
 			modify(player, "bogmaw", set, Attributes.KNOCKBACK_RESISTANCE, 0.4, Operation.ADD_VALUE);
 			modify(player, "stormlord", set, Attributes.MOVEMENT_SPEED, 0.1, Operation.ADD_MULTIPLIED_BASE);
@@ -84,6 +86,7 @@ public final class GearEffects {
 				player.removeEffect(MobEffects.POISON);
 			}
 		}
+		NetherGear.tick(player);
 		RealmEffectsA.tick(player);
 		RealmEffectsB.always(player);
 		RealmEffectsC.tick(player);
@@ -149,7 +152,7 @@ public final class GearEffects {
 			case "hollow" -> player.tickCount - Combat.fighter(player).dodgedAt <= 40 ? 1.35 : 1;
 			default -> 1;
 		};
-		factor *= RealmEffectsB.factor(player, victim);
+		factor *= RealmEffectsB.factor(player, victim) * NetherGear.factor(player);
 		if (player.getHealth() >= player.getMaxHealth()) {
 			factor *= 1 + 0.05 * Accessories.power(player, "khans_tooth");
 		}
@@ -167,7 +170,7 @@ public final class GearEffects {
 
 	/** Before a player is hurt. Returns whether the hit does nothing. */
 	public static boolean ignores(ServerPlayer player, DamageSource source, float damage) {
-		if (RealmEffectsA.ignores(player, source)) {
+		if (RealmEffectsA.ignores(player, source) || NetherGear.ignores(player, source)) {
 			return true;
 		}
 		if (source.is(DamageTypeTags.IS_FIRE)) {
@@ -233,6 +236,7 @@ public final class GearEffects {
 
 	/** After a player was hurt by anybody. */
 	public static void hurt(ServerPlayer player, DamageSource source) {
+		NetherGear.hurt(player, source);
 		if (source.getEntity() instanceof Enemy && player.isAlive() && ready(player, "spore_child", 400)) {
 			Sporeling child = ModEntities.SPORELING.create(player.level(), EntitySpawnReason.MOB_SUMMONED);
 			Vec3 at = player.position().add(player.getLookAngle().multiply(1, 0, 1).normalize().scale(1.5));
@@ -287,7 +291,7 @@ public final class GearEffects {
 
 	/** How near an enemy has to be to notice somebody, compared to usual. */
 	public static double visibility(ServerPlayer player) {
-		return (Gear.fullSet(player).equals("fenwalker") ? 0.6 : 1) * TrophyEffects.visibility(player);
+		return (Gear.fullSet(player).equals("fenwalker") ? 0.6 : NetherGear.visibility(player)) * TrophyEffects.visibility(player);
 	}
 
 	/** Whether nothing pushes somebody back right now. */
@@ -453,6 +457,7 @@ public final class GearEffects {
 			}
 		}
 		special(player, victim, weapon, third, heavy, melee);
+		NetherGear.afterHit(player, victim, weapon, element, third, heavy, melee);
 		RealmEffects.afterHit(player, victim, weapon, third, heavy, melee);
 		RealmEffectsA.afterHit(player, victim, weapon, third, heavy, melee);
 		RealmEffectsB.afterHit(player, victim, weapon, heavy, melee);

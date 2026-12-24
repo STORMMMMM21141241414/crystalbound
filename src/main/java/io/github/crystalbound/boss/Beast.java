@@ -4,6 +4,8 @@ import io.github.crystalbound.ModBlocks;
 import io.github.crystalbound.ModItems;
 import io.github.crystalbound.ModSounds;
 import io.github.crystalbound.gear.GearEffects;
+import io.github.crystalbound.nether.Halls;
+import io.github.crystalbound.nether.NetherGear;
 import io.github.crystalbound.story.ArenaSite;
 import io.github.crystalbound.story.Cosmos;
 import io.github.crystalbound.story.Story;
@@ -73,6 +75,9 @@ public final class Beast extends Boss {
 			Faithful.won(level, this);
 			StoryText.show(fighters, StoryText.Kind.LINE, SAINT_COLOR, "boss.crystalbound.saint.death");
 		}
+		if (bossKind().nether() && level() instanceof ServerLevel level) {
+			Halls.won(level, position());
+		}
 		StoryBoss story = StoryBoss.of(bossKind());
 		if (story != null) {
 			Story.win(story, fighters);
@@ -83,6 +88,14 @@ public final class Beast extends Boss {
 	protected void dropLoot(ServerLevel level, DamageSource source, List<ServerPlayer> fighters) {
 		if (bossKind() == BossKind.HERALD) {
 			// His Heart, see Reveal.
+			return;
+		}
+		if (bossKind().nether()) {
+			dropTable(level, source);
+			for (ServerPlayer player : fighters) {
+				NetherGear.drops(player, bossKind(), random).forEach(stack -> give(level, player, stack));
+				Wins.won(player, bossKind().id());
+			}
 			return;
 		}
 		if (bossKind() == BossKind.SAINT) {
@@ -138,6 +151,11 @@ public final class Beast extends Boss {
 			case ORREVANE -> new OrrevaneFight(this);
 			case SAINT -> new SaintFight(this);
 			case HERALD -> new HeraldFight(this);
+			case VATMOTHER -> new VatmotherFight(this);
+			case ACHROMA -> new AchromaFight(this);
+			case MORTHANE -> new MorthaneFight(this);
+			case PYRRHEX -> new PyrrhexFight(this);
+			case NADIRRA -> new NadirraFight(this);
 			case SOLARETH, NOCTYRR, GULGRATH -> throw new IllegalArgumentException("No beast: " + bossKind());
 		};
 	}
@@ -167,7 +185,13 @@ public final class Beast extends Boss {
 			case VHOOR -> new Voice(SoundEvents.EMPTY, SoundEvents.EMPTY, SoundEvents.EMPTY);
 			case ORREVANE -> new Voice(ModSounds.ORREVANE_ROAR, ModSounds.ORREVANE_HURT, ModSounds.ORREVANE_DEATH);
 			case SAINT -> new Voice(ModSounds.SAINT_ROAR, ModSounds.SAINT_HURT, ModSounds.SAINT_DEATH);
-			case HERALD -> new Voice(ModSounds.HERALD_ROAR, ModSounds.HERALD_HURT, ModSounds.HERALD_DEATH);
+			// The last hit makes no sound.
+			case HERALD -> new Voice(ModSounds.HERALD_ROAR, ModSounds.HERALD_HURT, SoundEvents.EMPTY);
+			case VATMOTHER -> new Voice(ModSounds.VATMOTHER_ROAR, ModSounds.VATMOTHER_HURT, ModSounds.VATMOTHER_DEATH);
+			case ACHROMA -> new Voice(ModSounds.ACHROMA_ROAR, ModSounds.ACHROMA_HURT, ModSounds.ACHROMA_DEATH);
+			case MORTHANE -> new Voice(ModSounds.MORTHANE_ROAR, ModSounds.MORTHANE_HURT, ModSounds.MORTHANE_DEATH);
+			case PYRRHEX -> new Voice(ModSounds.PYRRHEX_ROAR, ModSounds.PYRRHEX_HURT, ModSounds.PYRRHEX_DEATH);
+			case NADIRRA -> new Voice(ModSounds.NADIRRA_ROAR, ModSounds.NADIRRA_HURT, ModSounds.NADIRRA_DEATH);
 			default -> new Voice(ModSounds.CINDRAK_ROAR, ModSounds.CINDRAK_HURT, ModSounds.CINDRAK_DEATH);
 		};
 	}

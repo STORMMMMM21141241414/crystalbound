@@ -73,6 +73,12 @@ public class CrystalboundClient implements ClientModInitializer {
 		MirrorScreen.register();
 		ClientTickEvents.START_CLIENT_TICK.register(CrystalboundClient::swim);
 		ClientPlayNetworking.registerGlobalReceiver(MasterSmith.OpenPayload.TYPE, (payload, context) -> context.client().setScreen(new TierScreen(payload)));
+		HeraldSky.register();
+		PieceRenderer.register();
+		Debris.register();
+		HeraldScene.register();
+		HeraldView.register();
+		NetherView.register();
 		ClientPlayNetworking.registerGlobalReceiver(Network.PacksPayload.TYPE, (payload, context) -> packs = payload.packs());
 		ClientPlayNetworking.registerGlobalReceiver(Network.DangerPayload.TYPE, (payload, context) -> DangerHud.show(payload));
 		ClientPlayNetworking.registerGlobalReceiver(Network.CooldownPayload.TYPE, (payload, context) -> SkillKeys.start(payload));

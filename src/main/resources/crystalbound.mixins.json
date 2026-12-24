@@ -61,7 +61,11 @@
     "TrophyLivingMixin",
     "TrophyPlayerMixin",
     "VillagerPriceMixin",
-    "WorldGenRegionMixin"
+    "WorldGenRegionMixin",
+    "IncendiumMixin",
+    "IncendiumStructuresMixin",
+    "UpsideEntityMixin",
+    "UpsideLivingMixin"
   ],
   "injectors": {
     "defaultRequire": 1

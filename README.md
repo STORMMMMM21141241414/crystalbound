@@ -153,6 +153,33 @@ Kein Boss lässt sich mehr nur mit Ausweichen oder mit einem Trick schlagen.
 | Solareth | kämpft vom Morgen bis zum Abend, am Mittag brennt alles | in den Schatten; am Abend nimmt er mehr Schaden |
 | Noctyrr | setzt den Boden unter Strom und jagt aus den Wolken | auf trockene Steine; abgebrochene Zacken als Blitzableiter aufstellen |
 
+## Der Nether
+
+Mit **Incendium** (eigener Download, nicht nötig) bekommt der Nether acht neue Biome. Benutzt werden nur die Biome: Gebäude, Monster und Waffen von Incendium bleiben weg, auch ohne extra Datapack. Ohne Incendium stehen die Gebäude in den passenden Biomen von Minecraft.
+
+| Gebäude | Biom mit Incendium | ohne Incendium | Was drin ist |
+|---|---|---|---|
+| Drowned Refinery | Toxic Heap | Nether Wastes | Rohre, Kessel, drei Ventile. **Vatmother** |
+| White Conservatory | Quartz Flats | Nether Wastes | Konzertsaal mit Klangrätseln. **Achroma** |
+| Huntsman’s Lodge | Withered Forest | Warped Forest | Trophäen, Käfige, Fußspuren. **Morthane** |
+| Chainworks | Volcanic Deltas | Basalt Deltas | Schmieden über Lava, bewegte Ketten. **Pyrrhex** |
+| Hanging Palace | Inverted Forest | Crimson Forest | steht auf dem Kopf. **Nadirra** |
+| Ash Caravan | Ash Barrens | Basalt Deltas | der Geist eines Händlers verkauft ein seltenes Teil |
+| Bone Bridge | Infernal Dunes | Soul Sand Valley | Zollwächter, Truhen in den Pfeilern |
+| Weeping Shrine | Weeping Valley | Crimson Forest | keine Monster, heilt einmal am Tag, seltene Rezepte |
+
+Jedes steht etwa einmal pro 900 × 900 Blöcke seines Bioms. Die **Nether Map** der Hunter Guild (14 Smaragde) zeigt das nächste.
+
+| Boss | Level | So kommt er | So schlägst du ihn |
+|---|---|---|---|
+| Vatmother, the Boiling Brood | 36 | alle drei Ventile öffnen | Hebel öffnen Abflüsse, die ihre Teile wegspülen |
+| Achroma, the White Choir | 38 | die Melodie nachspielen | ihre Melodie an den Säulen nachspielen |
+| Morthane, the Hollow Huntsman | 40 | die Trophäe von der Wand nehmen | den Spuren folgen und von hinten zuschlagen |
+| Pyrrhex, the Chained Forge | 42 | Netherite Scrap in den Ofen werfen | die glühende Waffe auf dem Amboss zerschlagen |
+| Nadirra, the Upside Queen | 44 | auf den Thron an der Decke setzen | im richtigen Moment springen und von oben treffen |
+
+Einstellung **Calm camera**: das Bild dreht sich nicht mit, wenn Nadirra oben und unten vertauscht.
+
 ## Beute und Skills
 
 - Monsters geben immer **Essenz** ihres Elements, oft ein Nebenmaterial (Hide, Claw, Shell, Feather, Silk, Bone, Sap, Core Dust) und ab Level 15 selten einen **Memory Shard**.
@@ -184,8 +211,14 @@ Verzaubern, verzauberte Bücher und verzauberte Beute gibt es nicht mehr. Die Fo
 | Nihilex | **Hollow**: 2 Sekunden nach dem Ausweichen 35 % mehr Schaden | **Gazebreaker** (Stab): schwere Kugeln gehen durch alle Gegner dahinter | **Fifth Hand**: dritter Platz für Accessoires |
 | Solareth | **Sunfire**: kein Feuerschaden, 10 % mehr Schaden an brennenden Gegnern | **Daybreak** (Bogen): schwere Pfeile explodieren in Licht | **Halo Shard**: Feuer heilt dich |
 | Noctyrr | **Stormlord**: 10 % schneller, Ausweichen trifft Gegner mit Blitzen | **Nightbolt** (Schwert): jeder dritte Treffer ruft Blitze | **Bolt Prong**: Blitze laden Fokus auf |
+| Vatmother | **Brood**: jeder fünfte Treffer, den du abbekommst, lässt einen Schleim für dich kämpfen | **Vat Ladle** (Stab, Pflanze): hinterlässt kochende Pfützen | **Drain Valve**: nimmt alle 20 Sekunden eine schlechte Wirkung weg |
+| Achroma | **White Choir**: Treffer im Takt machen 15 % mehr Schaden | **Tuning Blade** (Schwert, Blitz): jeder Treffer ein höherer Ton, der letzte trifft alle | **Metronome**: nennt den Angriff eines Bosses, sobald er beginnt |
+| Morthane | **Huntsman**: nach 3 Sekunden Stillstehen kaum zu sehen | **Huntsman’s Bow** (Bogen): ein Glanz, dann ein sehr starker Schuss | **Hound Whistle**: ein Wurzelhund für 15 Sekunden |
+| Pyrrhex | **Chained Forge**: schwere Treffer erhitzen die Waffe, bis zu 20 % mehr Schaden | **Four-Link Spear** (Speer, Feuer): zieht Gegner heran | **Furnace Heart**: 10 Sekunden kein Schaden durch Lava |
+| Nadirra | **Upside**: kein Fallschaden | **Ceiling Staff** (Stab, Erde): wirft Gegner nach oben | **Upside Crown**: 5 Sekunden an der Decke laufen |
 
 Rüstungsteile kosten je 6 Boss-Material im üblichen Muster (Hose: zwei Spalten mit drei Reihen, Stiefel: ebenso mit Lücke in der Mitte), Brustteil und Waffe brauchen dazu ein **Crown Fragment** in der Mitte.
+Die Waffen der fünf Bosse aus dem Nether brauchen dazu ein Material eines anderen von ihnen.
 Das Fragment fällt mit 40 %, spätestens beim vierten Sieg, das Relikt mit 15 %, spätestens beim achten.
 Drei Bosse geben auch einen Schild her (6 Boss-Material und 1 Crown Fragment):
 

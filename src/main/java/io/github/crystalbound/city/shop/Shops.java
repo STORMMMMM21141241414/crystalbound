@@ -11,6 +11,7 @@ import io.github.crystalbound.city.life.CityPerson;
 import io.github.crystalbound.city.life.Crime;
 import io.github.crystalbound.core.Element;
 import io.github.crystalbound.core.Quest;
+import io.github.crystalbound.tier.MasterSmith;
 import io.github.crystalbound.guild.Guild;
 import io.github.crystalbound.guild.Good;
 import io.github.crystalbound.guild.contract.Exams;
@@ -91,7 +92,10 @@ public final class Shops {
 		};
 		switch (person.job()) {
 			case BANK -> Bank.open(player, person);
-			case SMITH -> smith(player, person);
+			case SMITH -> {
+				person.say(player, "smith");
+				MasterSmith.open(player);
+			}
 			case CITIZEN -> person.say(player, "talk." + city.id + "." + (person.skin() + player.getRandom().nextInt(2)) % 5);
 			case GUARD, ARCHER -> person.say(player, "guard." + player.getRandom().nextInt(3));
 			case TAVERN, TRAVELER, TRAPPER, TRADER, CRAFTSMAN, GARDENER -> {
@@ -105,12 +109,6 @@ public final class Shops {
 			}
 			default -> Counter.open(player, person.position(), page);
 		}
-	}
-
-	/** The master smith raises the tier of gear. */
-	private static void smith(ServerPlayer player, CityPerson person) {
-		// LINK: MasterSmith
-		person.say(player, "smith");
 	}
 
 	// ---- goods ----

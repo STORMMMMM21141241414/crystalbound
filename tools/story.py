@@ -1,4 +1,4 @@
-"""The story: Keystones, all blocks of its temples and arenas, the compass and the Heart, the eyes in the sky, and all its texts. Run after changing it.
+"""The story: Keystones, all blocks of its temples and arenas, the compass and the Heart, and all its texts (the last fight has tools/herald.py). Run after changing it.
 
     python3 tools/story.py
 """
@@ -39,9 +39,9 @@ TEXTS = {
     "block.crystalbound.cosmos_light": "Light of the Way Back",
     "item.crystalbound.keystone.info": "Belongs in one of twelve frames",
     "item.crystalbound.morrowick_spawn_egg": "Morrowick Spawn Egg",
-    "item.crystalbound.herald_spawn_egg": "Herald Spawn Egg",
-    "entity.crystalbound.herald": "The Herald of the Cosmos",
-    "boss.crystalbound.herald.title": "The Herald",
+    "item.crystalbound.herald_spawn_egg": "Herald of the Cosmos Spawn Egg",
+    "entity.crystalbound.herald": "Herald of the Cosmos",
+    "boss.crystalbound.herald.title": "Herald",
     "boss.crystalbound.herald.words": "of the Cosmos",
     "item.crystalbound.saint_spawn_egg": "Saint Spawn Egg",
     "entity.crystalbound.saint": "The Saint of “???”",
@@ -59,8 +59,8 @@ TEXTS = {
     "block.crystalbound.cosmos_portal": "Cosmos Portal",
     "item.crystalbound.unknown_compass": "Compass to ???",
     "item.crystalbound.unknown_compass.info": "Its needle does not care about north",
-    "item.crystalbound.heart_of_the_herald": "Heart of the Herald",
-    "item.crystalbound.heart_of_the_herald.info": "It still beats. Use it where the Herald fell",
+    "item.crystalbound.heart_of_the_herald": "Heart of the Cosmos",
+    "item.crystalbound.heart_of_the_herald.info": "It still beats. Use it where Herald of the Cosmos fell",
     "message.crystalbound.rest_stone": "You will wake up here",
     "message.crystalbound.portal.silent": "The portal stays silent",
     "message.crystalbound.heart.silent": "The Heart stays silent here",
@@ -78,7 +78,7 @@ TEXTS = {
     "story.crystalbound.saved.small": "No... only delayed.",
     "screen.crystalbound.heart": "Begin the cycle again?",
     "screen.crystalbound.heart.lose": "What you give up",
-    "screen.crystalbound.heart.lose.1": "All twelve bosses return, and with them the Saint and the Herald.",
+    "screen.crystalbound.heart.lose.1": "All twelve bosses return, and with them the Saint and Herald of the Cosmos.",
     "screen.crystalbound.heart.lose.2": "The portal goes dark. Nobody can reach the End until twelve new Keystones are won.",
     "screen.crystalbound.heart.lose.3": "Every Keystone from this cycle crumbles to dust.",
     "screen.crystalbound.heart.keep": "What stays",
@@ -130,7 +130,6 @@ TEXTS = {
     "boss.crystalbound.orrevane.title": "Orrevane",
     "boss.crystalbound.orrevane.words": "the Fallen Star",
     "entity.crystalbound.open_grave": "Open Grave",
-    "entity.crystalbound.flesh_strand": "Strand of Flesh",
     "entity.crystalbound.fallen_knight": "Fallen Knight",
     "item.crystalbound.cervane_spawn_egg": "Cervane Spawn Egg",
     "entity.crystalbound.cervane": "Cervane, the Crownless Stag",
@@ -459,39 +458,6 @@ def halo(assets, data):
     write(data / "loot_table/blocks/saint_halo.json", {"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": "crystalbound:saint_halo"}], "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
 
 
-def eyes():
-    """All eyes in the sky share this picture: an open eye without its pupil, the pupil, and a white spot for everything that only has a colour."""
-    rng = random.Random(13)
-    img = Image.new("RGBA", (128, 32))
-    for y in range(32):
-        for x in range(64):
-            u, v = (x - 31.5) / 32, (y - 15.5) / 16
-            lid = (1 - abs(u) ** 1.7) * 0.96
-            if abs(v) > lid:
-                continue
-            inside = 1 - abs(v) / max(lid, 0.01)
-            edge = (lid - abs(v)) * 16
-            vein = math.sin(u * 21 + math.sin(v * 9 + u * 5) * 2.4) > 0.86 and abs(u) > 0.35
-            ball = mix((70, 34, 112), (196, 168, 224), min(1, inside * 1.5) * (1 - abs(u) * 0.6))
-            pixel = (8, 2, 16) if edge < 1.2 else (206, 130, 255) if edge < 2.4 else (128, 40, 176) if vein else shade(ball, rng.uniform(0.93, 1.05))[:3]
-            img.putpixel((x, y), pixel + (255,))
-    for y in range(32):
-        for x in range(32):
-            dx, dy = (x - 15.5) / 16, (y - 15.5) / 16
-            radius = math.hypot(dx, dy)
-            if radius > 1:
-                continue
-            ray = 0.75 + 0.25 * math.sin(math.atan2(dy, dx) * 11)
-            pixel = (20, 4, 36) if radius > 0.88 else mix((255, 190, 255), (124, 30, 214), min(1, radius * 1.15) * ray)
-            if (dx / 0.24) ** 2 + (dy / 0.78) ** 2 < 1:
-                pixel = (2, 0, 6)
-            img.putpixel((64 + x, y), pixel + (255,))
-    for y in range(4, 12):
-        for x in range(100, 108):
-            img.putpixel((x, y), (255, 255, 255, 255))
-    save(img, "environment/eyes.png")
-
-
 # Those that exist as bosses, with the biome of their temple. The order counts for old worlds, so new ones come last.
 TEMPLES = {"morrowick": "lanternwood", "calligrave": "paper_isles", "cervane": "antler_forest", "mournhild": "gravewood", "tzakuru": "idol_jungle", "skaelor": "cloudstep_peaks", "horolith": "clockwork_caves", "vipressa": "serpent_mangroves", "rosmarrow": "bloodrose_thicket", "lethewyn": "soulwillow_valley", "vhoor": "silent_deep", "orrevane": "starfall_crater"}
 # Below the ground. They have a set of their own, or they would take the places of those above them.
@@ -538,7 +504,6 @@ def main():
     heart(assets)
     halo(assets, data)
     temples(data)
-    eyes()
     base = (58, 42, 40)
     sprite("item/morrowick_spawn_egg.png", EGG, dict(o=shade(base, .5)[:3], b=base, h=shade(base, 1.35)[:3], d=shade(base, .75)[:3], s=(255, 182, 72)))
     item(assets, "morrowick_spawn_egg")

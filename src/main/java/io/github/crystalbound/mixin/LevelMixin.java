@@ -3,8 +3,11 @@ package io.github.crystalbound.mixin;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import io.github.crystalbound.boss.Boss;
 import io.github.crystalbound.boss.BossPart;
+import io.github.crystalbound.herald.FloatingPiece;
+import io.github.crystalbound.herald.Pieces;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Predicate;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
@@ -18,7 +21,24 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /** The limbs of the great bosses can be aimed at like entities of their own, and whoever looks for enemies around finds a boss by its limbs. */
 @Mixin(Level.class)
-abstract class LevelMixin implements BossPart.Holder {
+abstract class LevelMixin implements BossPart.Holder, Pieces.Holder {
+	/** Null until the first one appears. */
+	@Unique
+	private CopyOnWriteArrayList<FloatingPiece> crystalbound$pieces;
+
+	@Override
+	public List<FloatingPiece> crystalbound$pieces() {
+		return crystalbound$pieces == null ? List.of() : crystalbound$pieces;
+	}
+
+	@Override
+	public void crystalbound$add(FloatingPiece piece) {
+		if (crystalbound$pieces == null) {
+			crystalbound$pieces = new CopyOnWriteArrayList<>();
+		}
+		crystalbound$pieces.addIfAbsent(piece);
+	}
+
 	@Unique
 	private final Set<Boss> crystalbound$bosses = BossPart.none();
 
@@ -33,6 +53,9 @@ abstract class LevelMixin implements BossPart.Holder {
 			if (boss != except) {
 				boss.body().parts().stream().filter(part -> part.getBoundingBox().intersects(box) && selector.test(part)).forEach(found::add);
 			}
+		}
+		if (crystalbound$pieces != null && !crystalbound$pieces.isEmpty()) {
+			Pieces.find((Level) (Object) this, box, selector, found);
 		}
 		return found;
 	}
