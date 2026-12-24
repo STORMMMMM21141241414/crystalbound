@@ -15,12 +15,13 @@ import beast_anims
 
 def herald():
     p = Pal("herald")
-    white = M("ece8de", "fbf9f2", "cfc8b8").spots("dcd6c6", 0.1, 2)
-    fold = M("ddd7c8", "ebe6d8", "bfb7a4").stripes("c9c1ae", 0, 3)
-    hem = M("e4dfd0", "f2eee2", "c4bca8").stripes("cdc5b2", 0, 3).low("d9a83c", 2)
+    white = M("f2efe8", "ffffff", "d8d2c6").stripes("e4dfd4", 0, 3)
+    fold = M("e6e1d6", "f4f1e8", "c8c1b2").stripes("d4cdbe", 0, 3)
+    hem = M("ece8de", "faf7f0", "cdc6b6").stripes("d9d3c4", 0, 3).low("d9a83c", 1)
+    ash = M("8f8890", "a8a2a8", "6c666e").stripes("7c767e", 1, 2)
     gold = M("d9a83c", "f6d878", "a87a24").spots("efc65c", 0.2, 1)
     shine = M("ffe08a", "fff4c8", "f0c050").glow()
-    space = M("070918", "0b0e24", "04050e").spots("9fc4ff", 0.09, 1).spots("e8f0ff", 0.05, 1).spots("2a3a78", 0.2, 1).glow("9fc4ff", "e8f0ff")
+    space = M("070918", "0b0e24", "04050e").spots("9fc4ff", 0.13, 1).spots("ffffff", 0.12, 1).spots("4a78c8", 0.12, 1).spots("22305e", 0.2, 1).glow("9fc4ff", "ffffff", "4a78c8")
     star = M("ffffff", "ffffff", "ffffff").glow()
 
     # A robe down to the ground, wider at the bottom. Two feet that hardly show.
@@ -30,15 +31,19 @@ def herald():
     p.box("skirt", (-5, 4, -3), (10, 5, 6), fold)
     p.part("hem", (0, 8, 0), (0, 0, 0), "skirt", ("nod", 1.2, 0.4))
     p.box("hem", (-5.5, 0, -3.5), (11, 5, 7), hem)
-    p.box("skirt", (-1.5, 0, -3.4), (3, 10, 1), gold)
+    # Pieces of cloth lie over each other, with a narrow stripe of gold on both sides.
+    p.box("skirt", (-1.5, -1, -3.6), (3, 13, 1), white)
+    for s in (-1, 1):
+        p.box("skirt", (3 if s > 0 else -4, 0, -3.6), (1, 11, 1), gold)
+        p.box("hem", (2.6 if s > 0 else -6.6, 0.5, -4), (4, 5, 8), hem)
     for side, s in SIDES:
         p.part(f"leg_{side}", (s * 2.2, 4, 0), (0, 0, 0), "body", ("arm", 0 if s > 0 else math.pi, 0.5))
         p.part(f"leg_{side}_foot", (0, 0, 0), (0, 0, 0), f"leg_{side}")
         p.box(f"leg_{side}_foot", (-1.5, 2, -2), (3, 8, 4), fold)
     p.part("chest", (0, -1, 0), (0, 0, 0), "body", ("nod", 0.5, 0.2))
     p.box("chest", (-4, -10, -2), (8, 10, 4), white)
-    p.box("chest", (-4.4, -2, -2.4), (9, 2, 5), gold)
-    p.box("chest", (-1, -9, -2.6), (2, 7, 1), gold)
+    p.box("chest", (-4.4, -4, -2.4), (9, 4, 5), fold)
+    p.box("chest", (-1, -3.5, -2.8), (3, 4, 1), hem)
     # A cape that hangs from the shoulders.
     p.part("cape", (0, -10, 2), (0.08, 0, 0), "chest", ("nod", 2, 0.6))
     p.box("cape", (-5, 0, 0), (10, 11, 1), fold)
@@ -50,12 +55,13 @@ def herald():
     p.box("head", (-4.5, -8.5, -3), (9, 2, 8), white)
     p.box("head", (-4.5, -7, 3), (9, 8, 2), white)
     p.box("head", (-3.5, -9.5, -2), (7, 1, 6), fold)
-    p.box("head", (-4.5, -8.5, -4.2), (9, 1, 1), gold)
+    p.box("head", (-4.5, -8.5, -4), (9, 2, 1), white)
     for s in (-1, 1):
         p.box("head", (4.5 if s > 0 else -5.5, -7.5, -3.5), (1, 8, 7), white)
-        p.box("head", (4 if s > 0 else -5, -7.5, -4.2), (1, 8, 1), gold)
-    p.box("head", (-0.5, -4.5, -3.6), (1, 2, 1), star)
-    p.box("head", (-1, -4, -3.4), (2, 1, 1), star)
+        # The hood falls down to his chest.
+        p.box("head", (3.6 if s > 0 else -5.6, -7.5, -4.2), (2, 12, 1), white)
+        p.box("head", (4.2 if s > 0 else -5.2, 0, -3.8), (1, 6, 5), fold)
+    p.box(p.part("spark", (0, -4, -3.4), (0, 0, math.pi / 4), "head"), (-1, -1, -0.4), (2, 2, 1), star)
     # Two rings behind the head, a pale one inside and one of gold outside, held together by rays. White stones sit on the outer one.
     p.part("halo", (0, -4, 6), (0, 0, 0), "head", ("dangle", 0, 0.15))
     for n in range(16):
@@ -83,22 +89,23 @@ def herald():
     p.box(p.part("rage_chest", (0, 0, 0), (0, 0, 0), "chest"), (-2.5, -8, -2.8), (5, 5, 1), space)
 
     for side, s in SIDES:
-        a = p.part(f"arm_{side}", (s * 5, -8.5, 0), (0, 0, s * 0.1), "chest", ("arm", math.pi if s > 0 else 0, 0.4))
+        a = p.part(f"arm_{side}", (s * 5, -8.5, 0), (0, 0, s * (0.1 if side == "l" else -0.42)), "chest", ("arm", math.pi if s > 0 else 0, 0.4))
         p.box(a, (-2, -1.5, -2), (4, 6, 4), white)
         f = p.part(f"arm_{side}_fore", (0, 4.5, 0), (-0.25, 0, 0), a)
         p.box(f, (-2.5, 0, -2.5), (5, 5, 5), fold)
-        p.box(f, (-3, 4, -3), (6, 1, 6), gold)
+        p.box(f, (-3, 3.5, -3), (6, 2, 6), hem)
         h = p.part(f"hand_{side}", (0, 5, 0), (0, 0, 0), f)
         p.box(h, (-1.5, 0, -1.5), (3, 3, 3), space)
-    # The horn in his right hand is as long as he is tall, its mouth is on top.
-    p.part("horn", (0, 1.5, -0.5), (0.3, 0, 0), "hand_r")
-    p.box("horn", (-0.5, -16, -0.5), (1, 28, 1), gold)
-    p.box("horn", (-1, -17, -1), (2, 3, 2), gold)
-    p.box("horn", (-1.5, -19, -1.5), (3, 2, 3), gold)
-    p.box("horn", (-2.5, -21, -2.5), (5, 2, 5), gold)
-    p.box("horn", (-2, -21.4, -2), (4, 1, 4), space)
-    p.box("horn", (-1, 2, -1), (2, 1, 2), shine)
-    p.box("horn", (-1, -8, -1), (2, 1, 2), shine)
+    # The horn in his right hand is taller than he is, its mouth is on top.
+    p.part("horn", (0, 1.5, -0.5), (0.3, 0, 0.42 * dict(SIDES)["r"]), "hand_r")
+    p.box("horn", (-0.5, -19, -0.5), (1, 32, 1), fold)
+    p.box("horn", (-1, 12, -1), (2, 2, 2), gold)
+    p.box("horn", (-1, 2.5, -1), (2, 1, 2), ash)
+    p.box("horn", (-1, -21, -1), (2, 3, 2), ash)
+    p.box("horn", (-1.5, -23, -1.5), (3, 2, 3), fold)
+    p.box("horn", (-2, -25, -2), (4, 2, 4), ash)
+    p.box("horn", (-3, -26.5, -3), (6, 2, 6), gold)
+    p.box("horn", (-2.5, -26.9, -2.5), (5, 1, 5), space)
     unveiled(p, space, star, gold, shine)
     stand(p)
     p.paint()
@@ -246,7 +253,7 @@ B = "herald"
 READY = {"body": ".05 .25 0", "chest": ".08 .15 0", "arm_r": "-.7 0 .25", "arm_r_fore": "-.5 0 0", "horn": ".9 0 0", "arm_l": "-.2 0 .35"}
 WIDE = {"chest": "-.2 0 0", "head": "-.25 0 0", "arm_*": "-.4 0 1.5", "arm_*_fore": "-.1 0 0", "horn": ".2 0 0", "scale:halo": "1.35 1.35 1", "cape": ".5 0 0"}
 KNEEL = {"body": ".12 0 0", "pos:body": "0 0 0", "chest": ".4 0 0", "head": ".55 0 0", "scale:skirt": "1.12 .55 1.2", "pos:skirt": "0 1 0", "leg_*": "0 0 0", "scale:leg_r": "1 .35 1", "scale:leg_l": "1 .35 1",
-         "arm_r": "-1.1 0 .15", "arm_r_fore": "-.3 0 0", "horn": "1.1 0 0", "arm_l": "-.35 0 .1", "arm_l_fore": "-.5 0 0", "cape": ".1 0 0"}
+         "arm_r": "-1.1 0 .15", "arm_r_fore": "-.3 0 0", "horn": "1.1 0 -.5", "arm_l": "-.35 0 .1", "arm_l_fore": "-.5 0 0", "cape": ".1 0 0"}
 FLINCH = {"body": "-.12 .15 0", "chest": "-.25 .2 0", "head": "-.3 .2 .1", "arm_*": "-.2 0 .7"}
 
 # x tilts a wing forward, z raises it.
@@ -281,7 +288,7 @@ add(B, "mirror", 60, ("0", {}), ("8", READY), ("12!", GONE), ("20", GONE), ("23!
 BREATH = {"chest": "-.15 0 0", "head": "-.1 0 0", "arm_r": "-1.2 0 .3", "arm_r_fore": "-1.0 0 0", "horn": ".6 0 0", "arm_l": "-1.2 0 .3", "arm_l_fore": "-1.0 0 0"}
 SOUND = {"chest": "-.3 0 0", "head": "-.45 0 0", "arm_r": "-2.1 -.4 0", "arm_r_fore": "-.7 0 0", "horn": "2.1 0 0", "arm_l": "-2.1 -.4 0", "arm_l_fore": "-.7 0 0", "scale:halo": "1.25 1.25 1", "cape": ".5 0 0"}
 add(B, "horn", 90, ("0", {}), ("16", BREATH), ("24!", SOUND), *shake(SOUND, 26, 66), ("90", {}), glow="0 1 | 16 2 | 24 5 | 66 4 | 90 1")
-CALL = {"chest": "-.25 0 0", "head": "-.5 0 0", "arm_r": "-3.0 0 .3", "arm_r_fore": "-.1 0 0", "horn": ".1 0 0", "arm_l": "-.6 0 1.2", "scale:halo": "1.3 1.3 1"}
+CALL = {"chest": "-.25 0 0", "head": "-.5 0 0", "arm_r": "-3.0 0 .3", "arm_r_fore": "-.1 0 0", "horn": "2.9 0 0", "arm_l": "-.6 0 1.2", "scale:halo": "1.3 1.3 1"}
 PLANT = {"body": ".1 0 0", "chest": ".35 0 0", "head": ".2 0 0", "arm_r": "-1.0 0 .1", "arm_r_fore": "-.3 0 0", "horn": "1.0 0 0", "arm_l": "-1.0 0 .3", "arm_l_fore": "-.3 0 0"}
 RAISED = plus(WIDE, {"arm_*": "-1.2 0 1.6", "head": "-.6 0 0", "pos:body": "0 -10 0", "scale:halo": "1.6 1.6 1"})
 add(B, "judgement", 130, ("0", {}), ("16", READY), ("30", CALL), ("40", plus(CALL, {"chest": "-.35 0 0"})), ("44!", PLANT), *shake(PLANT, 47, 104), ("130", {}), glow="0 1 | 30 5 | 44 7 | 104 5 | 130 1")

@@ -745,7 +745,7 @@ public final class HeraldFight extends BeastFight {
 			float yaw = yawTo(spot());
 			Vec3 way = forward(yaw);
 			float length = (float) Math.min(30, Math.max(6, exit(start, way, FLOOR)));
-			BossEffect.line(boss, ground(start.add(way.scale(1.5))), yaw, length, 2.6F, 18, medium());
+			BossEffect.line(boss, ground(start.add(way.scale(1.5))), yaw, length, 2.6F, 18, light());
 			after(18, () -> {
 				boss.sound(ModSounds.PLATFORM_BREAK, 1.2F);
 				for (double far = 3; far < length; far += 1.4) {

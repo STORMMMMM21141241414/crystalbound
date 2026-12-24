@@ -26,6 +26,8 @@ import org.jspecify.annotations.Nullable;
 public final class HeraldView {
 	private static final int BLACK = 0xFF000000;
 	private static final Map<EnvironmentAttribute<?>, Object> LOOK = Map.of(EnvironmentAttributes.FOG_COLOR, BLACK, EnvironmentAttributes.SKY_COLOR, BLACK, EnvironmentAttributes.CLOUD_COLOR, 0,
+			// Pale stone and white cloth stay pale, although there is nothing that shines.
+			EnvironmentAttributes.AMBIENT_LIGHT_COLOR, 0xFFC4BFC6,
 			EnvironmentAttributes.FOG_START_DISTANCE, 400F, EnvironmentAttributes.FOG_END_DISTANCE, 500F, EnvironmentAttributes.SKY_FOG_END_DISTANCE, 500F);
 	private static final Set<EnvironmentAttribute<?>> PLAIN = Set.of(EnvironmentAttributes.SUNRISE_SUNSET_COLOR);
 	/** The music in the fight, and after the island is gone. */

@@ -91,6 +91,7 @@ public class StoryEndTest implements FabricClientGameTest {
 		context.waitTicks(40);
 		context.takeScreenshot("herald_intro");
 		until("he is awake", 200, s -> herald(s).move().ordinal() > BossMove.AWAKEN || herald(s).move().ordinal() == BossMove.IDLE);
+		hud(false);
 		context.takeScreenshot("herald_idle");
 	}
 
@@ -151,6 +152,10 @@ public class StoryEndTest implements FabricClientGameTest {
 			case PULL -> 80;
 			default -> move.length(null) / 2;
 		};
+	}
+
+	private void hud(boolean on) {
+		context.runOnClient(mc -> mc.options.hideGui = !on);
 	}
 
 	private void first() {
@@ -391,6 +396,7 @@ public class StoryEndTest implements FabricClientGameTest {
 	}
 
 	private void ending() {
+		hud(true);
 		server(s -> {
 			herald(s).fight().order(HeraldFight.Move.IDLE);
 			herald(s).invulnerableTime = 0;
