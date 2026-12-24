@@ -55,7 +55,11 @@ public class VillageTownTest implements FabricClientGameTest {
 			game.getServer().runCommand("gamerule minecraft:advance_weather false");
 			game.getServer().runCommand("gamerule minecraft:spawn_mobs false");
 			game.getServer().runCommand("time set 2500");
-			context.runOnClient(mc -> mc.options.renderDistance().set(10));
+			context.runOnClient(mc -> {
+				mc.options.renderDistance().set(10);
+				// The server has to know it, too.
+				mc.options.broadcastOptions();
+			});
 			BlockPos center = game.getServer().computeOnServer(s -> {
 				// Nobody attacks somebody who is invulnerable.
 				player(s).addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.RESISTANCE, -1, 9, false, false));
@@ -143,6 +147,8 @@ public class VillageTownTest implements FabricClientGameTest {
 		} catch (AssertionError slow) {
 			System.out.println("[village] this machine still draws chunks");
 		}
+		context.runOnClient(mc -> mc.setScreen(null));
+		context.waitTicks(3);
 		context.takeScreenshot("town_" + name);
 		game.getServer().runCommand("gamemode survival @a");
 	}
@@ -162,6 +168,8 @@ public class VillageTownTest implements FabricClientGameTest {
 		if (there) {
 			game.getServer().runCommand("gamemode spectator @a");
 			context.waitTicks(50);
+			context.runOnClient(mc -> mc.setScreen(null));
+			context.waitTicks(3);
 			context.takeScreenshot("town_at_" + what);
 			game.getServer().runCommand("gamemode survival @a");
 		}

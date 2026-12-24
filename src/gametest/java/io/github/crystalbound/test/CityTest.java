@@ -36,7 +36,11 @@ public class CityTest implements FabricClientGameTest {
 			game.getServer().runCommand("time set " + System.getenv().getOrDefault("TIME", "2500"));
 			game.getServer().runCommand("gamemode spectator @a");
 			places(game);
-			context.runOnClient(mc -> mc.options.renderDistance().set(chunks));
+			context.runOnClient(mc -> {
+				mc.options.renderDistance().set(chunks);
+				// The server has to know it, too.
+				mc.options.broadcastOptions();
+			});
 			String[] views = System.getenv().getOrDefault("VIEW", "30,110,240,0,20,-20").split(";");
 			LONGEST.set(0);
 			for (int i = 0; i < views.length; i++) {

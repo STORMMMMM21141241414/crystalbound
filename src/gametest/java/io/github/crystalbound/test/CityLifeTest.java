@@ -58,7 +58,11 @@ public class CityLifeTest implements FabricClientGameTest {
 			game.getServer().runCommand("gamerule minecraft:advance_time false");
 			game.getServer().runCommand("gamerule minecraft:advance_weather false");
 			game.getServer().runCommand("time set 2500");
-			context.runOnClient(mc -> mc.options.renderDistance().set(8));
+			context.runOnClient(mc -> {
+				mc.options.renderDistance().set(8);
+				// The server has to know it, too.
+				mc.options.broadcastOptions();
+			});
 			game.getServer().runOnServer(s -> {
 				ServerPlayer p = player(s);
 				p.getInventory().add(new ItemStack(Items.EMERALD, 64));
