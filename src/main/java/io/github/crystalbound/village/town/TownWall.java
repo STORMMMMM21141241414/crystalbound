@@ -7,6 +7,7 @@ import io.github.crystalbound.city.plan.VillageWall;
 import java.util.ArrayList;
 import java.util.Deque;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -84,7 +85,7 @@ final class TownWall {
 		BlockPos center = hamlet.center();
 		Map<Long, Integer> heights = new HashMap<>();
 		BlockPos city = Cities.nearest(center).center();
-		Canvas plan = VillageWall.draw(hamlet.city(), corners, (x, z) -> heights.computeIfAbsent(ChunkPos.pack(x, z), key -> Lots.ground(level, center.getX() + x, center.getZ() + z) - center.getY()),
+		Canvas plan = VillageWall.draw(hamlet.city(), corners, (x, z) -> heights.computeIfAbsent(ChunkPos.pack(x, z), key -> Lots.land(level, center.getX() + x, center.getZ() + z) - center.getY()),
 				city.getX() - center.getX(), city.getZ() - center.getZ());
 		// All columns that were measured, and those around them where a roof hangs over.
 		Set<Long> columns = new LinkedHashSet<>();
@@ -94,9 +95,23 @@ final class TownWall {
 			}
 		});
 		List<Long> all = new ArrayList<>(columns);
+		// Columns that stand on the land and cannot be built. Nothing may hang in the air beside them.
+		Set<Long> gaps = new HashSet<>();
 		for (int i = 0; i < all.size(); i += COLUMNS) {
 			List<Long> some = all.subList(i, Math.min(all.size(), i + COLUMNS));
-			work.add(() -> some.forEach(key -> column(level, plan, center, ChunkPos.getX(key), ChunkPos.getZ(key))));
+			work.add(() -> some.forEach(key -> {
+				if (stands(plan, heights, key) && !isFree(level, plan, center, ChunkPos.getX(key), ChunkPos.getZ(key))) {
+					gaps.add(key);
+				}
+			}));
+		}
+		for (int i = 0; i < all.size(); i += COLUMNS) {
+			List<Long> some = all.subList(i, Math.min(all.size(), i + COLUMNS));
+			work.add(() -> some.forEach(key -> {
+				if (!gaps.contains(key) && (stands(plan, heights, key) || isHeld(plan, heights, gaps, key))) {
+					column(level, plan, center, ChunkPos.getX(key), ChunkPos.getZ(key));
+				}
+			}));
 		}
 		work.add(() -> {
 			Hamlet now = Hamlets.byKey(level, hamlet.key());
@@ -106,6 +121,50 @@ final class TownWall {
 			level.players().stream().filter(player -> player.blockPosition().closerThan(center, 160))
 					.forEach(player -> player.sendSystemMessage(net.minecraft.network.chat.Component.translatable("message.crystalbound.village.wall", now.name())));
 		});
+	}
+
+	/** Whether a column of the plan begins at the land and not in the air. */
+	private static boolean stands(Canvas plan, Map<Long, Integer> heights, long key) {
+		Integer land = heights.get(key);
+		if (land == null) {
+			return false;
+		}
+		for (int y = land - 3; y <= land + 2; y++) {
+			if (plan.get(ChunkPos.getX(key), y, ChunkPos.getZ(key)) != null) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** A roof or an arch needs a wall beside it, and no gap. */
+	private static boolean isHeld(Canvas plan, Map<Long, Integer> heights, Set<Long> gaps, long key) {
+		boolean held = false;
+		for (int dx = -4; dx <= 4; dx++) {
+			for (int dz = -4; dz <= 4; dz++) {
+				long near = ChunkPos.pack(ChunkPos.getX(key) + dx, ChunkPos.getZ(key) + dz);
+				if (gaps.contains(near)) {
+					return false;
+				}
+				held |= stands(plan, heights, near);
+			}
+		}
+		return held;
+	}
+
+	private static boolean isFree(ServerLevel level, Canvas plan, BlockPos center, int x, int z) {
+		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+		for (int y = LOW; y < HIGH; y++) {
+			if (plan.get(x, y, z) == null) {
+				continue;
+			}
+			pos.set(center.getX() + x, center.getY() + y, center.getZ() + z);
+			BlockState there = level.getBlockState(pos);
+			if (!there.isAir() && !Lots.isLand(there) && !Lots.isPlant(level, pos) && there.getFluidState().isEmpty()) {
+				return false;
+			}
+		}
+		return true;
 	}
 
 	private static void column(ServerLevel level, Canvas plan, BlockPos center, int x, int z) {
@@ -118,17 +177,10 @@ final class TownWall {
 		if (top == Integer.MIN_VALUE) {
 			return;
 		}
-		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-		for (int y = LOW; y <= top; y++) {
-			if (plan.get(x, y, z) == null) {
-				continue;
-			}
-			pos.set(center.getX() + x, center.getY() + y, center.getZ() + z);
-			BlockState there = level.getBlockState(pos);
-			if (!there.isAir() && !Lots.isLand(there) && !Lots.isPlant(level, pos) && there.getFluidState().isEmpty()) {
-				return;
-			}
+		if (!isFree(level, plan, center, x, z)) {
+			return;
 		}
+		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 		for (int y = LOW; y < HIGH + 20; y++) {
 			pos.set(center.getX() + x, center.getY() + y, center.getZ() + z);
 			BlockState state = plan.get(x, y, z);

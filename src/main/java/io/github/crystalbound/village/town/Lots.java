@@ -129,6 +129,16 @@ final class Lots {
 		return pos.getY();
 	}
 
+	/** The land under everything that stands or grows on it, giant mushrooms and houses as well. */
+	static int land(ServerLevel level, int x, int z) {
+		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos(x, ground(level, x, z), z);
+		int first = pos.getY();
+		while (pos.getY() > first - 60 && !isLand(level.getBlockState(pos))) {
+			pos.move(Direction.DOWN);
+		}
+		return pos.getY() > first - 60 ? pos.getY() : first;
+	}
+
 	/** Whether something grows here by itself. Trunks only count with leaves that nobody has put there. */
 	static boolean isPlant(ServerLevel level, BlockPos pos) {
 		BlockState state = level.getBlockState(pos);
