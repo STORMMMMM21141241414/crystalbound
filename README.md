@@ -9,7 +9,7 @@ Im Spiel ist alles auf Englisch, die Kreaturen heißen dort „Monsters“.
 2. Instanz **bearbeiten › Mods › Mods herunterladen**: **Fabric API** installieren.
 3. Unter **Mods › Datei hinzufügen** die Datei `crystalbound-1.0.8.jar` auswählen.
 4. Unter **Einstellungen › Java** muss **Java 25** eingestellt sein. Prism kann es selbst herunterladen.
-5. Instanz starten und eine **neue Welt** anlegen, zum schnellen Ausprobieren mit erlaubten Cheats. In alten Welten gilt die neue Verteilung der Biome nur für neu erzeugte Gebiete.
+5. Instanz starten und eine **neue Welt** anlegen, zum schnellen Ausprobieren mit erlaubten Cheats. In alten Welten gilt die neue Verteilung der Biome und Bauwerke nur für neu erzeugte Gebiete.
 
 ## Tasten
 
@@ -88,7 +88,8 @@ Bereits verzauberte Gegenstände behalten ihre Verzauberungen.
 ## Kampf
 
 - **Fokus** (blaue Leiste rechts neben den Inventarplätzen) bezahlt Fähigkeiten. Jeder Treffer gibt 6, ein Ausweichen im letzten Moment 20, ein perfekter Block 10.
-- **Bosse:** Zwei bis vier ihrer stärksten Treffer besiegen dich, auf Schwierigkeit Normal und mit Rüstung vom Level des Bosses. Leichtere Treffer machen weniger.
+- **Bosse:** Zwei bis vier Treffer besiegen dich, auf Schwierigkeit Normal, auch mit voller Ausrüstung vom Level des Bosses und 20 Herzen auf Level 50. Aus vollem Leben tötet kein einzelner Treffer. Die ersten Bosse sind etwas milder.
+- Bosse halten mehr aus, als ihre Leiste zeigt: Von sehr starken Treffern zählt jeder weitere Schadenspunkt weniger. Attack hilft weiter, beendet einen Kampf aber nicht mehr in wenigen Schlägen.
 - **Haltung** ist die zweite Leiste der Gegner. Ist sie leer, taumeln sie 3 Sekunden und nehmen 1,5-fachen Schaden.
 - **Elemente:** Feuer > Pflanze > Erde > Blitz > Wasser > Feuer. Das stärkere Element macht 1,5-fachen Schaden. Es zählt das Element der Waffe oder der Fähigkeit.
 
@@ -184,11 +185,11 @@ Mit **Incendium** (eigener Download, nicht nötig) bekommt der Nether acht neue 
 | Huntsman’s Lodge | Withered Forest | Warped Forest | Trophäen, Käfige, Fußspuren. **Morthane** |
 | Chainworks | Volcanic Deltas | Basalt Deltas | Schmieden über Lava, bewegte Ketten. **Pyrrhex** |
 | Hanging Palace | Inverted Forest | Crimson Forest | steht auf dem Kopf. **Nadirra** |
-| Ash Caravan | Ash Barrens | Basalt Deltas | der Geist eines Händlers verkauft ein seltenes Teil |
+| Ash Caravan | Ash Barrens | Basalt Deltas | der Geist eines Händlers verkauft ein seltenes Rezept |
 | Bone Bridge | Infernal Dunes | Soul Sand Valley | Zollwächter, Truhen in den Pfeilern |
 | Weeping Shrine | Weeping Valley | Crimson Forest | keine Monster, heilt einmal am Tag, seltene Rezepte |
 
-Jedes steht etwa einmal pro 900 × 900 Blöcke seines Bioms. Die **Nether Map** der Hunter Guild (14 Smaragde) zeigt das nächste.
+Jedes steht etwa einmal pro 1800 × 1800 Blöcke seines Bioms. Die **Nether Map** der Hunter Guild (14 Smaragde) zeigt das nächste.
 
 Ihre Bosse stehen still in ihren Hallen und erwachen, wenn du hereinkommst.
 
@@ -204,11 +205,12 @@ Einstellung **Calm camera**: das Bild dreht sich nicht mit, wenn Nadirra oben un
 
 ## Beute und Skills
 
-- Monsters geben immer **Essenz** ihres Elements, oft ein Nebenmaterial (Hide, Claw, Shell, Feather, Silk, Bone, Sap, Core Dust) und ab Level 15 selten einen **Memory Shard**.
+- Vier von zehn Monsters geben eine **Essenz** ihres Elements, Alphas zwei bis drei. In Truhen liegt keine. Dazu kommt oft ein Nebenmaterial (Hide, Claw, Shell, Feather, Silk, Bone, Sap, Core Dust) und ab Level 15 selten einen **Memory Shard**.
 - Level 2 kostet 40 XP (20 Baumstämme), jedes weitere 80 XP und 40 XP je Level, das man schon hat. Baumstämme und Erze geben 2 XP, Stein 1, ein Monster 10 bis 20.
 - Der erste Sieg über eine Art bringt zusätzliche Erfahrung (20 XP und 2 je Level des Monsters, höchstens 80) und das Rezept für ihr eigenes Gericht oder ihren eigenen Trank.
 - Pro Level gibt es 1 Skillpunkt, 2 Rezeptpunkte und 2 Statpunkte.
 - Ein höheres Level allein macht dich nicht stärker: Der Schaden kommt von der Waffe in der Hand, auch bei Skills. Jeder Statpunkt in Attack gibt 4 % mehr Schaden, höchstens 120 % mit 30 Punkten.
+- Jeder Boss hinterlässt jedem, der mitgekämpft hat, ein **Book of Recipe Points**: benutzen gibt 2 Rezeptpunkte.
 - Skills der Stufe III brauchen den Kern und 5 Material eines bestimmten Bosses. Jeder Boss außer Gulgrath öffnet einen davon.
 
 ## Reinforcing Forge
@@ -342,7 +344,7 @@ Ein Mist Marsh liegt immer in der Nähe des Starts. Die Kampffläche ist überal
 
 ## Orte unterwegs
 
-Zwischen den großen Orten stehen zehn neue Bauten, jeder mit einer kleinen Aufgabe.
+Zwischen den großen Orten stehen zehn neue Bauten, jeder mit einer kleinen Aufgabe. Sie sind selten: Jede Art kommt etwa alle 2000 bis 5000 Blöcke vor. Auch die Bauwerke in den neuen Biomen stehen weit auseinander.
 
 | Ort | Was dort passiert |
 |---|---|
@@ -357,7 +359,7 @@ Zwischen den großen Orten stehen zehn neue Bauten, jeder mit einer kleinen Aufg
 | Giant’s Table | in einem riesigen Zimmer nach oben springen |
 | Smuggler’s Den | Schwarzmarkt gegen Medaillen, unter einem Schuppen |
 
-**Truhen:** Je gefährlicher das Land, desto besser der Inhalt. Das gilt auch für die Bauten von Minecraft. Fertige Legendary-Teile liegen in keiner Truhe.
+**Truhen:** Je gefährlicher das Land, desto besser der Inhalt. Das gilt auch für die Bauten von Minecraft. Die Tabelle gilt für den einen guten Platz jeder Truhe: ein Rezept, Material eines Bioms oder ein Legendary-Material. Waffen, Rüstung, Accessoires der Mod und Essenz liegen in keiner Truhe. Die stellt man her oder gewinnt sie von Bossen.
 
 | Gefahr | Common | Rare | Epic | Legendary-Material |
 |---|---|---|---|---|
@@ -518,7 +520,7 @@ Erfüllte Aufträge für ein Dorf lassen es über Nacht wachsen. Gebaut wird nur
 
 Jeder Boss steht schon in seiner Arena, still wie eine Statue. Er erwacht, sobald du die Kampffläche betrittst oder ihn triffst. Das gilt für die Bosse der seltenen Biome, der Geschichte und des Nethers. Man muss nichts herstellen und nichts opfern.
 
-- Nach einem Sieg kommt ein Boss der Biome oder des Nethers nach einem Minecraft-Tag zurück, einer der Geschichte nach drei Tagen.
+- Nach einem Sieg kommt ein Boss der Biome oder des Nethers zurück, sobald alle seine Arena verlassen haben, einer der Geschichte nach drei Tagen.
 - Die Rezepte für Sigils gibt es nicht mehr. Wer ein Paket davon gekauft hatte, bekommt die Punkte zurück. Ein altes Sigil holt einen besiegten Boss vor der Zeit zurück.
 - Auf Friedlich steht kein Boss in den Arenen.
 
