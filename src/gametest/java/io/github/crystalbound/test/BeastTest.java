@@ -173,8 +173,8 @@ public class BeastTest implements FabricClientGameTest {
 				worst = Math.max(worst, lost);
 			}
 			boolean big = move == attackMoves().getLast() || move == HeraldFight.Move.JUDGEMENT || move == HeraldFight.Move.ECLIPSE || move == HeraldFight.Move.ECHO;
-			// Children do the damage of their mother's call.
-			check(worst > 0 || move.id().equals("children") || move.id().equals("call") || move.id().equals("salute"), kind.id() + " " + move.id() + " hits somebody who stands still " + tried);
+			// Children do the damage of their mother's call, and traps wait for a step.
+			check(worst > 0 || move.id().equals("traps") || move.id().equals("children") || move.id().equals("call") || move.id().equals("salute"), kind.id() + " " + move.id() + " hits somebody who stands still " + tried);
 			check(worst < most * (big ? 2 : 1), kind.id() + " " + move.id() + " does not kill at once " + tried + " of " + most);
 		}
 	}

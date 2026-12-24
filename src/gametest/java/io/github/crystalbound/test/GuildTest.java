@@ -131,7 +131,7 @@ public class GuildTest implements FabricClientGameTest {
 	private static void mouse(ClientGameTestContext context, int number, int dx, int dy) {
 		double[] at = context.computeOnClient(mc -> {
 			double scale = mc.getWindow().getGuiScale();
-			return new double[] {(mc.screen.width / 2 - 128 + 8 + number % 2 * 121 + dx) * scale, (mc.screen.height / 2 - 103 + 25 + number / 2 * 27 + dy) * scale};
+			return new double[] {(mc.screen.width / 2 - 128 + 8 + number % 2 * 121 + dx) * scale, (mc.screen.height / 2 - 103 + 25 + number / 2 * 23 + dy) * scale};
 		});
 		context.getInput().setCursorPos(at[0], at[1]);
 		context.waitTicks(2);

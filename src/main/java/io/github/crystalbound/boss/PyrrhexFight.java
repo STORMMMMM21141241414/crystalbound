@@ -332,7 +332,7 @@ public final class PyrrhexFight extends NetherFight {
 		if (age >= 44 && age <= 124 && (age - 44) % 20 == 0) {
 			boss.sound(ModSounds.ANVIL, 0.6F);
 			for (int arm = 0; arm < 4; arm++) {
-				BossEffect.line(boss, ground(home), arm * 90 + (age - 44) * 1.3F, 21, 4.2F, 24, heavy() * 0.8F);
+				BossEffect.line(boss, ground(home), arm * 90 + (age - 44) * 1.3F, 21, 4.2F, 24, heavy() * 0.65F);
 			}
 			for (LivingEntity victim : victims(level)) {
 				spark(home.add(0, 6, 0), victim.position());

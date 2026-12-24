@@ -459,7 +459,7 @@ final class NetherBuilder {
 			}
 		}
 		glow(p, 5);
-		glow(p, 12);
+		glow(p, 14);
 		// Tables and chairs above.
 		for (int n = 0; n < 5; n++) {
 			double angle = (n + 0.2) * TURN / 5;
