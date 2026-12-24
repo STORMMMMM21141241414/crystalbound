@@ -1,5 +1,21 @@
 {
   "values": [
+    {
+      "id": "incendium:ash_barrens",
+      "required": false
+    },
+    {
+      "id": "incendium:inverted_forest",
+      "required": false
+    },
+    {
+      "id": "incendium:volcanic_deltas",
+      "required": false
+    },
+    {
+      "id": "incendium:weeping_valley",
+      "required": false
+    },
     "minecraft:basalt_deltas",
     "minecraft:crimson_forest",
     "minecraft:nether_wastes"

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "M": "crystalbound:singing_quartz",
+    "C": "crystalbound:crown_fragment",
+    "O": "crystalbound:living_slurry"
+  },
+  "pattern": [
+    "MMM",
+    "MCM",
+    "MOM"
+  ],
+  "result": {
+    "id": "crystalbound:tuning_blade",
+    "count": 1
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "M": "crystalbound:root_crystal",
+    "C": "crystalbound:crown_fragment",
+    "O": "crystalbound:chain_iron"
+  },
+  "pattern": [
+    "MMM",
+    "MCM",
+    "MOM"
+  ],
+  "result": {
+    "id": "crystalbound:ceiling_staff",
+    "count": 1
+  }
+}

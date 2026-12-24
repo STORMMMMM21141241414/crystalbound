@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "M": "crystalbound:chain_iron",
+    "C": "crystalbound:crown_fragment",
+    "O": "crystalbound:thornwood"
+  },
+  "pattern": [
+    "MMM",
+    "MCM",
+    "MOM"
+  ],
+  "result": {
+    "id": "crystalbound:four_link_spear",
+    "count": 1
+  }
+}

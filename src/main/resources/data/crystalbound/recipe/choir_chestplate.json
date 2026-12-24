@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "M": "crystalbound:singing_quartz",
+    "C": "crystalbound:crown_fragment"
+  },
+  "pattern": [
+    "M M",
+    "MCM",
+    "M M"
+  ],
+  "result": {
+    "id": "crystalbound:choir_chestplate",
+    "count": 1
+  }
+}

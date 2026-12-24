@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "M": "crystalbound:living_slurry",
+    "C": "crystalbound:crown_fragment",
+    "O": "crystalbound:root_crystal"
+  },
+  "pattern": [
+    "MMM",
+    "MCM",
+    "MOM"
+  ],
+  "result": {
+    "id": "crystalbound:vat_ladle",
+    "count": 1
+  }
+}

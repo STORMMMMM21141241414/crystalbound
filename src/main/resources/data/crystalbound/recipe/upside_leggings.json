@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "M": "crystalbound:root_crystal"
+  },
+  "pattern": [
+    "MM",
+    "MM",
+    "MM"
+  ],
+  "result": {
+    "id": "crystalbound:upside_leggings",
+    "count": 1
+  }
+}

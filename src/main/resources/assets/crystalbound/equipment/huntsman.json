@@ -1,0 +1,19 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "crystalbound:huntsman"
+      }
+    ],
+    "humanoid_baby": [
+      {
+        "texture": "crystalbound:huntsman"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "crystalbound:huntsman"
+      }
+    ]
+  }
+}

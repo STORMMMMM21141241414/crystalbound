@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "crystalbound:block/furnace_mouth"
+    },
+    "facing=east": {
+      "model": "crystalbound:block/furnace_mouth",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "crystalbound:block/furnace_mouth",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "crystalbound:block/furnace_mouth",
+      "y": 270
+    }
+  }
+}

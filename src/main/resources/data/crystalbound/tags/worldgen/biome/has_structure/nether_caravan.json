@@ -1,0 +1,9 @@
+{
+  "values": [
+    {
+      "id": "incendium:ash_barrens",
+      "required": false
+    },
+    "minecraft:basalt_deltas"
+  ]
+}

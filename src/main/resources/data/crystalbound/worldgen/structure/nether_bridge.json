@@ -1,0 +1,12 @@
+{
+  "type": "crystalbound:nether",
+  "kind": "bridge",
+  "biomes": "#crystalbound:has_structure/nether_bridge",
+  "step": "surface_structures",
+  "spawn_overrides": {
+    "monster": {
+      "bounding_box": "full",
+      "spawns": []
+    }
+  }
+}

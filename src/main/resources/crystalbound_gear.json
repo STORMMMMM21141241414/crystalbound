@@ -67,6 +67,36 @@
       "boss": true
     },
     {
+      "id": "brood",
+      "level": 41,
+      "material": "living_slurry",
+      "boss": true
+    },
+    {
+      "id": "choir",
+      "level": 43,
+      "material": "singing_quartz",
+      "boss": true
+    },
+    {
+      "id": "huntsman",
+      "level": 45,
+      "material": "thornwood",
+      "boss": true
+    },
+    {
+      "id": "forge",
+      "level": 47,
+      "material": "chain_iron",
+      "boss": true
+    },
+    {
+      "id": "upside",
+      "level": 49,
+      "material": "root_crystal",
+      "boss": true
+    },
+    {
       "id": "whisper",
       "level": 4,
       "material": "whisper_seed",
@@ -394,6 +424,46 @@
       "level": 50,
       "element": "neutral",
       "material": "hollow_iris",
+      "boss": true
+    },
+    {
+      "id": "vat_ladle",
+      "kind": "staff",
+      "level": 41,
+      "element": "plant",
+      "material": "living_slurry",
+      "boss": true
+    },
+    {
+      "id": "tuning_blade",
+      "kind": "sword",
+      "level": 43,
+      "element": "lightning",
+      "material": "singing_quartz",
+      "boss": true
+    },
+    {
+      "id": "huntsmans_bow",
+      "kind": "bow",
+      "level": 45,
+      "element": "neutral",
+      "material": "thornwood",
+      "boss": true
+    },
+    {
+      "id": "four_link_spear",
+      "kind": "spear",
+      "level": 47,
+      "element": "fire",
+      "material": "chain_iron",
+      "boss": true
+    },
+    {
+      "id": "ceiling_staff",
+      "kind": "staff",
+      "level": 49,
+      "element": "earth",
+      "material": "root_crystal",
       "boss": true
     },
     {
@@ -1080,6 +1150,26 @@
     },
     {
       "id": "fifth_hand",
+      "boss": true
+    },
+    {
+      "id": "drain_valve",
+      "boss": true
+    },
+    {
+      "id": "metronome",
+      "boss": true
+    },
+    {
+      "id": "hound_whistle",
+      "boss": true
+    },
+    {
+      "id": "furnace_heart",
+      "boss": true
+    },
+    {
+      "id": "upside_crown",
       "boss": true
     },
     {
