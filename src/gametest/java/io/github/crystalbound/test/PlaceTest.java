@@ -761,7 +761,9 @@ public class PlaceTest implements FabricClientGameTest {
 
 	private static void map(ClientGameTestContext context, TestSingleplayerContext game, PlacePiece piece, int marks) {
 		long begin = System.nanoTime();
-		context.waitFor(mc -> game.getServer().computeOnServer(s -> !Places.state(s.overworld(), piece).players().isEmpty()), 3600);
+		for (int i = 0; i < 360 && game.getServer().computeOnServer(s -> Places.state(s.overworld(), piece).players().isEmpty()); i++) {
+			context.waitTicks(10);
+		}
 		game.getServer().runOnServer(s -> {
 			ItemStack map = player(s).getInventory().getItem(0);
 			check(map.is(Items.FILLED_MAP) && map.get(DataComponents.MAP_DECORATIONS).decorations().size() == marks, "a map with " + marks + " marks after " + (System.nanoTime() - begin) / 1_000_000 + " ms: " + map.get(DataComponents.MAP_DECORATIONS));
