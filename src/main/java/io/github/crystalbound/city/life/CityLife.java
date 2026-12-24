@@ -105,7 +105,9 @@ public final class CityLife {
 				residents.add(new Resident(Job.CITIZEN, random.nextInt(8), names.get(random.nextInt(names.size())), site.at(home.bed()), site.at(home.door()), null, 0, -1));
 			}
 			BlockPos stage = stage(plan);
-			residents.add(new Resident(Job.BARD, random.nextInt(8), names.get(residents.size() % names.size()), null, null, site.at(stage), 0, -1));
+			BlockPos crowd = plan.walks.stream().filter(walk -> !walk.closerThan(stage, 3) && Math.abs(walk.getY() - stage.getY()) < 2)
+					.min(java.util.Comparator.comparingDouble(walk -> Math.abs(Math.sqrt(walk.distSqr(stage)) - 4))).orElse(stage.south(4));
+			residents.add(new Resident(Job.BARD, random.nextInt(8), names.get(residents.size() % names.size()), null, null, site.at(stage), (float) Math.toDegrees(Math.atan2(stage.getX() - crowd.getX(), crowd.getZ() - stage.getZ())), -1));
 			for (int i = 0; i < CHILDREN; i++) {
 				Canvas.Home home = homes.get((site.city().citizens + i) % homes.size());
 				residents.add(new Resident(Job.CHILD, random.nextInt(8), names.get(random.nextInt(names.size())), site.at(home.bed()), site.at(home.door()), null, 0, -1));
@@ -124,7 +126,7 @@ public final class CityLife {
 					errands.add(new Errand(job, site.at(front), site.at(spot.pos())));
 				}
 			}
-			errands.add(new Errand(Job.BARD, site.at(stage).south(3), site.at(stage)));
+			errands.add(new Errand(Job.BARD, site.at(crowd), site.at(stage)));
 			animals = new CityAnimals(site.city(), walks);
 			here = new CityPerson[residents.size()];
 		}

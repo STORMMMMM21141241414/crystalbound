@@ -26,7 +26,7 @@ abstract class EntityRendererMixin {
 	private void crystalbound$level(Entity entity, EntityRenderState state, float partialTick, CallbackInfo info) {
 		EnemyBars.extract(entity, state);
 		Integer danger = entity.getAttached(ModAttachments.DANGER);
-		if (danger != null && state.nameTag == null && state.distanceToCameraSq < RANGE_SQUARED && !entity.isInvisible()
+		if (danger != null && !(entity instanceof io.github.crystalbound.city.life.CityPerson) && state.nameTag == null && state.distanceToCameraSq < RANGE_SQUARED && !entity.isInvisible()
 				&& Minecraft.renderNames()) {
 			state.nameTag = Component.translatable("hud.crystalbound.level", danger).withStyle(DangerHud.color(danger));
 			state.nameTagAttachment = entity.getAttachments().getNullable(EntityAttachment.NAME_TAG, 0, entity.getYRot(partialTick));

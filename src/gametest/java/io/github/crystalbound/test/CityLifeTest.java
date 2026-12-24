@@ -199,13 +199,10 @@ public class CityLifeTest implements FabricClientGameTest {
 			player(s).removeAllEffects();
 		});
 		go(context, game, new BlockPos(0, 1, 40), 180, 260);
-		BlockPos stage = game.getServer().computeOnServer(s -> people(s).stream().filter(person -> person.job() == Job.BARD).findFirst().map(Entity::blockPosition).orElse(null));
-		if (stage == null) {
-			// Too far away from the first place.
-			stage = game.getServer().computeOnServer(s -> CityLife.errands(city).getLast().look());
-		}
-		BlockPos bard = stage;
-		game.getServer().runOnServer(s -> player(s).teleportTo(s.overworld(), bard.getX() + 0.5, bard.getY(), bard.getZ() + 4.5, Set.of(), 180, 5, true));
+		CityLife.Errand music = game.getServer().computeOnServer(s -> CityLife.errands(city).getLast());
+		Vec3 bard = Vec3.atBottomCenterOf(music.look());
+		Vec3 crowd = Vec3.atBottomCenterOf(music.front());
+		beside(context, game, crowd, bard, "bard");
 		context.waitTicks(200);
 		LONGEST.set(0);
 		total = 0;
@@ -252,8 +249,7 @@ public class CityLifeTest implements FabricClientGameTest {
 			context.waitTicks(10);
 		}
 		// A monster that has come in
-		game.getServer().runOnServer(s -> player(s).teleportTo(s.overworld(), bard.getX() + 0.5, bard.getY(), bard.getZ() + 4.5, Set.of(), 180, 5, true));
-		context.waitTicks(30);
+		beside(context, game, crowd, bard, "again");
 		int zombie = game.getServer().computeOnServer(s -> {
 			ServerPlayer p = player(s);
 			check(io.github.crystalbound.city.life.CityPeace.safe(p), "the player is safe");
@@ -281,8 +277,8 @@ public class CityLifeTest implements FabricClientGameTest {
 			context.waitTicks(260);
 			context.takeScreenshot("mood_" + city.id + "_" + time);
 			game.getServer().runOnServer(s -> System.out.println("[city] at " + time + ": " + people(s).stream().filter(person -> !person.isSleeping() && person.job() == Job.CITIZEN).count() + " citizens are up"));
-			beside(context, game, Vec3.atBottomCenterOf(bard).add(0, 0, 4), Vec3.atBottomCenterOf(bard).add(0, 0, 12), time + "_back");
-			game.getServer().runOnServer(s -> player(s).teleportTo(s.overworld(), bard.getX() + 0.5, bard.getY(), bard.getZ() + 4.5, Set.of(), 180, 5, true));
+			beside(context, game, crowd, crowd.add(crowd.subtract(bard)), time + "_back");
+			beside(context, game, crowd, bard, time + "_bard");
 		}
 	}
 

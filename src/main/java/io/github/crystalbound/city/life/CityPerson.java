@@ -308,6 +308,10 @@ public class CityPerson extends PathfinderMob {
 
 		@Override
 		public void tick() {
+			if (partner == null) {
+				// The other one has gone in this very tick.
+				return;
+			}
 			getLookControl().setLookAt(partner, 30, 30);
 			if (distanceTo(partner) > 2.3) {
 				if (begins && age % 10 == 0) {
@@ -380,6 +384,9 @@ public class CityPerson extends PathfinderMob {
 
 		@Override
 		public void tick() {
+			if (errand == null) {
+				return;
+			}
 			getLookControl().setLookAt(errand.look().getX() + 0.5, errand.look().getY() + 1.6, errand.look().getZ() + 0.5);
 			if (left-- == 40) {
 				swing(InteractionHand.MAIN_HAND);
