@@ -461,12 +461,14 @@ public class StoryEndTest implements FabricClientGameTest {
 			check(player(s).getAttributeValue(Attributes.MOVEMENT_SPEED) > 0.05, "everybody can walk again");
 			check(BlockPos.betweenClosedStream(-4, 55, -4, 4, 70, 4).anyMatch(pos -> end(s).getBlockState(pos).is(Blocks.END_PORTAL)), "the way home is open");
 			player(s).getInventory().clearContent();
+			// Not where it comes back, or it would be picked up again at once.
+			player(s).teleportTo(end(s), 0.5, 63, 14.5, Set.of(), 90, -35, true);
 		});
 		context.runOnClient(mc -> check(mc.gui.getChat().getRecentChat().isEmpty(), "nothing in the chat"));
 		eyes(640, 660, "the eyes stay until one leaves");
 		context.runOnClient(mc -> check(!StoryHud.alone(), "but the hand comes back"));
 		context.waitTicks(60);
-		server(s -> check(hearts(s).size() == 1, "a lost Heart comes back"));
+		server(s -> check(hearts(s).size() == 1, "a lost Heart comes back: " + hearts(s).size() + ", in the bag " + player(s).getInventory().countItem(ModItems.HEART) + ", player at " + player(s).position()));
 	}
 
 	private void again() {
