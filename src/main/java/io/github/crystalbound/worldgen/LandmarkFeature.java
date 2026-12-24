@@ -3,17 +3,23 @@ package io.github.crystalbound.worldgen;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.StructureTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
+import net.minecraft.world.level.levelgen.structure.StructurePiece;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
 
 /** The big things that make a rare or new biome recognizable from afar. */
 public final class LandmarkFeature extends Feature<LandmarkFeature.Config> {
@@ -55,6 +61,30 @@ public final class LandmarkFeature extends Feature<LandmarkFeature.Config> {
 		super(Config.CODEC);
 	}
 
+	/** Whether it would reach into a house of a village or a place that is kept free for one. The village would take it for the work of a player. */
+	private static boolean village(WorldGenLevel level, BlockPos pos) {
+		ChunkPos middle = ChunkPos.containing(pos);
+		var structures = level.registryAccess().lookupOrThrow(Registries.STRUCTURE);
+		for (int x = middle.x() - 1; x <= middle.x() + 1; x++) {
+			for (int z = middle.z() - 1; z <= middle.z() + 1; z++) {
+				for (var entry : level.getChunk(x, z, ChunkStatus.STRUCTURE_REFERENCES).getAllReferences().entrySet()) {
+					if (!structures.wrapAsHolder(entry.getKey()).is(StructureTags.VILLAGE)) {
+						continue;
+					}
+					for (long packed : entry.getValue()) {
+						ChunkPos at = ChunkPos.unpack(packed);
+						StructureStart start = level.hasChunk(at.x(), at.z()) ? level.getChunk(at.x(), at.z(), ChunkStatus.STRUCTURE_STARTS).getStartForStructure(entry.getKey()) : null;
+						if (start != null && start.getPieces().stream().map(StructurePiece::getBoundingBox)
+								.anyMatch(box -> box.intersects(pos.getX() - REACH, pos.getZ() - REACH, pos.getX() + REACH, pos.getZ() + REACH))) {
+							return true;
+						}
+					}
+				}
+			}
+		}
+		return false;
+	}
+
 	@Override
 	public boolean place(FeaturePlaceContext<Config> context) {
 		WorldGenLevel level = context.level();
@@ -63,7 +93,8 @@ public final class LandmarkFeature extends Feature<LandmarkFeature.Config> {
 				|| RareBiomeMap.distanceToCenter(level.getSeed(), origin.getX(), origin.getZ()) < ARENA_RADIUS
 				|| io.github.crystalbound.story.temple.StoryTempleStructure.near(level, origin)
 				|| io.github.crystalbound.cult.CampStructure.near(level, origin)
-				|| io.github.crystalbound.place.PlaceStructure.near(level, origin)) {
+				|| io.github.crystalbound.place.PlaceStructure.near(level, origin)
+				|| village(level, origin)) {
 			return false;
 		}
 		Config config = context.config();

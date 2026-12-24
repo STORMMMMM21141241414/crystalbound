@@ -150,7 +150,8 @@ public final class MorthaneFight extends NetherFight {
 	protected void always(ServerLevel level) {
 		boolean prowls = boss.move() == Move.IDLE && boss.moveTime(0) > 8 || boss.move() == Move.HUNT && boss.moveTime(0) > 20 && boss.moveTime(0) < 150 && !glints((int) boss.moveTime(0));
 		show(level, !prowls);
-		if (boss.move() == Move.IDLE && target != null) {
+		// To strike he stops and turns to his prey, otherwise he would only ever look along his ring.
+		if (boss.move() == Move.IDLE && target != null && (pausing() || !boss.canHit(target))) {
 			prowl(0.3);
 		}
 		if (prowls) {

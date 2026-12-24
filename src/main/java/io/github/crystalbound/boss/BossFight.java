@@ -548,6 +548,11 @@ public abstract class BossFight {
 		}
 	}
 
+	/** Whether it still waits before the next attack. */
+	protected final boolean pausing() {
+		return pause > 0;
+	}
+
 	private void next(double distance) {
 		int due = AttackChoice.signaturesDue(boss.getHealth() / boss.getMaxHealth());
 		if (due > 0 && !boss.enraged()) {
