@@ -29,7 +29,7 @@ import org.lwjgl.glfw.GLFW;
 
 public class CrystalboundClient implements ClientModInitializer {
 	private static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(Crystalbound.id("main"));
-	public static final KeyMapping MENU = key("menu", GLFW.GLFW_KEY_K);
+	public static final KeyMapping MENU = key("menu", GLFW.GLFW_KEY_J);
 
 	public static final KeyMapping DODGE = key("dodge", GLFW.GLFW_KEY_LEFT_ALT);
 

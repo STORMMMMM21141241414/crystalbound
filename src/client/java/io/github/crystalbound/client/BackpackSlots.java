@@ -18,7 +18,7 @@ import org.lwjgl.glfw.GLFW;
 public final class BackpackSlots {
 	/** How far the buttons right of our slot move. */
 	public static final int ASIDE = 16;
-	static final KeyMapping KEY = CrystalboundClient.key("backpack", GLFW.GLFW_KEY_B);
+	static final KeyMapping KEY = CrystalboundClient.key("backpack", GLFW.GLFW_KEY_I);
 
 	private BackpackSlots() {
 	}

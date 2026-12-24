@@ -86,7 +86,7 @@ public class PackTest implements FabricClientGameTest {
 
 	private static void open(ClientGameTestContext context) {
 		context.runOnClient(mc -> mc.setScreen(null));
-		context.getInput().pressKey(GLFW.GLFW_KEY_B);
+		context.getInput().pressKey(GLFW.GLFW_KEY_I);
 		context.waitTicks(6);
 		check(context.computeOnClient(mc -> mc.player.containerMenu instanceof BackpackMenu && mc.screen != null), "B opens the worn backpack");
 	}
@@ -216,7 +216,7 @@ public class PackTest implements FabricClientGameTest {
 
 	private static void wearing(ClientGameTestContext context, TestSingleplayerContext game) {
 		on(game, p -> Backpacks.worn(p).isEmpty(), "nothing worn yet");
-		context.getInput().pressKey(GLFW.GLFW_KEY_B);
+		context.getInput().pressKey(GLFW.GLFW_KEY_I);
 		context.waitTicks(5);
 		context.takeScreenshot("pack_none");
 		check(context.computeOnClient(mc -> mc.screen == null), "a backpack that is not worn does not open");
@@ -250,7 +250,7 @@ public class PackTest implements FabricClientGameTest {
 		context.getInput().setCursorPos(5, 5);
 		context.waitTicks(2);
 		context.takeScreenshot("pack_screen_behemoth");
-		context.getInput().pressKey(GLFW.GLFW_KEY_B);
+		context.getInput().pressKey(GLFW.GLFW_KEY_I);
 		context.waitTicks(4);
 		check(context.computeOnClient(mc -> mc.screen == null), "B closes it");
 	}

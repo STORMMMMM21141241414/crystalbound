@@ -7,7 +7,6 @@ import io.github.crystalbound.story.last.LastPlacement;
 import io.github.crystalbound.story.last.LastTemplePiece;
 import io.github.crystalbound.story.last.LastTempleStructure;
 import io.github.crystalbound.story.temple.PatchPlacement;
-import io.github.crystalbound.story.temple.ArenaPiece;
 import io.github.crystalbound.story.temple.StoryTemplePiece;
 import io.github.crystalbound.story.temple.StoryTempleStructure;
 import io.github.crystalbound.worldgen.arena.EchoBells;
@@ -17,6 +16,7 @@ import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import net.minecraft.world.level.levelgen.structure.placement.StructurePlacementType;
 
+/** There are two classes named ArenaPiece: the one beside this class for the rare biomes, and one of the temples. */
 public final class WorldGen {
 	public static final StructureType<ArenaStructure> ARENA =
 			Registry.register(BuiltInRegistries.STRUCTURE_TYPE, Crystalbound.id("arena"), () -> ArenaStructure.CODEC);
@@ -33,7 +33,7 @@ public final class WorldGen {
 	public static final StructureType<CampStructure> CAMP =
 			Registry.register(BuiltInRegistries.STRUCTURE_TYPE, Crystalbound.id("camp"), () -> CampStructure.CODEC);
 	public static final StructurePieceType STORY_ARENA_PIECE =
-			Registry.register(BuiltInRegistries.STRUCTURE_PIECE, Crystalbound.id("story_arena"), ArenaPiece::new);
+			Registry.register(BuiltInRegistries.STRUCTURE_PIECE, Crystalbound.id("story_arena"), io.github.crystalbound.story.temple.ArenaPiece::new);
 	public static final StructurePieceType CAMP_PIECE =
 			Registry.register(BuiltInRegistries.STRUCTURE_PIECE, Crystalbound.id("camp"), CampPiece::new);
 	public static final StructureType<LastTempleStructure> LAST_TEMPLE =

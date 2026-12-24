@@ -7,7 +7,7 @@ Im Spiel ist alles auf Englisch, die Kreaturen heißen dort „Monsters“.
 
 1. Im Prism Launcher **Instanz hinzufügen**, Version **26.1.2**, Mod-Loader **Fabric**.
 2. Instanz **bearbeiten › Mods › Mods herunterladen**: **Fabric API** installieren.
-3. Unter **Mods › Datei hinzufügen** die Datei `crystalbound-1.0.4.jar` auswählen.
+3. Unter **Mods › Datei hinzufügen** die Datei `crystalbound-1.0.5.jar` auswählen.
 4. Unter **Einstellungen › Java** muss **Java 25** eingestellt sein. Prism kann es selbst herunterladen.
 5. Instanz starten und eine **neue Welt** anlegen, zum schnellen Ausprobieren mit erlaubten Cheats. In alten Welten gilt die neue Verteilung der Biome nur für neu erzeugte Gebiete.
 
@@ -18,13 +18,23 @@ Im Spiel ist alles auf Englisch, die Kreaturen heißen dort „Monsters“.
 | Linksklick | Schlagfolge, der dritte Treffer ist stärker |
 | Linksklick halten | schwerer Schlag, bricht die Haltung des Gegners |
 | Rechtsklick halten | mit Schild blocken, nur mit Schwert oder Speer |
-| B | den getragenen Rucksack öffnen und schließen |
+| I | den getragenen Rucksack öffnen und schließen |
 | Linke Alt-Taste | ausweichen, ab dem Skill **Dash** |
-| R, V, G, X | vier Fähigkeiten, X erst mit dem **Bog Core** von Gulgrath |
-| K | Buch mit Rezepten, Statpunkten und Skills |
+| H, V, G, X | vier Fähigkeiten, X erst mit dem **Bog Core** von Gulgrath |
+| J | Buch mit Rezepten, Statpunkten und Skills |
 
 Das Buch öffnet sich auch über den Kristall-Knopf im Inventar. Ein goldener Punkt am Knopf zeigt freie Punkte an.
-Die Tasten lassen sich in den Steuerungs-Einstellungen unter „Crystalbound“ ändern.
+Die Tasten lassen sich in den Steuerungs-Einstellungen unter „Crystalbound“ ändern. Wer schon mit einer älteren Version gespielt hat, behält seine gespeicherten Tasten. Die neuen Standardtasten gibt es dort mit „Zurücksetzen“.
+
+## Weltkarte mit Diorama
+
+Ist die Karten-Mod **Diorama** (getestet mit 0.15.1) installiert, ändert Crystalbound drei Dinge an ihrer Karte. Alles steht im Buch unter „Settings“ → „World map“ und ist von Anfang an eingeschaltet:
+
+- Die Minikarte ist ausgeblendet, es gibt nur noch die Weltkarte (Taste M).
+- Aufgedeckt wird nur der Chunk, in dem man steht, auf Wunsch mit einem Umkreis von bis zu 8 Chunks. Diese Karte liegt in eigenen Ordnern (`…-walked`) neben Dioramas Karte. Ausgeschaltet ist Dioramas eigene Karte unverändert wieder da.
+- Spieler, Monster, Tiere und Gegenstände erscheinen nicht auf der Karte. Der eigene Pfeil und die Wegpunkte bleiben.
+
+Passt eine andere Version von Diorama nicht, schaltet sich der betroffene Teil ab und schreibt eine Warnung ins Log.
 
 ## Schnelltest mit Cheats
 
@@ -632,7 +642,7 @@ Nach einer Änderung das Skript laufen lassen und neu bauen. Direkt geänderte D
 Braucht Java 25.
 
 ```
-./gradlew build                # fertige Datei: build/libs/crystalbound-1.0.4.jar
+./gradlew build                # fertige Datei: build/libs/crystalbound-1.0.5.jar
 ./gradlew test                 # Formeln und Daten
 ./gradlew runClientGameTest    # spielt die Kernpunkte in einem echten Client durch
 python3 tools/make_textures.py # Texturen neu zeichnen

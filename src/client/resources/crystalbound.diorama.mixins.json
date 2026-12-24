@@ -1,0 +1,8 @@
+{
+  "required": false,
+  "package": "io.github.crystalbound.client.map.mixin",
+  "plugin": "io.github.crystalbound.client.map.DioramaPlugin",
+  "compatibilityLevel": "JAVA_25",
+  "client": ["DioramaFogMixin", "DioramaMapsMixin", "DioramaRadarMixin", "DioramaSaveMixin", "DioramaSessionMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

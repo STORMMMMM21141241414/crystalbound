@@ -9,16 +9,21 @@
   "environment": "*",
   "entrypoints": {
     "main": ["io.github.crystalbound.Crystalbound"],
-    "client": ["io.github.crystalbound.client.CrystalboundClient"]
+    "client": ["io.github.crystalbound.client.CrystalboundClient"],
+    "diorama": ["io.github.crystalbound.client.map.DioramaMinimap::ready"]
   },
   "mixins": [
     "crystalbound.mixins.json",
-    { "config": "crystalbound.client.mixins.json", "environment": "client" }
+    { "config": "crystalbound.client.mixins.json", "environment": "client" },
+    { "config": "crystalbound.diorama.mixins.json", "environment": "client" }
   ],
   "depends": {
     "fabricloader": ">=0.19.5",
     "minecraft": "~26.1.2",
     "java": ">=25",
     "fabric-api": "*"
+  },
+  "suggests": {
+    "diorama": "*"
   }
 }

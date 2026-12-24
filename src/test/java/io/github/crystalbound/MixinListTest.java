@@ -15,6 +15,7 @@ class MixinListTest {
 	void everyMixinIsListed() throws IOException {
 		assertEquals(List.of(), missing(Path.of("src/main/java/io/github/crystalbound/mixin"), Path.of("src/main/resources/crystalbound.mixins.json")));
 		assertEquals(List.of(), missing(Path.of("src/client/java/io/github/crystalbound/client/mixin"), Path.of("src/client/resources/crystalbound.client.mixins.json")));
+		assertEquals(List.of(), missing(Path.of("src/client/java/io/github/crystalbound/client/map/mixin"), Path.of("src/client/resources/crystalbound.diorama.mixins.json")));
 	}
 
 	private static List<String> missing(Path folder, Path list) throws IOException {

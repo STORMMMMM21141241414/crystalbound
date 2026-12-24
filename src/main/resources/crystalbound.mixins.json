@@ -46,6 +46,7 @@
     "ProjectileMixin",
     "ProjectileWeaponItemMixin",
     "RandomStateMixin",
+    "SavedChunkMixin",
     "RepairItemRecipeMixin",
     "ServerGamePacketListenerImplMixin",
     "ServerLevelMixin",

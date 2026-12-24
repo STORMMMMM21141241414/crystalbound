@@ -15,7 +15,7 @@ import org.lwjgl.glfw.GLFW;
 
 /** The four keys abilities can lie on, and how long each ability still needs. */
 public final class SkillKeys {
-	public static final List<KeyMapping> KEYS = List.of(CrystalboundClient.key("ability_1", GLFW.GLFW_KEY_R), CrystalboundClient.key("ability_2", GLFW.GLFW_KEY_V),
+	public static final List<KeyMapping> KEYS = List.of(CrystalboundClient.key("ability_1", GLFW.GLFW_KEY_H), CrystalboundClient.key("ability_2", GLFW.GLFW_KEY_V),
 			CrystalboundClient.key("ability_3", GLFW.GLFW_KEY_G), CrystalboundClient.key("ability_4", GLFW.GLFW_KEY_X));
 
 	private static final class Pause {
