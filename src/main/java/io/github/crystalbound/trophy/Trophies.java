@@ -24,6 +24,7 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -153,6 +154,9 @@ public final class Trophies {
 			}
 			return InteractionResult.SUCCESS;
 		});
+		// Before the waypoint opens its own screen.
+		UseBlockCallback.EVENT.register((player, level, hand, hit) -> !player.isSpectator() && Gear.is(player.getItemInHand(hand), "wind_charm")
+				? player.getItemInHand(hand).useOn(new UseOnContext(player, hand, hit)) : InteractionResult.PASS);
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> !source.is(DamageTypeTags.IS_FALL) || !saddled(entity) && !saddled(entity.getVehicle()));
 	}
 

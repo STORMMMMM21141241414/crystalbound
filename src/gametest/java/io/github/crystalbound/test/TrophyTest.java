@@ -484,8 +484,9 @@ public class TrophyTest implements FabricClientGameTest {
 			var way = net.fabricmc.fabric.api.event.player.UseEntityCallback.EVENT.invoker().interact(p, p.level(), InteractionHand.MAIN_HAND, horse, null);
 			check(way.consumesAction() && horse.isTamed() && Trophies.saddled(horse), "the saddle tames a horse at once");
 			check(!horse.dismountsUnderwater(), "nobody falls off under water");
+			float healthy = horse.getHealth();
 			horse.causeFallDamage(20, 1, p.damageSources().fall());
-			check(horse.getHealth() == horse.getMaxHealth(), "no fall hurts it");
+			check(horse.getHealth() == healthy, "no fall hurts it");
 		});
 		context.waitTicks(20);
 		context.takeScreenshot("trophy_saddle");
