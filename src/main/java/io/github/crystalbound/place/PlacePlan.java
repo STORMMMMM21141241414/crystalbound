@@ -148,7 +148,7 @@ class PlacePlan {
 	}
 
 	void set(int x, int y, int z, Block block) {
-		set(x, y, z, block.defaultBlockState());
+		set(x, y, z, block == null ? null : block.defaultBlockState());
 	}
 
 	/** Without looking at the direction it is drawn in. */

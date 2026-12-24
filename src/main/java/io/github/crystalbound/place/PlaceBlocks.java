@@ -8,7 +8,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
-import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -33,7 +32,6 @@ import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -51,8 +49,6 @@ public final class PlaceBlocks {
 
 	static final Block CHEST = block("travelers_chest", ChestBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.GOLD).strength(-1, 3600000)
 			.sound(SoundType.WOOD).lightLevel(state -> 5).noOcclusion().noLootTable().pushReaction(PushReaction.BLOCK));
-	static final BlockEntityType<TravelersChest> CHEST_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Crystalbound.id("travelers_chest"),
-			FabricBlockEntityTypeBuilder.create(TravelersChest::new, CHEST).build());
 	/** The contract of a Hunter's Rest. */
 	static final Block NOTICE = block("hunters_notice", p -> new Station(p, Block.box(1, 0, 6, 15, 16, 10), Block.box(6, 0, 1, 10, 16, 15)), firm(MapColor.WOOD, SoundType.WOOD));
 	/** Lies in a wreck until somebody takes it. */
@@ -75,13 +71,10 @@ public final class PlaceBlocks {
 
 	private static void treasure(PlaceKind kind, String name, MapColor color, SoundType sound, int light, VoxelShape shape, VoxelShape turned) {
 		Block block = block(name, p -> new Facing(p, shape, turned), BlockBehaviour.Properties.of().mapColor(color).strength(1, 6).sound(sound).lightLevel(state -> light).noOcclusion());
-		ModItems.item(name, p -> new BlockItem(block, p), new Item.Properties().useBlockDescriptionPrefix().rarity(Rarity.UNCOMMON).component(DataComponents.LORE,
-				new ItemLore(List.of(Component.translatable("item.crystalbound.place_treasure", Component.translatable("structure.crystalbound.place_" + kind.id()))
-						.withStyle(style -> style.withColor(ChatFormatting.GRAY).withItalic(false))))));
 		TREASURES.put(kind, block);
 	}
 
-	static void register() {
+	static {
 		treasure(PlaceKind.FALLEN_WATCHTOWER, "watch_banner", MapColor.COLOR_LIGHT_BLUE, SoundType.WOOD, 0, Block.box(2, 0, 6, 14, 16, 10), Block.box(6, 0, 2, 10, 16, 14));
 		treasure(PlaceKind.HUNTERS_REST, "stag_trophy", MapColor.WOOD, SoundType.WOOD, 0, Block.box(2, 1, 8, 14, 15, 16), Block.box(1, 1, 2, 16, 15, 14));
 		treasure(PlaceKind.SUNKEN_CARAVAN, "bottled_ship", MapColor.COLOR_CYAN, SoundType.GLASS, 3, Block.box(1, 0, 4, 15, 11, 12), Block.box(4, 0, 1, 12, 11, 15));
@@ -92,6 +85,14 @@ public final class PlaceBlocks {
 		treasure(PlaceKind.FORGOTTEN_MINE, "crystal_cart", MapColor.COLOR_PURPLE, SoundType.METAL, 9, Block.box(2, 0, 1, 14, 14, 15), Block.box(1, 0, 2, 15, 14, 14));
 		treasure(PlaceKind.GIANTS_TABLE, "thimble_vase", MapColor.METAL, SoundType.METAL, 0, Block.box(2, 0, 2, 14, 15, 14), Block.box(2, 0, 2, 14, 15, 14));
 		treasure(PlaceKind.SMUGGLERS_DEN, "smugglers_lantern", MapColor.COLOR_PURPLE, SoundType.LANTERN, 13, Block.box(4, 0, 4, 12, 14, 12), Block.box(4, 0, 4, 12, 14, 12));
+	}
+
+	/** The blocks exist as soon as the class is loaded, now come their items. */
+	static void register() {
+		TREASURES.forEach((kind, block) -> ModItems.item(BuiltInRegistries.BLOCK.getKey(block).getPath(), p -> new BlockItem(block, p), new Item.Properties().useBlockDescriptionPrefix().rarity(Rarity.UNCOMMON).component(DataComponents.LORE,
+				new ItemLore(List.of(Component.translatable("item.crystalbound.place_treasure", Component.translatable("structure.crystalbound.place_" + kind.id()))
+						.withStyle(style -> style.withColor(ChatFormatting.GRAY).withItalic(false)))))));
+		TravelersChest.register();
 	}
 
 	public static Block treasure(PlaceKind kind) {

@@ -1,13 +1,17 @@
 package io.github.crystalbound.place;
 
 import com.mojang.serialization.Codec;
+import io.github.crystalbound.Crystalbound;
 import io.github.crystalbound.tier.ChestLoot;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -19,19 +23,26 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
 /** The last chest of a place. Everybody finds loot of their own in it, so nobody comes too late. */
 public final class TravelersChest extends BlockEntity {
+	private static final BlockEntityType<TravelersChest> TYPE = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Crystalbound.id("travelers_chest"),
+			FabricBlockEntityTypeBuilder.create(TravelersChest::new, PlaceBlocks.CHEST).build());
 	private static final int SLOTS = 27;
 	private static final Codec<Map<UUID, List<ItemStack>>> CODEC = Codec.unboundedMap(UUIDUtil.STRING_CODEC, ItemStack.OPTIONAL_CODEC.listOf());
 
 	private final Map<UUID, List<ItemStack>> loot = new HashMap<>();
 
 	public TravelersChest(BlockPos pos, BlockState state) {
-		super(PlaceBlocks.CHEST_ENTITY, pos, state);
+		super(TYPE, pos, state);
+	}
+
+	/** Loading this class registers it. */
+	static void register() {
 	}
 
 	@Override

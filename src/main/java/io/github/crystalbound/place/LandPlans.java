@@ -7,10 +7,11 @@ import static io.github.crystalbound.place.PlacePlan.stairs;
 import static io.github.crystalbound.place.PlacePlan.top;
 import static io.github.crystalbound.place.PlacePlan.wallBanner;
 
-import io.github.crystalbound.guild.Guild;
+import io.github.crystalbound.Crystalbound;
 import io.github.crystalbound.worldgen.arena.Shapes;
 import io.github.crystalbound.worldgen.arena.Shapes.Paint;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -213,7 +214,7 @@ final class LandPlans {
 				p.set(x, 0, z, PlacePlan.STONE.at(x, 0, z));
 			}
 		}
-		p.set(0, 1, 0, Guild.CAMPFIRE);
+		p.set(0, 1, 0, BuiltInRegistries.BLOCK.getValue(Crystalbound.id("hunters_campfire")));
 		for (int i = -1; i <= 1; i++) {
 			p.set(-3, 1, i, lying(p.wood.beam, Direction.Axis.Z));
 			p.set(i, 1, -3, lying(p.wood.beam, Direction.Axis.X));
