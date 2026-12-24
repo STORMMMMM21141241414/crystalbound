@@ -35,7 +35,7 @@ import net.minecraft.world.phys.Vec3;
 final class PieceRenderer extends EntityRenderer<FloatingPiece, PieceRenderer.State> {
 	private static final Map<FloatingPiece, Shell> SHELLS = new WeakHashMap<>();
 	/** The light of the stars and the eyes. Stone in the dark still has to be seen. */
-	private static final int LIGHT = 0xF000E0;
+	private static final int LIGHT = 0xF000A0;
 
 	/** A visible side of a block. */
 	record Face(float x, float y, float z, Direction side, TextureAtlasSprite sprite, int shade) {
@@ -105,7 +105,8 @@ final class PieceRenderer extends EntityRenderer<FloatingPiece, PieceRenderer.St
 			for (Direction side : Direction.values()) {
 				if (!same.contains(pos.relative(side))) {
 					// Deeper stones are darker, as everywhere below the ground.
-					int shade = ARGB.greyscale(Math.clamp(255 + Math.min(0, cell.y()) * 14, 150, 255));
+					int grey = Math.clamp(255 + Math.min(0, cell.y()) * 14, 150, 255);
+					int shade = ARGB.color(255, grey, grey, grey);
 					halves.get(index(cell.half())).add(new Face(cell.x() - 0.5F, cell.y() - 1, cell.z() - 0.5F, side, sprite(cell.state()), shade));
 				}
 			}
