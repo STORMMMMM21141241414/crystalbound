@@ -18,6 +18,7 @@ import io.github.crystalbound.tier.Tier;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -650,6 +651,8 @@ public class PlaceTest implements FabricClientGameTest {
 				}
 			}
 		}
+		BlockPos middle = piece.middle();
+		seen.stream().sorted(Comparator.comparingInt(BlockPos::getY)).limit(12).forEach(pos -> System.out.println("[place] lowest " + pos.subtract(middle).toShortString() + " in " + level.getBlockState(pos) + " on " + level.getBlockState(pos.below())));
 		throw new AssertionError(piece.kind() + ": no way to " + to.subtract(piece.middle()).toShortString() + ", it ends at " + nearest.subtract(piece.middle()).toShortString());
 	}
 

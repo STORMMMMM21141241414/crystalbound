@@ -402,11 +402,13 @@ final class NetherBuilder {
 		p.heart();
 	}
 
-	/** Light without a lamp in the middle of a hall, so that a fight there can be seen. */
+	/** Light without a lamp all over a hall, so that a fight there can be seen. */
 	private static void glow(NetherPlan p, int y) {
-		for (int x = -7; x <= 7; x += 7) {
-			for (int z = -7; z <= 7; z += 7) {
-				p.set(x, y, z, Blocks.LIGHT.defaultBlockState().setValue(BlockStateProperties.LEVEL, 11));
+		for (int x = -21; x <= 21; x += 7) {
+			for (int z = -21; z <= 21; z += 7) {
+				if (Math.hypot(x, z) < 23 && p.get(x, y, z) == NetherPlan.AIR) {
+					p.set(x, y, z, Blocks.LIGHT.defaultBlockState().setValue(BlockStateProperties.LEVEL, 14));
+				}
 			}
 		}
 	}

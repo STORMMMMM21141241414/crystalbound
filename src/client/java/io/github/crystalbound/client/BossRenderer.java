@@ -13,6 +13,7 @@ import io.github.crystalbound.boss.StoryFight;
 import io.github.crystalbound.boss.VhoorFight;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -79,6 +80,10 @@ final class BossRenderer extends MobRenderer<Boss, BossRenderState, BossModel> {
 		state.form = boss.form();
 		state.health = boss.getHealth() / boss.getMaxHealth();
 		state.lit = boss.bossKind().story() && state.move.ordinal() == BossMove.AWAKEN ? BossIntro.during(state.moveTime, StoryFight.STILL, LIGHTING) : 1;
+		if (boss.bossKind().nether()) {
+			// Dark creatures in dark halls would hardly be seen.
+			state.lightCoords = LightCoordsUtil.pack(Math.max(11, LightCoordsUtil.block(state.lightCoords)), LightCoordsUtil.sky(state.lightCoords));
+		}
 		// It dies in its own animation, without tipping over and without turning red.
 		state.hasRedOverlay = boss.hurtTime > 0 && boss.deathTime == 0 && state.move.ordinal() != BossMove.DEATH;
 		state.deathTime = 0;
