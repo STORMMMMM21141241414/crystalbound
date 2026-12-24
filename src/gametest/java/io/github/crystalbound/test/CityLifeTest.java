@@ -200,9 +200,11 @@ public class CityLifeTest implements FabricClientGameTest {
 		});
 		go(context, game, new BlockPos(0, 1, 40), 180, 260);
 		CityLife.Errand music = game.getServer().computeOnServer(s -> CityLife.errands(city).getLast());
+		System.out.println("[city] " + city.id + ": the bard is at " + music.look() + ", the crowd at " + music.front() + ", " + Cities.plan(city).homes.size() + " beds");
 		Vec3 bard = Vec3.atBottomCenterOf(music.look());
 		Vec3 crowd = Vec3.atBottomCenterOf(music.front());
 		beside(context, game, crowd, bard, "bard");
+		game.getServer().runOnServer(s -> check(people(s).stream().anyMatch(person -> person.job() == Job.BARD && player(s).hasLineOfSight(person)), "everybody can see the bard"));
 		context.waitTicks(200);
 		LONGEST.set(0);
 		total = 0;

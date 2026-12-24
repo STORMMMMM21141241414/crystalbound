@@ -106,8 +106,8 @@ public final class CityLife {
 				residents.add(new Resident(Job.CITIZEN, random.nextInt(8), names.get(random.nextInt(names.size())), site.at(home.bed()), site.at(home.door()), null, 0, -1));
 			}
 			BlockPos stage = stage(plan);
-			BlockPos crowd = plan.walks.stream().filter(walk -> isOpen(plan, walk) && !walk.closerThan(stage, 3) && Math.abs(walk.getY() - stage.getY()) < 2)
-					.min(java.util.Comparator.comparingDouble(walk -> Math.abs(Math.sqrt(walk.distSqr(stage)) - 4))).orElse(stage.south(4));
+			BlockPos crowd = crowd(plan, stage);
+			crowd = crowd == null ? stage.south(4) : crowd;
 			residents.add(new Resident(Job.BARD, random.nextInt(8), names.get(residents.size() % names.size()), null, null, site.at(stage), (float) Math.toDegrees(Math.atan2(stage.getX() - crowd.getX(), crowd.getZ() - stage.getZ())), -1));
 			for (int i = 0; i < CHILDREN; i++) {
 				Canvas.Home home = homes.get((site.city().citizens + i) % homes.size());
@@ -128,7 +128,7 @@ public final class CityLife {
 				}
 			}
 			errands.add(new Errand(Job.BARD, site.at(crowd), site.at(stage)));
-			animals = new CityAnimals(site.city(), walks);
+			animals = new CityAnimals(site.city(), walks, site.at(stage));
 			here = new CityPerson[residents.size()];
 		}
 
@@ -138,8 +138,34 @@ public final class CityLife {
 			BlockPos inn = plan.places.getOrDefault("inn", BlockPos.ZERO);
 			double x = stalls.stream().mapToInt(BlockPos::getX).average().orElse(inn.getX());
 			double z = stalls.stream().mapToInt(BlockPos::getZ).average().orElse(inn.getZ());
-			return plan.walks.stream().filter(walk -> isOpen(plan, walk) && stalls.stream().noneMatch(stall -> stall.closerThan(walk, 4)) && !walk.closerThan(inn, 3))
+			return plan.walks.stream().filter(walk -> isOpen(plan, walk) && crowd(plan, walk) != null && stalls.stream().noneMatch(stall -> stall.closerThan(walk, 4)) && !walk.closerThan(inn, 3))
 					.min(java.util.Comparator.comparingDouble(walk -> Math.hypot(walk.getX() - x, walk.getZ() - z) - room(plan, walk) * (stalls.isEmpty() ? 0.35 : 0.1))).orElse(inn);
+		}
+
+		/** The place with the most room from which the bard can be seen, or null. */
+		private static BlockPos crowd(Canvas plan, BlockPos stage) {
+			BlockPos best = null;
+			int most = 0;
+			for (int[] way : new int[][] {{5, 0}, {-5, 0}, {0, 5}, {0, -5}, {4, 4}, {4, -4}, {-4, 4}, {-4, -4}}) {
+				BlockPos at = stage.offset(way[0], 0, way[1]);
+				if (sees(plan, at, stage) && room(plan, at) > most) {
+					most = room(plan, at);
+					best = at;
+				}
+			}
+			return best;
+		}
+
+		/** Level street without anything on it all the way between two places. */
+		private static boolean sees(Canvas plan, BlockPos from, BlockPos to) {
+			for (int i = 0; i <= 10; i++) {
+				int x = (int) Math.round(from.getX() + (to.getX() - from.getX()) * i / 10.0);
+				int z = (int) Math.round(from.getZ() + (to.getZ() - from.getZ()) * i / 10.0);
+				if (plan.use(x, z) != Canvas.STREET || plan.ground(x, z) + 1 != to.getY() || !plan.isFree(x, to.getY(), z) || !plan.isFree(x, to.getY() + 1, z)) {
+					return false;
+				}
+			}
+			return true;
 		}
 
 		/** Nothing but level street right around a place. */

@@ -35,10 +35,12 @@ final class CityAnimals {
 	private final BlockPos[] homes = new BlockPos[MOST];
 	private final List<EntityType<? extends Mob>> kinds = new ArrayList<>();
 
-	CityAnimals(City city, List<BlockPos> walks) {
+	CityAnimals(City city, List<BlockPos> walks, BlockPos market) {
 		Random random = new Random(city.ordinal() * 77L + 5);
 		for (int i = 0; i < MOST; i++) {
-			homes[i] = walks.get(random.nextInt(walks.size()));
+			// Half of them stay where most people are.
+			List<BlockPos> busy = i % 8 < 4 ? walks.stream().filter(walk -> walk.closerThan(market, 45)).toList() : walks;
+			homes[i] = (busy.isEmpty() ? walks : busy).get(random.nextInt((busy.isEmpty() ? walks : busy).size()));
 			kinds.add(switch (city) {
 				case CAIRNHOLD -> i % 4 == 0 ? EntityType.WOLF : i % 4 == 1 ? EntityType.CHICKEN : EntityType.CAT;
 				case THORNWALL -> i % 4 == 3 ? EntityType.CAT : i % 4 == 2 ? EntityType.CHICKEN : EntityType.WOLF;
