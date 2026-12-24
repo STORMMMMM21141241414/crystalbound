@@ -150,6 +150,51 @@ public final class ModAttachments {
 		return version < PlayerProgress.VERSION ? progress.migrated() : progress;
 	}
 
+	/**
+	 * Classes with attachments of their own. A world drops what it does not know while it is opened, so all of them have to be there
+	 * before, and not only once somebody needs them.
+	 */
+	private static final List<String> OTHERS = List.of(
+			"city.CityAttachments",
+			"city.CityItems",
+			"city.life.CityLife",
+			"city.life.Crime",
+			"city.life.NetProjectile",
+			"city.life.Statues",
+			"city.shop.Bank",
+			"guild.Campsite",
+			"guild.Guild",
+			"guild.contract.Contracts",
+			"guild.contract.Exams",
+			"guild.contract.Quirks",
+			"guild.contract.Sightings",
+			"guild.contract.Standing",
+			"guild.contract.Trials",
+			"herald.Scenes",
+			"nether.NetherPlaces",
+			"nether.Upside",
+			"pack.Backpacks",
+			"place.PlaceState",
+			"tier.Wins",
+			"trophy.Graves",
+			"trophy.Trophies",
+			"village.Quests",
+			"village.town.HamletNotes",
+			"village.town.Hamlets",
+			"village.town.Rumors",
+			"waypoint.Waypoints");
+
 	static void register() {
+	}
+
+	/** At the very end, because some of these classes need items. */
+	static void registerOthers() {
+		for (String name : OTHERS) {
+			try {
+				Class.forName("io.github.crystalbound." + name);
+			} catch (ClassNotFoundException e) {
+				throw new IllegalStateException(e);
+			}
+		}
 	}
 }

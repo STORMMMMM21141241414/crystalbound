@@ -62,5 +62,6 @@ public class Crystalbound implements ModInitializer {
 		MobScaling.register();
 		io.github.crystalbound.city.CityMod.register();
 		ModCommands.register();
+		ModAttachments.registerOthers();
 	}
 }

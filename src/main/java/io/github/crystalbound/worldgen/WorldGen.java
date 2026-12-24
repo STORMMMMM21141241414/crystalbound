@@ -48,6 +48,7 @@ public final class WorldGen {
 
 	/** Loading this class registers everything else. */
 	public static void register() {
+		LostArenas.register();
 		EchoBells.register();
 	}
 }

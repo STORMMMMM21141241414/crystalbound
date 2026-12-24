@@ -57,6 +57,7 @@ Passt eine andere Version von Diorama nicht, schaltet sich der betroffene Teil a
 ```
 
 `/crystalbound boss <Angriff>` lässt den nächsten Boss genau diesen Angriff ausführen und danach warten, `/crystalbound boss fight` lässt ihn wieder von selbst kämpfen.
+Arenen, die eine ältere Version in einer Welt vergessen hat, werden beim nächsten Besuch gesucht und fehlende Teile nachgebaut. Steht in dem Gebiet etwas, das nicht zur Landschaft gehört, oder war dort länger jemand, bleibt alles, wie es ist. Das Log sagt, welcher Fall es war.
 Weitere Befehle: `/crystalbound reset` (Fortschritt löschen), `/crystalbound resetstats` (Statpunkte zurück).
 
 ## Neu in 1.0

@@ -1,12 +1,14 @@
 package io.github.crystalbound.worldgen.arena;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import org.jspecify.annotations.Nullable;
 
 /** The part of an arena that lies in one chunk. Coordinates start in the middle of the arena, on the block of its floor. */
 final class Canvas {
@@ -27,6 +29,8 @@ final class Canvas {
 	final int sea;
 	private final WorldGenLevel level;
 	private final ArenaSite site;
+	/** Only for a finished chunk: there the game no longer knows how high the ground was without trees. */
+	private int @Nullable [] grounds;
 	private final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 
 	Canvas(WorldGenLevel level, ArenaSite site, BoundingBox box) {
@@ -41,7 +45,29 @@ final class Canvas {
 
 	/** The ground of the landscape before the arena, without water. */
 	int ground(int x, int z) {
+		if (grounds != null) {
+			return grounds[(x - minX) * 16 + z - minZ];
+		}
 		return level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, site.x() + x, site.z() + z) - 1 - site.floor();
+	}
+
+	void rememberGround() {
+		int[] all = new int[16 * 16];
+		for (int x = minX; x <= maxX; x++) {
+			for (int z = minZ; z <= maxZ; z++) {
+				int y = top(x, z);
+				while (y > LOWEST && !isGround(get(x, y, z))) {
+					y--;
+				}
+				all[(x - minX) * 16 + z - minZ] = y;
+			}
+		}
+		grounds = all;
+	}
+
+	private static boolean isGround(BlockState state) {
+		return state.blocksMotion() && state.getFluidState().isEmpty() && !state.is(BlockTags.LOGS) && !state.is(BlockTags.LEAVES) && !state.is(Blocks.MANGROVE_ROOTS)
+				&& !state.is(Blocks.BAMBOO) && !state.is(Blocks.CACTUS) && !state.is(Blocks.MUSHROOM_STEM) && !state.is(Blocks.RED_MUSHROOM_BLOCK) && !state.is(Blocks.BROWN_MUSHROOM_BLOCK);
 	}
 
 	/** The highest block that is there now, also from trees of neighbouring chunks. */

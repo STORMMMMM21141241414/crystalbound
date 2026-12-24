@@ -2,13 +2,18 @@ package io.github.crystalbound.worldgen;
 
 import io.github.crystalbound.worldgen.arena.ArenaSite;
 import io.github.crystalbound.worldgen.arena.Exterior;
+import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
@@ -48,6 +53,17 @@ public final class ArenaPiece extends StructurePiece {
 	@Override
 	public BlockPos getLocatorPosition() {
 		return new BlockPos(site.x(), site.floor() + 4, site.z());
+	}
+
+	/** Whether the altar stands. A chunk without it has no part of the arena. */
+	boolean hasAltar(ChunkAccess chunk) {
+		return chunk.getBlockState(getLocatorPosition()).is(site.biome().arena.trim());
+	}
+
+	/** What the arena has in a chunk that is already finished. */
+	Map<BlockPos, BlockState> plan(ServerLevel level, LevelChunk chunk) {
+		ChunkPos pos = chunk.getPos();
+		return exterior.plan(level, new BoundingBox(pos.getMinBlockX(), level.getMinY(), pos.getMinBlockZ(), pos.getMaxBlockX(), level.getMaxY(), pos.getMaxBlockZ()));
 	}
 
 	@Override

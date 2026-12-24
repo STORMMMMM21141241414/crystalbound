@@ -6,7 +6,9 @@ import io.github.crystalbound.worldgen.RareBiome;
 import io.github.crystalbound.worldgen.RareBiome.Arena;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.function.DoubleUnaryOperator;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
@@ -270,7 +272,19 @@ public abstract class Exterior {
 
 	// ---- building ----
 	public final void build(WorldGenLevel level, BoundingBox box) {
-		Canvas c = new Canvas(level, site, box);
+		build(new Canvas(level, site, box));
+	}
+
+	/** What {@link #build} would place in a chunk that is already finished. The world stays as it is. */
+	public final Map<BlockPos, BlockState> plan(WorldGenLevel level, BoundingBox box) {
+		Plan plan = new Plan(level);
+		Canvas canvas = new Canvas(plan.level, site, box);
+		canvas.rememberGround();
+		build(canvas);
+		return plan.blocks;
+	}
+
+	private void build(Canvas c) {
 		ArenaFloor floor = new ArenaFloor(c, site);
 		for (int x = c.minX; x <= c.maxX; x++) {
 			for (int z = c.minZ; z <= c.maxZ; z++) {
