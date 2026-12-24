@@ -8,6 +8,7 @@ import io.github.crystalbound.Crystalbound;
 import io.github.crystalbound.gear.Accessories;
 import io.github.crystalbound.skill.Abilities;
 import io.github.crystalbound.skill.Zones;
+import io.github.crystalbound.trophy.TrophyEffects;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -300,6 +301,7 @@ public final class TierEffects {
 
 	/** Accessory: when somebody is almost beaten. */
 	private static void rescue(ServerPlayer player) {
+		TrophyEffects.skin(player);
 		State state = state(player);
 		if (!player.isAlive() || player.getHealth() > player.getMaxHealth() * WEAK || player.tickCount - state.healed < HEAL_REST) {
 			return;

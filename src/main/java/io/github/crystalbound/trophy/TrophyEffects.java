@@ -343,6 +343,13 @@ public final class TrophyEffects {
 		return true;
 	}
 
+	/** Second Skin, as soon as the poison has almost won. Comes before other things that heal the weak, otherwise the poison would stay. */
+	public static void skin(ServerPlayer player) {
+		if ((player.hasEffect(MobEffects.POISON) || player.hasEffect(MobEffects.WITHER)) && player.getHealth() <= 3 && Accessories.wears(player, "second_skin")) {
+			sheds(player);
+		}
+	}
+
 	/** Second Skin: the poison goes and leaves some health. */
 	private static boolean sheds(ServerPlayer player) {
 		if (!GearEffects.ready(player, "second_skin", SKIN)) {
@@ -369,14 +376,12 @@ public final class TrophyEffects {
 		if (!player.isAlive() || player.isSpectator()) {
 			return;
 		}
+		skin(player);
 		if (player.tickCount % 10 == 0) {
 			double herd = Accessories.power(player, "herd_charm");
 			boolean company = herd > 0 && !player.level().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(HERD), e -> e != player && e.isAlive()
 					&& (e instanceof Player other && !other.isSpectator() || e instanceof Animal || e instanceof OwnableEntity pet && pet.getOwner() == player)).isEmpty();
 			modify(player, "herd_charm", Attributes.MOVEMENT_SPEED, company ? 0.15 * herd : 0);
-			if ((player.hasEffect(MobEffects.POISON) || player.hasEffect(MobEffects.WITHER)) && player.getHealth() <= 3 && Accessories.wears(player, "second_skin")) {
-				sheds(player);
-			}
 			sun(player);
 		}
 		if (player.tickCount % 20 == 0 && Accessories.wears(player, "dust_ring")) {

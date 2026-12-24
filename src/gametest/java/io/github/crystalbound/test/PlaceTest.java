@@ -377,6 +377,16 @@ public class PlaceTest implements FabricClientGameTest {
 		check(open(player, piece) == -1, "the chest is locked at first");
 	}
 
+	private static void until(ClientGameTestContext context, TestSingleplayerContext game, java.util.function.Predicate<MinecraftServer> condition, int ticks) {
+		for (int i = 0; i < ticks; i += 5) {
+			if (game.getServer().computeOnServer(condition::test)) {
+				return;
+			}
+			context.waitTicks(5);
+		}
+		throw new AssertionError("waited too long");
+	}
+
 	private static void watchtower(ClientGameTestContext context, TestSingleplayerContext game, PlacePiece piece) {
 		game.getServer().runOnServer(s -> {
 			walk(s.overworld(), piece, piece.middle().offset(0, 1, -8), piece.mark("top"), false);
@@ -385,7 +395,7 @@ public class PlaceTest implements FabricClientGameTest {
 			player(s).teleportTo(s.overworld(), top.getX() + 0.5, top.getY() + 1, top.getZ() + 0.5, Set.of(), 0, 0, true);
 		});
 		// A flat world has no places far away, so there is nothing to mark.
-		context.waitFor(mc -> game.getServer().computeOnServer(s -> !Places.state(s.overworld(), piece).players().isEmpty()), 1200);
+		until(context, game, s -> !Places.state(s.overworld(), piece).players().isEmpty(), 1200);
 		game.getServer().runOnServer(s -> check(open(player(s), piece) > 5, "the chest on top opens"));
 	}
 
@@ -480,11 +490,11 @@ public class PlaceTest implements FabricClientGameTest {
 		game.getServer().runCommand("time set 16000");
 		for (int wave = 1; wave <= 3; wave++) {
 			int now = wave;
-			context.waitFor(mc -> game.getServer().computeOnServer(s -> {
+			until(context, game, s -> {
 				BlockPos in = piece.mark("middle");
 				player(s).teleportTo(s.overworld(), in.getX() + 0.5, in.getY(), in.getZ() + 0.5, Set.of(), 180, 0, true);
 				return Places.state(s.overworld(), piece).stage() == now;
-			}), 400);
+			}, 400);
 			context.waitTicks(10);
 			game.getServer().runOnServer(s -> {
 				List<Mob> soldiers = mobs(s.overworld(), piece);
