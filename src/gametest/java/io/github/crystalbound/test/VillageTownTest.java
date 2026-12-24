@@ -56,7 +56,8 @@ public class VillageTownTest implements FabricClientGameTest {
 			game.getServer().runCommand("time set 2500");
 			context.runOnClient(mc -> mc.options.renderDistance().set(10));
 			BlockPos center = game.getServer().computeOnServer(s -> {
-				player(s).setInvulnerable(true);
+				// Nobody attacks somebody who is invulnerable.
+				player(s).addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.RESISTANCE, -1, 9, false, false));
 				Hamlet hamlet = Hamlets.nearest(s.overworld(), Cities.site(city));
 				check(hamlet != null, "there is a village near " + city.id);
 				key = hamlet.key();

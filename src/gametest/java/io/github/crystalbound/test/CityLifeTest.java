@@ -62,7 +62,8 @@ public class CityLifeTest implements FabricClientGameTest {
 				ServerPlayer p = player(s);
 				p.getInventory().add(new ItemStack(Items.EMERALD, 64));
 				p.getInventory().add(new ItemStack(Items.EMERALD, 64));
-				p.setInvulnerable(true);
+				// Nobody attacks somebody who is invulnerable.
+				p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.RESISTANCE, -1, 9, false, false));
 			});
 			if (System.getenv().getOrDefault("PART", "watch").equals("watch")) {
 				watch(context, game);

@@ -475,10 +475,15 @@ public final class House {
 
 	/** A lamp under the ceiling or, in the uppermost floor, on a beam. */
 	public void light(int floor) {
+		light(floor, 0);
+	}
+
+	/** @param beside blocks from the middle, so that no lamp hangs before the face of somebody */
+	private void light(int floor, int beside) {
 		Part room = room(floor);
 		int v = floor * STOREY + 3;
 		for (int w = room.w1 + 2; w < room.w2; w += 4) {
-			int u = (room.u1 + room.u2) / 2;
+			int u = (room.u1 + room.u2) / 2 + beside;
 			if (floor == floors - 1) {
 				for (int i = room.u1 + 1; i < room.u2; i++) {
 					if (at.isFree(i, v + 1, w)) {
@@ -566,7 +571,8 @@ public final class House {
 		Part room = parts.getFirst();
 		int w = room.w1 + (room.w2 - room.w1) / 2;
 		int gate = room.u1 + 1;
-		for (int floor = 0; floor < floors; floor++) {
+		light(0, 2);
+		for (int floor = 1; floor < floors; floor++) {
 			light(floor);
 		}
 		for (int u = gate; u < room.u2; u++) {

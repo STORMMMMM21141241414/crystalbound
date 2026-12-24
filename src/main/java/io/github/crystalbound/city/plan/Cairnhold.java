@@ -489,8 +489,8 @@ final class Cairnhold {
 			}
 		}
 		for (int z = -78; z <= -58; z++) {
-			canvas.set(-21, y + 1, z, z == -68 ? Blocks.LANTERN.defaultBlockState() : hung(Blocks.DARK_OAK_STAIRS, Direction.WEST));
-			if (z == -68) {
+			canvas.set(-21, y + 1, z, hung(Blocks.DARK_OAK_STAIRS, Direction.WEST));
+			if (z % 4 == 0) {
 				canvas.set(-21, y + 1, z, Blocks.DARK_OAK_PLANKS);
 				canvas.set(-21, y + 2, z, Blocks.LANTERN);
 			}
@@ -508,6 +508,8 @@ final class Cairnhold {
 		}
 		canvas.set(-9, y + 1, -52, Blocks.DARK_OAK_FENCE);
 		canvas.set(-6, y + 1, -52, Blocks.DARK_OAK_FENCE);
+		canvas.set(-9, y + 2, -52, Blocks.LANTERN);
+		canvas.set(-6, y + 2, -52, Blocks.LANTERN);
 		canvas.places.put("trophies", new net.minecraft.core.BlockPos(20, y + 1, -68));
 		canvas.places.put("statue", new net.minecraft.core.BlockPos(20, y + 1, -80));
 		for (int z = -78; z <= -54; z += 4) {
@@ -757,9 +759,9 @@ final class Cairnhold {
 		}
 		wagon(at.move(2, 0, 1), Blocks.WHITE_WOOL, Blocks.BLUE_WOOL);
 		wagon(at.move(12, 0, 1), Blocks.WHITE_WOOL, Blocks.ORANGE_WOOL);
-		at.set(9, 1, 4, Blocks.SPRUCE_FENCE);
-		at.set(9, 2, 4, Blocks.SPRUCE_FENCE);
-		at.set(9, 3, 4, Blocks.LANTERN);
+		at.set(11, 1, 5, Blocks.SPRUCE_FENCE);
+		at.set(11, 2, 5, Blocks.SPRUCE_FENCE);
+		at.set(11, 3, 5, Blocks.LANTERN);
 		at.spot("caravan", 9, 1, 5, Direction.NORTH);
 		at.canvas().places.put("caravan", at.pos(9, 1, 2));
 		at.canvas().places.put("arrive", at.pos(9, 1, 1));

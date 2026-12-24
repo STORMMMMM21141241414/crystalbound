@@ -166,18 +166,20 @@ public final class Hamlets {
 	}
 
 	private static Hamlet search(ServerLevel level, CitySite site) {
+		BlockPos best = null;
 		// Not from the city itself, because villages that would have stood too close to it do not exist.
 		for (Direction way : Direction.Plane.HORIZONTAL) {
-			BlockPos pos = level.findNearestMapStructure(StructureTags.VILLAGE, site.center().relative(way, 700), 24, false);
-			if (pos != null && !Cities.blocks(pos.getX(), pos.getZ())) {
-				StructureStart start = level.getChunk(pos.getX() >> 4, pos.getZ() >> 4, ChunkStatus.STRUCTURE_STARTS).getAllStarts().values().stream()
-						.filter(each -> each.isValid() && level.registryAccess().lookupOrThrow(Registries.STRUCTURE).wrapAsHolder(each.getStructure()).is(StructureTags.VILLAGE)).findFirst().orElse(null);
-				if (start != null) {
-					return of(level, start);
-				}
+			BlockPos pos = level.findNearestMapStructure(StructureTags.VILLAGE, site.center().relative(way, 600), 16, false);
+			if (pos != null && !Cities.blocks(pos.getX(), pos.getZ()) && (best == null || site.distance(pos.getX(), pos.getZ()) < site.distance(best.getX(), best.getZ()))) {
+				best = pos;
 			}
 		}
-		return null;
+		if (best == null) {
+			return null;
+		}
+		StructureStart start = level.getChunk(best.getX() >> 4, best.getZ() >> 4, ChunkStatus.STRUCTURE_STARTS).getAllStarts().values().stream()
+				.filter(each -> each.isValid() && level.registryAccess().lookupOrThrow(Registries.STRUCTURE).wrapAsHolder(each.getStructure()).is(StructureTags.VILLAGE)).findFirst().orElse(null);
+		return start == null ? null : of(level, start);
 	}
 
 	public static void save(ServerLevel level, Hamlet hamlet) {
