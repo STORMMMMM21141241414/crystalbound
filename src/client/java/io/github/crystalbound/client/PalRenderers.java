@@ -7,6 +7,7 @@ import io.github.crystalbound.ModEntities;
 import io.github.crystalbound.boss.FallenKnight;
 import io.github.crystalbound.boss.PaperCopy;
 import io.github.crystalbound.boss.Sporeling;
+import io.github.crystalbound.nether.NetherCreatures;
 import io.github.crystalbound.entity.Habitat;
 import io.github.crystalbound.entity.PalEntity;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
@@ -44,6 +45,8 @@ final class PalRenderers {
 		grave(ModEntities.SHED_SKIN, 3.3F, 0, false);
 		grave(ModEntities.OPEN_GRAVE, 1.05F, 0, false);
 		grave(ModEntities.FALLEN_KNIGHT, 1, FallenKnight.CLIMB, true);
+		grave(NetherCreatures.VAT_SLIME, 1, 0, true);
+		grave(NetherCreatures.ROOT_HOUND, 1, 0, true);
 	}
 
 	private static <T extends Mob> void grave(EntityType<T> type, float size, int climb, boolean walks) {

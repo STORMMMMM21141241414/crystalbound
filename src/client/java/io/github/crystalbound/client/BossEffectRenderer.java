@@ -95,6 +95,11 @@ public final class BossEffectRenderer extends EntityRenderer<BossEffect, BossEff
 			case ORREVANE -> new Palette(0xFFFDF0, 0xFFB040, 0x7A2A10);
 			case SAINT -> new Palette(0xFFFFFF, 0x9FD4FF, 0x24346E);
 			case HERALD -> new Palette(0xFFFFFF, 0xFFE49A, 0x2C2A60);
+			case VATMOTHER -> new Palette(0xF4FFC8, 0x7CE048, 0x1C5A20);
+			case ACHROMA -> new Palette(0xFFFFFF, 0xA8E8FF, 0x4C6E9C);
+			case MORTHANE -> new Palette(0xFFF4DC, 0xC8A878, 0x4A3828);
+			case PYRRHEX -> new Palette(0xFFF6C0, 0xFF7A28, 0x7A1C08);
+			case NADIRRA -> new Palette(0xFFE4DC, 0xF04058, 0x6A0E24);
 		};
 	}
 

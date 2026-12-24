@@ -5,7 +5,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
-/** Three switches for whoever finds the last fight too much. Opened from the book. */
+/** Switches for whoever finds the great fights too much. Opened from the book. */
 public final class SettingsScreen extends Screen {
 	private static final int WIDTH = 236;
 	private static final int ROW = 40;

@@ -18,7 +18,7 @@ public final class ClientSettings {
 
 	/** In the order of the screen. */
 	public enum Setting {
-		EYES, SHAKE, EFFECTS;
+		EYES, SHAKE, EFFECTS, CAMERA;
 
 		public String key() {
 			return "screen.crystalbound.settings." + name().toLowerCase(java.util.Locale.ROOT);
@@ -29,6 +29,7 @@ public final class ClientSettings {
 		private boolean fewerEyes;
 		private boolean lessShaking;
 		private boolean fewerEffects;
+		private boolean calmCamera;
 	}
 
 	private static Values values;
@@ -63,11 +64,17 @@ public final class ClientSettings {
 		return values().fewerEffects;
 	}
 
+	/** The picture is not rolled when gravity turns. */
+	public static boolean calmCamera() {
+		return values().calmCamera;
+	}
+
 	public static boolean get(Setting setting) {
 		return switch (setting) {
 			case EYES -> fewerEyes();
 			case SHAKE -> lessShaking();
 			case EFFECTS -> fewerEffects();
+			case CAMERA -> calmCamera();
 		};
 	}
 
@@ -77,6 +84,7 @@ public final class ClientSettings {
 			case EYES -> now.fewerEyes = on;
 			case SHAKE -> now.lessShaking = on;
 			case EFFECTS -> now.fewerEffects = on;
+			case CAMERA -> now.calmCamera = on;
 		}
 		try {
 			Files.createDirectories(FILE.getParent());

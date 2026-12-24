@@ -9,6 +9,7 @@ import io.github.crystalbound.herald.HeraldEnd;
 import io.github.crystalbound.entity.CompanionSpawner;
 import io.github.crystalbound.pack.Backpacks;
 import io.github.crystalbound.realm.PileRecipe;
+import io.github.crystalbound.nether.NetherPlaces;
 import io.github.crystalbound.story.Story;
 import io.github.crystalbound.village.Quests;
 import io.github.crystalbound.skill.Passives;
@@ -33,6 +34,7 @@ public class Crystalbound implements ModInitializer {
 		ModParticles.register();
 		ModEntities.register();
 		HeraldEnd.register();
+		NetherPlaces.register();
 		ModComponents.register();
 		ModBlocks.register();
 		ModItems.register();

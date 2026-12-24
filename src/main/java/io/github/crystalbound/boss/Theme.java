@@ -90,6 +90,16 @@ record Theme(SoundEvent warning, SoundEvent strike, SoundEvent splash, SoundEven
 					List.of(Blocks.POLISHED_ANDESITE, Blocks.STONE_BRICKS, Blocks.ANDESITE, Blocks.POLISHED_ANDESITE, Blocks.STONE_BRICKS), Blocks.SEA_LANTERN, false);
 			case HERALD -> new Theme(ModSounds.COSMOS_WARNING, ModSounds.COSMOS_STRIKE, ModSounds.COSMOS_STRIKE, ModSounds.COSMOS_STRIKE, ParticleTypes.END_ROD, bits(Blocks.SMOOTH_QUARTZ),
 					List.of(Blocks.END_STONE, Blocks.END_STONE_BRICKS, Blocks.SANDSTONE, Blocks.END_STONE, Blocks.SMOOTH_SANDSTONE), Blocks.SEA_LANTERN, false);
+			case VATMOTHER -> new Theme(ModSounds.VAT_WARNING, ModSounds.VAT_STRIKE, ModSounds.VAT_STRIKE, ModSounds.VAT_STRIKE, ParticleTypes.ITEM_SLIME, bits(Blocks.LIME_CONCRETE_POWDER),
+					List.of(Blocks.GREEN_CONCRETE, Blocks.MOSS_BLOCK, Blocks.GREEN_TERRACOTTA, Blocks.WAXED_OXIDIZED_COPPER, Blocks.MUD), Blocks.SLIME_BLOCK, true);
+			case ACHROMA -> new Theme(ModSounds.QUARTZ_WARNING, ModSounds.QUARTZ_STRIKE, ModSounds.QUARTZ_STRIKE, ModSounds.QUARTZ_STRIKE, ParticleTypes.ELECTRIC_SPARK, bits(Blocks.SMOOTH_QUARTZ),
+					List.of(Blocks.CALCITE, Blocks.DIORITE, Blocks.QUARTZ_BRICKS, Blocks.CALCITE, Blocks.POLISHED_DIORITE), Blocks.PEARLESCENT_FROGLIGHT, false);
+			case MORTHANE -> new Theme(ModSounds.THORN_WARNING, ModSounds.THORN_STRIKE, ModSounds.THORN_STRIKE, ModSounds.THORN_STRIKE, ParticleTypes.PALE_OAK_LEAVES, bits(Blocks.PALE_OAK_LOG),
+					List.of(Blocks.COARSE_DIRT, Blocks.ROOTED_DIRT, Blocks.PODZOL, Blocks.COARSE_DIRT, Blocks.SOUL_SOIL), Blocks.BONE_BLOCK, false);
+			case PYRRHEX -> new Theme(ModSounds.FORGE_WARNING, ModSounds.FORGE_STRIKE, ModSounds.FORGE_STRIKE, ModSounds.FORGE_STRIKE, ParticleTypes.FLAME, ParticleTypes.LAVA,
+					List.of(Blocks.BLACKSTONE, Blocks.BASALT, Blocks.GILDED_BLACKSTONE, Blocks.BLACKSTONE, Blocks.SMOOTH_BASALT), Blocks.MAGMA_BLOCK, false);
+			case NADIRRA -> new Theme(ModSounds.ROOT_WARNING, ModSounds.ROOT_STRIKE, ModSounds.ROOT_STRIKE, ModSounds.ROOT_STRIKE, ParticleTypes.CRIMSON_SPORE, bits(Blocks.NETHER_WART_BLOCK),
+					List.of(Blocks.NETHER_BRICKS, Blocks.CRIMSON_HYPHAE, Blocks.NETHER_WART_BLOCK, Blocks.NETHER_BRICKS, Blocks.NETHERRACK), Blocks.SHROOMLIGHT, false);
 		};
 	}
 }

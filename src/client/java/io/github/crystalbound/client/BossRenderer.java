@@ -4,6 +4,7 @@ import com.google.gson.JsonObject;
 import com.mojang.blaze3d.vertex.PoseStack;
 import io.github.crystalbound.Crystalbound;
 import io.github.crystalbound.ModEntities;
+import io.github.crystalbound.boss.MorthaneFight;
 import io.github.crystalbound.boss.Boss;
 import io.github.crystalbound.boss.BossKind;
 import io.github.crystalbound.boss.BossMove;
@@ -80,7 +81,7 @@ final class BossRenderer extends MobRenderer<Boss, BossRenderState, BossModel> {
 		// It dies in its own animation, without tipping over and without turning red.
 		state.hasRedOverlay = boss.hurtTime > 0 && boss.deathTime == 0 && state.move.ordinal() != BossMove.DEATH;
 		state.deathTime = 0;
-		if (boss.bossKind() == BossKind.VHOOR && state.form == VhoorFight.HIDDEN) {
+		if (boss.bossKind() == BossKind.VHOOR && state.form == VhoorFight.HIDDEN || boss.bossKind() == BossKind.MORTHANE && state.form == MorthaneFight.HIDDEN) {
 			state.isInvisible = true;
 			state.isInvisibleToPlayer = true;
 		}

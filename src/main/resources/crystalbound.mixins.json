@@ -45,7 +45,11 @@
     "SmithingMenuMixin",
     "StonecutterMenuMixin",
     "SurfaceMixin",
-    "WorldGenRegionMixin"
+    "WorldGenRegionMixin",
+    "IncendiumMixin",
+    "IncendiumStructuresMixin",
+    "UpsideEntityMixin",
+    "UpsideLivingMixin"
   ],
   "injectors": {
     "defaultRequire": 1

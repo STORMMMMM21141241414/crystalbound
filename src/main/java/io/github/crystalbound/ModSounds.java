@@ -193,6 +193,45 @@ public final class ModSounds {
 	public static final SoundEvent STAR_PULL = sound("star_pull");
 	public static final SoundEvent STAR_BURST = sound("star_burst");
 	public static final SoundEvent FLESH = sound("flesh");
+	public static final SoundEvent VATMOTHER_ROAR = sound("vatmother_roar");
+	public static final SoundEvent VATMOTHER_HURT = sound("vatmother_hurt");
+	public static final SoundEvent VATMOTHER_DEATH = sound("vatmother_death");
+	public static final SoundEvent VAT_WARNING = sound("vat_warning");
+	public static final SoundEvent VAT_STRIKE = sound("vat_strike");
+	public static final SoundEvent DRAIN = sound("drain");
+	public static final SoundEvent VALVE = sound("valve");
+	public static final SoundEvent ACHROMA_ROAR = sound("achroma_roar");
+	public static final SoundEvent ACHROMA_HURT = sound("achroma_hurt");
+	public static final SoundEvent ACHROMA_DEATH = sound("achroma_death");
+	public static final SoundEvent QUARTZ_WARNING = sound("quartz_warning");
+	public static final SoundEvent QUARTZ_STRIKE = sound("quartz_strike");
+	public static final SoundEvent QUARTZ_CHIME = sound("quartz_chime");
+	public static final SoundEvent BEAT = sound("beat");
+	public static final SoundEvent CHOIR_HIGH = sound("choir_high");
+	public static final SoundEvent CHOIR_LOW = sound("choir_low");
+	public static final SoundEvent QUARTZ_CRACK = sound("quartz_crack");
+	public static final SoundEvent MORTHANE_ROAR = sound("morthane_roar");
+	public static final SoundEvent MORTHANE_HURT = sound("morthane_hurt");
+	public static final SoundEvent MORTHANE_DEATH = sound("morthane_death");
+	public static final SoundEvent THORN_WARNING = sound("thorn_warning");
+	public static final SoundEvent THORN_STRIKE = sound("thorn_strike");
+	public static final SoundEvent TRAP = sound("trap");
+	public static final SoundEvent WHISTLE = sound("whistle");
+	public static final SoundEvent GLINT = sound("glint");
+	public static final SoundEvent PYRRHEX_ROAR = sound("pyrrhex_roar");
+	public static final SoundEvent PYRRHEX_HURT = sound("pyrrhex_hurt");
+	public static final SoundEvent PYRRHEX_DEATH = sound("pyrrhex_death");
+	public static final SoundEvent FORGE_WARNING = sound("forge_warning");
+	public static final SoundEvent FORGE_STRIKE = sound("forge_strike");
+	public static final SoundEvent ANVIL = sound("anvil");
+	public static final SoundEvent WHIP = sound("whip");
+	public static final SoundEvent CHAIN_BREAK = sound("chain_break");
+	public static final SoundEvent NADIRRA_ROAR = sound("nadirra_roar");
+	public static final SoundEvent NADIRRA_HURT = sound("nadirra_hurt");
+	public static final SoundEvent NADIRRA_DEATH = sound("nadirra_death");
+	public static final SoundEvent ROOT_WARNING = sound("root_warning");
+	public static final SoundEvent ROOT_STRIKE = sound("root_strike");
+	public static final SoundEvent GRAVITY = sound("gravity");
 
 	private ModSounds() {
 	}

@@ -95,6 +95,11 @@ public final class ModEntities {
 		beast(BossKind.ORREVANE, 6, 14);
 		beast(BossKind.SAINT, 0.7F, 1.95F);
 		beast(BossKind.HERALD, 0.8F, 2.1F);
+		beast(BossKind.VATMOTHER, 6, 7);
+		beast(BossKind.ACHROMA, 4.5F, 12);
+		beast(BossKind.MORTHANE, 3.5F, 11);
+		beast(BossKind.PYRRHEX, 5.5F, 12);
+		beast(BossKind.NADIRRA, 5, 17);
 	}
 
 	/** Mycelia's children. */

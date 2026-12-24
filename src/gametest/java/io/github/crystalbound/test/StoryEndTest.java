@@ -22,6 +22,7 @@ import io.github.crystalbound.story.end.Ending;
 import io.github.crystalbound.story.end.Reveal;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Stream;
 import java.util.function.Consumer;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -257,7 +258,9 @@ public class StoryEndTest implements FabricClientGameTest {
 		server(s -> {
 			player(s).setHealth(1024);
 			Vec3 rock = rock(s);
-			Vec3 behind = rock.scale((rock.length() + 5) / rock.length());
+			// As close to it as there is room.
+			Vec3 behind = Stream.iterate(4.0, d -> d + 0.5).map(d -> rock.scale((rock.length() + d) / rock.length()))
+					.filter(at -> end(s).noCollision(player(s).getBoundingBox().move(new Vec3(at.x, 63, at.z).subtract(player(s).position())).inflate(0.3, 0, 0.3))).findFirst().orElseThrow();
 			player(s).teleportTo(end(s), behind.x, 63, behind.z, Set.of(), (float) Math.toDegrees(Math.atan2(rock.x, -rock.z)), -5, true);
 		});
 		context.waitTicks(60);

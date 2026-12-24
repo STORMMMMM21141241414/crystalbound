@@ -624,6 +624,16 @@ VOICES = {
     "calligrave": ("Calligrave rustles", "Calligrave hurts", "Calligrave tears", 82, 24, 700, 2300, 0.85, lambda rng, n: rustle(rng, n)),
     # The bellow of a stag, with a cold breath of those who run behind it.
     "cervane": ("Cervane bellows", "Cervane hurts", "Cervane falls", 104, 19, 460, 1080, 0.3, lambda rng, n: np.sin(sweep(time(n), (0, 620), (n * 0.4, 880), (n, 540)) + 2 * np.sin(2 * np.pi * 5.2 * time(n))) * 0.7 + 0.4 * low(noise(rng, n), (0, 700), (n, 1600))),
+    # Something thick that boils in a large pot.
+    "vatmother": ("Vatmother boils over", "Vatmother hurts", "Vatmother dries up", 58, 11, 300, 760, 0.35, lambda rng, n: mix((0, 1, bubbles(rng, n, int(46 * n), 170)), (0, 0.5, bubbles(rng, n, int(22 * n), 420)))),
+    # Six pipes of an organ.
+    "achroma": ("Achroma sings", "Achroma hurts", "Achroma falls silent", 220, 5, 900, 2600, 0.15, lambda rng, n: sum(np.sin(2 * np.pi * f * time(n) + 0.3 * np.sin(2 * np.pi * 5.2 * time(n) + f)) + 0.4 * np.sin(4 * np.pi * f * time(n)) for f in (220, 277.2, 329.6, 440, 554.4, 659.3)) * 0.2),
+    # Dry wood and a horn far away.
+    "morthane": ("Morthane calls the hunt", "Morthane hurts", "Morthane falls apart", 104, 13, 460, 1120, 0.7, lambda rng, n: mix((0, 0.8, creak(rng, n)), (0, 0.5, sum(np.sin(2 * np.pi * 116.5 * k * time(n)) / k for k in (1, 2, 3, 4, 5)) * fade(time(n), n * 0.2, n * 0.4)))),
+    # Bellows, and chains that hang on him.
+    "pyrrhex": ("Pyrrhex roars", "Pyrrhex hurts", "Pyrrhex goes cold", 46, 16, 380, 940, 0.55, lambda rng, n: mix((0, 0.7, crackle(rng, n, 60, 1300)), (0, 0.6, glass(rng, n, int(16 * n), 1300)))),
+    # A queen, and wood that grows.
+    "nadirra": ("Nadirra laughs", "Nadirra hurts", "Nadirra lets go", 176, 7, 700, 1700, 0.3, lambda rng, n: mix((0, 0.7, creak(rng, n)), (0, 0.5, sum(np.sin(2 * np.pi * f * time(n) + 0.6 * np.sin(2 * np.pi * 4.6 * time(n))) for f in (185, 220, 277.2)) * 0.35))),
 }
 
 
@@ -674,7 +684,7 @@ def beast_sounds(name):
 
 
 # The seeds of a sound come from its place in the list, so whatever is new comes last.
-STORY = ("morrowick", "herald", "calligrave", "cervane", "saint", "mournhild", "tzakuru", "skaelor", "horolith", "vipressa", "rosmarrow", "lethewyn", "orrevane")
+STORY = ("morrowick", "herald", "calligrave", "cervane", "saint", "mournhild", "tzakuru", "skaelor", "horolith", "vipressa", "rosmarrow", "lethewyn", "orrevane", "vatmother", "achroma", "morthane", "pyrrhex", "nadirra")
 for beast_name in VOICES:
     if beast_name not in STORY:
         beast_sounds(beast_name)
@@ -1048,6 +1058,117 @@ def flesh_moves(rng):
     length = 2.4
     t = time(length)
     return hall(mix((0, 1, creak(rng, length) * fade(t, 0.3, 1.2)), (0, 0.9, low(noise(rng, length), (0, 240), (length, 120)) * fade(t, 0.5, 1.2)), (0.2, 0.5, bubbles(rng, 1.8, 18, 120)), (0, 0.6, np.sin(2 * np.pi * 43 * t) * fade(t, 0.4, 1.4))), rng, 1.6, 0.4, 1800)
+
+
+# ---- the Nether ----
+beast_sounds("vatmother")
+warning("vat_warning", "Slime swells", lambda rng, t: mix((0, 1, bubbles(rng, 0.9, 26, 210)))[:len(t)])
+strike("vat_strike", "Slime slaps down", lambda rng: mix((0, 1, splash(rng, 0.8, 1500)), (0, 0.7, bubbles(rng, 0.7, 20, 260))), 90, 2200)
+
+
+@sound("drain", "Water rushes down", 1, 2)
+def drain(rng):
+    length = 2.4
+    t = time(length)
+    return hall(mix((0, 0.8, glass(rng, 0.3, 5, 700)), (0.1, 1, band(noise(rng, length), 0.6, (0, 1500), (length, 260)) * fade(t, 0.2, 1.6)), (0.2, 0.7, bubbles(rng, 2, 60, 200))), rng, 1.2, 0.4, 3000)
+
+
+@sound("valve", "A valve turns", 1, 2)
+def valve(rng):
+    return hall(mix((0, 1, creak(rng, 0.8)), (0.75, 0.9, gong(time(0.6), 240, 7)), (0.8, 0.5, high(noise(rng, 0.9), 2500) * fade(time(0.9), 0.05, 0.8))), rng, 0.9, 0.35, 4000)
+
+
+beast_sounds("achroma")
+warning("quartz_warning", "Quartz hums", lambda rng, t: 0.5 * (np.sin(2 * np.pi * 440 * t) + np.sin(2 * np.pi * 660 * t)) + 0.3 * bell(t, 1320, 3))
+strike("quartz_strike", "Quartz breaks", lambda rng: mix((0, 1, glass(rng, 0.8, 24, 1900)), (0, 0.5, bell(time(0.7), 880, 5))), 100, 4600)
+
+
+@sound("quartz_chime", "A pillar rings", 1)
+def quartz_chime(rng):
+    t = time(2.0)
+    return hall(mix((0, 1, bell(t, 523.25, 2.4)), (0, 0.4, np.sin(2 * np.pi * 1046.5 * t) * np.exp(-t * 4))), rng, 1.4, 0.4, 6000)
+
+
+@sound("beat", "A beat", 1)
+def beat(rng):
+    t = time(0.25)
+    return mix((0, 1, np.sin(2 * np.pi * 1180 * t) * np.exp(-t * 60)), (0, 0.6, np.sin(sweep(t, (0, 190), (0.2, 70))) * np.exp(-t * 26)))
+
+
+@sound("choir_high", "A high note", 1, 2)
+def choir_high(rng):
+    t = time(1.6)
+    return hall(mix((0, 1, choir(rng, 1.6, (659.3, 880, 1318.5)) * fade(t, 0.15, 0.9)), (0, 0.4, bell(t, 1760, 2.4))), rng, 1.6, 0.5, 6500)
+
+
+@sound("choir_low", "A low note", 1, 2)
+def choir_low(rng):
+    t = time(1.8)
+    return hall(mix((0, 1, choir(rng, 1.8, (73.4, 110, 146.8)) * fade(t, 0.1, 1.1)), (0, 0.8, boom(rng, 1.2, 90, 36, 1200))), rng, 1.6, 0.45, 2400)
+
+
+@sound("quartz_crack", "Her shell cracks", 1, 3)
+def quartz_crack(rng):
+    return hall(mix((0, 1, glass(rng, 1.6, 60, 1500)), (0, 0.7, rubble(rng, 1.4, 18, 1200)), (0.02, 0.6, boom(rng, 0.8, 130, 40, 2600))), rng, 1.5, 0.45, 5600)
+
+
+beast_sounds("morthane")
+warning("thorn_warning", "A bow bends", lambda rng, t: creak(rng, 0.9))
+strike("thorn_strike", "An arrow hits", lambda rng: mix((0, 1, high(noise(rng, 0.4), 1500) * np.exp(-time(0.4) * 18)), (0, 0.8, rubble(rng, 0.5, 6, 700))), 120, 3800)
+
+
+@sound("trap", "A trap snaps shut", 1, 2)
+def trap(rng):
+    return hall(mix((0, 1, glass(rng, 0.3, 8, 900)), (0, 0.9, gong(time(0.5), 520, 9)), (0, 0.6, boom(rng, 0.3, 200, 80, 4000))), rng, 0.6, 0.25, 4500)
+
+
+@sound("whistle", "Somebody whistles for hounds", 1, 2)
+def whistle(rng):
+    length = 1.1
+    t = time(length)
+    tone = np.sin(sweep(t, (0, 1500), (0.35, 2300), (0.5, 2250), (length, 1350)))
+    return hall(mix((0, 1, tone * fade(t, 0.06, 0.4)), (0, 0.3, high(noise(rng, length), 3000) * fade(t, 0.05, 0.5))), rng, 1.8, 0.5, 5000)
+
+
+@sound("glint", "Something glints", 1)
+def glint(rng):
+    t = time(0.9)
+    return hall(mix((0, 1, bell(t, 2637, 5)), (0.05, 0.6, bell(t, 3520, 6))), rng, 1.0, 0.4, 9000)
+
+
+beast_sounds("pyrrhex")
+warning("forge_warning", "Metal glows", lambda rng, t: mix((0, 1, crackle(rng, 0.9, 40, 1800)), (0, 0.5, np.sin(2 * np.pi * 74 * t)))[:len(t)])
+strike("forge_strike", "Hot metal hits", lambda rng: mix((0, 1, crackle(rng, 0.8, 80, 1200)), (0, 0.6, gong(time(0.7), 310, 5))), 84, 3600)
+
+
+@sound("anvil", "A hammer strikes the anvil", 1, 2)
+def anvil(rng):
+    p = rng.uniform(0.97, 1.03)
+    t = time(1.6)
+    return hall(mix((0, 1, bell(t, 740 * p, 3)), (0, 0.8, gong(t, 415 * p, 4)), (0, 0.8, boom(rng, 0.5, 160, 50, 3600))), rng, 1.4, 0.4, 5200)
+
+
+@sound("whip", "A chain whip cracks", 1, 2)
+def whip(rng):
+    t = time(0.7)
+    return hall(mix((0, 0.8, band(noise(rng, 0.7), 0.5, (0, 500), (0.3, 3000), (0.7, 900)) * fade(t, 0.28, 0.3)), (0.3, 1, high(noise(rng, 0.2), 1800) * np.exp(-time(0.2) * 40)), (0.3, 0.5, glass(rng, 0.4, 9, 1100))), rng, 0.9, 0.3, 5200)
+
+
+@sound("chain_break", "A chain breaks", 1, 2)
+def chain_break(rng):
+    return hall(mix((0, 1, gong(time(1.2), 196, 3)), (0, 0.9, glass(rng, 1.0, 26, 900)), (0, 0.8, boom(rng, 0.7, 150, 40, 3000)), (0.2, 0.6, rubble(rng, 1.0, 12, 1500))), rng, 1.5, 0.4, 4600)
+
+
+beast_sounds("nadirra")
+warning("root_warning", "Roots creak", lambda rng, t: mix((0, 1, creak(rng, 0.9)), (0, 0.4, low(noise(rng, 0.9), (0, 200), (0.9, 700))))[:len(t)])
+strike("root_strike", "Roots break through", lambda rng: mix((0, 1, rubble(rng, 0.8, 14, 620)), (0, 0.8, creak(rng, 0.6))), 96, 2800)
+
+
+@sound("gravity", "Floor and ceiling change places", 1, 2)
+def gravity(rng):
+    length = 1.9
+    t = time(length)
+    return hall(mix((0, 1, np.sin(sweep(t, (0, 60), (0.7, 240), (length, 38))) * fade(t, 0.3, 1.0)), (0, 0.8, band(noise(rng, length), 0.6, (0, 300), (0.7, 2200), (length, 200)) * fade(t, 0.5, 1.0)), (0.7, 0.8, boom(rng, 1.1, 110, 28, 1500))), rng, 1.6, 0.45, 3000)
 
 
 JAVA = '''package io.github.crystalbound;

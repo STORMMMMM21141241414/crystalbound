@@ -6,6 +6,7 @@ import io.github.crystalbound.boss.BossAnimation;
 import io.github.crystalbound.boss.BossKind;
 import io.github.crystalbound.boss.BossMove;
 import io.github.crystalbound.boss.HeraldFight;
+import io.github.crystalbound.boss.PyrrhexFight;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -39,6 +40,8 @@ final class BossModel extends EntityModel<BossRenderState> {
 	private final ModelPart[][] masks;
 	/** Only for Herald of the Cosmos. */
 	private final Unveiled herald;
+	/** Pyrrhex holds what he has forged, and his chains break one after the other. */
+	private final boolean smith;
 	private final Map<String, BossAnimation> animations;
 	private final float hip;
 
@@ -49,12 +52,14 @@ final class BossModel extends EntityModel<BossRenderState> {
 		super(root);
 		animations = BossAnimation.read(kind);
 		hip = switch (kind) {
-			case NIHILEX, CALLIGRAVE, MOURNHILD, TZAKURU, SKAELOR, HOROLITH, VIPRESSA, ROSMARROW, LETHEWYN, VHOOR, ORREVANE -> 0;
+			case NIHILEX, CALLIGRAVE, MOURNHILD, TZAKURU, SKAELOR, HOROLITH, VIPRESSA, ROSMARROW, LETHEWYN, VHOOR, ORREVANE, VATMOTHER, ACHROMA, NADIRRA -> 0;
 			case PRISMARA -> 4;
 			case GULGRATH, MYCELIA, KARKATHEL -> 5;
 			case VESPERGONG, CINDRAK -> 8;
 			case OSSURON, HRIMGARD -> 22;
 			case SOLARETH, NOCTYRR -> HIP;
+			case MORTHANE -> 24;
+			case PYRRHEX -> 20;
 			case MORROWICK -> 12;
 			case CERVANE -> 24;
 			case SAINT, HERALD -> 10;
@@ -82,6 +87,7 @@ final class BossModel extends EntityModel<BossRenderState> {
 			}
 		}
 		herald = kind == BossKind.HERALD ? new Unveiled(parts) : null;
+		smith = kind == BossKind.PYRRHEX;
 		masks = kind == BossKind.TZAKURU ? IntStream.range(0, 5).mapToObj(n -> mask(parts, n)).toArray(ModelPart[][]::new) : new ModelPart[0][];
 	}
 
@@ -134,6 +140,14 @@ final class BossModel extends EntityModel<BossRenderState> {
 		}
 		if (herald != null) {
 			herald.show(state.form);
+		}
+		if (smith) {
+			parts.get("hammer").visible = (state.form & PyrrhexFight.HAMMER) != 0;
+			parts.get("whip").visible = (state.form & PyrrhexFight.WHIP) != 0;
+			parts.get("bow").visible = (state.form & PyrrhexFight.BOW) != 0;
+			for (int i = 0; i < 4; i++) {
+				parts.get("chain" + i).visible = i >= state.form >> PyrrhexFight.CHAINS;
+			}
 		}
 		float blend = blend(state);
 		// The keyframes are made for a boss that otherwise stands still, or beams and blows would miss their aim.
