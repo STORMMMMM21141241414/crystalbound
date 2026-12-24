@@ -208,6 +208,7 @@ public class NetherTest extends BeastTest {
 					Vec3 way = Vec3.atCenterOf(mouth).subtract(before.add(0, 1.6, 0));
 					ItemEntity scrap = new ItemEntity(player.level(), before.x, before.y + 1.3, before.z, new ItemStack(Items.NETHERITE_SCRAP), way.x * 0.12, way.y * 0.12 + 0.18, way.z * 0.12);
 					scrap.setThrower(player);
+					scrap.setPickUpDelay(40);
 					player.level().addFreshEntity(scrap);
 				});
 				context.waitTicks(40);
@@ -215,6 +216,7 @@ public class NetherTest extends BeastTest {
 			case NADIRRA -> {
 				server(s -> {
 					player(s).setGameMode(GameType.SURVIVAL);
+					stand(player(s), new Vec3(3, 0, 8));
 					Upside.turn(player(s), 400);
 				});
 				context.waitTicks(50);

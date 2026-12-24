@@ -182,10 +182,10 @@ public class StoryEndScreenTest implements FabricClientGameTest {
 		game.getServer().runOnServer(s -> {
 			ServerLevel end = s.getLevel(Level.END);
 			// Far from the island, where Herald of the Cosmos would open and close them.
-			for (BlockPos pos : BlockPos.betweenClosed(288, 200, -12, 312, 200, 12)) {
+			for (BlockPos pos : BlockPos.betweenClosed(188, 200, -12, 212, 200, 12)) {
 				end.setBlockAndUpdate(pos, Blocks.END_STONE.defaultBlockState());
 			}
-			player(s).teleportTo(end, 300.5, 201, 0.5, Set.of(), 180, -20, true);
+			player(s).teleportTo(end, 200.5, 201, 0.5, Set.of(), 180, -20, true);
 		});
 		context.waitTicks(80);
 		game.getClientLevel().waitForChunksRender();
@@ -212,7 +212,7 @@ public class StoryEndScreenTest implements FabricClientGameTest {
 		look(context, 192, -88);
 		context.takeScreenshot("end_eyes_above");
 		look(context, 192, -24);
-		send(game, new EyesPayload(0, true, false, false));
+		send(game, new EyesPayload(0, false, false, false));
 		context.waitTicks(4);
 		context.takeScreenshot("end_eyes_closing");
 		context.waitTicks(20);
