@@ -438,8 +438,8 @@ public final class TzakuruFight extends StoryFight {
 
 	private void bolts(ServerLevel level) {
 		for (LivingEntity victim : victims(level)) {
-			BossEffect.circle(boss, ground(inside(victim.position(), CHARGE_RADIUS)), 2.6F, 22, medium());
-			BossEffect.circle(boss, ground(inside(around(victim.position(), 6, 12), CHARGE_RADIUS)), 2.6F, 22, medium());
+			BossEffect.circle(boss, ground(inside(victim.position(), CHARGE_RADIUS)), 2.6F, 22, light());
+			BossEffect.circle(boss, ground(inside(around(victim.position(), 6, 12), CHARGE_RADIUS)), 2.6F, 22, light());
 		}
 	}
 
