@@ -32,8 +32,9 @@ public final class Pieces {
 	static void register() {
 		ServerTickEvents.START_LEVEL_TICK.register(level -> {
 			List<FloatingPiece> pieces = in(level);
+			step(level, level.getGameTime());
+			// The last one may just have gone.
 			if (!pieces.isEmpty()) {
-				step(level, level.getGameTime());
 				Vec3 middle = pieces.getFirst().position();
 				// Players move on their own computer.
 				level.getEntitiesOfClass(Entity.class, AABB.ofSize(middle, 60, 24, 60), entity -> !(entity instanceof ServerPlayer) && !entity.isNoGravity()).forEach(Pieces::carry);

@@ -413,7 +413,8 @@ public class BeastTest implements FabricClientGameTest {
 			player(s).level().getEntities(EntityTypeTest.forClass(ItemEntity.class), e -> e.distanceToSqr(boss) < 900).forEach(e -> left.add(e.getItem().toString()));
 			player(s).getInventory().forEach(stack -> left.add(stack.toString()));
 			left.removeIf(text -> text.contains("minecraft:air"));
-			check(left.size() >= 3, kind.id() + " leaves something behind: " + left);
+			// Those of the Nether have no core. A fragment and a relic are luck.
+			check(left.size() >= (kind.nether() ? 2 : 3), kind.id() + " leaves something behind: " + left);
 		});
 		clear();
 	}
