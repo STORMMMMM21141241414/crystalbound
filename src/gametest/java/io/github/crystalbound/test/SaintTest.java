@@ -166,9 +166,9 @@ public class SaintTest implements FabricClientGameTest {
 	/** Whoever dies wakes up beside him. Then the fight begins again. */
 	private void wakes() {
 		server(s -> player(s).setGameMode(net.minecraft.world.level.GameType.SPECTATOR));
-		context.waitTicks(60);
+		context.waitTicks(75);
 		server(s -> {
-			check(saint(s).getHealth() == 700 && !saint(s).enraged() && Faithful.helpers(s.overworld()) == 0, "without anybody to fight he is as strong as before");
+			check(saint(s).getHealth() == 700 && !saint(s).enraged() && Faithful.helpers(s.overworld()) == 0, "without anybody to fight he is as strong as before: " + saint(s).getHealth() + " " + saint(s).enraged() + " " + Faithful.helpers(s.overworld()));
 			player(s).setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
 		});
 	}

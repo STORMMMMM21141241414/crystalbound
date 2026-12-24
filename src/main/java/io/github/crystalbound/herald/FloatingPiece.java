@@ -269,13 +269,18 @@ public final class FloatingPiece extends Entity {
 			if (parts.get(i).box.maxY != 0) {
 				continue;
 			}
-			Vec3 at = new Vec3(Math.clamp(spot.x, box.minX + 0.5, box.maxX - 0.5), box.maxY, Math.clamp(spot.z, box.minZ + 0.5, box.maxZ - 0.5));
+			Vec3 at = new Vec3(between(spot.x, box.minX, box.maxX), box.maxY, between(spot.z, box.minZ, box.maxZ));
 			boolean free = parts.stream().noneMatch(part -> part.box.maxY > 0 && part.getBoundingBox().inflate(0.35, 0, 0.35).contains(at.add(0, 0.5, 0)));
 			if (free && (best == null || at.distanceToSqr(spot) < best.distanceToSqr(spot))) {
 				best = at;
 			}
 		}
 		return best == null ? now.add(0, 4, 0) : best;
+	}
+
+	/** Half a block away from both edges, or in the middle of a narrow part. */
+	private static double between(double at, double from, double to) {
+		return to - from <= 1.01 ? (from + to) / 2 : Math.clamp(at, from + 0.5, to - 0.5);
 	}
 
 	// ---- what it is made of ----

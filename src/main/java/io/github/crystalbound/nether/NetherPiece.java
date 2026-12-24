@@ -1,6 +1,7 @@
 package io.github.crystalbound.nether;
 
 import io.github.crystalbound.Crystalbound;
+import io.github.crystalbound.ModAttachments;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
@@ -96,6 +97,8 @@ public final class NetherPiece extends StructurePiece {
 				settle(level, spot, at);
 			}
 		}
+		// Basalt columns of the chunks around it would grow through it.
+		level.getChunk(chunk.x(), chunk.z()).setAttached(ModAttachments.TEMPLE, boundingBox);
 	}
 
 	private static void stand(WorldGenLevel level, BlockPos foot) {

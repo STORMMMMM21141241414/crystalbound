@@ -136,7 +136,7 @@ public final class ModAttachments {
 	public static final AttachmentType<ArenaSite> ARENA = AttachmentRegistry.create(Crystalbound.id("arena"), b -> b
 			.persistent(ArenaSite.CODEC).syncWith(ByteBufCodecs.fromCodec(ArenaSite.CODEC), AttachmentSyncPredicate.all()));
 
-	/** On all chunks with a part of a temple of the story: its space, where nothing else is placed after it. */
+	/** On all chunks with a part of a temple of the story or of a building in the Nether: its space, where nothing else is placed after it. */
 	public static final AttachmentType<BoundingBox> TEMPLE = AttachmentRegistry.createPersistent(Crystalbound.id("temple"), BoundingBox.CODEC);
 
 	/** On the Overworld: the arenas of beaten bosses. */

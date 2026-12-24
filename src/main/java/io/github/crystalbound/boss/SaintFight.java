@@ -162,7 +162,8 @@ public final class SaintFight extends BeastFight {
 	@Override
 	protected void always(ServerLevel level) {
 		quiet = level.players().stream().anyMatch(player -> boss.canHit(player) && near(player)) ? 0 : quiet + 1;
-		if (quiet == 40) {
+		// More than once, because an attack that has begun may still call somebody.
+		if (quiet >= 40 && quiet % 10 == 0) {
 			boss.setHealth(boss.getMaxHealth());
 			boss.setEnraged(false);
 			signatures = 0;
