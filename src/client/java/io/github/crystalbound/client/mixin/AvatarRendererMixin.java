@@ -3,6 +3,7 @@ package io.github.crystalbound.client.mixin;
 import io.github.crystalbound.Crystalbound;
 import io.github.crystalbound.city.CityItems;
 import io.github.crystalbound.client.BackpackLayer;
+import io.github.crystalbound.client.DashLook;
 import io.github.crystalbound.guild.Guild;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentTarget;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
@@ -16,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** The Hunter's Cloak hangs in the place of a cape, over the armour. A backpack presses it flat. */
+/** The Hunter's Cloak hangs in the place of a cape, over the armour. A backpack presses it flat. Also takes over how a dodge looks. */
 @Mixin(AvatarRenderer.class)
 abstract class AvatarRendererMixin {
 	@Unique
@@ -32,5 +33,6 @@ abstract class AvatarRendererMixin {
 			state.showCape = true;
 		}
 		BackpackLayer.extract(entity, state);
+		DashLook.extract(entity, state, partialTick);
 	}
 }

@@ -6,9 +6,14 @@ public final class Leveling {
 	private Leveling() {
 	}
 
-	/** Experience needed to go from {@code level} to the next one. */
+	/** Experience needed to go from {@code level} to the next one. The first is short: without it there are not even planks. */
 	public static int needed(int level) {
-		return 40 * level;
+		return level <= 1 ? 40 : 80 + 40 * level;
+	}
+
+	/** For the first victory over a species, on top. Little for the easy ones around the origin: there every monster is a new one. */
+	public static int newSpecies(int monsterLevel) {
+		return Math.min(80, 20 + 2 * Math.max(0, monsterLevel));
 	}
 
 	public record Result(int level, int experience, int gained) {

@@ -15,6 +15,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.phys.Vec3;
 
@@ -67,6 +68,7 @@ public final class Moving {
 		if (player == null || client.isPaused()) {
 			return;
 		}
+		DashLook.tick(player);
 		dodgePause = Math.max(0, dodgePause - 1);
 		Input keys = player.input.keyPresses;
 		boolean jump = keys.jump() && !jumpWasDown;
@@ -86,9 +88,17 @@ public final class Moving {
 		if (!player.isAlive() || player.isSpectator() || player.getAbilities().flying || player.isPassenger() || player.isInWater() || player.isInLava()
 				|| player.isFallFlying() || player.onClimbable() || player.isSleeping()) {
 			sliding = 0;
+			if (dodge && player.isAlive() && !player.isSpectator()) {
+				player.sendOverlayMessage(Component.translatable("message.crystalbound.dodge.not_here"));
+			}
 			return;
 		}
 		SkillBook book = CrystalboundClient.progress().skills();
+		if (dodge && !book.has(Skill.DASH)) {
+			player.sendOverlayMessage(Component.translatable("message.crystalbound.dodge.learn", CrystalboundClient.MENU.getTranslatedKeyMessage()));
+		} else if (dodge && !player.onGround() && !book.has(Skill.AIR_DASH)) {
+			player.sendOverlayMessage(Component.translatable("message.crystalbound.dodge.air"));
+		}
 		boolean again = dodgePause > 0 && dodgePause <= Movement.DODGE_COOLDOWN - RealmEffectsG.AGAIN && !dashedAgain && RealmEffectsG.dashesAgain(player);
 		if (dodge && (dodgePause == 0 || again) && book.has(Skill.DASH) && (player.onGround() || book.has(Skill.AIR_DASH))) {
 			dashedAgain |= again;
@@ -131,6 +141,7 @@ public final class Moving {
 		way = way.lengthSqr() < 0.01 ? ahead.scale(-1) : way.normalize();
 		player.setDeltaMovement(way.x * 0.95, player.onGround() ? 0.2 : 0.12, way.z * 0.95);
 		dodgePause = Movement.DODGE_COOLDOWN;
+		DashLook.start(player, way);
 		// So that this side knows it, too.
 		Combat.fighter(player).dodgedAt = player.tickCount;
 		sliding = 0;

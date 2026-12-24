@@ -7,7 +7,7 @@ Im Spiel ist alles auf Englisch, die Kreaturen heißen dort „Monsters“.
 
 1. Im Prism Launcher **Instanz hinzufügen**, Version **26.1.2**, Mod-Loader **Fabric**.
 2. Instanz **bearbeiten › Mods › Mods herunterladen**: **Fabric API** installieren.
-3. Unter **Mods › Datei hinzufügen** die Datei `crystalbound-1.0.5.jar` auswählen.
+3. Unter **Mods › Datei hinzufügen** die Datei `crystalbound-1.0.6.jar` auswählen.
 4. Unter **Einstellungen › Java** muss **Java 25** eingestellt sein. Prism kann es selbst herunterladen.
 5. Instanz starten und eine **neue Welt** anlegen, zum schnellen Ausprobieren mit erlaubten Cheats. In alten Welten gilt die neue Verteilung der Biome nur für neu erzeugte Gebiete.
 
@@ -19,7 +19,7 @@ Im Spiel ist alles auf Englisch, die Kreaturen heißen dort „Monsters“.
 | Linksklick halten | schwerer Schlag, bricht die Haltung des Gegners |
 | Rechtsklick halten | mit Schild blocken, nur mit Schwert oder Speer |
 | I | den getragenen Rucksack öffnen und schließen |
-| Linke Alt-Taste | ausweichen, ab dem Skill **Dash** |
+| Linke Alt-Taste | ausweichen, ab dem Skill **Dash**: ein kurzer Satz mit violetten Nachbildern, kurz unverwundbar |
 | H, V, G, X | vier Fähigkeiten, X erst mit dem **Bog Core** von Gulgrath |
 | J | Buch mit Rezepten, Statpunkten und Skills |
 
@@ -199,12 +199,13 @@ Jedes steht etwa einmal pro 900 × 900 Blöcke seines Bioms. Die **Nether Map** 
 | Pyrrhex, the Chained Forge | 42 | Netherite Scrap in den Ofen werfen | die glühende Waffe auf dem Amboss zerschlagen |
 | Nadirra, the Upside Queen | 44 | auf den Thron an der Decke setzen | im richtigen Moment springen und von oben treffen |
 
-Einstellung **Calm camera**: das Bild dreht sich nicht mit, wenn Nadirra oben und unten vertauscht.
+Einstellung **Calm camera**: das Bild dreht sich nicht mit, wenn Nadirra oben und unten vertauscht, und neigt sich beim Ausweichen nicht.
 
 ## Beute und Skills
 
 - Monsters geben immer **Essenz** ihres Elements, oft ein Nebenmaterial (Hide, Claw, Shell, Feather, Silk, Bone, Sap, Core Dust) und ab Level 15 selten einen **Memory Shard**.
-- Der erste Sieg über eine Art bringt zusätzliche Erfahrung und das Rezept für ihr eigenes Gericht oder ihren eigenen Trank.
+- Level 2 kostet 40 XP (20 Baumstämme), jedes weitere 80 XP und 40 XP je Level, das man schon hat. Baumstämme und Erze geben 2 XP, Stein 1, ein Monster 10 bis 20.
+- Der erste Sieg über eine Art bringt zusätzliche Erfahrung (20 XP und 2 je Level des Monsters, höchstens 80) und das Rezept für ihr eigenes Gericht oder ihren eigenen Trank.
 - Pro Level gibt es 1 Skillpunkt, 2 Rezeptpunkte und 2 Statpunkte.
 - Ein höheres Level allein macht dich nicht stärker: Der Schaden kommt von der Waffe in der Hand, auch bei Skills. Jeder Statpunkt in Attack gibt 4 % mehr Schaden, höchstens 120 % mit 30 Punkten.
 - Skills der Stufe III brauchen den Kern und 5 Material eines bestimmten Bosses. Jeder Boss außer Gulgrath öffnet einen davon.
@@ -642,7 +643,7 @@ Nach einer Änderung das Skript laufen lassen und neu bauen. Direkt geänderte D
 Braucht Java 25.
 
 ```
-./gradlew build                # fertige Datei: build/libs/crystalbound-1.0.5.jar
+./gradlew build                # fertige Datei: build/libs/crystalbound-1.0.6.jar
 ./gradlew test                 # Formeln und Daten
 ./gradlew runClientGameTest    # spielt die Kernpunkte in einem echten Client durch
 python3 tools/make_textures.py # Texturen neu zeichnen

@@ -54,7 +54,7 @@ public record Quest(Kind kind, String what, int needed, int have, boolean done) 
 
 	/** About a quarter of a level. */
 	public static int experience(int level) {
-		return 20 + Leveling.needed(level) / 4;
+		return 20 + 10 * level;
 	}
 
 	public static int emeralds(int level) {

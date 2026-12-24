@@ -63,6 +63,18 @@ class RulesTest {
 	}
 
 	@Test
+	void threeNewMonstersAreNotLevelFour() {
+		PlayerProgress p = PlayerProgress.EMPTY;
+		for (int kill = 1; kill <= 3; kill++) {
+			p = p.addExperience((int) Math.round(10 * DangerMath.experience(3))).addExperience(Leveling.newSpecies(3));
+		}
+		assertEquals(2, p.level());
+		assertEquals(80, Leveling.newSpecies(50));
+		// All in all the way to the end is hardly longer.
+		assertEquals(52_840, java.util.stream.IntStream.range(1, Leveling.MAX_LEVEL).map(Leveling::needed).sum());
+	}
+
+	@Test
 	void levelIsCapped() {
 		PlayerProgress p = PlayerProgress.EMPTY.addExperience(10_000_000);
 		assertEquals(50, p.level());

@@ -55,7 +55,8 @@
 			"io.github.crystalbound.test.VillageTownTest",
 			"io.github.crystalbound.test.DioramaTest",
 			"io.github.crystalbound.test.PieceSaveTest",
-			"io.github.crystalbound.test.WaterLookTest"
+			"io.github.crystalbound.test.WaterLookTest",
+      "io.github.crystalbound.test.DashTest"
     ]
   },
   "depends": { "crystalbound": "*" }

@@ -211,7 +211,7 @@ public class PlayTest implements FabricClientGameTest {
 			PlayerProgress before = Progression.get(p);
 			pal.hurtServer(p.level(), p.damageSources().playerAttack(p), 1000);
 			PlayerProgress after = Progression.get(p);
-			check(after.knownSpecies().contains("sparkweasel") && (after.level() > before.level() || after.experience() - before.experience() >= 90), "the first victory gives extra experience");
+			check(after.knownSpecies().contains("sparkweasel") && after.equals(before.addExperience(11 + 30).withKnown("sparkweasel")), "the first victory over a level 5 monster gives 30 more experience");
 			ItemStack jams = cook(p, jam);
 			check(jams.is(BuiltInRegistries.ITEM.getValue(Crystalbound.id("dish_sparkweasel"))), "and teaches the dish of the species: " + jams);
 			Item essence = ModItems.essence(Element.LIGHTNING);

@@ -2,6 +2,7 @@ package io.github.crystalbound;
 
 import io.github.crystalbound.boss.Boss;
 import io.github.crystalbound.core.DangerMath;
+import io.github.crystalbound.core.Leveling;
 import io.github.crystalbound.core.PlayerProgress;
 import io.github.crystalbound.core.PlayerStat;
 import io.github.crystalbound.core.RecipePack;
@@ -32,10 +33,10 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /** Player level, points and stats. */
 public final class Progression {
+	/** For logs and ores. Twenty logs are the second level, which has the recipes for wood. */
 	public static final int BLOCK_XP = 2;
+	public static final int STONE_XP = 1;
 	public static final int KILL_XP = 10;
-	/** For the first victory over a species, on top. */
-	public static final int NEW_SPECIES_XP = 80;
 
 	private Progression() {
 	}
@@ -43,7 +44,7 @@ public final class Progression {
 	static void register() {
 		PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, blockEntity) -> {
 			if (player instanceof ServerPlayer serverPlayer && !serverPlayer.isCreative() && isGathering(state)) {
-				addExperience(serverPlayer, BLOCK_XP);
+				addExperience(serverPlayer, state.is(BlockTags.BASE_STONE_OVERWORLD) ? STONE_XP : BLOCK_XP);
 			}
 		});
 		// Burn damage has no attacker, so fall back to whoever hurt the victim last.
@@ -78,7 +79,7 @@ public final class Progression {
 			Quests.killed(player, victim);
 			if (victim instanceof PalEntity pal && !(victim instanceof Cultist) && !get(player).knownSpecies().contains(pal.speciesId())) {
 				set(player, get(player).withKnown(pal.speciesId()));
-				addExperience(player, NEW_SPECIES_XP);
+				addExperience(player, Leveling.newSpecies(danger));
 				RecipeLock.awardDish(player, pal);
 			}
 		}

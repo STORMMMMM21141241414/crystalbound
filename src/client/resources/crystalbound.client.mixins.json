@@ -4,6 +4,6 @@
   "compatibilityLevel": "JAVA_25",
   "client": ["AvatarRendererMixin", "LightmapMixin", "GhostSlotsMixin", "CameraMixin", "ContainerScreenAccessor", "CreativeModeInventoryScreenMixin", "InventoryScreenMixin", "EntityRendererMixin", "ExperienceBarRendererMixin", "MinecraftMixin", "ItemInHandRendererMixin", "SkyRendererMixin", "GuiMixin", "GameRendererMixin", "EnvironmentAttributeProbeMixin", "LocalPlayerMixin", "ChunkSectionsToRenderMixin",
     "SpriteSourcesAccessor", "ItemStateAccessor", "ItemLayerAccessor", "ItemModelResolverMixin", "EquipmentLayerRendererMixin", "ItemEntityRendererMixin",
-    "UpsideCameraMixin", "UpsideTurnMixin", "UpsideInputMixin", "UpsideBodyMixin", "HuntFogMixin"],
+    "UpsideCameraMixin", "UpsideTurnMixin", "UpsideInputMixin", "UpsideBodyMixin", "HuntFogMixin", "DashBodyMixin", "DashLimbsMixin"],
   "injectors": { "defaultRequire": 1 }
 }
