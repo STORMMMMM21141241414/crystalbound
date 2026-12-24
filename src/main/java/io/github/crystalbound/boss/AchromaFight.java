@@ -54,7 +54,7 @@ public final class AchromaFight extends NetherFight {
 	}
 
 	private static final List<Attack> ATTACKS = List.of(close(Move.SWING, 6, 12), everywhere(Move.HIGH, 4), everywhere(Move.LOW, 3), from(Move.STAVE, 4, 4), everywhere(Move.SCALE, 3));
-	private static final List<String> LIMBS = List.of("skirt", "body", "chest", "crown", "arm_r", "arm_r_fore", "arm_l", "arm_l_fore");
+	private static final List<String> LIMBS = List.of("skirt", "chest", "head", "arm_r", "arm_r_fore", "arm_l", "arm_l_fore");
 	/** Between two melodies, and how long there is time for the answer. */
 	private static final int SILENCE = 420;
 	private static final int PATIENCE = 420;
