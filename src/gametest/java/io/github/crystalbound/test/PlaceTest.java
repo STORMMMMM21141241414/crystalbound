@@ -626,7 +626,7 @@ public class PlaceTest implements FabricClientGameTest {
 					}
 				}
 			}
-			if (climb(level, at) || climb(level, at.below())) {
+			if (climb(level, at) || climb(level, at.below()) || level.getBlockState(at.below()).is(net.minecraft.tags.BlockTags.TRAPDOORS)) {
 				next.add(at.above());
 				next.add(at.below());
 			}
