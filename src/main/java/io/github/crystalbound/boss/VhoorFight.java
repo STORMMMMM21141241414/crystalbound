@@ -208,13 +208,20 @@ public final class VhoorFight extends StoryFight {
 		return loud != null && noise(loud) > QUIET ? loud.position() : null;
 	}
 
+	/** Where the hand gropes as long as it hears nothing: beside everybody. */
+	private Vec3 astray() {
+		double angle = random().nextDouble() * Math.PI * 2;
+		Vec3 at = inside(spot().add(Math.cos(angle) * 13, 0, Math.sin(angle) * 13), CHARGE_RADIUS);
+		return ground(flat(at.subtract(spot())) < 9 ? home : at);
+	}
+
 	private void loud(ServerLevel level, int age) {
 		face(2);
 		if (age == 0) {
 			noise.clear();
 			lureNoise = 0;
 			fooled = 0;
-			way = ground(spot());
+			way = astray();
 		}
 		if (age == 14) {
 			hint(level, "vhoor.loud");
@@ -260,6 +267,8 @@ public final class VhoorFight extends StoryFight {
 					fooled++;
 				}
 				lureNoise = 0;
+				// It has forgotten where that was.
+				way = astray();
 				if (fooled == FALLS.length) {
 					hint(level, "vhoor.fooled");
 					chip(0.04);

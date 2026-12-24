@@ -423,11 +423,11 @@ public final class CervaneFight extends StoryFight {
 			for (LivingEntity victim : victims(level)) {
 				lob(ahead(4, -4), victim.position(), 2.8F, 28, 40, light());
 				// The last time in a circle around it.
-				int others = i == 2 ? 6 : boss.enraged() ? 4 : 2;
+				int others = i == 2 ? 6 : boss.enraged() ? 3 : 2;
 				double first = random().nextDouble() * Math.PI * 2;
 				for (int n = 0; n < others; n++) {
 					double angle = first + n * Math.PI * 2 / others;
-					double far = i == 2 ? 9 : 6 + random().nextDouble() * 5;
+					double far = i == 2 ? 9 : 7.5 + random().nextDouble() * 4;
 					lob(ahead(4, -4), victim.position().add(Math.cos(angle) * far, 0, Math.sin(angle) * far), 2.8F, 30, 40, light());
 				}
 			}

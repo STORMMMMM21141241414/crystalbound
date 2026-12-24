@@ -432,9 +432,11 @@ public final class ArenaThing extends Monster {
 		double x = getX();
 		double y = getY();
 		double z = getZ();
+		float pitch = getXRot();
 		super.tick();
 		if (!level().isClientSide()) {
-			// Nothing else moves it.
+			// Nothing else moves it, and it has no eyes to look ahead with.
+			setXRot(pitch);
 			setPos(x, y, z);
 			setDeltaMovement(Vec3.ZERO);
 		}

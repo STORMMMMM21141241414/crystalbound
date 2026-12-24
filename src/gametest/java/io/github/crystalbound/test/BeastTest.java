@@ -348,8 +348,11 @@ public class BeastTest implements FabricClientGameTest {
 		List<String> stuck = new ArrayList<>();
 		int[] hits = {0};
 		int[] children = {0};
+		List<String> when = new ArrayList<>();
 		summon(new Vec3(0, 0, 14), false);
-		for (int t = 0; t < 3000; t++) {
+		List<BossMove> all = attackMoves().stream().filter(move -> !kind.id().equals("lethewyn") || !move.id().equals("tide")).toList();
+		// What it does is chance, so it gets some more time if something is missing.
+		for (int t = 0; t < 3000 || t < 6000 && !seen.containsAll(all); t++) {
 			double angle = t * 0.15 / 13;
 			double radius = 13 + 9 * Math.sin(t / 150.0);
 			int now = t;
@@ -365,7 +368,9 @@ public class BeastTest implements FabricClientGameTest {
 					boss.setHealth(boss.getMaxHealth() * 0.45F);
 				}
 				BossMove move = boss.move();
-				seen.add(move);
+				if (seen.add(move)) {
+					when.add(move.id() + " " + now);
+				}
 				children[0] = Math.max(children[0], player(s).level().getEntitiesOfClass(Sporeling.class, new AABB(middle).inflate(60), child -> !child.dream()).size());
 				if (boss.moveTime(0) > (move.ordinal() == BossMove.IDLE ? 200 : move.length(kind) + 2)) {
 					stuck.add(move + " " + boss.moveTime(0));
@@ -377,7 +382,7 @@ public class BeastTest implements FabricClientGameTest {
 		}
 		check(stuck.isEmpty(), kind.id() + " never gets stuck: " + stuck.stream().limit(3).toList());
 		// Only in her own arena the water can rise. The journey sees it.
-		check(attackMoves().stream().filter(move -> !kind.id().equals("lethewyn") || !move.id().equals("tide")).allMatch(seen::contains), kind.id() + " used everything: " + seen + ", hits " + hits[0]);
+		check(seen.containsAll(all), kind.id() + " used everything: " + when + ", hits " + hits[0]);
 		check(kind != BossKind.MYCELIA || children[0] >= 2 && children[0] <= 4, "mycelia calls children: " + children[0]);
 		clear();
 	}

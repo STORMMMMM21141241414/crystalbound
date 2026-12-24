@@ -153,7 +153,7 @@ public final class RuleTest extends BeastTest {
 			boss.fight().order(move("tongue"));
 		});
 		context.waitTicks(30);
-		server(s -> check(boss.move().helpless() && lost() == 0, "a bubble stuns it"));
+		server(s -> check(boss.move().helpless() && player(s).getHealth() == 1024, "a bubble stuns it"));
 		clear();
 	}
 
@@ -208,6 +208,8 @@ public final class RuleTest extends BeastTest {
 				stand(player, new Vec3(0, 0, -14));
 			}
 		});
+		check(page == 0, "where the page was, nothing falls: " + page);
+		clear();
 		for (int part : new int[] {30, 45, 58}) {
 			summon(new Vec3(26, 8, 6), false);
 			server(s -> boss.fight().order(move("page")));
@@ -215,8 +217,6 @@ public final class RuleTest extends BeastTest {
 			context.takeScreenshot("rule_calligrave_page_" + part);
 			clear();
 		}
-		check(page == 0, "where the page was, nothing falls: " + page);
-		clear();
 	}
 
 	private void cervane() {

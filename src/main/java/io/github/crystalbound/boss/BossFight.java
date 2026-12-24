@@ -546,7 +546,7 @@ public abstract class BossFight {
 			boolean behind = Math.abs(Mth.wrapDegrees(yawTo(target.position()) - boss.getYRot())) > 100;
 			prepare();
 			// What nobody has seen yet comes first.
-			List<AttackChoice.Attack> options = attacks().stream().map(o -> shown.contains(o.move()) ? o : new AttackChoice.Attack(o.move(), o.weight() * 3, o.min(), o.max(), o.close())).toList();
+			List<AttackChoice.Attack> options = attacks().stream().map(o -> shown.contains(o.move()) ? o : new AttackChoice.Attack(o.move(), o.weight() * 5, o.min(), o.max(), o.close())).toList();
 			last = AttackChoice.choose(options, distance, behind, last, random().nextDouble());
 			start(last);
 		}
