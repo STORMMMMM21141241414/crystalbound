@@ -11,7 +11,8 @@ final class Rules {
 			MyceliaFight.Move.BED, MyceliaFight.Move.DREAM,
 			PrismaraFight.Move.ROPE, PrismaraFight.Move.LIGHTNET, OssuronFight.Move.SHAKE, NihilexFight.Move.OPENEYE, NihilexFight.Move.CLOSEDEYE, VespergongFight.Move.ECHO,
 			CalligraveFight.Move.WORD, CalligraveFight.Move.PAGE, CervaneFight.Move.RIDE, MournhildFight.Move.BURIED, MournhildFight.Move.BELL, TzakuruFight.Move.COMMAND, TzakuruFight.Move.SCALES,
-			HorolithFight.Move.FROZEN, HorolithFight.Move.LONGHAND, SkaelorFight.Move.UPDRAFT, SkaelorFight.Move.BEADS, VipressaFight.Move.FIVE, VipressaFight.Move.COIL, LethewynFight.Move.SCREEN, LethewynFight.Move.PORTRAITS, VhoorFight.Move.LOUD, VhoorFight.Move.BREATH, OrrevaneFight.Move.ORBIT, OrrevaneFight.Move.COLLAPSE));
+			HorolithFight.Move.FROZEN, HorolithFight.Move.LONGHAND, SkaelorFight.Move.UPDRAFT, SkaelorFight.Move.BEADS, VipressaFight.Move.FIVE, VipressaFight.Move.COIL, LethewynFight.Move.SCREEN, LethewynFight.Move.PORTRAITS, VhoorFight.Move.LOUD, VhoorFight.Move.BREATH, OrrevaneFight.Move.ORBIT, OrrevaneFight.Move.COLLAPSE,
+			GulgrathMove.SWALLOW, GulgrathMove.MUD, DragonMove.NOON, DragonMove.SURGE, DragonMove.HUNT));
 
 	private Rules() {
 	}

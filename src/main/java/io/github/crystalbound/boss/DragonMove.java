@@ -18,6 +18,10 @@ public enum DragonMove implements BossMove {
 	FLY(24),
 	DIVE(16),
 	LAND(26),
+	/** The sun stands at its highest. Only in the shade nobody burns. */
+	NOON(190),
+	/** The sky burns, until dusk ends it. */
+	BURNING_SKY(216),
 	NOVA(150),
 	// Noctyrr
 	CLAWS(66),
@@ -29,6 +33,10 @@ public enum DragonMove implements BossMove {
 	STORM(98),
 	LANCE(82),
 	TAIL_SWEEP(40),
+	/** Current runs through the wet ground. */
+	SURGE(170),
+	/** Hunts from the clouds. Its own broken prongs catch the lightning. */
+	HUNT(210),
 	OVERLOAD(200);
 
 	private final int solareth;
@@ -84,6 +92,6 @@ public enum DragonMove implements BossMove {
 
 	@Override
 	public boolean airborne() {
-		return this == TAKEOFF || this == FLY || this == DIVE || this == LAND || this == NOVA || this == LEAP;
+		return this == TAKEOFF || this == FLY || this == DIVE || this == LAND || this == NOVA || this == LEAP || this == HUNT;
 	}
 }

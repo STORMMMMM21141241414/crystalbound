@@ -3,9 +3,15 @@ package io.github.crystalbound.boss;
 import io.github.crystalbound.ModSounds;
 import io.github.crystalbound.boss.AttackChoice.Attack;
 import java.util.List;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -50,13 +56,29 @@ public final class GulgrathFight extends BossFight {
 			new Attack(GulgrathMove.CHOMP, 4, 0, 9, false),
 			new Attack(GulgrathMove.TONGUE, 4, 7, 20, false),
 			new Attack(GulgrathMove.SLAM, 4, 0, FAR, true),
-			new Attack(GulgrathMove.SPIT, 3, 7, FAR, false));
+			new Attack(GulgrathMove.SPIT, 3, 7, FAR, false),
+			new Attack(GulgrathMove.SWALLOW, 3, 0, 20, false),
+			new Attack(GulgrathMove.MUD, 3, 0, FAR, true));
 	static final List<Attack> ANGRY = List.of(
 			new Attack(GulgrathMove.CHOMP, 3, 0, 9, false),
 			new Attack(GulgrathMove.TONGUE, 4, 7, 20, false),
 			new Attack(GulgrathMove.SLAM, 4, 0, FAR, true),
 			new Attack(GulgrathMove.SPIT, 3, 7, FAR, false),
+			new Attack(GulgrathMove.SWALLOW, 3, 0, 20, false),
+			new Attack(GulgrathMove.MUD, 3, 0, FAR, true),
 			new Attack(GulgrathMove.BURROW, 3, 0, FAR, true));
+
+	private static final int GULPS = 56;
+	/** So long somebody stays in its belly if they do nothing. */
+	private static final int DIGESTS = 160;
+	/** Its belly lies high above everything, where nobody else gets. */
+	private static final double INSIDE = 60;
+	private static final int DEEP_MUD = 420;
+	private static final double PATCH = 4.2;
+
+	private LivingEntity eaten;
+	private final java.util.List<Vec3> mud = new java.util.ArrayList<>();
+	private int muddy;
 
 	/** The current dive is the big attack: afterwards it is out of breath. */
 	private boolean exhausting;
@@ -115,6 +137,8 @@ public final class GulgrathFight extends BossFight {
 			case TONGUE -> tongue(level, age);
 			case SLAM -> slam(age);
 			case SPIT -> spit(age);
+			case SWALLOW -> swallow(level, age);
+			case MUD -> mud(level, age);
 			case BURROW -> burrow(level, age);
 			case TUNNEL -> tunnel(level, age);
 			case ERUPT -> erupt(level, age);
@@ -147,6 +171,178 @@ public final class GulgrathFight extends BossFight {
 				}
 			}
 			default -> rest();
+		}
+	}
+
+	// ---- it eats everything ----
+	@Override
+	protected void always(ServerLevel level) {
+		if (eaten != null && boss.move() != GulgrathMove.SWALLOW) {
+			free(level, false);
+		}
+		if (muddy > 0 && --muddy == 0) {
+			mud.clear();
+			clear(level, ArenaThing.Look.BUBBLE);
+		}
+		for (Vec3 patch : mud) {
+			if (boss.tickCount % 4 == 0) {
+				for (int i = 0; i < 5; i++) {
+					double angle = random().nextDouble() * Math.PI * 2;
+					double far = Math.sqrt(random().nextDouble()) * PATCH;
+					level.sendParticles(bits(Blocks.MUD), true, true, patch.x + Math.cos(angle) * far, patch.y + 0.1, patch.z + Math.sin(angle) * far, 3, 0.4, 0.02, 0.4, 0);
+				}
+			}
+			for (LivingEntity victim : victims(level)) {
+				if (boss.canHit(victim) && victim.onGround() && flat(victim.position().subtract(patch)) < PATCH) {
+					// Holds on to feet, but not to somebody who jumps.
+					victim.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 12, boss.enraged() ? 4 : 3, false, false));
+				}
+			}
+		}
+	}
+
+	private void mud(ServerLevel level, int age) {
+		face(4);
+		if (age == 4) {
+			hint(level, "gulgrath.mud");
+			boss.sound(ModSounds.INFLATE, 0.8F);
+		}
+		if (age != 34) {
+			return;
+		}
+		boss.sound(ModSounds.SPLAT, 0.6F);
+		mud.clear();
+		clear(level, ArenaThing.Look.BUBBLE);
+		muddy = DEEP_MUD;
+		Vec3 middle = target == null ? home : target.position();
+		double first = random().nextDouble() * Math.PI * 2;
+		int count = boss.enraged() ? 6 : 4;
+		for (int i = 0; i < count; i++) {
+			double angle = first + i * Math.PI * 2 / count;
+			double far = i % 2 == 0 ? 7 : 11;
+			Vec3 at = ground(inside(middle.add(Math.cos(angle) * far, 0, Math.sin(angle) * far), WALK_RADIUS));
+			mud.add(at);
+			if (i % 2 == 0) {
+				ArenaThing bubble = thing(ArenaThing.Look.BUBBLE, at.add(0, 0.2, 0), 0, DEEP_MUD);
+				bubble.onHit((player, source, damage) -> {
+					// Whoever pricks it themselves stands in the gas.
+					bubble.sound(ModSounds.SPLAT, 1.5F, 1.5F);
+					puff(level, ParticleTypes.ITEM_SLIME, bubble.position().add(0, 1, 0), 60, 1, 0.1);
+					bubble.vanish(level, true);
+					if (player.distanceTo(bubble) < 5) {
+						player.addEffect(new MobEffectInstance(MobEffects.POISON, 60, 0));
+					}
+					return true;
+				}).onTick(self -> self.go(at.add(0, 0.35 + 0.25 * Math.sin(self.tickCount * 0.1), 0)));
+			}
+		}
+	}
+
+	/** The first bubble on the way of the tongue. */
+	private ArenaThing bubble() {
+		Vec3 mouth = boss.position();
+		return things(ArenaThing.Look.BUBBLE).stream().filter(thing -> {
+			Vec3 way = thing.position().subtract(mouth);
+			return EffectMath.line(way.x, 0, way.z, 1.2, boss.getYRot(), TONGUE_LENGTH, TONGUE_WIDTH);
+		}).min(java.util.Comparator.comparingDouble(boss::distanceToSqr)).orElse(null);
+	}
+
+	private void swallow(ServerLevel level, int age) {
+		if (age == 2) {
+			hint(level, "gulgrath.inhale");
+			boss.sound(ModSounds.INFLATE, 0.6F);
+		}
+		if (age < GULPS) {
+			face(1.6F);
+			Vec3 way = forward(boss.getYRot());
+			if (age > 16) {
+				for (LivingEntity victim : victims(level)) {
+					Vec3 off = victim.position().subtract(boss.position()).multiply(1, 0, 1);
+					double before = off.length();
+					if (boss.canHit(victim) && before > 3.5 && before < 24 && off.normalize().dot(way) > 0.75) {
+						// Whoever crouches holds on.
+						Vec3 pull = off.normalize().scale(victim.isCrouching() ? -0.035 : -0.105);
+						victim.push(pull.x, 0, pull.z);
+						victim.hurtMarked = true;
+					}
+				}
+				for (int i = 0; i < 6; i++) {
+					Vec3 at = boss.position().add(way.yRot((random().nextFloat() - 0.5F) * 1.2F).scale(8 + random().nextDouble() * 12)).add(0, 0.5 + random().nextDouble() * 2.5, 0);
+					Vec3 in = boss.position().add(way.scale(MOUTH)).add(0, 1.5, 0).subtract(at).normalize();
+					level.sendParticles(ParticleTypes.CLOUD, true, true, at.x, at.y, at.z, 0, in.x, in.y, in.z, 0.9);
+				}
+			}
+		}
+		if (age == GULPS) {
+			boss.sound(ModSounds.GULP, 0.8F);
+			eaten = victims(level).stream().filter(boss::canHit).filter(victim -> {
+				Vec3 off = victim.position().subtract(boss.position()).multiply(1, 0, 1);
+				return off.length() < 7.5 && off.normalize().dot(forward(boss.getYRot())) > 0.5;
+			}).min(java.util.Comparator.comparingDouble(boss::distanceToSqr)).orElse(null);
+			if (eaten == null) {
+				rest();
+				return;
+			}
+			hint(level, "gulgrath.swallowed");
+			Vec3 inside = home.add(0, INSIDE, 0);
+			ArenaThing belly = thing(ArenaThing.Look.BELLY, inside, 0, DIGESTS + 30);
+			eaten.stopRiding();
+			if (eaten instanceof ServerPlayer player) {
+				player.teleportTo(level, inside.x, inside.y + 0.2, inside.z - 1.6, java.util.Set.of(), 0, 10, true);
+			}
+			ArenaThing heart = thing(ArenaThing.Look.HEART, inside.add(0, 0.9, 1.5), 180, DIGESTS + 30).numbered(0, boss.enraged() ? 6 : 4);
+			heart.onHit((player, source, damage) -> {
+				heart.sound(SoundEvents.SLIME_BLOCK_HIT, 1.6F, 0.6F);
+				chip(0.008);
+				if (--heart.hits <= 0) {
+					free(level, true);
+				}
+				return true;
+			});
+			heart.onTick(self -> self.size(1 + 0.08F * (float) Math.sin(self.tickCount * 0.35)));
+			belly.onTick(self -> {
+				if (eaten != null && eaten.getVehicle() != self) {
+					eaten.startRiding(self, true, true);
+				}
+			});
+		}
+		if (age > GULPS && eaten != null) {
+			int time = age - GULPS;
+			if (!boss.canHit(eaten)) {
+				free(level, false);
+				return;
+			}
+			if (time % 20 == 0) {
+				boss.level().playSound(null, eaten.blockPosition(), SoundEvents.WARDEN_HEARTBEAT, boss.getSoundSource(), 2, 0.8F);
+				boss.strike(level, eaten, TONGUE_DAMAGE * 0.4F, 0, true);
+			}
+			if (time >= DIGESTS) {
+				LivingEntity out = eaten;
+				free(level, false);
+				boss.strike(level, out, CHOMP_DAMAGE, 1.6, true);
+				rest();
+			}
+		}
+	}
+
+	/** Back into the arena, right before its maw. */
+	private void free(ServerLevel level, boolean won) {
+		LivingEntity out = eaten;
+		eaten = null;
+		clear(level, ArenaThing.Look.HEART);
+		clear(level, ArenaThing.Look.BELLY);
+		if (out != null && out.isAlive() && out.level() == level) {
+			out.stopRiding();
+			Vec3 at = ground(inside(ahead(CAUGHT + 1, 0), CHARGE_RADIUS));
+			out.teleportTo(at.x, at.y + 0.1, at.z);
+			out.resetFallDistance();
+			out.setDeltaMovement(Vec3.ZERO);
+		}
+		boss.sound(ModSounds.SPLAT, 0.8F);
+		if (won) {
+			hint(level, "gulgrath.freed");
+			chip(0.04);
+			start(GulgrathMove.DAZED);
 		}
 	}
 
@@ -213,6 +409,16 @@ public final class GulgrathFight extends BossFight {
 		}
 		if (age == TONGUE_OUT) {
 			caught = null;
+			ArenaThing bubble = bubble();
+			if (bubble != null) {
+				puff(level, ParticleTypes.ITEM_SLIME, bubble.position().add(0, 1, 0), 120, 1.4, 0.2);
+				bubble.sound(ModSounds.SPLAT, 3, 0.7F);
+				bubble.vanish(level, true);
+				hint(level, "gulgrath.bubble");
+				chip(0.04);
+				start(GulgrathMove.DAZED);
+				return;
+			}
 			Vec3 mouth = boss.position();
 			for (LivingEntity victim : victims(level)) {
 				Vec3 way = victim.position().subtract(mouth);

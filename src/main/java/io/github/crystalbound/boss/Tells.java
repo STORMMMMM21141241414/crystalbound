@@ -27,14 +27,16 @@ final class Tells {
 				OrrevaneFight.Move.WHEEL, OrrevaneFight.Move.LANCES, OrrevaneFight.Move.STARS, SaintFight.Move.SHARDS, SaintFight.Move.SHIELD,
 				HeraldFight.Move.STARS, HeraldFight.Move.FORGET, HeraldFight.Move.HANG, CindrakFight.Move.RAIN, MyceliaFight.Move.SPORES, PrismaraFight.Move.MIRRORS, PrismaraFight.Move.LIGHTNET, NihilexFight.Move.OPENEYE, CindrakFight.Move.SLAG,
 				CalligraveFight.Move.WORD, TzakuruFight.Move.COMMAND,
-				LethewynFight.Move.SCREEN, LethewynFight.Move.PORTRAITS, SkaelorFight.Move.BEADS);
+				LethewynFight.Move.SCREEN, LethewynFight.Move.PORTRAITS, SkaelorFight.Move.BEADS,
+				DragonMove.NOON, DragonMove.BURNING_SKY, DragonMove.HUNT);
 		put(Tell.ARENA, DragonMove.DIVE, DragonMove.LAND, CalligraveFight.Move.INK, CalligraveFight.Move.SCUTTLE, CervaneFight.Move.CHARGE, CervaneFight.Move.ANTLERS,
 				MournhildFight.Move.GRAVES, MournhildFight.Move.RAISE, TzakuruFight.Move.ROOTS, TzakuruFight.Move.QUAKE, SkaelorFight.Move.STRIPS, SkaelorFight.Move.SUNDER,
 				VipressaFight.Move.SHED, RosmarrowFight.Move.GARDEN, LethewynFight.Move.TIDE, LethewynFight.Move.GRASP, VhoorFight.Move.REACH, VhoorFight.Move.CAGE,
 				VhoorFight.Move.VANISH, OrrevaneFight.Move.PULL, HeraldFight.Move.SILENT, HeraldFight.Move.HANDS, HeraldFight.Move.NIGHT, MyceliaFight.Move.ROOTS,
 				PrismaraFight.Move.WEB, HrimgardFight.Move.SHARDS, NihilexFight.Move.GRAVITY, HrimgardFight.Move.SLIDE, MyceliaFight.Move.BED,
 				CalligraveFight.Move.PAGE, MournhildFight.Move.BURIED, CervaneFight.Move.RIDE,
-				HorolithFight.Move.LONGHAND, SkaelorFight.Move.UPDRAFT, VipressaFight.Move.COIL, VhoorFight.Move.BREATH, OrrevaneFight.Move.ORBIT, OrrevaneFight.Move.COLLAPSE);
+				HorolithFight.Move.LONGHAND, SkaelorFight.Move.UPDRAFT, VipressaFight.Move.COIL, VhoorFight.Move.BREATH, OrrevaneFight.Move.ORBIT, OrrevaneFight.Move.COLLAPSE,
+				DragonMove.SURGE, GulgrathMove.MUD);
 	}
 
 	private Tells() {

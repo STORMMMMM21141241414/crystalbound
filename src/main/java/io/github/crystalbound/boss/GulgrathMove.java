@@ -15,6 +15,10 @@ public enum GulgrathMove implements BossMove {
 	SLAM(68),
 	/** Inflates its throat and spits three times. */
 	SPIT(82),
+	/** Breathes in. Whoever ends up in its maw has to strike its heart from the inside. */
+	SWALLOW(236),
+	/** Mud that holds on, and bubbles of gas that its tongue should not touch. */
+	MUD(92),
 	// From half health
 	BURROW(36),
 	/** Only shrine and lantern stick out of the ground and run after the target. */

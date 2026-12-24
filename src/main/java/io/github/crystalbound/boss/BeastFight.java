@@ -205,12 +205,6 @@ public abstract class BeastFight extends BossFight {
 		BossEffect.spit(boss, new Vec3(origin.x, ground(origin).y + EffectMath.spitUp(boss.bossKind()), origin.z), ground(inside(goal, CHARGE_RADIUS)), radius, flight, stay, damage);
 	}
 
-	protected final Vec3 around(Vec3 middle, double least, double most) {
-		double angle = random().nextDouble() * Math.PI * 2;
-		double radius = least + (most - least) * random().nextDouble();
-		return middle.add(Math.cos(angle) * radius, 0, Math.sin(angle) * radius);
-	}
-
 	/** One of the eight pillars of an arena. */
 	protected final Vec3 pillar(int n) {
 		double angle = (n + 0.5) * Math.PI / 4;

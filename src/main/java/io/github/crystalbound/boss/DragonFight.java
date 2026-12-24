@@ -6,6 +6,7 @@ import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
@@ -22,6 +23,12 @@ public final class DragonFight extends BossFight {
 	/** Tick of the pillars move at which the great one strikes. */
 	private static final int GREAT_PILLAR = 104;
 	private static final int[] BEATS = {50, 80, 110, 140, 170};
+
+	private static final int[] CURRENTS = {80, 112, 144};
+	private static final int[] BOLTS = {60, 88, 116, 144, 168};
+	/** Morning, noon and evening of Solareth. */
+	private int day;
+	private int grounded;
 
 	/** How far the body reaches ahead of where it stands when it rushes. */
 	private static final float BODY = 6.5F;
@@ -55,7 +62,18 @@ public final class DragonFight extends BossFight {
 
 	@Override
 	protected List<AttackChoice.Attack> attacks() {
-		return AttackChoice.of(kind());
+		java.util.List<AttackChoice.Attack> all = new java.util.ArrayList<>(AttackChoice.of(kind()));
+		double health = boss.getHealth() / boss.getMaxHealth();
+		if (kind() == DragonKind.NOCTYRR) {
+			all.add(AttackChoice.everywhere(DragonMove.SURGE, 3));
+			all.add(AttackChoice.everywhere(DragonMove.HUNT, 3));
+		} else if (health < 0.75) {
+			all.add(AttackChoice.everywhere(DragonMove.NOON, health > 0.4 ? 4 : 2));
+			if (health < 0.5) {
+				all.add(AttackChoice.everywhere(DragonMove.BURNING_SKY, 4));
+			}
+		}
+		return all;
 	}
 
 	@Override
@@ -93,6 +111,10 @@ public final class DragonFight extends BossFight {
 			case DIVE -> dive(level, age);
 			case LAND -> land(age);
 			case NOVA -> nova(age);
+			case NOON -> noon(level, age);
+			case BURNING_SKY -> burningSky(level, age);
+			case SURGE -> surge(level, age);
+			case HUNT -> hunt(level, age);
 			case CLAWS -> claws(age);
 			case LEAP -> leap(age);
 			case CHARGE_START -> aimCharge(age);
@@ -138,6 +160,14 @@ public final class DragonFight extends BossFight {
 				if (toOverload) {
 					toOverload = false;
 					start(DragonMove.OVERLOAD);
+				} else {
+					rest();
+				}
+			}
+			case BURNING_SKY -> start(DragonMove.STAGGER);
+			case HUNT -> {
+				if (grounded >= 3) {
+					start(DragonMove.STUNNED);
 				} else {
 					rest();
 				}
@@ -191,7 +221,241 @@ public final class DragonFight extends BossFight {
 		}
 	}
 
+	/** Tired in the evening. */
+	@Override
+	protected double damageFactor(net.minecraft.world.damagesource.DamageSource source) {
+		return day == 3 ? 1.2 : 1;
+	}
+
+	@Override
+	boolean untouchable() {
+		return boss.form() == Boss.UNSEEN;
+	}
+
+	@Override
+	protected void always(ServerLevel level) {
+		if (boss.form() == Boss.UNSEEN && boss.move() != DragonMove.HUNT) {
+			boss.setForm(0);
+			altitude = 0;
+		}
+		if (kind() == DragonKind.SOLARETH && boss.move() != DragonMove.AWAKEN) {
+			double health = boss.getHealth() / boss.getMaxHealth();
+			int now = health > 0.75 ? 1 : health > 0.3 ? 2 : 3;
+			if (now != day && !boss.isDeadOrDying()) {
+				if (day != 0) {
+					hint(level, "solareth.day" + now);
+				}
+				day = now;
+			}
+			// The light on its way over the sky.
+			if (boss.tickCount % 5 == 0 && now > 1) {
+				puff(level, now == 2 ? ParticleTypes.END_ROD : ParticleTypes.CRIMSON_SPORE, around(home, 4, 34).add(0, 6, 0), 3, 2, 0.01);
+			}
+		}
+	}
+
 	// ---- Solareth ----
+	private void noon(ServerLevel level, int age) {
+		face(2);
+		if (age == 8) {
+			hint(level, "solareth.noon");
+			boss.sound(ModSounds.CONSTELLATION, 0.7F);
+			clear(level, ArenaThing.Look.SHADE);
+			int count = boss.enraged() ? 3 : 4;
+			double first = random().nextDouble() * Math.PI * 2;
+			Vec3 middle = target == null ? home : inside(target.position(), WALK_RADIUS - 8);
+			for (int i = 0; i < count; i++) {
+				double angle = first + i * Math.PI * 2 / count;
+				thing(ArenaThing.Look.SHADE, ground(inside(middle.add(Math.cos(angle) * 13, 0, Math.sin(angle) * 13), CHARGE_RADIUS)), (float) Math.toDegrees(angle), 190).numbered(i, 0);
+			}
+		}
+		if (age == 60) {
+			boss.roar(1.2F);
+		}
+		if (age > 66 && age < 176) {
+			if (age % 3 == 0) {
+				for (int i = 0; i < 9; i++) {
+					Vec3 at = around(home, 2, 38);
+					level.sendParticles(ParticleTypes.END_ROD, true, true, at.x, at.y + 9, at.z, 0, 0, -1, 0, 0.6);
+				}
+			}
+			if (age % 14 == 0) {
+				for (LivingEntity victim : victims(level)) {
+					if (!shaded(victim)) {
+						puff(level, ParticleTypes.FLAME, victim.position().add(0, 1, 0), 14, 0.3, 0.03);
+						boss.strike(level, victim, 9, 0, true);
+						if (boss.canHit(victim)) {
+							victim.igniteForSeconds(2);
+						}
+					}
+				}
+			}
+			if (boss.enraged() && age == 120) {
+				// The first of them does not stand it.
+				things(ArenaThing.Look.SHADE).stream().filter(shade -> shade.number == 0).forEach(shade -> {
+					shade.sound(ModSounds.COLLAPSE, 2, 1.3F);
+					shade.vanish(level, true);
+				});
+			}
+		}
+	}
+
+	private boolean shaded(LivingEntity victim) {
+		return things(ArenaThing.Look.SHADE).stream().anyMatch(shade -> flat(shade.position().subtract(victim.position())) < 3.3 && victim.getY() < shade.getY() + 4.5);
+	}
+
+	/** Fire falls in walls that cross the arena. Every wall has gaps, and in the evening they stop. */
+	private void burningSky(ServerLevel level, int age) {
+		face(3);
+		if (age == 12) {
+			hint(level, "solareth.sky");
+			boss.roar(0.8F);
+		}
+		if (age >= 30 && age <= 170 && (age - 30) % 20 == 0) {
+			int wave = (age - 30) / 20;
+			boss.sound(ModSounds.FEATHER, 0.7F);
+			// A row further on each time, from one side to the other and back.
+			double along = (wave % 8 - 3.5) * 9 * (wave % 2 == 0 ? 1 : -1);
+			boolean across = wave % 2 == 0;
+			int gap = random().nextInt(3) - 1;
+			for (int i = -4; i <= 4; i++) {
+				if (Math.floorMod(i, 3) == Math.floorMod(gap, 3)) {
+					continue;
+				}
+				Vec3 at = home.add(across ? i * 8.5 : along, 0, across ? along : i * 8.5);
+				if (flat(at.subtract(home)) < 42) {
+					BossEffect.pillar(boss, ground(at), 3.4F, 26, 10, 24, false);
+				}
+			}
+			for (LivingEntity victim : victims(level)) {
+				BossEffect.pillar(boss, ground(victim.position()), 2.6F, 24, 6, 22, false);
+			}
+		}
+		if (age == 196) {
+			// Dusk.
+			hint(level, "solareth.dusk");
+			boss.sound(ModSounds.CONSTELLATION, 0.5F);
+			puff(level, ParticleTypes.CRIMSON_SPORE, home.add(0, 8, 0), 200, 16, 0.02);
+		}
+	}
+
+	private void surge(ServerLevel level, int age) {
+		face(3);
+		if (age == 10) {
+			hint(level, "noctyrr.surge");
+			boss.sound(ModSounds.OVERLOAD_CHARGE, 1.3F);
+			clear(level, ArenaThing.Look.DRY);
+			thing(ArenaThing.Look.WATER, ground(home).add(0, -0.42, 0), 0, 154).onTick(water -> water.go(new Vec3(water.getX(), Math.min(ground(home).y + 0.03, water.getY() + 0.02), water.getZ())));
+			double first = random().nextDouble() * Math.PI * 2;
+			Vec3 middle = target == null ? home : inside(target.position(), WALK_RADIUS - 8);
+			int count = boss.enraged() ? 3 : 5;
+			for (int i = 0; i < count; i++) {
+				double angle = first + i * Math.PI * 2 / count;
+				thing(ArenaThing.Look.DRY, ground(inside(middle.add(Math.cos(angle) * 11, 0, Math.sin(angle) * 11), CHARGE_RADIUS)).add(0, 0.15, 0), 0, 154).numbered(i, 0);
+			}
+		}
+		for (int current : CURRENTS) {
+			if (age > current - 26 && age < current && age % 2 == 0) {
+				for (int i = 0; i < 3 + (age - current + 26) / 3; i++) {
+					Vec3 at = around(home, 2, 40);
+					level.sendParticles(ParticleTypes.ELECTRIC_SPARK, true, true, at.x, ground(at).y + 0.7, at.z, 4, 1, 0.05, 1, 0.1);
+				}
+			}
+			if (age == current) {
+				boss.sound(ModSounds.LANCE_CHARGE, 0.7F);
+				boss.sound(SoundEvents.LIGHTNING_BOLT_IMPACT, 0.8F);
+				for (int i = 0; i < 60; i++) {
+					Vec3 at = around(home, 1, 41);
+					level.sendParticles(ParticleTypes.ELECTRIC_SPARK, true, true, at.x, ground(at).y + 0.7, at.z, 10, 1.6, 0.1, 1.6, 0.3);
+				}
+				for (LivingEntity victim : victims(level)) {
+					// It runs through the water, so a jump at the right moment helps as well.
+					if (things(ArenaThing.Look.DRY).stream().noneMatch(stone -> stone.holds(victim)) && victim.getY() < ground(victim.position()).y + 0.5) {
+						boss.strike(level, victim, 26, 0.3, true);
+					}
+				}
+			}
+		}
+	}
+
+	private void hunt(ServerLevel level, int age) {
+		if (age == 0) {
+			grounded = 0;
+			clear(level, ArenaThing.Look.ROD);
+		}
+		if (age < 16) {
+			face(4);
+		}
+		if (age == 18) {
+			hint(level, "noctyrr.hunt");
+			boss.sound(ModSounds.WING, 0.5F);
+			puff(level, ParticleTypes.LARGE_SMOKE, boss.position().add(0, 6, 0), 160, 3, 0.05);
+			boss.setForm(Boss.UNSEEN);
+			Vec3 middle = target == null ? home : inside(target.position(), WALK_RADIUS - 8);
+			double first = random().nextDouble() * Math.PI * 2;
+			int count = boss.enraged() ? 2 : 3;
+			for (int i = 0; i < count; i++) {
+				double angle = first + i * Math.PI * 2 / count;
+				ArenaThing rod = thing(ArenaThing.Look.ROD, ground(inside(middle.add(Math.cos(angle) * 9, 0, Math.sin(angle) * 9), CHARGE_RADIUS)), random().nextInt(360), 190).numbered(i, 3);
+				rod.onHit((player, source, damage) -> {
+					if (rod.mood() == 1) {
+						return false;
+					}
+					rod.mood(1);
+					rod.sound(SoundEvents.ANVIL_PLACE, 1, 1.5F);
+					return true;
+				});
+			}
+		}
+		if (age > 18 && age < 176 && age % 26 == 0) {
+			boss.sound(ModSounds.WING, 0.6F);
+		}
+		for (int bolt : BOLTS) {
+			if (age > bolt - 16 && age < bolt && target != null) {
+				// A dark cloud with sparks above whoever it hunts.
+				puff(level, ParticleTypes.LARGE_SMOKE, target.position().add(0, 7, 0), 8, 1.3, 0.01);
+				puff(level, ParticleTypes.ELECTRIC_SPARK, target.position().add(0, 6.4, 0), 3, 0.8, 0.1);
+			}
+			if (age == bolt && target != null) {
+				ArenaThing rod = things(ArenaThing.Look.ROD).stream().filter(one -> one.mood() == 1 && one.distanceTo(target) < 11).min(java.util.Comparator.comparingDouble(target::distanceToSqr)).orElse(null);
+				LightningBolt flash = EntityType.LIGHTNING_BOLT.create(level, EntitySpawnReason.TRIGGERED);
+				flash.setVisualOnly(true);
+				flash.snapTo(rod != null ? rod.position().add(0, 3, 0) : target.position());
+				level.addFreshEntity(flash);
+				if (rod != null) {
+					grounded++;
+					puff(level, ParticleTypes.ELECTRIC_SPARK, rod.position().add(0, 4, 0), 80, 0.6, 0.5);
+					if (--rod.hits <= 0) {
+						rod.vanish(level, true);
+					}
+				} else {
+					boss.strike(level, target, 30, 0.6, true);
+				}
+			}
+		}
+		if (age == 172) {
+			if (target != null) {
+				Vec3 at = inside(target.position().add(forward(target.getYRot()).scale(12)), WALK_RADIUS);
+				boss.setPos(at.x, boss.getY(), at.z);
+				turn(yawTo(target.position()), 360);
+			}
+			altitude = 16;
+			boss.setForm(0);
+			clear(level, ArenaThing.Look.ROD);
+			if (grounded >= 3) {
+				hint(level, "noctyrr.grounded");
+				chip(0.05);
+			}
+		}
+		if (age > 172) {
+			altitude = Math.max(0, 16 * (1 - (age - 172) / 16.0));
+			if (age == 188) {
+				boss.sound(ModSounds.SLAM, 0.7F);
+				BossEffect.ring(boss, waveGround(boss.position()), 0.7F, 28, 0, 20);
+			}
+		}
+	}
+
 	private void bite(int age) {
 		// The mark stays where it is, so from then on the body does too.
 		if (age <= 3) {

@@ -716,6 +716,12 @@ public abstract class BossFight {
 		return !level.getBlockState(pos).getCollisionShape(level, pos).isEmpty();
 	}
 
+	protected final Vec3 around(Vec3 middle, double least, double most) {
+		double angle = random().nextDouble() * Math.PI * 2;
+		double radius = least + (most - least) * random().nextDouble();
+		return middle.add(Math.cos(angle) * radius, 0, Math.sin(angle) * radius);
+	}
+
 	/** Where effects are drawn. In the arena the ground is flat. */
 	protected final Vec3 ground(Vec3 spot) {
 		return new Vec3(spot.x, arena ? home.y + surface() : floorAt(spot), spot.z);

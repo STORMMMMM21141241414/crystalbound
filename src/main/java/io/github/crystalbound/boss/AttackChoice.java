@@ -29,6 +29,11 @@ public final class AttackChoice {
 	private AttackChoice() {
 	}
 
+	/** Anywhere, also for somebody behind it. */
+	static Attack everywhere(BossMove move, int weight) {
+		return new Attack(move, weight, 0, FAR, true);
+	}
+
 	static List<Attack> of(DragonKind kind) {
 		return kind == DragonKind.SOLARETH ? SOLARETH : NOCTYRR;
 	}
