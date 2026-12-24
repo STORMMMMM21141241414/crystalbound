@@ -3013,5 +3013,9 @@
   "entity.crystalbound.nadirra": "Nadirra, the Upside Queen",
   "boss.crystalbound.nadirra.title": "Nadirra",
   "boss.crystalbound.nadirra.words": "the Upside Queen",
-  "item.crystalbound.nadirra_spawn_egg": "Nadirra Spawn Egg"
+  "item.crystalbound.nadirra_spawn_egg": "Nadirra Spawn Egg",
+  "item.crystalbound.nether_map": "Nether Map",
+  "item.crystalbound.nether_map.info": "Shows a place when you hold it in the Nether",
+  "message.crystalbound.guild.no_building": "There is no old building near here. Your emeralds are back",
+  "screen.crystalbound.guild.nether_map": "Leads to the nearest old building in the Nether"
 }

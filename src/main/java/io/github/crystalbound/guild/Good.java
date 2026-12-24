@@ -5,7 +5,8 @@ import java.util.Locale;
 /** What the guild sells. A price of 0 means that this kind of money is not taken, a limit of 0 that there is always more. */
 public enum Good {
 	HUNTERS_COMPASS(1, 8, 5, 0), RATIONS(4, 3, 0, 4), BOSS_NOTES(1, 4, 0, 0), CAMP_MAP(1, 4, 0, 2), FOCUS_TONIC(1, 4, 0, 3),
-	REPAIR_KIT(1, 5, 0, 3), RETURN_SCROLL(1, 6, 0, 2), HUNTERS_CAMPFIRE(1, 10, 0, 1), HUNTERS_CLOAK(1, 0, 20, 0), ALPHA_TRAIL(1, 6, 0, 4);
+	REPAIR_KIT(1, 5, 0, 3), RETURN_SCROLL(1, 6, 0, 2), HUNTERS_CAMPFIRE(1, 10, 0, 1), HUNTERS_CLOAK(1, 0, 20, 0), ALPHA_TRAIL(1, 6, 0, 4),
+	NETHER_MAP(1, 14, 0, 2);
 
 	public final int count;
 	public final int emeralds;

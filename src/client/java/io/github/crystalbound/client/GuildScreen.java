@@ -25,7 +25,7 @@ class GuildScreen extends Screen {
 	private static final int WIDTH = 256;
 	private static final int HEIGHT = 206;
 	private static final int CELL = 119;
-	private static final int CELL_HEIGHT = 25;
+	private static final int CELL_HEIGHT = 22;
 	private static final int LIGHT = 0xFFF6E2B4;
 	private static final int DIM = 0xFFA08C6C;
 	private static final int RED = 0xFFF08070;
@@ -74,7 +74,7 @@ class GuildScreen extends Screen {
 			int i = good.ordinal();
 			if (good.emeralds > 0 && good.medallions > 0) {
 				// First, because it lies on the other button.
-				addRenderableWidget(new PaintedButton(cellX(i) + CELL - 35, cellY(i) + 12, 33, 11, Component.translatable("screen.crystalbound.guild.medallions", good.medallions),
+				addRenderableWidget(new PaintedButton(cellX(i) + CELL - 35, cellY(i) + 10, 33, 11, Component.translatable("screen.crystalbound.guild.medallions", good.medallions),
 						() -> deal(good.id(), true), (graphics, self, x, y) -> {
 							// Drawn by the good itself, which comes later.
 						}));
@@ -88,7 +88,7 @@ class GuildScreen extends Screen {
 	}
 
 	private int cellY(int i) {
-		return top + 25 + i / 2 * (CELL_HEIGHT + 2);
+		return top + 25 + i / 2 * (CELL_HEIGHT + 1);
 	}
 
 	private static Component name(Good good) {
@@ -137,9 +137,9 @@ class GuildScreen extends Screen {
 		graphics.fill(x, y, x + CELL, y + CELL_HEIGHT, hot ? 0xFFF0CC78 : open ? 0xFF8A6A3C : 0xFF4A3A28);
 		graphics.fill(x + 1, y + 1, x + CELL - 1, y + CELL_HEIGHT - 1, hot && open ? 0xFF5A4830 : 0xFF3C2C1C);
 		graphics.fill(x + 1, y + 1, x + 21, y + CELL_HEIGHT - 1, 0xFF2A1E12);
-		graphics.item(icon, x + 3, y + 4);
+		graphics.item(icon, x + 3, y + 3);
 		if (icon.getCount() > 1) {
-			graphics.itemDecorations(font, icon, x + 3, y + 4);
+			graphics.itemDecorations(font, icon, x + 3, y + 3);
 		}
 		if (!open) {
 			graphics.fill(x + 1, y + 1, x + 21, y + CELL_HEIGHT - 1, 0x90241A10);
@@ -157,7 +157,7 @@ class GuildScreen extends Screen {
 		int y = self.getY();
 		String problem = problem(good);
 		boolean both = good.emeralds > 0 && good.medallions > 0;
-		boolean onSecond = both && mouseX >= x + CELL - 35 && mouseX < x + CELL - 2 && mouseY >= y + 12 && mouseY < y + 23;
+		boolean onSecond = both && mouseX >= x + CELL - 35 && mouseX < x + CELL - 2 && mouseY >= y + 10 && mouseY < y + 21;
 		boolean first = good.emeralds > 0;
 		boolean payable = enough(good, !first);
 		boolean hot = on(self);
@@ -165,14 +165,14 @@ class GuildScreen extends Screen {
 			shown = good.id();
 		}
 		cell(graphics, self, new ItemStack(ModItems.byName(good.id()), good.count), problem == null, hot && !onSecond);
-		price(graphics, first ? EMERALD : MEDALLION, good.price(!first), x + 24, y + 14, problem != null ? DIM : payable ? 0xFF8CE07C : RED);
+		price(graphics, first ? EMERALD : MEDALLION, good.price(!first), x + 24, y + 12, problem != null ? DIM : payable ? 0xFF8CE07C : RED);
 		if (both) {
-			graphics.fill(x + CELL - 35, y + 12, x + CELL - 2, y + 23, onSecond ? 0xFFF0CC78 : 0xFF8A6A3C);
-			graphics.fill(x + CELL - 34, y + 13, x + CELL - 3, y + 22, onSecond ? 0xFF5A4830 : 0xFF2A1E12);
-			price(graphics, MEDALLION, good.medallions, x + CELL - 28, y + 14, problem != null ? DIM : enough(good, true) ? 0xFF8CE07C : RED);
-			centered(graphics, Component.translatable("screen.crystalbound.guild.or"), x + 65, y + 14, DIM);
+			graphics.fill(x + CELL - 35, y + 10, x + CELL - 2, y + 21, onSecond ? 0xFFF0CC78 : 0xFF8A6A3C);
+			graphics.fill(x + CELL - 34, y + 11, x + CELL - 3, y + 20, onSecond ? 0xFF5A4830 : 0xFF2A1E12);
+			price(graphics, MEDALLION, good.medallions, x + CELL - 28, y + 12, problem != null ? DIM : enough(good, true) ? 0xFF8CE07C : RED);
+			centered(graphics, Component.translatable("screen.crystalbound.guild.or"), x + 65, y + 12, DIM);
 		} else if (good.limit > 0) {
-			right(graphics, Component.translatable("screen.crystalbound.guild.left", Math.max(0, good.limit - today(good.id())), good.limit), x + CELL - 4, y + 14, problem == null ? DIM : RED);
+			right(graphics, Component.translatable("screen.crystalbound.guild.left", Math.max(0, good.limit - today(good.id())), good.limit), x + CELL - 4, y + 12, problem == null ? DIM : RED);
 		}
 	}
 
@@ -185,9 +185,9 @@ class GuildScreen extends Screen {
 			shown = material;
 		}
 		cell(graphics, self, new ItemStack(item, Guild.PILE), open, hot);
-		price(graphics, EMERALD, 1, self.getX() + 24, self.getY() + 14, open ? 0xFF8CE07C : DIM);
+		price(graphics, EMERALD, 1, self.getX() + 24, self.getY() + 12, open ? 0xFF8CE07C : DIM);
 		int have = have(item);
-		right(graphics, Component.translatable("screen.crystalbound.guild.have", have), self.getX() + CELL - 4, self.getY() + 14, have >= Guild.PILE ? LIGHT : RED);
+		right(graphics, Component.translatable("screen.crystalbound.guild.have", have), self.getX() + CELL - 4, self.getY() + 12, have >= Guild.PILE ? LIGHT : RED);
 	}
 
 	private void centered(GuiGraphicsExtractor graphics, Component text, int x, int y, int color) {

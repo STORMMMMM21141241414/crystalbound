@@ -2,6 +2,8 @@ package io.github.crystalbound.guild;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import io.github.crystalbound.nether.NetherKind;
+import io.github.crystalbound.nether.NetherStructure;
 import io.github.crystalbound.Crystalbound;
 import io.github.crystalbound.ModItems;
 import io.github.crystalbound.Network;
@@ -17,6 +19,7 @@ import io.github.crystalbound.story.StoryBoss;
 import io.github.crystalbound.story.StoryProgress;
 import io.github.crystalbound.story.temple.StoryTempleStructure;
 import io.github.crystalbound.village.Townsman;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -147,6 +150,7 @@ public final class Guild {
 	private static final Finder.Goal CAMPS = new Finder.Goal("camp_small", structure -> structure instanceof CampStructure);
 	private static final Finder.Goal LARGE_CAMPS = new Finder.Goal("camp_large", structure -> structure instanceof CampStructure);
 	/** Searches that go on, or whose result nobody has taken yet. */
+	private static final List<Finder.Goal> NETHER = Arrays.stream(NetherKind.values()).map(kind -> new Finder.Goal("nether_" + kind.id(), structure -> structure instanceof NetherStructure)).toList();
 	private static final Map<String, CompletableFuture<Optional<Finder.Found>>> SEARCHES = new HashMap<>();
 
 	private Guild() {
@@ -166,6 +170,7 @@ public final class Guild {
 		item(Good.RATIONS, Item::new, new Item.Properties().food(new FoodProperties.Builder().nutrition(8).saturationModifier(0.8F).build()));
 		item(Good.BOSS_NOTES, BossNotesItem::new, new Item.Properties().stacksTo(1));
 		item(Good.CAMP_MAP, CampMapItem::new, new Item.Properties().stacksTo(1));
+		item(Good.NETHER_MAP, NetherMapItem::new, new Item.Properties().stacksTo(1));
 		item(Good.FOCUS_TONIC, FocusTonicItem::new, new Item.Properties().stacksTo(16).component(DataComponents.CONSUMABLE, Consumables.DEFAULT_DRINK));
 		item(Good.REPAIR_KIT, RepairKitItem::new, new Item.Properties().stacksTo(16));
 		item(Good.RETURN_SCROLL, ReturnScrollItem::new, new Item.Properties().stacksTo(16));
@@ -296,6 +301,11 @@ public final class Guild {
 			// Nobody has been there yet if nothing is known.
 			return state == null || state.cleared() < 0;
 		}));
+	}
+
+	/** The nearest of the eight buildings in the Nether. */
+	static Optional<Finder.Found> nether(ServerLevel level, ServerPlayer player) {
+		return result(player.getUUID() + "nether", () -> Finder.nearest(level, NETHER, player.blockPosition(), CAMPS_REACH, found -> true));
 	}
 
 	private static Optional<Finder.Found> result(String key, java.util.function.Supplier<CompletableFuture<Optional<Finder.Found>>> search) {
