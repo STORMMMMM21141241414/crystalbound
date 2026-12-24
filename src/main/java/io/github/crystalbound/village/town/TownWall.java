@@ -97,8 +97,8 @@ final class TownWall {
 		List<Long> all = new ArrayList<>(columns);
 		// Columns that stand on the land and cannot be built. Nothing may hang in the air beside them.
 		Set<Long> gaps = new HashSet<>();
-		for (int i = 0; i < all.size(); i += COLUMNS) {
-			List<Long> some = all.subList(i, Math.min(all.size(), i + COLUMNS));
+		for (int i = 0; i < all.size(); i += COLUMNS * 4) {
+			List<Long> some = all.subList(i, Math.min(all.size(), i + COLUMNS * 4));
 			work.add(() -> some.forEach(key -> {
 				if (stands(plan, heights, key) && !isFree(level, plan, center, ChunkPos.getX(key), ChunkPos.getZ(key))) {
 					gaps.add(key);

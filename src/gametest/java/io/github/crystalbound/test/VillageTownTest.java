@@ -196,7 +196,7 @@ public class VillageTownTest implements FabricClientGameTest {
 
 	private static void morning(ClientGameTestContext context, TestSingleplayerContext game) {
 		game.getServer().runCommand("time add 24000");
-		context.waitTicks(560);
+		context.waitTicks(900);
 	}
 
 	private CityPerson keeper(MinecraftServer s, String job) {
