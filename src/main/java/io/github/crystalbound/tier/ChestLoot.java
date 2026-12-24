@@ -95,15 +95,16 @@ public final class ChestLoot {
 	static void register() {
 		LootTableEvents.MODIFY_DROPS.register((table, context, drops) -> table.unwrapKey().ifPresent(key -> {
 			Identifier id = key.identifier();
-			boolean camp = id.getNamespace().equals(Crystalbound.MOD_ID) && id.getPath().startsWith("chests/camp_");
+			// These bring food, essence and emeralds of their own.
+			boolean own = id.getNamespace().equals(Crystalbound.MOD_ID) && (id.getPath().startsWith("chests/camp_") || id.getPath().startsWith("chests/nether_"));
 			// The chest at the start only holds tools of wood and stone.
-			if (camp || id.getNamespace().equals("minecraft") && id.getPath().startsWith("chests/") && !id.getPath().equals("chests/spawn_bonus_chest")) {
-				replace(context, drops, camp);
+			if (own || id.getNamespace().equals("minecraft") && id.getPath().startsWith("chests/") && !id.getPath().equals("chests/spawn_bonus_chest")) {
+				replace(context, drops, own);
 			}
 		}));
 	}
 
-	private static void replace(LootContext context, List<ItemStack> drops, boolean camp) {
+	private static void replace(LootContext context, List<ItemStack> drops, boolean own) {
 		Set<ItemStack> added = ADDED.computeIfAbsent(context, c -> Collections.newSetFromMap(new IdentityHashMap<>()));
 		drops.removeIf(stack -> added.contains(stack) || forbidden(stack));
 		added.clear();
@@ -111,7 +112,7 @@ public final class ChestLoot {
 		double luck = context.getOptionalParameter(LootContextParams.THIS_ENTITY) instanceof ServerPlayer player ? luck(player) : 0;
 		List<ItemStack> more = new ArrayList<>();
 		more.add(slot(danger, luck, context.getRandom()));
-		if (!camp) {
+		if (!own) {
 			more.add(essence(danger, context.getRandom()));
 			more.add(part(danger, context.getRandom()));
 		}

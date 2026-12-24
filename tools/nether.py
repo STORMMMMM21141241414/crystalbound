@@ -361,10 +361,10 @@ def loot():
 
 
 def recipes():
-    """Rare recipes: smithing templates of the Nether, and books that no table gives."""
+    """Rare recipes: smithing templates of the Nether, and the Recipe Scrolls of the last biomes."""
     out = [{"type": "minecraft:item", "name": "minecraft:" + n, "weight": w} for n, w in (("netherite_upgrade_smithing_template", 4), ("rib_armor_trim_smithing_template", 3), ("snout_armor_trim_smithing_template", 3))]
-    for enchantment, weight in (("soul_speed", 3), ("mending", 3), ("swift_sneak", 2), ("wind_burst", 1)):
-        out.append({"type": "minecraft:item", "name": "minecraft:book", "weight": weight, "functions": [{"function": "minecraft:enchant_randomly", "options": "minecraft:" + enchantment, "only_compatible": False}]})
+    for biome, weight in (("twilight_reach", 3), ("silent_deep", 2), ("shattered_moor", 2), ("starfall_crater", 1), ("worldroot", 1), ("tempest_crown", 1)):
+        out.append({"type": "minecraft:item", "name": f"crystalbound:{biome}_scroll", "weight": weight})
     return out
 
 

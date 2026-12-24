@@ -21,51 +21,33 @@
         },
         {
           "type": "minecraft:item",
-          "name": "minecraft:book",
-          "weight": 3,
-          "functions": [
-            {
-              "function": "minecraft:enchant_randomly",
-              "options": "minecraft:soul_speed",
-              "only_compatible": false
-            }
-          ]
+          "name": "crystalbound:twilight_reach_scroll",
+          "weight": 3
         },
         {
           "type": "minecraft:item",
-          "name": "minecraft:book",
-          "weight": 3,
-          "functions": [
-            {
-              "function": "minecraft:enchant_randomly",
-              "options": "minecraft:mending",
-              "only_compatible": false
-            }
-          ]
+          "name": "crystalbound:silent_deep_scroll",
+          "weight": 2
         },
         {
           "type": "minecraft:item",
-          "name": "minecraft:book",
-          "weight": 2,
-          "functions": [
-            {
-              "function": "minecraft:enchant_randomly",
-              "options": "minecraft:swift_sneak",
-              "only_compatible": false
-            }
-          ]
+          "name": "crystalbound:shattered_moor_scroll",
+          "weight": 2
         },
         {
           "type": "minecraft:item",
-          "name": "minecraft:book",
-          "weight": 1,
-          "functions": [
-            {
-              "function": "minecraft:enchant_randomly",
-              "options": "minecraft:wind_burst",
-              "only_compatible": false
-            }
-          ]
+          "name": "crystalbound:starfall_crater_scroll",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "crystalbound:worldroot_scroll",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "crystalbound:tempest_crown_scroll",
+          "weight": 1
         }
       ]
     },

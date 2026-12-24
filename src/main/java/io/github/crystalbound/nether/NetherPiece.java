@@ -108,7 +108,7 @@ public final class NetherPiece extends StructurePiece {
 	/** Loot is rolled when somebody opens the chest. */
 	private void fill(ServerLevelAccessor level, BlockPos pos) {
 		if (level.getBlockEntity(pos) instanceof RandomizableContainerBlockEntity chest && chest.isEmpty()) {
-			// LINK: tier.ChestLoot adds gear for the danger of the place to every chest of a structure
+			// Gear for the danger of the place comes from tier/ChestLoot.
 			chest.setLootTable(ResourceKey.<LootTable>create(Registries.LOOT_TABLE, Crystalbound.id("chests/nether_" + plan.kind.id())), level.getRandom().nextLong());
 			chest.setChanged();
 		}

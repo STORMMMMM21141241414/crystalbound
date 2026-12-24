@@ -11,9 +11,9 @@ B = "achroma"
 
 def achroma():
     p = Pal(B)
-    quartz = M("e8e1d8", "fbf7f0", "bdb2a8").spots("f6f1ea", 0.2, 2).spots("d5cabf", 0.15, 2)
-    pipe = M("dcd3ca", "f7f1e9", "a99d94").stripes("f2ece4", 1, 4).spots("cabdb1", 0.1, 2)
-    shade = M("b3a69e", "cfc4bb", "8c8078").stripes("a0938b", 1, 3)
+    quartz = M("f1f1f4", "ffffff", "c6c8d0").spots("fbfbfd", 0.2, 2).spots("dfe1e7", 0.15, 2)
+    pipe = M("e6e7ec", "fcfcfe", "b2b5bf").stripes("f8f8fb", 1, 4).spots("d3d6de", 0.1, 2)
+    shade = M("bcbec8", "d8dae1", "9497a3").stripes("a9acb7", 1, 3)
     hole = M("2a2024", "1a1216", "1a1216")
     # The light that wanders through her, in the colours of her lines.
     red, gold, blue = M("ff7a90", "ffc0cc", "d84a68").glow(), M("ffd070", "fff0c0", "e0a040").glow(), M("78c8ff", "d0f0ff", "4898e0").glow()
