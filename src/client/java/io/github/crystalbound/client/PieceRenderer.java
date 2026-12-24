@@ -35,7 +35,7 @@ import net.minecraft.world.phys.Vec3;
 final class PieceRenderer extends EntityRenderer<FloatingPiece, PieceRenderer.State> {
 	private static final Map<FloatingPiece, Shell> SHELLS = new WeakHashMap<>();
 	/** The light of the stars and the eyes. Stone in the dark still has to be seen. */
-	private static final int LIGHT = 0xF000A0;
+	private static final int LIGHT = 0xF000E0;
 
 	/** A visible side of a block. */
 	record Face(float x, float y, float z, Direction side, TextureAtlasSprite sprite, int shade) {
