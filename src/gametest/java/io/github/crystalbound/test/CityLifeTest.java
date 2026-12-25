@@ -76,10 +76,22 @@ public class CityLifeTest implements FabricClientGameTest {
 				watch(context, game);
 			} else if (System.getenv("PART").equals("build")) {
 				build(context, game);
+				save = game.getWorldSave();
 			} else if (System.getenv("PART").equals("mood")) {
 				mood(context, game);
 			} else {
 				shops(context, game);
+			}
+		}
+		if (save != null) {
+			try (TestSingleplayerContext game = save.open()) {
+				context.waitTicks(60);
+				game.getServer().runOnServer(s -> {
+					ServerPlayer p = player(s);
+					check(io.github.crystalbound.Progression.get(p).skills().extra() == 1, "the point of a book is still there after a restart");
+					check(!p.gameMode.destroyBlock(own.below()), "the street still belongs to the city");
+					check(s.overworld().getBlockState(own).is(net.minecraft.world.level.block.Blocks.STONE) && p.gameMode.destroyBlock(own), "and the own block to the player");
+				});
 			}
 		}
 	}
@@ -111,6 +123,9 @@ public class CityLifeTest implements FabricClientGameTest {
 		Vec3 way = Vec3.directionFromRotation(0, who.getYRot()).scale(far);
 		p.teleportTo(p.level(), who.getX() + way.x, who.getY(), who.getZ() + way.z, Set.of(), who.getYRot() + 180, 5, true);
 	}
+
+	private net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave save;
+	private BlockPos own;
 
 	/** Players may add blocks and take them away again, those of the city stay. */
 	private void build(ClientGameTestContext context, TestSingleplayerContext game) {
@@ -197,6 +212,8 @@ public class CityLifeTest implements FabricClientGameTest {
 			p.teleportTo(s.overworld(), a.getX() + 0.5, a.getY() + 1, a.getZ() + 0.5, Set.of(), 0, 90, true);
 			p.gameMode.useItem(p, s.overworld(), p.getMainHandItem(), InteractionHand.MAIN_HAND);
 			check(s.overworld().getBlockState(a.above()).isAir() && p.getMainHandItem().is(Items.WATER_BUCKET), "no water");
+			own = a;
+			io.github.crystalbound.Progression.set(p, io.github.crystalbound.core.BossBook.SKILL.read(io.github.crystalbound.Progression.get(p)));
 		});
 	}
 
