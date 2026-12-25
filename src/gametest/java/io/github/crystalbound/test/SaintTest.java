@@ -145,7 +145,7 @@ public class SaintTest implements FabricClientGameTest {
 		}
 		server(s -> saint(s).fight().resume());
 		// Eight hits are far from half of his health now, so he begins closer to it.
-		server(s -> saint(s).setHealth(420));
+		server(s -> saint(s).setHealth(375));
 		for (int i = 0; i < 16; i++) {
 			context.waitTicks(40);
 			int now = i;
