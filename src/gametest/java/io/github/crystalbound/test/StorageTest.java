@@ -180,6 +180,8 @@ public class StorageTest implements FabricClientGameTest {
 		mouse(8 + 3 * 18 + 8, 84 + 8, 0);
 		mouse(8 + 3 * 18 + 8, 84 + 8, 0);
 		context.getInput().releaseKey(GLFW.GLFW_KEY_LEFT_ALT);
+		// The golden dot of the button with the crystal has to be free as well.
+		on(p -> p.setAttached(io.github.crystalbound.ModAttachments.PROGRESS, io.github.crystalbound.Progression.get(p).addStatPoints(1)));
 		mouse(168, 63, -1);
 		context.waitTicks(15);
 		context.takeScreenshot("storage_inventory");

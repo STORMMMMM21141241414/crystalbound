@@ -70,8 +70,8 @@ public final class StorageButtons {
 
 	private static void add(Minecraft client, AbstractContainerScreen<?> screen, boolean chest) {
 		ContainerScreenAccessor window = (ContainerScreenAccessor) screen;
-		// The inventory has a free corner under the result of its crafting grid.
-		int right = window.crystalbound$width() - 7 - SIZE;
+		// The inventory has just enough room between the button with the crystal, its golden dot included, and the edge.
+		int right = window.crystalbound$width() - (chest ? 7 : 3) - SIZE;
 		int row = window.crystalbound$height() - 95;
 		button(screen, chest ? right - SIZE - 2 : right, chest ? row : 58, "stash", () -> CrystalboundClient.send(Action.STASH, ""), StorageButtons::tray);
 		button(screen, right, chest ? row : 70, "sort_inventory", () -> CrystalboundClient.send(Action.SORT, "inventory"), StorageButtons::lines);
