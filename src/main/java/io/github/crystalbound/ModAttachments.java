@@ -176,6 +176,7 @@ public final class ModAttachments {
 			"nether.Upside",
 			"pack.Backpacks",
 			"place.PlaceState",
+			"storage.Storage",
 			"tier.Wins",
 			"trophy.Graves",
 			"trophy.Trophies",
