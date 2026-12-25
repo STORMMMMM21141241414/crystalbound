@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Crystalbound Testliste</title>
-<meta name="claude:search" content="Checkliste zum Testen des Minecraft-Mods Crystalbound 1.0.17. Man geht Testfälle nach Themen durch, kopiert die passenden Befehle, markiert jeden Punkt als Geht oder Fehler, schreibt eine Notiz dazu und kopiert am Ende einen Bericht. Dunkles Kristall-Design mit Pixelschrift, auch Testplan oder QA-Liste genannt.">
+<meta name="claude:search" content="Checkliste zum Testen des Minecraft-Mods Crystalbound 1.0.18. Man geht Testfälle nach Themen durch, kopiert die passenden Befehle, markiert jeden Punkt als Geht oder Fehler, schreibt eine Notiz dazu und kopiert am Ende einen Bericht. Dunkles Kristall-Design mit Pixelschrift, auch Testplan oder QA-Liste genannt.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600&family=Figtree:wght@400;600&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#17102b);--ink:light-dark(#1d1238,#f1ecff);--soft:light-dark(#5b4f7a,#b9add8);--line:light-dark(#d9d0ee,#3a2c61);--field:light-dark(#f3eefc,#221841);--top:#3b1f7a;--ok:light-dark(#00707a,#4fe0dc);--bad:light-dark(#c21a4b,#ff7d9c)}
@@ -34,7 +34,7 @@ footer{padding-block:36px 60px}textarea{width:100%;height:180px;font:14px/1.4 ui
 #msg{min-height:1.5em;font-weight:600;color:var(--ok)}
 @media(max-width:600px){li{grid-template-columns:minmax(0,1fr)}nav{position:static}}
 </style></head><body>
-<header><h1>Crystalbound 1.0.17 testen</h1>
+<header><h1>Crystalbound 1.0.18 testen</h1>
 <p>Markiere jeden Punkt mit „Geht“ oder „Fehler“. Ein Klick auf einen Befehl kopiert ihn, im Spiel fügst du ihn mit T und Strg+V ein. Am Ende kopierst du den Bericht und fügst ihn in den Chat mit Claude ein.</p>
 <div id="bar"></div><p id="sum" aria-live="polite"></p></header>
 <nav><select id="go" aria-label="Zum Thema springen"></select>
@@ -48,7 +48,7 @@ footer{padding-block:36px 60px}textarea{width:100%;height:180px;font:14px/1.4 ui
 const L=s=>'/locate structure crystalbound:'+s,G=s=>'/give @s crystalbound:'+s;
 const D=[
 ["start","Start und andere Mods","Sichere deine alte Welt. Lege dann eine neue Welt mit erlaubten Cheats an, denn neue Orte entstehen nur in neuem Gebiet.",[
-["s1","Spiel startet mit allen Mods","Hauptmenü erscheint ohne Fehlermeldung, Crystalbound 1.0.17 steht in der Mod-Liste.",[],1],
+["s1","Spiel startet mit allen Mods","Hauptmenü erscheint ohne Fehlermeldung, Crystalbound 1.0.18 steht in der Mod-Liste.",[],1],
 ["s2","Neue Welt lädt","Die Welt öffnet sich, du stehst im Freien, nach fünf Minuten kein Absturz.",[],1],
 ["s3","Speichern und neu laden","Welt verlassen und wieder öffnen: Level, Inventar und Skills sind noch da.",[]],
 ["s4","Alte Welt lädt","Mit einer Kopie deiner alten Welt: Sie öffnet sich, deine Sachen sind noch da.",[],1],
@@ -127,6 +127,7 @@ const D=[
 ["m2","Boss-Arena nach Neustart","Eine Arena eines seltenen Bioms besuchen, Welt schließen und wieder öffnen: Der Boss steht wieder still in der Mitte.",["/locate structure crystalbound:echo_canyon_arena"],1],
 ["c16","Grab in der Stadt","Stirb in einer der drei Städte. Ein Klick auf dein Grab, links oder rechts, gibt dir alles zurück, auch mit einem Block in der Hand.",["/kill"],1],
 ["c18","Shulkerkisten im Laden","Klick in einer Stadt den General Store an und öffne den Reiter Shulker Boxes: 17 Kisten für je 20 Smaragde.",[],1],
+["c19","Monster-Beute verkaufen","Klick in einem Dorf den Hunter an, dann Monster Loot, oder in der Stadt den Guild Master. Teile, Pristine-Teile und Biom-Materialien lassen sich verkaufen.",["/give @s crystalbound:drift_parasol 20","/give @s crystalbound:pristine_drift_parasol 3"],1],
 ["c17","Baublöcke in Bellmere","Klick einen Marktstand an. Die Reiter Wood, Stone, Colors, Wool und Glass verkaufen je 16 Blöcke für 1 Smaragd.",[],1],
 ["c15","Bauen in der Stadt","Du kannst in allen drei Städten Blöcke setzen und deine eigenen wieder abbauen. Die Blöcke der Stadt bleiben stehen. TNT, Kolben, Schwämme, Eimer und Feuer gehen nicht.",[],1],
 ["c13","Sicher in der Stadt","Am Tor steht, dass du sicher bist. Monster verletzen dich drinnen nicht, die Wachen erledigen sie, Wunden heilen langsam.",["/summon zombie ~2 ~ ~"],1]]],
@@ -157,7 +158,7 @@ $('go').innerHTML='<option value="">Thema wählen</option>'+D.map(d=>`<option va
 $('list').innerHTML=D.map(d=>`<section id="${d[0]}"><h2>${d[1]}</h2>${d[2]?`<p>${d[2]}</p>`:''}<ol>${d[3].map(t=>`<li id="t-${t[0]}"><div>${t[4]?'<em>Zuerst testen</em>':''}<b>${t[1]}</b><p>${t[2]}</p></div><div class="v"><button type="button" data-s="ok" aria-label="${t[1]}: geht">Geht</button><button type="button" data-s="bad" aria-label="${t[1]}: Fehler">Fehler</button></div>${t[3].length?`<div class="c">${t[3].map(c=>`<button type="button" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>`:''}<input id="n-${t[0]}" placeholder="Notiz: Was ist passiert?" aria-label="Notiz zu ${t[1]}"></li>`).join('')}</ol></section>`).join('');
 const all=D.flatMap(d=>d[3].map(t=>({t,d})));
 const report=()=>{const line=x=>`- ${x.t[1]}${st[x.t[0]].n?': '+st[x.t[0]].n:''}`,by=v=>all.filter(x=>(st[x.t[0]]||{}).v===v);
- const b=by('bad'),o=by('ok');return `Crystalbound 1.0.17, Testbericht\n${o.length} gehen, ${b.length} Fehler, ${all.length-o.length-b.length} offen\n\nFehler:\n${b.map(line).join('\n')||'- keine'}\n\nGeht mit Notiz:\n${o.filter(x=>st[x.t[0]].n).map(line).join('\n')||'- keine'}\n\nGetestet und gut:\n${o.map(x=>x.t[1]).join(', ')||'-'}`};
+ const b=by('bad'),o=by('ok');return `Crystalbound 1.0.18, Testbericht\n${o.length} gehen, ${b.length} Fehler, ${all.length-o.length-b.length} offen\n\nFehler:\n${b.map(line).join('\n')||'- keine'}\n\nGeht mit Notiz:\n${o.filter(x=>st[x.t[0]].n).map(line).join('\n')||'- keine'}\n\nGetestet und gut:\n${o.map(x=>x.t[1]).join(', ')||'-'}`};
 const draw=()=>{const f=$('show').value;let a=0,b=0;for(const {t} of all){const s=st[t[0]]||{},e=$('t-'+t[0]);if(s.v)e.dataset.v=s.v;else delete e.dataset.v;
  for(const x of e.querySelectorAll('.v button'))x.setAttribute('aria-pressed',x.dataset.s===s.v);const n=$('n-'+t[0]);if(n.value!==(s.n||''))n.value=s.n||'';a+=s.v==='ok';b+=s.v==='bad';
  e.hidden=f==='new'&&!t[4]||f==='open'&&!!s.v||f==='bad'&&s.v!=='bad';e.style.display=e.hidden?'none':''}
