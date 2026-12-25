@@ -88,7 +88,7 @@ Bereits verzauberte Gegenstände behalten ihre Verzauberungen.
 ## Kampf
 
 - **Fokus** (blaue Leiste rechts neben den Inventarplätzen) bezahlt Fähigkeiten. Jeder Treffer gibt 6, ein Ausweichen im letzten Moment 20, ein perfekter Block 10.
-- **Bosse:** Zwei bis vier Treffer besiegen dich, auf Schwierigkeit Normal, auch mit voller Ausrüstung vom Level des Bosses und 20 Herzen auf Level 50. Aus vollem Leben tötet kein einzelner Treffer. Die ersten Bosse sind etwas milder.
+- **Bosse:** Vorbild sind die späten Bosse aus Elden Ring. Zwei bis drei Treffer besiegen dich, auf Schwierigkeit Normal, auch mit voller Ausrüstung vom Level des Bosses und 20 Herzen auf Level 50. Aus vollem Leben tötet kein einzelner Treffer. Bei den ersten Bossen sind es bis zu vier.
 - Bosse halten mehr aus, als ihre Leiste zeigt: Von sehr starken Treffern zählt jeder weitere Schadenspunkt weniger. Attack hilft weiter, beendet einen Kampf aber nicht mehr in wenigen Schlägen.
 - **Haltung** ist die zweite Leiste der Gegner. Ist sie leer, taumeln sie 3 Sekunden und nehmen 1,5-fachen Schaden.
 - **Elemente:** Feuer > Pflanze > Erde > Blitz > Wasser > Feuer. Das stärkere Element macht 1,5-fachen Schaden. Es zählt das Element der Waffe oder der Fähigkeit.

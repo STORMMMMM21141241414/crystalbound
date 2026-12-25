@@ -105,9 +105,13 @@ public final class RuleTest extends BeastTest {
 	}
 
 	private void wrong(String id, Vec3 place, int more) {
+		server(s -> {
+			player(s).getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR).setBaseValue(io.github.crystalbound.core.CombatMath.fullArmor(kind.level));
+			player(s).getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR_TOUGHNESS).setBaseValue(io.github.crystalbound.core.CombatMath.fullToughness(kind.level));
+		});
 		float lost = play(id, place, false, more, NOTHING);
 		check(lost > 0, kind.id() + " " + id + " hurts whoever does nothing: " + lost);
-		check(lost < (20 + kind.level * 0.8) * 1.9, kind.id() + " " + id + " does not kill at once: " + lost);
+		check(lost < io.github.crystalbound.core.CombatMath.health(kind.level) * 1.6, kind.id() + " " + id + " does not kill at once: " + lost);
 		clear();
 	}
 

@@ -30,7 +30,7 @@ class RulesTest {
 	}
 
 	@Test
-	void twoToFourHitsOfABossDefeatAFullyGearedPlayer() {
+	void twoOrThreeHitsOfABossDefeatAFullyGearedPlayer() {
 		assertEquals(40, CombatMath.health(50), 1e-9);
 		for (int level = 5; level <= 50; level++) {
 			double strongest = CombatMath.bossHit(level) * 2.1;
@@ -41,7 +41,7 @@ class RulesTest {
 				double hits = Math.ceil(CombatMath.health(level) / taken - 1e-3);
 				assertTrue(hits >= 2 && taken >= before - 1e-3, "level " + level + " strength " + strength + " takes " + taken);
 				if (level >= 30 && strength >= 0.5) {
-					assertTrue(hits <= 4, "level " + level + " strength " + strength + " takes " + taken);
+					assertTrue(hits <= 3, "level " + level + " strength " + strength + " takes " + taken);
 				}
 				before = taken;
 				// Somebody without armor and with ten hearts does not die at once either.
@@ -57,7 +57,7 @@ class RulesTest {
 			double most = 0;
 			double full = CombatMath.weaponDamage(level) * (1 + 0.04 * Math.min(30, 2 * (level - 1))) * 1.35 * Reinforcing.damage(level / 5);
 			float hit = CombatMath.withstood((float) full, level, 1000);
-			assertTrue(1000 / hit >= 30, "level " + level + ": " + 1000 / hit);
+			assertTrue(1000 / hit >= 35, "level " + level + ": " + 1000 / hit);
 			for (float damage = 1; damage < 500; damage++) {
 				float left = CombatMath.withstood(damage, level, 1000);
 				assertTrue(left > most && left <= damage, "more damage always does more");

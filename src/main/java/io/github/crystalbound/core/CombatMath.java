@@ -60,7 +60,8 @@ public final class CombatMath {
 	}
 
 	/** Damage of a hit of a boss, compared to one of its strongest, and which share of the health it takes from {@link #health}. */
-	private static final double[][] BLOWS = {{0, 0}, {0.48, 0.25}, {0.73, 0.36}, {1, 0.5}, {1.35, 0.6}};
+	private static final double[][] BLOWS = {{0, 0}, {0.15, 0.03}, {0.3, 0.11}, {0.48, 0.34}, {0.73, 0.42}, {1, 0.52}, {1.35, 0.7}};
+	// The small ones are those of rays and fires that come many times.
 	/** Nobody loses more than this share of the full health to a single hit. */
 	private static final double WORST = 0.9;
 
@@ -83,7 +84,7 @@ public final class CombatMath {
 		return level <= 16 ? 1 : level <= 30 ? 1.1 : level <= 40 ? 1.2 : 1.35;
 	}
 
-	/** What a hit takes from that player: two of the greatest, three of the usual and four of the light ones defeat them. The first bosses are kinder. */
+	/** What a hit takes from that player: two of the great ones or three of the others defeat them, as with the last bosses of Elden Ring. The first bosses are a little kinder. */
 	public static double blowTaken(double damage, int level) {
 		double strength = Math.min(damage / (bossHit(level) * 2.1), BLOWS[BLOWS.length - 1][0]);
 		int i = 1;
@@ -92,7 +93,7 @@ public final class CombatMath {
 		}
 		double part = (strength - BLOWS[i - 1][0]) / (BLOWS[i][0] - BLOWS[i - 1][0]);
 		double share = BLOWS[i - 1][1] + part * (BLOWS[i][1] - BLOWS[i - 1][1]);
-		return share * health(level) * Math.clamp(0.75 + 0.01 * (level - 5), 0.75, 1);
+		return share * health(level) * Math.clamp(0.8 + 0.008 * (level - 5), 0.8, 1);
 	}
 
 	/** The damage of a hit of a boss before the armor. */
@@ -126,9 +127,9 @@ public final class CombatMath {
 		return weaponDamage(level) * gear(level) * Reinforcing.damage(level / 5) * (1 + 0.04 * Math.min(30, 0.3 * level));
 	}
 
-	/** So many of those hits a boss would take without its armor, with it about a quarter more. */
+	/** So many of those hits a boss would take without its armor, with it about a quarter more. The great bosses of Elden Ring fall after 30 to 60. */
 	public static double bossHits(int level) {
-		return 22 + 0.85 * level;
+		return 30 + 1.1 * level;
 	}
 
 	/**
