@@ -3772,5 +3772,12 @@
   "message.crystalbound.city.bard": "Any wishes? I know three songs, and I play all of them every day.",
   "item.crystalbound.recipe_tome": "Book of Recipe Points",
   "item.crystalbound.recipe_tome.info": "Use it for %s recipe points. Every boss leaves one",
-  "message.crystalbound.recipe_tome": "+%s recipe points"
+  "message.crystalbound.recipe_tome": "+%s recipe points",
+  "item.crystalbound.stat_tome": "Book of Stat Points",
+  "item.crystalbound.stat_tome.info": "Use it for %s stat point. A rare find from bosses, less rare from strong ones",
+  "message.crystalbound.stat_tome": "+%s stat point",
+  "item.crystalbound.skill_tome": "Book of Skill Points",
+  "item.crystalbound.skill_tome.info": "Use it for %s skill point. A rare find from bosses, less rare from strong ones",
+  "message.crystalbound.skill_tome": "+%s skill point",
+  "message.crystalbound.book.full": "You already have all the points you can use"
 }

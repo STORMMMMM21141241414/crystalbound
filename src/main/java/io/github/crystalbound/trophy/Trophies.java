@@ -299,7 +299,7 @@ public final class Trophies {
 		// Forgotten ones leave free keys.
 		List<String> next = player.getAttachedOrElse(OTHER_SKILLS, List.<String>of()).stream().map(id -> io.github.crystalbound.core.Skill.find(id) != null && book.has(io.github.crystalbound.core.Skill.find(id)) ? id : "").toList();
 		player.setAttached(OTHER_SKILLS, book.slots());
-		Progression.set(player, progress.withSkills(new SkillBook(book.learned(), next, book.lastSlot())));
+		Progression.set(player, progress.withSkills(new SkillBook(book.learned(), next, book.lastSlot(), book.extra())));
 		boolean second = !player.getAttachedOrElse(SECOND_SET, false);
 		player.setAttached(SECOND_SET, second);
 		tell(player, "skills", Component.translatable("message.crystalbound.trophy.skills." + (second ? "second" : "first")));

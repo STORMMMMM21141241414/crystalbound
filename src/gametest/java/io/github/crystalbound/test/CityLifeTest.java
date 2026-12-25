@@ -140,7 +140,7 @@ public class CityLifeTest implements FabricClientGameTest {
 		put(context, game, new ItemStack(Items.STONE, 16), g, net.minecraft.core.Direction.UP);
 		game.getServer().runOnServer(s -> {
 			ServerPlayer p = player(s);
-			check(s.overworld().getBlockState(a).is(net.minecraft.world.level.block.Blocks.STONE) && p.getMainHandItem().getCount() == 15, "a block can be placed in the city: " + s.overworld().getBlockState(a));
+			check(s.overworld().getBlockState(a).is(net.minecraft.world.level.block.Blocks.STONE) && p.getMainHandItem().getCount() == 15, "a block can be placed in the city: " + s.overworld().getBlockState(a) + " at " + a + " on " + s.overworld().getBlockState(g) + ", player " + p.position() + " with " + p.getMainHandItem() + ", there " + s.overworld().getEntities(null, new net.minecraft.world.phys.AABB(a)) + ", screen " + p.containerMenu + ", places " + Cities.plan(city).places.entrySet().stream().filter(e -> List.of("board", "map", "notes").contains(e.getKey())).map(e -> e.getKey() + " " + Cities.site(city).at(e.getValue())).toList());
 			check(!p.gameMode.destroyBlock(g), "the street below cannot be broken");
 			check(s.overworld().mayInteract(p, a) && p.gameMode.destroyBlock(a) && s.overworld().isEmptyBlock(a), "the own block can");
 		});

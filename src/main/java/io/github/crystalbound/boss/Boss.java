@@ -5,7 +5,9 @@ import io.github.crystalbound.combat.Combat;
 import io.github.crystalbound.ModItems;
 import io.github.crystalbound.ModSounds;
 import io.github.crystalbound.Progression;
+import io.github.crystalbound.core.BossBook;
 import io.github.crystalbound.core.BossTrophy;
+import io.github.crystalbound.core.PlayerStat;
 import io.github.crystalbound.gear.GearEffects;
 import io.github.crystalbound.realm.Realms;
 import io.github.crystalbound.tier.Wins;
@@ -484,7 +486,12 @@ public abstract class Boss extends Monster {
 				vanish(level);
 				dropLoot(level, killedBy != null ? killedBy : damageSources().generic(), fight.participants());
 				for (ServerPlayer player : fight.participants()) {
-					give(level, player, ModItems.RECIPE_TOME, 1);
+					double luck = Progression.get(player).bonus(PlayerStat.LOOT_LUCK);
+					for (BossBook book : BossBook.values()) {
+						if (random.nextDouble() < book.chance(bossKind.level, luck)) {
+							give(level, player, ModItems.of(book), 1);
+						}
+					}
 				}
 				level.broadcastEntityEvent(this, (byte) 60);
 				remove(RemovalReason.KILLED);

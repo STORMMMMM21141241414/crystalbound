@@ -40,8 +40,9 @@ public final class ModAttachments {
 	private static final Codec<SkillBook> SKILLS = RecordCodecBuilder.create(i -> i.group(
 			STRINGS.fieldOf("learned").forGetter(book -> book.learned().stream().map(Skill::id).collect(Collectors.toCollection(LinkedHashSet::new))),
 			Codec.STRING.listOf().fieldOf("slots").forGetter(SkillBook::slots),
-			Codec.BOOL.fieldOf("last_slot").forGetter(SkillBook::lastSlot)).apply(i, (learned, slots, last) ->
-					new SkillBook(learned.stream().map(Skill::find).filter(Objects::nonNull).collect(Collectors.toSet()), slots, last)));
+			Codec.BOOL.fieldOf("last_slot").forGetter(SkillBook::lastSlot),
+			Codec.INT.optionalFieldOf("extra", 0).forGetter(SkillBook::extra)).apply(i, (learned, slots, last, extra) ->
+					new SkillBook(learned.stream().map(Skill::find).filter(Objects::nonNull).collect(Collectors.toSet()), slots, last, extra)));
 
 	private static final Codec<PlayerProgress> PROGRESS_CODEC = RecordCodecBuilder.create(i -> i.group(
 			Codec.INT.optionalFieldOf("version", 0).forGetter(p -> PlayerProgress.VERSION),

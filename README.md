@@ -211,6 +211,7 @@ Einstellung **Calm camera**: das Bild dreht sich nicht mit, wenn Nadirra oben un
 - Pro Level gibt es 1 Skillpunkt, 2 Rezeptpunkte und 2 Statpunkte.
 - Ein höheres Level allein macht dich nicht stärker: Der Schaden kommt von der Waffe in der Hand, auch bei Skills. Jeder Statpunkt in Attack gibt 4 % mehr Schaden, höchstens 120 % mit 30 Punkten.
 - Jeder Boss hinterlässt jedem, der mitgekämpft hat, ein **Book of Recipe Points**: benutzen gibt 2 Rezeptpunkte.
+- Selten liegt ein **Book of Stat Points** (1 Statpunkt) oder ein **Book of Skill Points** (1 Skillpunkt) dabei. Die Chance steigt gleichmäßig mit dem Level des Bosses: Statpunkt 5 % bei Level 5 bis 20 % bei Level 50, Skillpunkt 3 % bis 12 %. Loot Luck erhöht beides. Mehr Punkte, als man ausgeben kann, gibt es nicht.
 - Skills der Stufe III brauchen den Kern und 5 Material eines bestimmten Bosses. Jeder Boss außer Gulgrath öffnet einen davon.
 
 ## Reinforcing Forge

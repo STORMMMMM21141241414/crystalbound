@@ -49,6 +49,15 @@ public record PlayerProgress(int level, int experience, int recipePoints, int st
 		return new PlayerProgress(level, experience, recipePoints + amount, statPoints, stats, packs, knownSpecies, skills);
 	}
 
+	/** Returns this unchanged if there are already enough for every stat. */
+	public PlayerProgress addStatPoints(int amount) {
+		int spent = stats.stream().mapToInt(Integer::intValue).sum();
+		if (spent + statPoints >= PlayerStat.values().length * PlayerStat.MAX_POINTS) {
+			return this;
+		}
+		return new PlayerProgress(level, experience, recipePoints, statPoints + amount, stats, packs, knownSpecies, skills);
+	}
+
 	public boolean canBuy(RecipePack pack) {
 		return !packs.contains(pack.id()) && level >= pack.level() && recipePoints >= pack.cost();
 	}

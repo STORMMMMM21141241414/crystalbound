@@ -12,6 +12,28 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class RulesTest {
+	@Test
+	void booksOfBossesAreRareAndEnd() {
+		assertEquals(1, BossBook.RECIPE.chance(5, 0));
+		assertEquals(0.05, BossBook.STAT.chance(5, 0), 1e-9);
+		assertEquals(0.2, BossBook.STAT.chance(50, 0), 1e-9);
+		assertEquals(0.03, BossBook.SKILL.chance(5, 0), 1e-9);
+		assertEquals(0.12, BossBook.SKILL.chance(50, 0), 1e-9);
+		assertEquals(0.26, BossBook.STAT.chance(50, 0.3), 1e-9);
+		PlayerProgress player = PlayerProgress.EMPTY.addExperience(1_000_000);
+		int stats = player.statPoints();
+		int skills = player.skillPoints();
+		assertEquals(stats + 1, BossBook.STAT.read(player).statPoints());
+		PlayerProgress read = BossBook.SKILL.read(player);
+		assertEquals(skills + 1, read.skillPoints());
+		assertEquals(skills + 1, read.withSkills(read.skills().learn(Skill.DASH).openLastSlot().reset()).skillPoints());
+		for (int i = 0; i < 300; i++) {
+			player = BossBook.STAT.read(BossBook.SKILL.read(player));
+		}
+		assertEquals(PlayerStat.values().length * PlayerStat.MAX_POINTS, player.statPoints());
+		assertEquals(java.util.Arrays.stream(Skill.values()).mapToInt(Skill::cost).sum(), player.skillPoints());
+	}
+
 	private static final Path DATA = Path.of("src/main/resources/data/crystalbound");
 
 	private static List<RecipePack> packs() throws IOException {

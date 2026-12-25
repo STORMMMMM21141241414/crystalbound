@@ -6,6 +6,7 @@ import io.github.crystalbound.boss.SigilItem;
 import io.github.crystalbound.story.KeystoneItem;
 import io.github.crystalbound.story.end.HeartItem;
 import io.github.crystalbound.story.StoryBoss;
+import io.github.crystalbound.core.BossBook;
 import io.github.crystalbound.core.BossTrophy;
 import io.github.crystalbound.core.Element;
 import io.github.crystalbound.core.WeaponKind;
@@ -95,8 +96,10 @@ public final class ModItems {
 	}
 
 	/** Every boss leaves one for everybody who fought it. */
-	public static final Item RECIPE_TOME = item("recipe_tome", RecipeTome::new, new Item.Properties().stacksTo(16).rarity(Rarity.RARE).fireResistant()
-			.component(DataComponents.LORE, new ItemLore(List.of(Component.translatable("item.crystalbound.recipe_tome.info", RecipeTome.POINTS).withStyle(style -> style.withColor(ChatFormatting.GRAY).withItalic(false))))));
+	public static final Item RECIPE_TOME = book(BossBook.RECIPE, Rarity.RARE);
+	/** Rare, see {@link BossBook#chance}. */
+	public static final Item STAT_TOME = book(BossBook.STAT, Rarity.EPIC);
+	public static final Item SKILL_TOME = book(BossBook.SKILL, Rarity.EPIC);
 	/** Leads to the last temple. */
 	public static final Item UNKNOWN_COMPASS = item("unknown_compass", Item::new, new Item.Properties().stacksTo(1).fireResistant().rarity(Rarity.EPIC).component(DataComponents.LORE, info("unknown_compass")));
 	/** Lies in the End after the last fight. It begins the cycle again. */
@@ -213,5 +216,14 @@ public final class ModItems {
 		Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, Crystalbound.id("main"), FabricCreativeModeTab.builder()
 				.title(Component.translatable("itemGroup.crystalbound")).icon(() -> new ItemStack(MEMORY_SHARD))
 				.displayItems((params, output) -> ALL.forEach(output::accept)).build());
+	}
+
+	private static Item book(BossBook book, Rarity rarity) {
+		return item(book.id, p -> new PointBook(book, p), new Item.Properties().stacksTo(16).rarity(rarity).fireResistant()
+				.component(DataComponents.LORE, new ItemLore(List.of(Component.translatable("item.crystalbound." + book.id + ".info", book.points).withStyle(style -> style.withColor(ChatFormatting.GRAY).withItalic(false))))));
+	}
+
+	public static Item of(BossBook book) {
+		return byName(book.id);
 	}
 }

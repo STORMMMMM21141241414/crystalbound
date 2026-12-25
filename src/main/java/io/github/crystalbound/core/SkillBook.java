@@ -1,15 +1,23 @@
 package io.github.crystalbound.core;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
 
-/** Learned abilities and the keys they lie on. An empty text in {@code slots} is a free key. The last key has to be opened with the Bog Core. */
-public record SkillBook(Set<Skill> learned, List<String> slots, boolean lastSlot) {
+/**
+ * Learned abilities and the keys they lie on. An empty text in {@code slots} is a free key. The last key has to be opened with the Bog Core.
+ * {@code extra} are the points from books, beside those of the levels.
+ */
+public record SkillBook(Set<Skill> learned, List<String> slots, boolean lastSlot, int extra) {
 	public static final int SLOTS = 4;
 	public static final SkillBook EMPTY = new SkillBook(Set.of(), List.of(), false);
+
+	public SkillBook(Set<Skill> learned, List<String> slots, boolean lastSlot) {
+		this(learned, slots, lastSlot, 0);
+	}
 
 	public SkillBook {
 		Set<Skill> copy = EnumSet.noneOf(Skill.class);
@@ -30,9 +38,14 @@ public record SkillBook(Set<Skill> learned, List<String> slots, boolean lastSlot
 		return learned.stream().mapToInt(Skill::cost).sum();
 	}
 
-	/** Every level after the first gives one point. */
+	/** Every level after the first gives one point, and so do books. */
 	public int points(int level) {
-		return level - 1 - spent();
+		return level - 1 + extra - spent();
+	}
+
+	/** Returns this unchanged if there are already enough for all skills. */
+	public SkillBook addPoints(int amount, int level) {
+		return level - 1 + extra >= Arrays.stream(Skill.values()).mapToInt(Skill::cost).sum() ? this : new SkillBook(learned, slots, lastSlot, extra + amount);
 	}
 
 	public long known(SkillTree tree, int tier) {
@@ -48,7 +61,7 @@ public record SkillBook(Set<Skill> learned, List<String> slots, boolean lastSlot
 	public SkillBook learn(Skill skill) {
 		Set<Skill> next = EnumSet.of(skill);
 		next.addAll(learned);
-		SkillBook book = new SkillBook(next, slots, lastSlot);
+		SkillBook book = new SkillBook(next, slots, lastSlot, extra);
 		if (skill.active()) {
 			for (int i = 0; i < SLOTS; i++) {
 				if (book.open(i) && slots.get(i).isEmpty()) {
@@ -76,15 +89,15 @@ public record SkillBook(Set<Skill> learned, List<String> slots, boolean lastSlot
 		List<String> next = new ArrayList<>(slots);
 		next.replaceAll(id -> id.equals(skill.id()) ? "" : id);
 		next.set(slot, skill.id());
-		return new SkillBook(learned, next, lastSlot);
+		return new SkillBook(learned, next, lastSlot, extra);
 	}
 
 	public SkillBook openLastSlot() {
-		return new SkillBook(learned, slots, true);
+		return new SkillBook(learned, slots, true, extra);
 	}
 
 	/** Forgets everything, the points are free again. */
 	public SkillBook reset() {
-		return new SkillBook(Set.of(), List.of(), lastSlot);
+		return new SkillBook(Set.of(), List.of(), lastSlot, extra);
 	}
 }

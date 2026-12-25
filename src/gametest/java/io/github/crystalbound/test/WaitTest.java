@@ -149,6 +149,14 @@ public class WaitTest implements FabricClientGameTest {
 			player(s).setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(tome));
 			tome.use(s.getLevel(dimension), player(s), net.minecraft.world.InteractionHand.MAIN_HAND);
 			check(io.github.crystalbound.Progression.get(player(s)).recipePoints() == progress + 2, place + ": it gives two points");
+			var before = io.github.crystalbound.Progression.get(player(s));
+			for (var rare : List.of(io.github.crystalbound.ModItems.STAT_TOME, io.github.crystalbound.ModItems.SKILL_TOME)) {
+				player(s).setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(rare));
+				rare.use(s.getLevel(dimension), player(s), net.minecraft.world.InteractionHand.MAIN_HAND);
+				check(player(s).getMainHandItem().isEmpty(), place + ": it is read");
+			}
+			var after = io.github.crystalbound.Progression.get(player(s));
+			check(after.statPoints() == before.statPoints() + 1 && after.skillPoints() == before.skillPoints() + 1, place + ": a stat point and a skill point");
 			player(s).getInventory().clearContent();
 			s.getLevel(dimension).getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, AABB.ofSize(home, 60, 60, 60)).forEach(net.minecraft.world.entity.Entity::discard);
 			player(s).teleportTo(s.getLevel(dimension), home.x, home.y + (nether ? 4 : 30), home.z + (nether ? 58 : 66), Set.of(), 180, 8, true);
