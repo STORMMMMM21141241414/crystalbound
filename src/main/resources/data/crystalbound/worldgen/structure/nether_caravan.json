@@ -1,0 +1,12 @@
+{
+  "type": "crystalbound:nether",
+  "kind": "caravan",
+  "biomes": "#crystalbound:has_structure/nether_caravan",
+  "step": "vegetal_decoration",
+  "spawn_overrides": {
+    "monster": {
+      "bounding_box": "full",
+      "spawns": []
+    }
+  }
+}

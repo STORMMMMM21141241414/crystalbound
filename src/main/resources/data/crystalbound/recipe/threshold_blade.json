@@ -1,0 +1,34 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "rare",
+  "ingredients": [
+    {
+      "item": "crystalbound:cold_doorknob",
+      "count": 8
+    },
+    {
+      "item": "crystalbound:grave_bark",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:bone",
+      "count": 4
+    },
+    {
+      "item": "#crystalbound:essences",
+      "count": 8
+    },
+    {
+      "item": "minecraft:diamond_sword",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_cold_doorknob",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "crystalbound:threshold_blade",
+    "count": 1
+  }
+}

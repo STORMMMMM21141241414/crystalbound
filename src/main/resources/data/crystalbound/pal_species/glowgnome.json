@@ -1,0 +1,14 @@
+{
+  "element": "lightning",
+  "health": 46,
+  "attack": 11,
+  "speed": 0.32,
+  "role": "swarm",
+  "secondary": "core_dust",
+  "abilities": [
+    "chain_spark",
+    "pounce"
+  ],
+  "realm": "rootlight_caverns",
+  "part": "crystal_cap"
+}

@@ -1,0 +1,19 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "crystalbound:frostglass"
+      }
+    ],
+    "humanoid_baby": [
+      {
+        "texture": "crystalbound:frostglass"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "crystalbound:frostglass"
+      }
+    ]
+  }
+}

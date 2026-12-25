@@ -1,0 +1,35 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "legendary",
+  "boss": "nadirra",
+  "ingredients": [
+    {
+      "item": "crystalbound:root_crystal",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:crown_fragment",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:abyss_core",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:glacier_core",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_paper_pistol",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:pristine_pinned_straw",
+      "count": 3
+    }
+  ],
+  "result": {
+    "id": "crystalbound:upside_boots",
+    "count": 1
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "element": "fire",
+  "health": 96,
+  "attack": 19,
+  "speed": 0.34,
+  "role": "charger",
+  "secondary": "silk",
+  "abilities": [
+    "ram",
+    "heat_wave"
+  ],
+  "realm": "saffron_mesas",
+  "part": "whirling_dye"
+}

@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "tool",
+    "main": {
+      "Name": "minecraft:iron_block"
+    },
+    "second": {
+      "Name": "minecraft:stripped_oak_wood"
+    },
+    "light": {
+      "Name": "minecraft:redstone_block"
+    },
+    "min": 14,
+    "max": 20
+  }
+}

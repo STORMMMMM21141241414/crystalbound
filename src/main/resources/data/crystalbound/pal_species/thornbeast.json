@@ -1,0 +1,14 @@
+{
+  "element": "plant",
+  "health": 124,
+  "attack": 24,
+  "speed": 0.35,
+  "role": "charger",
+  "secondary": "claw",
+  "abilities": [
+    "pounce",
+    "ram"
+  ],
+  "realm": "bloodrose_thicket",
+  "part": "coiled_briar"
+}

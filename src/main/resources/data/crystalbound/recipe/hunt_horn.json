@@ -1,0 +1,30 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "rare",
+  "ingredients": [
+    {
+      "item": "crystalbound:kingly_tine",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:antlerwood",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:earth_essence",
+      "count": 12
+    },
+    {
+      "item": "minecraft:gold_ingot",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_kingly_tine",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "crystalbound:hunt_horn",
+    "count": 1
+  }
+}

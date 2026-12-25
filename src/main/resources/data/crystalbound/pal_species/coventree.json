@@ -1,0 +1,14 @@
+{
+  "element": "plant",
+  "health": 98,
+  "attack": 13,
+  "speed": 0.23,
+  "role": "alpha",
+  "secondary": "bone",
+  "abilities": [
+    "root_snare",
+    "spore_cloud"
+  ],
+  "realm": "witchroot_mire",
+  "part": "triple_knot"
+}

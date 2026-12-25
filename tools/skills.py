@@ -1,0 +1,92 @@
+"""Names and descriptions of the ability trees. The rules are in core/Skill. Used by loot.py."""
+
+TREES = {"mobility": "Mobility", "blade": "Blade", "elements": "Elements", "guardian": "Guardian", "hunter": "Hunter"}
+# %s is the dodge key.
+SKILLS = {
+    "dash": ("Dash", "Press %s to dodge in any direction. You are invulnerable for a moment. Dodging at the last moment gives 20 focus."),
+    "light_feet": ("Light Feet", "You take 30%% less fall damage."),
+    "double_jump": ("Double Jump", "Jump once more in the air."),
+    "slide": ("Slide", "Sneak while sprinting to slide under attacks."),
+    "wall_run": ("Wall Run", "Sprint and jump along a wall to run on it for 3 seconds. Jump to leave it."),
+    "grapple": ("Grapple", "A hook pulls you to blocks and big enemies, and small enemies to you."),
+    "air_dash": ("Air Dash", "You can also dodge in the air."),
+    "momentum": ("Momentum", "15%% more damage for 3 seconds after a dodge."),
+    "glide": ("Glide", "Hold jump while falling to glide."),
+    "blink": ("Blink", "Teleport up to 12 blocks ahead."),
+    "long_combo": ("Long Combo", "Combos have a strong fourth hit."),
+    "cleave": ("Cleave", "Your blows hit up to three enemies."),
+    "rising_cut": ("Rising Cut", "Throws enemies in front of you into the air."),
+    "bleed": ("Bleed", "The last hit of a combo makes the enemy bleed for 4 seconds."),
+    "whirlwind": ("Whirlwind", "Spin twice and hit everything within 4 blocks."),
+    "breaker": ("Breaker", "You do 30%% more damage to posture."),
+    "execution": ("Execution", "Double damage to staggered enemies below 25%% health."),
+    "blood_focus": ("Blood Focus", "Every defeated enemy gives 15 focus."),
+    "giant_strike": ("Giant Strike", "A giant blade falls from the sky where you look."),
+    "sunblade": ("Sunblade", "For 12 seconds every blow sends out a burning slash."),
+    "fire_bolt": ("Fire Bolt", "A fast bolt that sets enemies on fire."),
+    "frost_ring": ("Frost Ring", "Hits and slows everything around you."),
+    "stone_spikes": ("Stone Spikes", "Spikes shoot out of the ground in a line."),
+    "vine_snare": ("Vine Snare", "Holds the enemy you look at for 2 seconds."),
+    "chain_lightning": ("Chain Lightning", "Lightning that jumps to up to four enemies."),
+    "tidal_wave": ("Tidal Wave", "A wave that pushes enemies away."),
+    "infusion": ("Infusion", "Your weapon takes on the element you used last for 20 seconds."),
+    "overflow": ("Overflow", "The stronger element does 1.75 times the damage instead of 1.5."),
+    "meteor": ("Meteor", "A meteor hits the place you look at and leaves a crater for a while."),
+    "tempest": ("Tempest", "A thunderstorm follows you for 10 seconds."),
+    "tough_skin": ("Tough Skin", "You take 8%% less damage."),
+    "parry": ("Parry", "A perfect block with the shield staggers the enemy."),
+    "second_wind": ("Second Wind", "Heals you quickly below 30%% health, once a minute."),
+    "shield_bash": ("Shield Bash", "A push with the shield that damages posture. Needs a shield."),
+    "stone_armor": ("Stone Armor", "Absorbs the next 20 damage."),
+    "taunt": ("Taunt", "Enemies attack you instead of your friends."),
+    "thorns": ("Thorns", "Returns 20%% of the melee damage you take."),
+    "steadfast": ("Steadfast", "No knockback while you charge a heavy hit."),
+    "ice_bastion": ("Ice Bastion", "A wall of ice protects your group for 10 seconds."),
+    "last_tide": ("Last Tide", "A deadly hit leaves you with 30%% health, once every 5 minutes."),
+    "mark": ("Mark", "The target takes 10%% more damage for 10 seconds."),
+    "tracker": ("Tracker", "Shows monsters within 32 blocks through walls."),
+    "quick_draw": ("Quick Draw", "You draw bows 25%% faster."),
+    "snare_trap": ("Snare Trap", "A trap on the ground that holds an enemy."),
+    "triple_shot": ("Triple Shot", "Three arrows at once. Needs a bow."),
+    "weak_spot": ("Weak Spot", "Arrows to the head do 40%% more damage."),
+    "skinner": ("Skinner", "25%% chance of one more material from monsters."),
+    "smoke_bomb": ("Smoke Bomb", "Enemies lose you for 4 seconds. Bosses do not."),
+    "spore_field": ("Spore Field", "A field of poison where you look, for 10 seconds."),
+    "crystal_volley": ("Crystal Volley", "A hail of crystal arrows where you look."),
+}
+TEXTS = {
+    "key.crystalbound.dodge": "Dodge",
+    "key.crystalbound.ability_1": "Ability 1",
+    "key.crystalbound.ability_2": "Ability 2",
+    "key.crystalbound.ability_3": "Ability 3",
+    "key.crystalbound.ability_4": "Ability 4",
+    "key.crystalbound.menu": "Recipes, Stats and Skills",
+    "screen.crystalbound.tab.skills": "Skills",
+    "screen.crystalbound.tier": "Tier %s",
+    "screen.crystalbound.focus": "%s Focus",
+    "screen.crystalbound.cooldown": "Every %s s",
+    "screen.crystalbound.passive": "Passive",
+    "screen.crystalbound.move": "Movement",
+    "screen.crystalbound.learn": "Learn",
+    "screen.crystalbound.learned": "Learned",
+    "screen.crystalbound.needs_nodes": "Needs %s of tier %s",
+    "screen.crystalbound.too_few_items": "Not enough items",
+    "screen.crystalbound.any_part": "Any material from monsters",
+    "screen.crystalbound.point_label": "Points",
+    "screen.crystalbound.assign": "Put it on a key:",
+    "screen.crystalbound.slot.free": "Free",
+    "screen.crystalbound.slot.closed": "Opened by the Bog Core",
+    "message.crystalbound.no_infusion": "Hold a weapon and use an element first",
+    "message.crystalbound.slot_open": "Your fourth ability key is already open",
+    "message.crystalbound.slot_opened": "The fourth ability key is open!",
+    "message.crystalbound.level_up": "You reached level %1$s! +%2$s Recipe Points, +%2$s Stat Points, +1 Skill Point",
+}
+
+
+def lang(lang):
+    for name, title in TREES.items():
+        lang["tree.crystalbound." + name] = title
+    for name, (title, info) in SKILLS.items():
+        lang["skill.crystalbound." + name] = title
+        lang[f"skill.crystalbound.{name}.info"] = info
+    lang.update(TEXTS)

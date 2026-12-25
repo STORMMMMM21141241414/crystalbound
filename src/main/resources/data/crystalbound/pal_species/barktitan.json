@@ -1,0 +1,14 @@
+{
+  "element": "earth",
+  "health": 230,
+  "attack": 32,
+  "speed": 0.17,
+  "role": "breaker",
+  "secondary": "bone",
+  "abilities": [
+    "ground_slam",
+    "rock_throw"
+  ],
+  "realm": "worldroot",
+  "part": "ancient_bark"
+}

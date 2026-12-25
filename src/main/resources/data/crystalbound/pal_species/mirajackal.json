@@ -3,14 +3,10 @@
   "health": 24,
   "attack": 6,
   "speed": 0.32,
-  "catch_rate": 0.45,
-  "favorite_food": "minecraft:gold_nugget",
+  "role": "disruptor",
+  "secondary": "hide",
   "abilities": [
     "ember_spit",
     "void_blink"
-  ],
-  "work": {
-    "smelting": 1,
-    "transporting": 1
-  }
+  ]
 }

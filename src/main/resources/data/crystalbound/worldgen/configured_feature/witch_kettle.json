@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "kettle",
+    "main": {
+      "Name": "minecraft:polished_deepslate"
+    },
+    "second": {
+      "Name": "minecraft:slime_block"
+    },
+    "light": {
+      "Name": "minecraft:verdant_froglight"
+    },
+    "min": 4,
+    "max": 6
+  }
+}

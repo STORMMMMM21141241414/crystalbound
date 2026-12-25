@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "standard",
+    "main": {
+      "Name": "minecraft:stripped_dark_oak_wood"
+    },
+    "second": {
+      "Name": "minecraft:orange_wool"
+    },
+    "light": {
+      "Name": "minecraft:red_wool"
+    },
+    "min": 10,
+    "max": 18
+  }
+}

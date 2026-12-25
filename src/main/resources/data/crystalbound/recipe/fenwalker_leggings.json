@@ -1,0 +1,30 @@
+{
+  "type": "crystalbound:pile",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crystalbound:reed_hex",
+      "count": 7
+    },
+    {
+      "item": "crystalbound:fen_wax",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:silk",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:plant_essence",
+      "count": 6
+    },
+    {
+      "item": "minecraft:copper_leggings",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "crystalbound:fenwalker_leggings",
+    "count": 1
+  }
+}

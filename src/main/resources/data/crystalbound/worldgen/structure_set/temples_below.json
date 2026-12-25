@@ -1,0 +1,18 @@
+{
+  "placement": {
+    "type": "crystalbound:patch",
+    "chance": 0.3,
+    "from": 0.3,
+    "salt": 503118846
+  },
+  "structures": [
+    {
+      "structure": "crystalbound:temple_horolith",
+      "weight": 1
+    },
+    {
+      "structure": "crystalbound:temple_vhoor",
+      "weight": 1
+    }
+  ]
+}

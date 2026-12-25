@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "comet",
+    "main": {
+      "Name": "minecraft:yellow_stained_glass"
+    },
+    "second": {
+      "Name": "minecraft:honeycomb_block"
+    },
+    "light": {
+      "Name": "minecraft:ochre_froglight"
+    },
+    "min": 9,
+    "max": 15
+  }
+}

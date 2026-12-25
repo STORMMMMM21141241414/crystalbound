@@ -1,0 +1,14 @@
+{
+  "element": "fire",
+  "health": 56,
+  "attack": 8,
+  "speed": 0.24,
+  "role": "alpha",
+  "secondary": "core_dust",
+  "abilities": [
+    "heat_wave",
+    "ground_slam"
+  ],
+  "realm": "candlefen",
+  "part": "eternal_wick"
+}

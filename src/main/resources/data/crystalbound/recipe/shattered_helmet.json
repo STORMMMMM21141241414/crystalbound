@@ -1,0 +1,42 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "epic",
+  "ingredients": [
+    {
+      "item": "crystalbound:split_crown",
+      "count": 5
+    },
+    {
+      "item": "crystalbound:moor_shard",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:bone",
+      "count": 3
+    },
+    {
+      "item": "#crystalbound:essences",
+      "count": 4
+    },
+    {
+      "item": "minecraft:netherite_helmet",
+      "count": 1
+    },
+    {
+      "item": "#crystalbound:boss_cores",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_split_crown",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:pristine_hollow_reed",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "crystalbound:shattered_helmet",
+    "count": 1
+  }
+}

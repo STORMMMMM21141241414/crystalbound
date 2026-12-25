@@ -1,0 +1,15 @@
+{
+  "values": [
+    "crystalbound:bog_core",
+    "crystalbound:canyon_core",
+    "crystalbound:ash_core",
+    "crystalbound:spore_core",
+    "crystalbound:crystal_core",
+    "crystalbound:titan_core",
+    "crystalbound:abyss_core",
+    "crystalbound:glacier_core",
+    "crystalbound:void_core",
+    "crystalbound:sun_core",
+    "crystalbound:storm_core"
+  ]
+}

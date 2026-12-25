@@ -1,0 +1,9 @@
+{
+  "values": [
+    {
+      "id": "incendium:weeping_valley",
+      "required": false
+    },
+    "minecraft:crimson_forest"
+  ]
+}

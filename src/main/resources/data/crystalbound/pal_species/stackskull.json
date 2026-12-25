@@ -1,0 +1,14 @@
+{
+  "element": "earth",
+  "health": 140,
+  "attack": 20,
+  "speed": 0.2,
+  "role": "breaker",
+  "secondary": "bone",
+  "abilities": [
+    "ground_slam",
+    "rock_throw"
+  ],
+  "realm": "saffron_mesas",
+  "part": "top_skull"
+}

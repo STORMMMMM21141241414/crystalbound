@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "dye",
+    "main": {
+      "Name": "minecraft:terracotta"
+    },
+    "second": {
+      "Name": "minecraft:red_terracotta"
+    },
+    "light": {
+      "Name": "minecraft:shroomlight"
+    },
+    "min": 2,
+    "max": 3
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "root_pillar",
+    "main": {
+      "Name": "minecraft:oak_wood"
+    },
+    "second": {
+      "Name": "minecraft:muddy_mangrove_roots"
+    },
+    "light": {
+      "Name": "minecraft:ochre_froglight"
+    },
+    "min": 8,
+    "max": 20
+  }
+}

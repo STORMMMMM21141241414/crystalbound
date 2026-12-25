@@ -1,0 +1,14 @@
+{
+  "icon": "crystalbound:root_light",
+  "level": 17,
+  "cost": 2,
+  "recipes": [
+    "crystalbound:rootpiercer",
+    "crystalbound:gleamrod",
+    "crystalbound:rootlight_helmet",
+    "crystalbound:rootlight_chestplate",
+    "crystalbound:rootlight_leggings",
+    "crystalbound:rootlight_boots",
+    "crystalbound:glowvein_pin"
+  ]
+}

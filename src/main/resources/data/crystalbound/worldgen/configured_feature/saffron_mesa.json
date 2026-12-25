@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "mesa",
+    "main": {
+      "Name": "minecraft:yellow_terracotta"
+    },
+    "second": {
+      "Name": "minecraft:orange_terracotta"
+    },
+    "light": {
+      "Name": "minecraft:ochre_froglight"
+    },
+    "min": 10,
+    "max": 22
+  }
+}

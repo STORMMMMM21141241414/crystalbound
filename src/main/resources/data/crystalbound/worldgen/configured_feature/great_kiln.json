@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "kiln",
+    "main": {
+      "Name": "minecraft:bricks"
+    },
+    "second": {
+      "Name": "minecraft:mud_bricks"
+    },
+    "light": {
+      "Name": "minecraft:shroomlight"
+    },
+    "min": 5,
+    "max": 8
+  }
+}

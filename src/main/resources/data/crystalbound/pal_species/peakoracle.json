@@ -1,0 +1,14 @@
+{
+  "element": "neutral",
+  "health": 108,
+  "attack": 20,
+  "speed": 0.2,
+  "role": "disruptor",
+  "secondary": "core_dust",
+  "abilities": [
+    "sonic_pulse",
+    "void_blink"
+  ],
+  "realm": "cloudstep_peaks",
+  "part": "oracle_moss"
+}

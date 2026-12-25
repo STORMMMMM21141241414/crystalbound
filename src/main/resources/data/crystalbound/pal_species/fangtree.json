@@ -1,0 +1,14 @@
+{
+  "element": "plant",
+  "health": 112,
+  "attack": 22,
+  "speed": 0.3,
+  "role": "stalker",
+  "secondary": "bone",
+  "abilities": [
+    "root_snare",
+    "pounce"
+  ],
+  "realm": "serpent_mangroves",
+  "part": "tree_fang"
+}

@@ -1,0 +1,14 @@
+{
+  "element": "neutral",
+  "health": 36,
+  "attack": 9,
+  "speed": 0.33,
+  "role": "stalker",
+  "secondary": "silk",
+  "abilities": [
+    "void_blink",
+    "pounce"
+  ],
+  "realm": "chime_hollows",
+  "part": "twin_half"
+}

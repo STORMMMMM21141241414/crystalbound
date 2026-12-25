@@ -1,0 +1,14 @@
+{
+  "element": "fire",
+  "health": 118,
+  "attack": 26,
+  "speed": 0.26,
+  "role": "shooter",
+  "secondary": "core_dust",
+  "abilities": [
+    "ember_spit",
+    "heat_wave"
+  ],
+  "realm": "twilight_reach",
+  "part": "sunset_rim"
+}

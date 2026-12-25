@@ -1,0 +1,14 @@
+{
+  "icon": "crystalbound:grave_bark",
+  "level": 20,
+  "cost": 2,
+  "recipes": [
+    "crystalbound:threshold_blade",
+    "crystalbound:raven_bow",
+    "crystalbound:gravewood_helmet",
+    "crystalbound:gravewood_chestplate",
+    "crystalbound:gravewood_leggings",
+    "crystalbound:gravewood_boots",
+    "crystalbound:raven_eye"
+  ]
+}

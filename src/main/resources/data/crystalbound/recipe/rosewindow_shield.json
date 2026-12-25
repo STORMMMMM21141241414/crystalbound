@@ -1,0 +1,42 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "epic",
+  "ingredients": [
+    {
+      "item": "crystalbound:stained_pane",
+      "count": 6
+    },
+    {
+      "item": "crystalbound:bloodrose",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:shell",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:fire_essence",
+      "count": 6
+    },
+    {
+      "item": "minecraft:shield",
+      "count": 1
+    },
+    {
+      "item": "#crystalbound:boss_cores",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_stained_pane",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:pristine_moss_visor",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "crystalbound:rosewindow_shield",
+    "count": 1
+  }
+}

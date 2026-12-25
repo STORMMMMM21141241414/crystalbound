@@ -1,0 +1,42 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "epic",
+  "ingredients": [
+    {
+      "item": "crystalbound:morning_dew",
+      "count": 5
+    },
+    {
+      "item": "crystalbound:world_sap",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:feather",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:water_essence",
+      "count": 4
+    },
+    {
+      "item": "minecraft:netherite_boots",
+      "count": 1
+    },
+    {
+      "item": "#crystalbound:boss_cores",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_morning_dew",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:pristine_living_loam",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "crystalbound:worldroot_boots",
+    "count": 1
+  }
+}

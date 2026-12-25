@@ -1,0 +1,35 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "epic",
+  "boss": "horolith",
+  "ingredients": [
+    {
+      "item": "crystalbound:stopped_cog",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:core_dust",
+      "count": 4
+    },
+    {
+      "item": "minecraft:gold_ingot",
+      "count": 1
+    },
+    {
+      "item": "#crystalbound:boss_cores",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_thousandth_crane",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:pristine_triple_knot",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "crystalbound:spare_minute",
+    "count": 1
+  }
+}

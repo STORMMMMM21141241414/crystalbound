@@ -1,0 +1,34 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "rare",
+  "ingredients": [
+    {
+      "item": "crystalbound:lullaby_fleece",
+      "count": 8
+    },
+    {
+      "item": "crystalbound:dream_wool",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:hide",
+      "count": 4
+    },
+    {
+      "item": "#crystalbound:essences",
+      "count": 8
+    },
+    {
+      "item": "minecraft:diamond",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_lullaby_fleece",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "crystalbound:slumber_staff",
+    "count": 1
+  }
+}

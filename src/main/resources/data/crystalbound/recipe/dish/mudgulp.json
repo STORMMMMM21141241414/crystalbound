@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:slime_ball",
+    "crystalbound:earth_essence",
+    "crystalbound:earth_essence",
+    "crystalbound:hide"
+  ],
+  "result": {
+    "id": "crystalbound:dish_mudgulp",
+    "count": 2
+  }
+}

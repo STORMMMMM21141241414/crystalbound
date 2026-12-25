@@ -1,0 +1,43 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "legendary",
+  "boss": "skaelor",
+  "ingredients": [
+    {
+      "item": "crystalbound:prayer_bead",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:feather",
+      "count": 4
+    },
+    {
+      "item": "minecraft:gold_ingot",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:crown_fragment",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:crystal_core",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:titan_core",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_soft_wax_hand",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:pristine_water_ribbon",
+      "count": 3
+    }
+  ],
+  "result": {
+    "id": "crystalbound:cloud_sandal",
+    "count": 1
+  }
+}

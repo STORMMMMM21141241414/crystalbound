@@ -1,0 +1,19 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "crystalbound:serpent"
+      }
+    ],
+    "humanoid_baby": [
+      {
+        "texture": "crystalbound:serpent"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "crystalbound:serpent"
+      }
+    ]
+  }
+}

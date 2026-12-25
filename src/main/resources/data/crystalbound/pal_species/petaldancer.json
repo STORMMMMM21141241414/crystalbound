@@ -1,0 +1,14 @@
+{
+  "element": "plant",
+  "health": 20,
+  "attack": 5,
+  "speed": 0.33,
+  "role": "swarm",
+  "secondary": "silk",
+  "abilities": [
+    "gale",
+    "pounce"
+  ],
+  "realm": "petalfall_vale",
+  "part": "dancing_petal"
+}

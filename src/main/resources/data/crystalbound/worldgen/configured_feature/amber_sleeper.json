@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "amber",
+    "main": {
+      "Name": "minecraft:orange_stained_glass"
+    },
+    "second": {
+      "Name": "minecraft:bone_block"
+    },
+    "light": {
+      "Name": "minecraft:ochre_froglight"
+    },
+    "min": 5,
+    "max": 9
+  }
+}

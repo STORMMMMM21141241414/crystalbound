@@ -1,6 +1,14 @@
 {
   "values": [
     "crystalbound:glowshroom_hollow",
+    {
+      "id": "incendium:toxic_heap",
+      "required": false
+    },
+    {
+      "id": "incendium:withered_forest",
+      "required": false
+    },
     "minecraft:warped_forest"
   ]
 }

@@ -1,0 +1,14 @@
+{
+  "element": "lightning",
+  "health": 134,
+  "attack": 29,
+  "speed": 0.22,
+  "role": "shooter",
+  "secondary": "bone",
+  "abilities": [
+    "chain_spark",
+    "static_burst"
+  ],
+  "realm": "thunder_steps",
+  "part": "bolt_head"
+}

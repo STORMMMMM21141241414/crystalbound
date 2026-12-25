@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "mirror",
+    "main": {
+      "Name": "minecraft:iron_block"
+    },
+    "second": {
+      "Name": "minecraft:light_blue_stained_glass"
+    },
+    "light": {
+      "Name": "minecraft:sea_lantern"
+    },
+    "min": 7,
+    "max": 13
+  }
+}

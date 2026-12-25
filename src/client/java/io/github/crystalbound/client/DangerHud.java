@@ -10,15 +10,29 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Util;
 
-/** Names the biome and its danger level for a few seconds after either changes. */
+/** Names the biome and its danger level for a few seconds after either changes, but never where a title is. */
 public final class DangerHud implements HudElement {
 	private static final long SHOW_MILLIS = 4000;
+	/** The title of the same place may come a little later. */
+	private static final long WAIT_MILLIS = 700;
 	private static Network.DangerPayload current;
-	private static long until;
+	/** Time it still has on the screen. It stands still while there is a title. */
+	private static long left;
+	private static long last;
 
 	static void show(Network.DangerPayload payload) {
 		current = payload;
-		until = Util.getMillis() + SHOW_MILLIS;
+		left = SHOW_MILLIS + WAIT_MILLIS;
+		last = Util.getMillis();
+	}
+
+	/** For tests. */
+	public static boolean visible() {
+		return left > 0 && left <= SHOW_MILLIS && !covered();
+	}
+
+	private static boolean covered() {
+		return StoryHud.busy() || BossIntro.current() != null;
 	}
 
 	public static ChatFormatting color(int danger) {
@@ -32,7 +46,12 @@ public final class DangerHud implements HudElement {
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor graphics, DeltaTracker delta) {
 		Minecraft client = Minecraft.getInstance();
-		if (current == null || Util.getMillis() > until || client.player == null || client.options.hideGui) {
+		long now = Util.getMillis();
+		if (!covered()) {
+			left -= now - last;
+		}
+		last = now;
+		if (current == null || !visible() || client.player == null || client.options.hideGui) {
 			return;
 		}
 		int x = graphics.guiWidth() / 2;

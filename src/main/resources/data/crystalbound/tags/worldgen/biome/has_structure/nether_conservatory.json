@@ -1,0 +1,9 @@
+{
+  "values": [
+    {
+      "id": "incendium:quartz_flats",
+      "required": false
+    },
+    "minecraft:nether_wastes"
+  ]
+}

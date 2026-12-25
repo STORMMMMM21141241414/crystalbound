@@ -3,13 +3,10 @@
   "health": 24,
   "attack": 6,
   "speed": 0.33,
-  "catch_rate": 0.4,
-  "favorite_food": "minecraft:echo_shard",
+  "role": "stalker",
+  "secondary": "core_dust",
   "abilities": [
     "sonic_pulse",
     "void_blink"
-  ],
-  "work": {
-    "transporting": 2
-  }
+  ]
 }

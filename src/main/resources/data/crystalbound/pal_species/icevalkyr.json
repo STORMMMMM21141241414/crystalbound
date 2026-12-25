@@ -1,0 +1,14 @@
+{
+  "element": "water",
+  "health": 88,
+  "attack": 18,
+  "speed": 0.31,
+  "role": "flyer",
+  "secondary": "feather",
+  "abilities": [
+    "frost_breath",
+    "gale"
+  ],
+  "realm": "aurora_shelf",
+  "part": "valkyr_plume"
+}

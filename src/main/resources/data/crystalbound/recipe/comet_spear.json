@@ -1,0 +1,42 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "epic",
+  "ingredients": [
+    {
+      "item": "crystalbound:comet_trail",
+      "count": 8
+    },
+    {
+      "item": "crystalbound:star_iron",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:hide",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:fire_essence",
+      "count": 8
+    },
+    {
+      "item": "minecraft:netherite_spear",
+      "count": 1
+    },
+    {
+      "item": "#crystalbound:boss_cores",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_comet_trail",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:pristine_spark_belly",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "crystalbound:comet_spear",
+    "count": 1
+  }
+}

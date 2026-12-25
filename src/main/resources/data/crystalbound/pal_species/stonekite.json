@@ -1,0 +1,14 @@
+{
+  "element": "earth",
+  "health": 72,
+  "attack": 13,
+  "speed": 0.3,
+  "role": "charger",
+  "secondary": "shell",
+  "abilities": [
+    "ram",
+    "rock_throw"
+  ],
+  "realm": "kite_highlands",
+  "part": "kite_rock_chip"
+}

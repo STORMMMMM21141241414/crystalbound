@@ -29,6 +29,7 @@ import net.minecraft.world.level.levelgen.structure.StructureStart;
 public class BiomeTest implements FabricClientGameTest {
 	@Override
 	public void runTest(ClientGameTestContext context) {
+		PlayTest.awake(context);
 		try (TestSingleplayerContext game = context.worldBuilder().setUseConsistentSettings(false).create()) {
 			game.getServer().runCommand("gamemode creative @a");
 			game.getServer().runCommand("time set 5000");
@@ -74,7 +75,7 @@ public class BiomeTest implements FabricClientGameTest {
 			BlockPos center = altar.get();
 			check(level.getBiome(center).is(biome.key), "arena is in its biome: " + biome.id());
 			int floor = center.getY() - 4;
-			int blocked = 0;
+			java.util.List<String> blocked = new java.util.ArrayList<>();
 			int holes = 0;
 			int radius = (int) ArenaPiece.GROUND;
 			for (int x = -radius; x <= radius; x++) {
@@ -88,15 +89,17 @@ public class BiomeTest implements FabricClientGameTest {
 					}
 					if (distance > 9 && distance < 33) {
 						for (int y = 1; y < 25; y++) {
-							var state = level.getBlockState(new BlockPos(center.getX() + x, floor + y, center.getZ() + z));
-							if (!state.isAir() && !state.is(Blocks.SNOW)) {
-								blocked++;
+							BlockPos at = new BlockPos(center.getX() + x, floor + y, center.getZ() + z);
+							var state = level.getBlockState(at);
+							// Lichen and flowers are in nobody's way.
+							if (!state.is(Blocks.SNOW) && !state.getCollisionShape(level, at).isEmpty()) {
+								blocked.add(state + " " + x + " " + y + " " + z);
 							}
 						}
 					}
 				}
 			}
-			check(holes == 0 && blocked == 0, "fighting ground is flat and free: " + biome.id() + ", holes " + holes + ", blocked " + blocked);
+			check(holes == 0 && blocked.isEmpty(), "fighting ground is flat and free: " + biome.id() + ", holes " + holes + ", blocked " + blocked);
 			check(level.getBlockState(center).is(biome.arena.trim()), "altar is in the middle: " + biome.id());
 			check(level.getChunkSource().getGenerator().getMobsAt(level.getBiome(center), level.structureManager(), MobCategory.MONSTER, center.above()).isEmpty(),
 					"no monsters in the arena: " + biome.id());
@@ -137,7 +140,7 @@ public class BiomeTest implements FabricClientGameTest {
 	}
 
 	/** Looks at the sky while the chunks load, because drawing them again and again is what takes the most time. */
-	private static void picture(ClientGameTestContext context, String name) {
+	static void picture(ClientGameTestContext context, String name) {
 		long start = System.nanoTime();
 		context.waitTicks(4);
 		float pitch = context.computeOnClient(mc -> mc.player.getXRot());
@@ -153,7 +156,7 @@ public class BiomeTest implements FabricClientGameTest {
 		System.out.println("[arena] " + name + ": " + loaded + " chunks, " + (System.nanoTime() - start) / 1_000_000 + " ms");
 	}
 
-	private static void look(ServerPlayer player, ServerLevel level, BlockPos from, BlockPos to) {
+	static void look(ServerPlayer player, ServerLevel level, BlockPos from, BlockPos to) {
 		double dx = to.getX() - from.getX();
 		double dy = to.getY() - from.getY();
 		double dz = to.getZ() - from.getZ();

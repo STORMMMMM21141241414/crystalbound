@@ -1,0 +1,42 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "epic",
+  "ingredients": [
+    {
+      "item": "crystalbound:hot_sickle",
+      "count": 8
+    },
+    {
+      "item": "crystalbound:ember_fruit",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:claw",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:fire_essence",
+      "count": 8
+    },
+    {
+      "item": "minecraft:netherite_sword",
+      "count": 1
+    },
+    {
+      "item": "#crystalbound:boss_cores",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_hot_sickle",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:pristine_curse_ink",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "crystalbound:harvest_sword",
+    "count": 1
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "element": "neutral",
+  "health": 110,
+  "attack": 21,
+  "speed": 0.25,
+  "role": "disruptor",
+  "secondary": "hide",
+  "abilities": [
+    "sonic_pulse",
+    "root_snare"
+  ],
+  "realm": "serpent_mangroves",
+  "part": "stone_gaze"
+}

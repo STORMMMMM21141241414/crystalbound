@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:mutton",
+    "crystalbound:water_essence",
+    "crystalbound:water_essence",
+    "crystalbound:claw"
+  ],
+  "result": {
+    "id": "crystalbound:dish_frostfang",
+    "count": 2
+  }
+}

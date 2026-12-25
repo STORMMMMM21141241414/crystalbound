@@ -1,0 +1,14 @@
+{
+  "element": "water",
+  "health": 52,
+  "attack": 7,
+  "speed": 0.25,
+  "role": "alpha",
+  "secondary": "shell",
+  "abilities": [
+    "tidal_wave",
+    "water_jet"
+  ],
+  "realm": "shellsong_coast",
+  "part": "empress_pearl"
+}

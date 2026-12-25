@@ -1,0 +1,14 @@
+{
+  "element": "neutral",
+  "health": 78,
+  "attack": 16,
+  "speed": 0.35,
+  "role": "stalker",
+  "secondary": "hide",
+  "abilities": [
+    "pounce",
+    "void_blink"
+  ],
+  "realm": "idol_jungle",
+  "part": "war_paint"
+}

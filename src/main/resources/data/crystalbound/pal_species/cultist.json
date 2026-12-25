@@ -1,0 +1,9 @@
+{
+  "element": "neutral",
+  "health": 22,
+  "attack": 6,
+  "speed": 0.3,
+  "role": "charger",
+  "secondary": "cult_medallion",
+  "abilities": []
+}

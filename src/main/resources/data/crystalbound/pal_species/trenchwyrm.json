@@ -1,0 +1,14 @@
+{
+  "element": "earth",
+  "health": 118,
+  "attack": 22,
+  "speed": 0.3,
+  "role": "charger",
+  "secondary": "bone",
+  "abilities": [
+    "ram",
+    "ground_slam"
+  ],
+  "realm": "abyss_gardens",
+  "part": "third_jaw"
+}

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:amethyst_shard",
+    "crystalbound:earth_essence",
+    "crystalbound:earth_essence",
+    "crystalbound:shell"
+  ],
+  "result": {
+    "id": "crystalbound:dish_pebblit",
+    "count": 2
+  }
+}

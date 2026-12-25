@@ -1,0 +1,14 @@
+{
+  "element": "fire",
+  "health": 98,
+  "attack": 19,
+  "speed": 0.27,
+  "role": "disruptor",
+  "secondary": "hide",
+  "abilities": [
+    "ember_spit",
+    "heat_wave"
+  ],
+  "realm": "saffron_mesas",
+  "part": "spice_gland"
+}

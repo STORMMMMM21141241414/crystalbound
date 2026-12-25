@@ -1,0 +1,14 @@
+{
+  "element": "water",
+  "health": 108,
+  "attack": 22,
+  "speed": 0.33,
+  "role": "charger",
+  "secondary": "silk",
+  "abilities": [
+    "water_jet",
+    "ram"
+  ],
+  "realm": "serpent_mangroves",
+  "part": "fan_scale"
+}

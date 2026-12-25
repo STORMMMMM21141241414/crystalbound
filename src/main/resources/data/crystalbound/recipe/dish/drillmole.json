@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:beetroot",
+    "crystalbound:earth_essence",
+    "crystalbound:earth_essence",
+    "crystalbound:claw"
+  ],
+  "result": {
+    "id": "crystalbound:dish_drillmole",
+    "count": 2
+  }
+}

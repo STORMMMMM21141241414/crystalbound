@@ -1,0 +1,30 @@
+{
+  "type": "crystalbound:pile",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crystalbound:drumskin",
+      "count": 7
+    },
+    {
+      "item": "crystalbound:chime_stone",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:hide",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:earth_essence",
+      "count": 6
+    },
+    {
+      "item": "minecraft:iron_chestplate",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "crystalbound:resonance_chestplate",
+    "count": 1
+  }
+}

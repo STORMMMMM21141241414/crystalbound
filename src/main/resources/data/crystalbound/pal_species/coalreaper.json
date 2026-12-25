@@ -1,0 +1,14 @@
+{
+  "element": "fire",
+  "health": 118,
+  "attack": 24,
+  "speed": 0.33,
+  "role": "charger",
+  "secondary": "claw",
+  "abilities": [
+    "ram",
+    "ember_spit"
+  ],
+  "realm": "ember_orchard",
+  "part": "hot_sickle"
+}

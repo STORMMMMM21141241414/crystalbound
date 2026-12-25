@@ -1,0 +1,34 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "rare",
+  "ingredients": [
+    {
+      "item": "crystalbound:cloud_crook",
+      "count": 7
+    },
+    {
+      "item": "crystalbound:sky_thread",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:hide",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:water_essence",
+      "count": 6
+    },
+    {
+      "item": "minecraft:iron_leggings",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_cloud_crook",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "crystalbound:skybound_leggings",
+    "count": 1
+  }
+}

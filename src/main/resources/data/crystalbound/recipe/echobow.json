@@ -1,0 +1,19 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "rare",
+  "boss": "vespergong",
+  "ingredients": [
+    {
+      "item": "crystalbound:sounding_membrane",
+      "count": 8
+    },
+    {
+      "item": "#crystalbound:pristine/chime_hollows",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "crystalbound:echobow",
+    "count": 1
+  }
+}

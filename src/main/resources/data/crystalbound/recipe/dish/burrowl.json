@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:rabbit",
+    "crystalbound:earth_essence",
+    "crystalbound:earth_essence",
+    "crystalbound:feather"
+  ],
+  "result": {
+    "id": "crystalbound:dish_burrowl",
+    "count": 2
+  }
+}

@@ -3,22 +3,27 @@
   "id": "crystalbound",
   "version": "${version}",
   "name": "Crystalbound",
-  "description": "Catch companions with crystals, fight at their side and earn every recipe yourself.",
+  "description": "Hunt monsters for materials, defeat huge bosses and earn every recipe yourself.",
   "authors": ["Storm"],
   "license": "All-Rights-Reserved",
   "environment": "*",
   "entrypoints": {
     "main": ["io.github.crystalbound.Crystalbound"],
-    "client": ["io.github.crystalbound.client.CrystalboundClient"]
+    "client": ["io.github.crystalbound.client.CrystalboundClient"],
+    "diorama": ["io.github.crystalbound.client.map.DioramaMinimap::ready"]
   },
   "mixins": [
     "crystalbound.mixins.json",
-    { "config": "crystalbound.client.mixins.json", "environment": "client" }
+    { "config": "crystalbound.client.mixins.json", "environment": "client" },
+    { "config": "crystalbound.diorama.mixins.json", "environment": "client" }
   ],
   "depends": {
     "fabricloader": ">=0.19.5",
     "minecraft": "~26.1.2",
     "java": ">=25",
     "fabric-api": "*"
+  },
+  "suggests": {
+    "diorama": "*"
   }
 }

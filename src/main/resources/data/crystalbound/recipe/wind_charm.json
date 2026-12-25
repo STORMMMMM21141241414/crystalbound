@@ -1,0 +1,27 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "common",
+  "boss": "skaelor",
+  "ingredients": [
+    {
+      "item": "crystalbound:prayer_bead",
+      "count": 3
+    },
+    {
+      "item": "minecraft:string",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:feather",
+      "count": 8
+    },
+    {
+      "item": "crystalbound:lightning_essence",
+      "count": 8
+    }
+  ],
+  "result": {
+    "id": "crystalbound:wind_charm",
+    "count": 1
+  }
+}

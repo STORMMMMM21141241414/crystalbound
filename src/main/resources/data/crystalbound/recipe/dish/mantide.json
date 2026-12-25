@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:tropical_fish",
+    "crystalbound:water_essence",
+    "crystalbound:water_essence",
+    "crystalbound:hide"
+  ],
+  "result": {
+    "id": "crystalbound:dish_mantide",
+    "count": 2
+  }
+}

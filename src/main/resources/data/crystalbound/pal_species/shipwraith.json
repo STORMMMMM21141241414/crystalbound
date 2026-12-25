@@ -1,0 +1,14 @@
+{
+  "element": "neutral",
+  "health": 234,
+  "attack": 32,
+  "speed": 0.18,
+  "role": "breaker",
+  "secondary": "bone",
+  "abilities": [
+    "ground_slam",
+    "void_blink"
+  ],
+  "realm": "tempest_crown",
+  "part": "haunted_mast"
+}

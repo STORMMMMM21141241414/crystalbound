@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "heap",
+    "main": {
+      "Name": "minecraft:smooth_basalt"
+    },
+    "second": {
+      "Name": "minecraft:red_nether_bricks"
+    },
+    "light": {
+      "Name": "minecraft:shroomlight"
+    },
+    "min": 4,
+    "max": 6
+  }
+}

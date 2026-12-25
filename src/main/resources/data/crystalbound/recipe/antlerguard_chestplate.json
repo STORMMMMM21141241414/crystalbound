@@ -1,0 +1,34 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "rare",
+  "ingredients": [
+    {
+      "item": "crystalbound:pine_beard",
+      "count": 7
+    },
+    {
+      "item": "crystalbound:antlerwood",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:sap",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:plant_essence",
+      "count": 6
+    },
+    {
+      "item": "minecraft:iron_chestplate",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_pine_beard",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "crystalbound:antlerguard_chestplate",
+    "count": 1
+  }
+}

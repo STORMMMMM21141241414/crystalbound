@@ -1,0 +1,30 @@
+{
+  "type": "crystalbound:pile",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crystalbound:amber_limb",
+      "count": 8
+    },
+    {
+      "item": "crystalbound:steppe_amber",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:shell",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:earth_essence",
+      "count": 8
+    },
+    {
+      "item": "minecraft:iron_sword",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "crystalbound:resin_blade",
+    "count": 1
+  }
+}

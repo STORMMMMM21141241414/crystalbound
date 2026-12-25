@@ -1,0 +1,14 @@
+{
+  "element": "water",
+  "health": 214,
+  "attack": 26,
+  "speed": 0.28,
+  "role": "alpha",
+  "secondary": "silk",
+  "abilities": [
+    "tidal_wave",
+    "water_jet"
+  ],
+  "realm": "sunken_library",
+  "part": "forbidden_scroll"
+}

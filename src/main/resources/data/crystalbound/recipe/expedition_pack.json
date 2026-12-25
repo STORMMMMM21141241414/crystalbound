@@ -1,0 +1,19 @@
+{
+  "type": "crystalbound:backpack",
+  "category": "equipment",
+  "key": {
+    "B": "crystalbound:explorers_pack",
+    "H": "crystalbound:hide",
+    "I": "minecraft:iron_ingot",
+    "W": "#minecraft:wool"
+  },
+  "pattern": [
+    "HWH",
+    "IBI",
+    "HWH"
+  ],
+  "result": {
+    "id": "crystalbound:expedition_pack",
+    "count": 1
+  }
+}

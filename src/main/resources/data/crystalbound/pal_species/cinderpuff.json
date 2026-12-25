@@ -3,13 +3,10 @@
   "health": 22,
   "attack": 5,
   "speed": 0.26,
-  "catch_rate": 0.55,
-  "favorite_food": "minecraft:glowstone_dust",
+  "role": "swarm",
+  "secondary": "core_dust",
   "abilities": [
     "ember_spit",
     "heat_wave"
-  ],
-  "work": {
-    "smelting": 2
-  }
+  ]
 }

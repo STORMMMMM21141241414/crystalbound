@@ -1,0 +1,14 @@
+{
+  "element": "earth",
+  "health": 40,
+  "attack": 6,
+  "speed": 0.2,
+  "role": "breaker",
+  "secondary": "claw",
+  "abilities": [
+    "ground_slam",
+    "rock_throw"
+  ],
+  "realm": "shellsong_coast",
+  "part": "castle_heart"
+}

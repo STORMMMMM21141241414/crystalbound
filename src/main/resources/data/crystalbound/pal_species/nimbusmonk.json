@@ -1,0 +1,14 @@
+{
+  "element": "lightning",
+  "health": 104,
+  "attack": 21,
+  "speed": 0.34,
+  "role": "charger",
+  "secondary": "core_dust",
+  "abilities": [
+    "lightning_leap",
+    "chain_spark"
+  ],
+  "realm": "cloudstep_peaks",
+  "part": "nimbus_bead"
+}

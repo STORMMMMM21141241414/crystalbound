@@ -1,0 +1,43 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "legendary",
+  "boss": "orrevane",
+  "ingredients": [
+    {
+      "item": "crystalbound:star_core",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:core_dust",
+      "count": 4
+    },
+    {
+      "item": "minecraft:gold_ingot",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:crown_fragment",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:sun_core",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:storm_core",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_blade_ear",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:pristine_spark_belly",
+      "count": 3
+    }
+  ],
+  "result": {
+    "id": "crystalbound:small_sun",
+    "count": 1
+  }
+}

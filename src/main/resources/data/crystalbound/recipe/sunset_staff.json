@@ -1,0 +1,42 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "epic",
+  "ingredients": [
+    {
+      "item": "crystalbound:sunset_rim",
+      "count": 8
+    },
+    {
+      "item": "crystalbound:dusk_silk",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:core_dust",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:fire_essence",
+      "count": 8
+    },
+    {
+      "item": "minecraft:netherite_ingot",
+      "count": 1
+    },
+    {
+      "item": "#crystalbound:boss_cores",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_sunset_rim",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:pristine_still_drop",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "crystalbound:sunset_staff",
+    "count": 1
+  }
+}

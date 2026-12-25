@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "crystalbound:nether_caravan",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 110,
+    "separation": 40,
+    "salt": 150872396
+  }
+}

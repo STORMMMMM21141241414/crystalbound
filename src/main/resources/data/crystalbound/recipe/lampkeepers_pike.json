@@ -1,0 +1,27 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "rare",
+  "boss": "morrowick",
+  "ingredients": [
+    {
+      "item": "crystalbound:undying_wick",
+      "count": 5
+    },
+    {
+      "item": "crystalbound:fire_essence",
+      "count": 8
+    },
+    {
+      "item": "minecraft:copper_spear",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_blossom_tea",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "crystalbound:lampkeepers_pike",
+    "count": 1
+  }
+}

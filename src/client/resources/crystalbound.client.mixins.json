@@ -2,6 +2,8 @@
   "required": true,
   "package": "io.github.crystalbound.client.mixin",
   "compatibilityLevel": "JAVA_25",
-  "client": ["CameraMixin", "ContainerScreenAccessor", "EntityRendererMixin", "ExperienceBarRendererMixin"],
+  "client": ["AvatarRendererMixin", "LightmapMixin", "GhostSlotsMixin", "CameraMixin", "ContainerScreenAccessor", "ContainerScreenMixin", "CreativeModeInventoryScreenMixin", "InventoryScreenMixin", "EntityRendererMixin", "ExperienceBarRendererMixin", "MinecraftMixin", "ItemInHandRendererMixin", "SkyRendererMixin", "GuiMixin", "GameRendererMixin", "EnvironmentAttributeProbeMixin", "LocalPlayerMixin", "ChunkSectionsToRenderMixin",
+    "SpriteSourcesAccessor", "ItemStateAccessor", "ItemLayerAccessor", "ItemModelResolverMixin", "EquipmentLayerRendererMixin", "ItemEntityRendererMixin",
+    "UpsideCameraMixin", "UpsideTurnMixin", "UpsideInputMixin", "UpsideBodyMixin", "HuntFogMixin", "DashBodyMixin", "DashLimbsMixin"],
   "injectors": { "defaultRequire": 1 }
 }

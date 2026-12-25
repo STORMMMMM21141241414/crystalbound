@@ -1,0 +1,14 @@
+{
+  "icon": "crystalbound:witch_sap",
+  "level": 11,
+  "cost": 2,
+  "recipes": [
+    "crystalbound:brewstaff",
+    "crystalbound:grasping_spear",
+    "crystalbound:hexbound_helmet",
+    "crystalbound:hexbound_chestplate",
+    "crystalbound:hexbound_leggings",
+    "crystalbound:hexbound_boots",
+    "crystalbound:hex_charm"
+  ]
+}

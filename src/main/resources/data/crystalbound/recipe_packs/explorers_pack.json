@@ -1,0 +1,8 @@
+{
+  "icon": "crystalbound:explorers_pack",
+  "level": 6,
+  "cost": 1,
+  "recipes": [
+    "crystalbound:explorers_pack"
+  ]
+}

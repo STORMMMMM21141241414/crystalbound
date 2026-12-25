@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "crystalbound:block/moving_chain"
+    },
+    "axis=z": {
+      "model": "crystalbound:block/moving_chain",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "crystalbound:block/moving_chain",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

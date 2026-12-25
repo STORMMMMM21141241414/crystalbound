@@ -1,0 +1,49 @@
+{
+  "placement": {
+    "type": "crystalbound:patch",
+    "chance": 0.3,
+    "salt": 503118846
+  },
+  "structures": [
+    {
+      "structure": "crystalbound:temple_morrowick",
+      "weight": 1
+    },
+    {
+      "structure": "crystalbound:temple_calligrave",
+      "weight": 1
+    },
+    {
+      "structure": "crystalbound:temple_cervane",
+      "weight": 1
+    },
+    {
+      "structure": "crystalbound:temple_mournhild",
+      "weight": 1
+    },
+    {
+      "structure": "crystalbound:temple_tzakuru",
+      "weight": 1
+    },
+    {
+      "structure": "crystalbound:temple_skaelor",
+      "weight": 1
+    },
+    {
+      "structure": "crystalbound:temple_vipressa",
+      "weight": 1
+    },
+    {
+      "structure": "crystalbound:temple_rosmarrow",
+      "weight": 1
+    },
+    {
+      "structure": "crystalbound:temple_lethewyn",
+      "weight": 1
+    },
+    {
+      "structure": "crystalbound:temple_orrevane",
+      "weight": 1
+    }
+  ]
+}

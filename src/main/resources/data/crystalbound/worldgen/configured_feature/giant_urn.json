@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "urn",
+    "main": {
+      "Name": "minecraft:terracotta"
+    },
+    "second": {
+      "Name": "minecraft:black_terracotta"
+    },
+    "light": {
+      "Name": "minecraft:white_terracotta"
+    },
+    "min": 9,
+    "max": 14
+  }
+}

@@ -1,0 +1,853 @@
+[
+  {
+    "species": "embernewt",
+    "drink": false,
+    "nutrition": 6,
+    "effects": [
+      {
+        "id": "minecraft:fire_resistance",
+        "seconds": 120,
+        "level": 1
+      }
+    ]
+  },
+  {
+    "species": "mossbuck",
+    "drink": true,
+    "nutrition": 3,
+    "effects": [
+      {
+        "id": "minecraft:regeneration",
+        "seconds": 15,
+        "level": 1
+      }
+    ]
+  },
+  {
+    "species": "sparkweasel",
+    "drink": false,
+    "nutrition": 4,
+    "effects": [
+      {
+        "id": "minecraft:speed",
+        "seconds": 90,
+        "level": 1
+      }
+    ]
+  },
+  {
+    "species": "puffram",
+    "drink": false,
+    "nutrition": 7,
+    "effects": [
+      {
+        "id": "minecraft:slow_falling",
+        "seconds": 60,
+        "level": 1
+      }
+    ]
+  },
+  {
+    "species": "burrowl",
+    "drink": false,
+    "nutrition": 8,
+    "effects": [
+      {
+        "id": "minecraft:night_vision",
+        "seconds": 180,
+        "level": 1
+      }
+    ]
+  },
+  {
+    "species": "petalhare",
+    "drink": false,
+    "nutrition": 5,
+    "effects": [
+      {
+        "id": "minecraft:jump_boost",
+        "seconds": 120,
+        "level": 1
+      }
+    ]
+  },
+  {
+    "species": "voltbee",
+    "drink": true,
+    "nutrition": 3,
+    "effects": [
+      {
+        "id": "minecraft:haste",
+        "seconds": 90,
+        "level": 1
+      }
+    ]
+  },
+  {
+    "species": "blossomoth",
+    "drink": true,
+    "nutrition": 2,
+    "effects": [
+      {
+        "id": "minecraft:regeneration",
+        "seconds": 20,
+        "level": 1
+      }
+    ]
+  },
+  {
+    "species": "nutterling",
+    "drink": false,
+    "nutrition": 6,
+    "effects": [
+      {
+        "id": "minecraft:absorption",
+        "seconds": 90,
+        "level": 1
+      }
+    ]
+  },
+  {
+    "species": "thornhog",
+    "drink": false,
+    "nutrition": 9,
+    "effects": [
+      {
+        "id": "minecraft:strength",
+        "seconds": 45,
+        "level": 1
+      }
+    ]
+  },
+  {
+    "species": "shadefox",
+    "drink": false,
+    "nutrition": 6,
+    "effects": [
+      {
+        "id": "minecraft:invisibility",
+        "seconds": 30,
+        "level": 1
+      }
+    ]
+  },
+  {
+    "species": "bramblebear",
+    "drink": false,
+    "nutrition": 10,
+    "effects": [
+      {
+        "id": "minecraft:absorption",
+        "seconds": 120,
+        "level": 2
+      }
+    ]
+  },
+  {
+    "species": "gloomcap",
+    "drink": false,
+    "nutrition": 7,
+    "effects": [
+      {
+        "id": "minecraft:night_vision",
+        "seconds": 240,
+        "level": 1
+      }
+    ]
+  },
+  {
+    "species": "frostfang",
+    "drink": false,
+    "nutrition": 8,
+    "effects": [
+      {
+        "id": "minecraft:speed",
+        "seconds": 120,
+        "level": 1
+      }
+    ]
+  },
+  {
+    "species": "snowpuff",
+    "drink": false,
+    "nutrition": 4,
+    "effects": [
+      {
+        "id": "minecraft:resistance",
+        "seconds": 40,
+        "level": 1
+      }
+    ]
+  },
+  {
+    "species": "glacierhorn",
+    "drink": true,
+    "nutrition": 6,
+    "effects": [
+      {
+        "id": "minecraft:resistance",
+        "seconds": 90,
+        "level": 1
+      }
+    ]
+  },
+  {
+    "species": "auroralynx",
+    "drink": true,
+    "nutrition": 3,
+    "effects": [
+      {
+        "id": "minecraft:speed",
+        "seconds": 60,
+        "level": 2
+      },
+      {
+        "id": "minecraft:night_vision",
+        "seconds": 60,
+        "level": 1
+      }
+    ]
+  },
+  {
+    "species": "mudgulp",
+    "drink": false,
+    "nutrition": 7,
+    "effects": [
+      {
+        "id": "minecraft:resistance",
+        "seconds": 45,
+        "level": 1
+      }
+    ]
+  },
+  {
+    "species": "bogcroc",
+    "drink": false,
+    "nutrition": 9,
+    "effects": [
+      {
+        "id": "minecraft:strength",
+        "seconds": 60,
+        "level": 1
+      }
+    ]
+  },
+  {
+    "species": "lilyturtle",
+    "drink": false,
+    "nutrition": 6,
+    "effects": [
+      {
+        "id": "minecraft:water_breathing",
+        "seconds": 120,
+        "level": 1
+      }
+    ]
+  },
+  {
+    "species": "ripplotter",
+    "drink": false,
+    "nutrition": 5,
+    "effects": [
+      {
+        "id": "minecraft:dolphins_grace",
+        "seconds": 60,
+        "level": 1
+      }
+    ]
+  },
+  {
+    "species": "tidegull",
+    "drink": false,
+    "nutrition": 6,
+    "effects": [
+      {
+        "id": "minecraft:slow_falling",
+        "seconds": 90,
+        "level": 1
+      }
+    ]
+  },
+  {
+    "species": "coralclaw",
+    "drink": false,
+    "nutrition": 7,
+    "effects": [
+      {
+        "id": "minecraft:water_breathing",
+        "seconds": 180,
+        "level": 1
+      }
+    ]
+  },
+  {
+    "species": "dunescuttle",
+    "drink": false,
+    "nutrition": 5,
+    "effects": [
+      {
+        "id": "minecraft:haste",
+        "seconds": 120,
+        "level": 1
+      }
+    ]
+  },
+  {
+    "species": "cactling",
+    "drink": true,
+    "nutrition": 4,
+    "effects": [
+      {
+        "id": "minecraft:absorption",
+        "seconds": 60,
+        "level": 1
+      }
+    ]
+  },
+  {
+    "species": "dunecoil",
+    "drink": false,
+    "nutrition": 7,
+    "effects": [
+      {
+        "id": "minecraft:jump_boost",
+        "seconds": 150,
+        "level": 1
+      }
+    ]
+  },
+  {
+    "species": "mirajackal",
+    "drink": true,
+    "nutrition": 2,
+    "effects": [
+      {
+        "id": "minecraft:invisibility",
+        "seconds": 45,
+        "level": 1
+      }
+    ]
+  },
+  {
+    "species": "rockhorn",
+    "drink": false,
+    "nutrition": 9,
+    "effects": [
+      {
+        "id": "minecraft:resistance",
+        "seconds": 75,
+        "level": 1
+      }
+    ]
+  },
+  {
+    "species": "zebrolt",
+    "drink": false,
+    "nutrition": 7,
+    "effects": [
+      {
+        "id": "minecraft:speed",
+        "seconds": 150,
+        "level": 1
+      }
+    ]
+  },
+  {
+    "species": "cindermane",
+    "drink": false,
+    "nutrition": 10,
+    "effects": [
+      {
+        "id": "minecraft:strength",
+        "seconds": 75,
+        "level": 1
+      },
+      {
+        "id": "minecraft:fire_resistance",
+        "seconds": 75,
+        "level": 1
+      }
+    ]
+  },
+  {
+    "species": "vinemonk",
+    "drink": true,
+    "nutrition": 5,
+    "effects": [
+      {
+        "id": "minecraft:jump_boost",
+        "seconds": 90,
+        "level": 2
+      }
+    ]
+  },
+  {
+    "species": "stormacaw",
+    "drink": false,
+    "nutrition": 5,
+    "effects": [
+      {
+        "id": "minecraft:haste",
+        "seconds": 150,
+        "level": 1
+      }
+    ]
+  },
+  {
+    "species": "fernadon",
+    "drink": false,
+    "nutrition": 8,
+    "effects": [
+      {
+        "id": "minecraft:speed",
+        "seconds": 100,
+        "level": 1
+      },
+      {
+        "id": "minecraft:jump_boost",
+        "seconds": 100,
+        "level": 1
+      }
+    ]
+  },
+  {
+    "species": "cragoat",
+    "drink": false,
+    "nutrition": 7,
+    "effects": [
+      {
+        "id": "minecraft:jump_boost",
+        "seconds": 180,
+        "level": 1
+      }
+    ]
+  },
+  {
+    "species": "galehawk",
+    "drink": true,
+    "nutrition": 2,
+    "effects": [
+      {
+        "id": "minecraft:slow_falling",
+        "seconds": 120,
+        "level": 1
+      },
+      {
+        "id": "minecraft:speed",
+        "seconds": 60,
+        "level": 1
+      }
+    ]
+  },
+  {
+    "species": "pebblit",
+    "drink": false,
+    "nutrition": 4,
+    "effects": [
+      {
+        "id": "minecraft:haste",
+        "seconds": 75,
+        "level": 2
+      }
+    ]
+  },
+  {
+    "species": "gillfin",
+    "drink": false,
+    "nutrition": 5,
+    "effects": [
+      {
+        "id": "minecraft:water_breathing",
+        "seconds": 90,
+        "level": 1
+      }
+    ]
+  },
+  {
+    "species": "zapeel",
+    "drink": false,
+    "nutrition": 7,
+    "effects": [
+      {
+        "id": "minecraft:dolphins_grace",
+        "seconds": 90,
+        "level": 1
+      }
+    ]
+  },
+  {
+    "species": "jellume",
+    "drink": false,
+    "nutrition": 4,
+    "effects": [
+      {
+        "id": "minecraft:water_breathing",
+        "seconds": 120,
+        "level": 1
+      },
+      {
+        "id": "minecraft:night_vision",
+        "seconds": 120,
+        "level": 1
+      }
+    ]
+  },
+  {
+    "species": "mantide",
+    "drink": false,
+    "nutrition": 8,
+    "effects": [
+      {
+        "id": "minecraft:dolphins_grace",
+        "seconds": 120,
+        "level": 1
+      }
+    ]
+  },
+  {
+    "species": "kelpling",
+    "drink": false,
+    "nutrition": 6,
+    "effects": [
+      {
+        "id": "minecraft:water_breathing",
+        "seconds": 150,
+        "level": 1
+      },
+      {
+        "id": "minecraft:regeneration",
+        "seconds": 10,
+        "level": 1
+      }
+    ]
+  },
+  {
+    "species": "narwhisp",
+    "drink": true,
+    "nutrition": 4,
+    "effects": [
+      {
+        "id": "minecraft:conduit_power",
+        "seconds": 60,
+        "level": 1
+      }
+    ]
+  },
+  {
+    "species": "abyssangler",
+    "drink": false,
+    "nutrition": 9,
+    "effects": [
+      {
+        "id": "minecraft:conduit_power",
+        "seconds": 90,
+        "level": 1
+      }
+    ]
+  },
+  {
+    "species": "sporesnail",
+    "drink": false,
+    "nutrition": 6,
+    "effects": [
+      {
+        "id": "minecraft:regeneration",
+        "seconds": 15,
+        "level": 2
+      }
+    ]
+  },
+  {
+    "species": "lumisnail",
+    "drink": true,
+    "nutrition": 4,
+    "effects": [
+      {
+        "id": "minecraft:night_vision",
+        "seconds": 300,
+        "level": 1
+      }
+    ]
+  },
+  {
+    "species": "glowgeck",
+    "drink": false,
+    "nutrition": 6,
+    "effects": [
+      {
+        "id": "minecraft:night_vision",
+        "seconds": 180,
+        "level": 1
+      },
+      {
+        "id": "minecraft:speed",
+        "seconds": 60,
+        "level": 1
+      }
+    ]
+  },
+  {
+    "species": "gembat",
+    "drink": true,
+    "nutrition": 2,
+    "effects": [
+      {
+        "id": "minecraft:haste",
+        "seconds": 60,
+        "level": 2
+      }
+    ]
+  },
+  {
+    "species": "drillmole",
+    "drink": false,
+    "nutrition": 8,
+    "effects": [
+      {
+        "id": "minecraft:haste",
+        "seconds": 180,
+        "level": 1
+      }
+    ]
+  },
+  {
+    "species": "dripstalker",
+    "drink": true,
+    "nutrition": 3,
+    "effects": [
+      {
+        "id": "minecraft:resistance",
+        "seconds": 60,
+        "level": 1
+      },
+      {
+        "id": "minecraft:night_vision",
+        "seconds": 90,
+        "level": 1
+      }
+    ]
+  },
+  {
+    "species": "echokit",
+    "drink": true,
+    "nutrition": 3,
+    "effects": [
+      {
+        "id": "minecraft:invisibility",
+        "seconds": 60,
+        "level": 1
+      },
+      {
+        "id": "minecraft:speed",
+        "seconds": 60,
+        "level": 1
+      }
+    ]
+  },
+  {
+    "species": "wardling",
+    "drink": false,
+    "nutrition": 10,
+    "effects": [
+      {
+        "id": "minecraft:strength",
+        "seconds": 90,
+        "level": 1
+      },
+      {
+        "id": "minecraft:resistance",
+        "seconds": 60,
+        "level": 1
+      }
+    ]
+  },
+  {
+    "species": "magmaw",
+    "drink": false,
+    "nutrition": 9,
+    "effects": [
+      {
+        "id": "minecraft:fire_resistance",
+        "seconds": 240,
+        "level": 1
+      },
+      {
+        "id": "minecraft:strength",
+        "seconds": 45,
+        "level": 1
+      }
+    ]
+  },
+  {
+    "species": "ashwing",
+    "drink": true,
+    "nutrition": 2,
+    "effects": [
+      {
+        "id": "minecraft:fire_resistance",
+        "seconds": 180,
+        "level": 1
+      },
+      {
+        "id": "minecraft:slow_falling",
+        "seconds": 60,
+        "level": 1
+      }
+    ]
+  },
+  {
+    "species": "basalting",
+    "drink": true,
+    "nutrition": 4,
+    "effects": [
+      {
+        "id": "minecraft:resistance",
+        "seconds": 45,
+        "level": 2
+      }
+    ]
+  },
+  {
+    "species": "cinderpuff",
+    "drink": false,
+    "nutrition": 5,
+    "effects": [
+      {
+        "id": "minecraft:fire_resistance",
+        "seconds": 180,
+        "level": 1
+      }
+    ]
+  },
+  {
+    "species": "crimsprout",
+    "drink": false,
+    "nutrition": 7,
+    "effects": [
+      {
+        "id": "minecraft:regeneration",
+        "seconds": 20,
+        "level": 1
+      },
+      {
+        "id": "minecraft:fire_resistance",
+        "seconds": 60,
+        "level": 1
+      }
+    ]
+  },
+  {
+    "species": "warpfawn",
+    "drink": false,
+    "nutrition": 7,
+    "effects": [
+      {
+        "id": "minecraft:speed",
+        "seconds": 90,
+        "level": 2
+      }
+    ]
+  },
+  {
+    "species": "soulisk",
+    "drink": false,
+    "nutrition": 8,
+    "effects": [
+      {
+        "id": "minecraft:absorption",
+        "seconds": 120,
+        "level": 2
+      },
+      {
+        "id": "minecraft:fire_resistance",
+        "seconds": 60,
+        "level": 1
+      }
+    ]
+  },
+  {
+    "species": "voidray",
+    "drink": true,
+    "nutrition": 3,
+    "effects": [
+      {
+        "id": "minecraft:slow_falling",
+        "seconds": 240,
+        "level": 1
+      },
+      {
+        "id": "minecraft:strength",
+        "seconds": 45,
+        "level": 1
+      }
+    ]
+  },
+  {
+    "species": "enderpup",
+    "drink": true,
+    "nutrition": 4,
+    "effects": [
+      {
+        "id": "minecraft:speed",
+        "seconds": 60,
+        "level": 2
+      },
+      {
+        "id": "minecraft:invisibility",
+        "seconds": 20,
+        "level": 1
+      }
+    ]
+  },
+  {
+    "species": "chorusprite",
+    "drink": false,
+    "nutrition": 7,
+    "effects": [
+      {
+        "id": "minecraft:regeneration",
+        "seconds": 15,
+        "level": 2
+      },
+      {
+        "id": "minecraft:slow_falling",
+        "seconds": 60,
+        "level": 1
+      }
+    ]
+  },
+  {
+    "species": "starwisp",
+    "drink": true,
+    "nutrition": 3,
+    "effects": [
+      {
+        "id": "minecraft:haste",
+        "seconds": 90,
+        "level": 2
+      },
+      {
+        "id": "minecraft:night_vision",
+        "seconds": 90,
+        "level": 1
+      }
+    ]
+  },
+  {
+    "species": "shulkite",
+    "drink": false,
+    "nutrition": 10,
+    "effects": [
+      {
+        "id": "minecraft:resistance",
+        "seconds": 60,
+        "level": 2
+      },
+      {
+        "id": "minecraft:absorption",
+        "seconds": 60,
+        "level": 1
+      }
+    ]
+  }
+]

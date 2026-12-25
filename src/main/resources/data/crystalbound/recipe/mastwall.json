@@ -1,0 +1,42 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "epic",
+  "ingredients": [
+    {
+      "item": "crystalbound:haunted_mast",
+      "count": 6
+    },
+    {
+      "item": "crystalbound:tempest_glass",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:bone",
+      "count": 4
+    },
+    {
+      "item": "#crystalbound:essences",
+      "count": 6
+    },
+    {
+      "item": "minecraft:shield",
+      "count": 1
+    },
+    {
+      "item": "#crystalbound:boss_cores",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_haunted_mast",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:pristine_mothers_breath",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "crystalbound:mastwall",
+    "count": 1
+  }
+}

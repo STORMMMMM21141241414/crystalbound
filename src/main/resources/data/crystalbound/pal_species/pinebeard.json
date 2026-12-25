@@ -1,0 +1,14 @@
+{
+  "element": "plant",
+  "health": 74,
+  "attack": 12,
+  "speed": 0.2,
+  "role": "breaker",
+  "secondary": "sap",
+  "abilities": [
+    "ground_slam",
+    "root_snare"
+  ],
+  "realm": "antler_forest",
+  "part": "pine_beard"
+}

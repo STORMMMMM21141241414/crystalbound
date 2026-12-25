@@ -1,0 +1,14 @@
+{
+  "element": "plant",
+  "health": 148,
+  "attack": 31,
+  "speed": 0.22,
+  "role": "disruptor",
+  "secondary": "sap",
+  "abilities": [
+    "root_snare",
+    "spore_cloud"
+  ],
+  "realm": "worldroot",
+  "part": "third_sight"
+}

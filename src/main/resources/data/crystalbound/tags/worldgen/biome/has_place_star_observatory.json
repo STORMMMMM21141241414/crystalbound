@@ -1,0 +1,23 @@
+{
+  "values": [
+    "minecraft:windswept_hills",
+    "minecraft:windswept_gravelly_hills",
+    "minecraft:windswept_forest",
+    "minecraft:meadow",
+    "minecraft:grove",
+    "minecraft:snowy_slopes",
+    "minecraft:jagged_peaks",
+    "minecraft:frozen_peaks",
+    "minecraft:stony_peaks",
+    "minecraft:cherry_grove",
+    "crystalbound:petalfall_vale",
+    "crystalbound:chime_hollows",
+    "crystalbound:kite_highlands",
+    "crystalbound:cloudstep_peaks",
+    "crystalbound:thunder_steps",
+    "crystalbound:glacier_crown",
+    "crystalbound:frostglass_spires",
+    "crystalbound:aurora_shelf",
+    "crystalbound:starfall_crater"
+  ]
+}

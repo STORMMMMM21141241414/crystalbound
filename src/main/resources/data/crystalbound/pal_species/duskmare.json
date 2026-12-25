@@ -1,0 +1,14 @@
+{
+  "element": "neutral",
+  "health": 130,
+  "attack": 25,
+  "speed": 0.35,
+  "role": "charger",
+  "secondary": "hide",
+  "abilities": [
+    "ram",
+    "gale"
+  ],
+  "realm": "twilight_reach",
+  "part": "evening_mane"
+}

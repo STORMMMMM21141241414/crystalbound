@@ -1,0 +1,14 @@
+{
+  "element": "lightning",
+  "health": 86,
+  "attack": 17,
+  "speed": 0.26,
+  "role": "disruptor",
+  "secondary": "silk",
+  "abilities": [
+    "static_burst",
+    "chain_spark"
+  ],
+  "realm": "aurora_shelf",
+  "part": "aurora_drape"
+}

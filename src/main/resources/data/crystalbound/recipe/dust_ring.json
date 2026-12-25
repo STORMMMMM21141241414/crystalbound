@@ -1,0 +1,43 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "legendary",
+  "boss": "vhoor",
+  "ingredients": [
+    {
+      "item": "crystalbound:quiet_bone",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:bone",
+      "count": 4
+    },
+    {
+      "item": "minecraft:gold_ingot",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:crown_fragment",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:glacier_core",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:void_core",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_hollow_reed",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:pristine_phase_wing",
+      "count": 3
+    }
+  ],
+  "result": {
+    "id": "crystalbound:dust_ring",
+    "count": 1
+  }
+}

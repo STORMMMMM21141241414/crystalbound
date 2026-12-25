@@ -1,0 +1,34 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "rare",
+  "ingredients": [
+    {
+      "item": "crystalbound:swamp_gas",
+      "count": 8
+    },
+    {
+      "item": "crystalbound:bubble_skin",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:claw",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:fire_essence",
+      "count": 8
+    },
+    {
+      "item": "minecraft:bow",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_swamp_gas",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "crystalbound:popping_bow",
+    "count": 1
+  }
+}

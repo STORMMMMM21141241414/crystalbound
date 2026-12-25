@@ -1,0 +1,14 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 119,
+    "separation": 39,
+    "salt": 51764767
+  },
+  "structures": [
+    {
+      "structure": "crystalbound:place_old_battlefield",
+      "weight": 1
+    }
+  ]
+}

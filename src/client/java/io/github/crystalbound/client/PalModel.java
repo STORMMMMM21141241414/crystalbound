@@ -23,7 +23,7 @@ import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.util.Mth;
 
 /** Model of any species, read from assets/crystalbound/pal_models. Those files come from tools/pal_models.py. */
-final class PalModel extends EntityModel<PalRenderState> {
+class PalModel extends EntityModel<PalRenderState> {
 	/** Models turn around this height while swimming up or down. */
 	private static final float SWIM_CENTER = 17;
 
@@ -50,7 +50,11 @@ final class PalModel extends EntityModel<PalRenderState> {
 	}
 
 	static JsonObject read(String species) {
-		String path = "/assets/crystalbound/pal_models/" + species + ".json";
+		return read("pal_models", species);
+	}
+
+	static JsonObject read(String folder, String name) {
+		String path = "/assets/crystalbound/" + folder + "/" + name + ".json";
 		try (Reader reader = new InputStreamReader(PalModel.class.getResourceAsStream(path), StandardCharsets.UTF_8)) {
 			return JsonParser.parseReader(reader).getAsJsonObject();
 		} catch (IOException e) {

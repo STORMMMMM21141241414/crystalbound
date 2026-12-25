@@ -1,0 +1,14 @@
+{
+  "element": "neutral",
+  "health": 92,
+  "attack": 18,
+  "speed": 0.23,
+  "role": "shooter",
+  "secondary": "feather",
+  "abilities": [
+    "sonic_pulse",
+    "gale"
+  ],
+  "realm": "clockwork_caves",
+  "part": "cuckoo_door"
+}

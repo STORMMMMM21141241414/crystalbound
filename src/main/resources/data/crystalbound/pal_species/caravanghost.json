@@ -1,0 +1,14 @@
+{
+  "element": "neutral",
+  "health": 176,
+  "attack": 22,
+  "speed": 0.27,
+  "role": "alpha",
+  "secondary": "bone",
+  "abilities": [
+    "void_blink",
+    "sonic_pulse"
+  ],
+  "realm": "saffron_mesas",
+  "part": "lost_ledger"
+}

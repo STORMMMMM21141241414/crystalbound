@@ -1,0 +1,14 @@
+{
+  "element": "lightning",
+  "health": 30,
+  "attack": 6,
+  "speed": 0.25,
+  "role": "shooter",
+  "secondary": "core_dust",
+  "abilities": [
+    "chain_spark",
+    "static_burst"
+  ],
+  "realm": "petalfall_vale",
+  "part": "charged_pollen"
+}

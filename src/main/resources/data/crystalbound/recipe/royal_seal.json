@@ -1,0 +1,38 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "epic",
+  "ingredients": [
+    {
+      "item": "crystalbound:forbidden_scroll",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:wet_codex",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:water_essence",
+      "count": 12
+    },
+    {
+      "item": "minecraft:gold_ingot",
+      "count": 1
+    },
+    {
+      "item": "#crystalbound:boss_cores",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_forbidden_scroll",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:pristine_hollow_reed",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "crystalbound:royal_seal",
+    "count": 1
+  }
+}

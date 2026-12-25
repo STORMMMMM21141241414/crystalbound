@@ -1,0 +1,14 @@
+{
+  "element": "neutral",
+  "health": 82,
+  "attack": 11,
+  "speed": 0.27,
+  "role": "alpha",
+  "secondary": "feather",
+  "abilities": [
+    "gale",
+    "sonic_pulse"
+  ],
+  "realm": "moonsnow_fields",
+  "part": "moon_throne"
+}

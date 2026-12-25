@@ -1,0 +1,34 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "rare",
+  "ingredients": [
+    {
+      "item": "crystalbound:prism_antler",
+      "count": 8
+    },
+    {
+      "item": "crystalbound:mirror_shard",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:bone",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:lightning_essence",
+      "count": 8
+    },
+    {
+      "item": "minecraft:bow",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_prism_antler",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "crystalbound:prism_bow",
+    "count": 1
+  }
+}

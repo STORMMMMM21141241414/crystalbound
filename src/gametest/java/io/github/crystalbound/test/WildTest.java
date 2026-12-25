@@ -2,6 +2,7 @@ package io.github.crystalbound.test;
 
 import static io.github.crystalbound.test.PlayTest.check;
 
+import io.github.crystalbound.entity.CompanionSpawner;
 import io.github.crystalbound.entity.PalEntity;
 import java.util.TreeMap;
 import java.util.function.Predicate;
@@ -26,6 +27,7 @@ import net.minecraft.world.level.entity.EntityTypeTest;
 public class WildTest implements FabricClientGameTest {
 	@Override
 	public void runTest(ClientGameTestContext context) {
+		PlayTest.awake(context);
 		try (TestSingleplayerContext game = context.worldBuilder().setUseConsistentSettings(false).create()) {
 			game.getServer().runCommand("gamemode creative @a");
 			place(context, game, Level.OVERWORLD, "ocean", b -> b.is(BiomeTags.IS_OCEAN), 60, MobCategory.CREATURE);
@@ -33,6 +35,20 @@ public class WildTest implements FabricClientGameTest {
 			place(context, game, Level.NETHER, "nether", b -> b.is(BiomeTags.IS_NETHER), 64, MobCategory.CREATURE);
 			place(context, game, Level.END, "end", b -> b.is(BiomeTags.IS_END), 64, MobCategory.CREATURE);
 		}
+	}
+
+	/** Why nothing comes: what lies around the player. */
+	private static String around(ServerLevel level, net.minecraft.server.level.ServerPlayer player) {
+		StringBuilder text = new StringBuilder("; player at " + player.blockPosition().toShortString());
+		for (int i = 0; i < 8; i++) {
+			int x = player.getBlockX() + (int) (Math.cos(i * Math.PI / 4) * 36);
+			int z = player.getBlockZ() + (int) (Math.sin(i * Math.PI / 4) * 36);
+			int floor = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR, x, z);
+			BlockPos pos = new BlockPos(x, floor, z);
+			text.append(" | ").append(floor).append(' ').append(level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z)).append(' ')
+					.append(level.getBiome(pos).getRegisteredName()).append(' ').append(level.getBlockState(pos.below())).append(' ').append(level.getRawBrightness(pos, 0));
+		}
+		return text.toString();
 	}
 
 	private static void place(ClientGameTestContext context, TestSingleplayerContext game, ResourceKey<Level> dimension, String name,
@@ -69,6 +85,15 @@ public class WildTest implements FabricClientGameTest {
 			player(s).getAbilities().flying = true;
 			player(s).onUpdateAbilities();
 			player(s).setYRot(0);
+			// Hunted ones come back near the player.
+			level.getEntities(EntityTypeTest.forClass(PalEntity.class), PalEntity::isAlive).forEach(PalEntity::discard);
+			int tries = 0;
+			while (tries < 400 && !CompanionSpawner.refill(level, player(s))) {
+				tries++;
+			}
+			var back = level.getEntities(EntityTypeTest.forClass(PalEntity.class), PalEntity::isAlive);
+			check(!back.isEmpty() && tries < 60, "new companions come, " + name + ": " + back.size() + " after " + tries + " tries" + (tries < 60 ? "" : around(level, player(s))));
+			check(back.stream().allMatch(pal -> pal.distanceTo(player(s)) > 15), "but not right beside the player");
 		});
 		context.waitTicks(30);
 		context.getInput().lookAt(0, 10);

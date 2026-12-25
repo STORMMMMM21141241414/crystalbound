@@ -1,0 +1,14 @@
+{
+  "element": "water",
+  "health": 32,
+  "attack": 6,
+  "speed": 0.27,
+  "role": "disruptor",
+  "secondary": "sap",
+  "abilities": [
+    "water_jet",
+    "gale"
+  ],
+  "realm": "petalfall_vale",
+  "part": "blossom_tea"
+}

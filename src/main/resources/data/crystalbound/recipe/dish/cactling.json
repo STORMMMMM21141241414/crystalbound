@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:cactus",
+    "crystalbound:plant_essence",
+    "crystalbound:plant_essence",
+    "crystalbound:sap",
+    "minecraft:glass_bottle"
+  ],
+  "result": {
+    "id": "crystalbound:dish_cactling",
+    "count": 2
+  }
+}

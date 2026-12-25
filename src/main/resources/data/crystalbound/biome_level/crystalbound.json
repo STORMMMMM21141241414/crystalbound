@@ -1,0 +1,287 @@
+{
+  "crystalbound:whisperfield": {
+    "climate": "temperate",
+    "levels": [
+      1,
+      4
+    ]
+  },
+  "crystalbound:lanternwood": {
+    "climate": "temperate",
+    "levels": [
+      2,
+      6
+    ]
+  },
+  "crystalbound:candlefen": {
+    "climate": "wet",
+    "levels": [
+      4,
+      8
+    ]
+  },
+  "crystalbound:ribbon_rivers": {
+    "climate": "temperate",
+    "levels": [
+      4,
+      9
+    ]
+  },
+  "crystalbound:petalfall_vale": {
+    "climate": "mountain",
+    "levels": [
+      5,
+      10
+    ]
+  },
+  "crystalbound:amber_steppe": {
+    "climate": "warm",
+    "levels": [
+      7,
+      12
+    ]
+  },
+  "crystalbound:shellsong_coast": {
+    "climate": "sea",
+    "levels": [
+      3,
+      7
+    ],
+    "zone": "warm mild cold"
+  },
+  "crystalbound:chime_hollows": {
+    "climate": "mountain",
+    "levels": [
+      9,
+      13
+    ]
+  },
+  "crystalbound:moonsnow_fields": {
+    "climate": "cold",
+    "levels": [
+      9,
+      14
+    ]
+  },
+  "crystalbound:paper_isles": {
+    "climate": "sea",
+    "levels": [
+      10,
+      16
+    ],
+    "zone": "warm mild cold"
+  },
+  "crystalbound:witchroot_mire": {
+    "climate": "wet",
+    "levels": [
+      11,
+      16
+    ]
+  },
+  "crystalbound:antler_forest": {
+    "climate": "cold",
+    "levels": [
+      12,
+      17
+    ]
+  },
+  "crystalbound:kiln_barrens": {
+    "climate": "warm",
+    "levels": [
+      14,
+      18
+    ]
+  },
+  "crystalbound:mirage_sea": {
+    "climate": "warm",
+    "levels": [
+      15,
+      21
+    ]
+  },
+  "crystalbound:kite_highlands": {
+    "climate": "mountain",
+    "levels": [
+      16,
+      20
+    ]
+  },
+  "crystalbound:rootlight_caverns": {
+    "climate": "cave",
+    "levels": [
+      17,
+      22
+    ]
+  },
+  "crystalbound:dream_meadow": {
+    "climate": "temperate",
+    "levels": [
+      19,
+      23
+    ]
+  },
+  "crystalbound:gravewood": {
+    "climate": "temperate",
+    "levels": [
+      20,
+      25
+    ]
+  },
+  "crystalbound:idol_jungle": {
+    "climate": "wet",
+    "levels": [
+      21,
+      27
+    ]
+  },
+  "crystalbound:bubble_marsh": {
+    "climate": "wet",
+    "levels": [
+      22,
+      26
+    ]
+  },
+  "crystalbound:mirror_lakes": {
+    "climate": "temperate",
+    "levels": [
+      24,
+      28
+    ]
+  },
+  "crystalbound:clockwork_caves": {
+    "climate": "cave",
+    "levels": [
+      25,
+      30
+    ]
+  },
+  "crystalbound:aurora_shelf": {
+    "climate": "cold",
+    "levels": [
+      26,
+      31
+    ]
+  },
+  "crystalbound:saffron_mesas": {
+    "climate": "warm",
+    "levels": [
+      28,
+      34
+    ]
+  },
+  "crystalbound:giants_garden": {
+    "climate": "temperate",
+    "levels": [
+      29,
+      33
+    ]
+  },
+  "crystalbound:cloudstep_peaks": {
+    "climate": "mountain",
+    "levels": [
+      30,
+      35
+    ]
+  },
+  "crystalbound:abyss_gardens": {
+    "climate": "sea",
+    "levels": [
+      31,
+      37
+    ],
+    "zone": "warm mild cold"
+  },
+  "crystalbound:serpent_mangroves": {
+    "climate": "wet",
+    "levels": [
+      32,
+      37
+    ]
+  },
+  "crystalbound:sunken_library": {
+    "climate": "sea",
+    "levels": [
+      34,
+      38
+    ],
+    "zone": "warm mild cold"
+  },
+  "crystalbound:ember_orchard": {
+    "climate": "warm",
+    "levels": [
+      35,
+      40
+    ]
+  },
+  "crystalbound:bloodrose_thicket": {
+    "climate": "temperate",
+    "levels": [
+      36,
+      41
+    ]
+  },
+  "crystalbound:twilight_reach": {
+    "climate": "temperate",
+    "levels": [
+      37,
+      42
+    ]
+  },
+  "crystalbound:frostglass_spires": {
+    "climate": "cold",
+    "levels": [
+      39,
+      43
+    ]
+  },
+  "crystalbound:soulwillow_valley": {
+    "climate": "wet",
+    "levels": [
+      40,
+      44
+    ]
+  },
+  "crystalbound:thunder_steps": {
+    "climate": "mountain",
+    "levels": [
+      41,
+      45
+    ]
+  },
+  "crystalbound:silent_deep": {
+    "climate": "cave",
+    "levels": [
+      42,
+      47
+    ]
+  },
+  "crystalbound:shattered_moor": {
+    "climate": "cold",
+    "levels": [
+      44,
+      48
+    ]
+  },
+  "crystalbound:starfall_crater": {
+    "climate": "warm",
+    "levels": [
+      45,
+      50
+    ]
+  },
+  "crystalbound:worldroot": {
+    "climate": "temperate",
+    "levels": [
+      47,
+      50
+    ]
+  },
+  "crystalbound:tempest_crown": {
+    "climate": "sea",
+    "levels": [
+      47,
+      50
+    ],
+    "zone": "warm mild cold"
+  }
+}

@@ -1,39 +1,21 @@
 package io.github.crystalbound.boss;
 
 import io.github.crystalbound.ModSounds;
-import java.util.Comparator;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
-import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
-import net.minecraft.util.RandomSource;
-import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.phys.shapes.VoxelShape;
 
-/**
- * The course of a fight on the server: who is there, where the dragon goes and what it does at which tick of a move.
- * The ticks belong to the animations in tools/boss_anims.py.
- */
-public final class DragonFight {
-	/** Pillars stand at 37 blocks, the moat begins at 46. */
-	private static final double WALK_RADIUS = 31;
-	private static final double CHARGE_RADIUS = 42;
-	private static final double FIGHT_RADIUS = 80;
-	private static final int RESET_TICKS = 200;
+/** What the two dragons do at which tick of a move. */
+public final class DragonFight extends BossFight {
 	private static final double FLY_HEIGHT = 9;
 	private static final double CIRCLE_RADIUS = 25;
 	private static final double DIVE_SPEED = 1.7;
@@ -42,122 +24,83 @@ public final class DragonFight {
 	private static final int GREAT_PILLAR = 104;
 	private static final int[] BEATS = {50, 80, 110, 140, 170};
 
-	private final DragonBoss boss;
-	private final Set<UUID> participants = new HashSet<>();
-	/** Everybody the current rush has hit already. */
-	private final Set<Integer> rushed = new HashSet<>();
-	private Vec3 home;
-	private boolean arena;
-	private boolean paid;
-	/** Read from a saved world, so nobody was here for a while. */
-	private boolean interrupted;
-	private boolean manual;
-	private int players = 1;
-	private int alone;
-	private int pause = 20;
-	private int signatures;
-	/** Where the pillars of light stand, for every player on whose way they are. */
-	private final Map<Integer, List<Vec3>> stars = new java.util.LinkedHashMap<>();
-	private double altitude;
+	private static final int[] CURRENTS = {80, 112, 144};
+	private static final int[] BOLTS = {60, 88, 116, 144, 168};
+	/** Morning, noon and evening of Solareth. */
+	private int day;
+	private int grounded;
+
 	/** How far the body reaches ahead of where it stands when it rushes. */
 	private static final float BODY = 6.5F;
-	private LivingEntity target;
-	private boolean chooseAgain;
-	private DragonMove last = DragonMove.IDLE;
+
+	/** Where the pillars of light stand, for every player on whose way they are. */
+	private final Map<Integer, List<Vec3>> stars = new java.util.LinkedHashMap<>();
 	/** What a take-off is for. */
 	private boolean toNova;
 	private boolean toOverload;
 	private int passes;
-	private int repeats;
 	private Vec3 from = Vec3.ZERO;
 	private Vec3 to = Vec3.ZERO;
 	private int flight;
 	private int circling;
-	private Wreckage wreckage;
 
 	DragonFight(DragonBoss boss) {
-		this.boss = boss;
+		super(boss);
 	}
 
-	void enterArena(Vec3 center, boolean paid) {
-		home = center;
-		arena = true;
-		this.paid = paid;
+	private DragonKind kind() {
+		return ((DragonBoss) boss).kind();
 	}
 
-	void save(ValueOutput output) {
-		if (home != null) {
-			output.store("Home", Vec3.CODEC, home);
-			output.putBoolean("Arena", arena);
-			output.putBoolean("Paid", paid);
-		}
-	}
-
-	void load(ValueInput input) {
-		input.read("Home", Vec3.CODEC).ifPresent(pos -> home = pos);
-		arena = input.getBooleanOr("Arena", false);
-		paid = input.getBooleanOr("Paid", false);
-		interrupted = arena;
-	}
-
-	/** The damage to the ground. */
-	public Wreckage wreckage(ServerLevel level) {
-		if (wreckage == null) {
-			wreckage = new Wreckage(level, home != null ? home : boss.position(), arena, boss.kind());
-		}
-		return wreckage;
-	}
-
-	int playerCount() {
-		return players;
-	}
-
-	List<ServerPlayer> participants() {
-		return ((ServerLevel) boss.level()).getPlayers(p -> participants.contains(p.getUUID()) && !p.isSpectator() && near(p));
-	}
-
-	private boolean near(LivingEntity entity) {
-		return home != null && entity.level() == boss.level() && Math.hypot(entity.getX() - home.x, entity.getZ() - home.z) < FIGHT_RADIUS && Math.abs(entity.getY() - home.y) < 60;
-	}
-
-	/** For tests and /crystalbound dragon: plays one move with everything that belongs to it and then waits for the next order. */
-	public void order(DragonMove move) {
-		manual = true;
-		repeats = 0;
+	@Override
+	public void order(BossMove move) {
 		toNova = false;
 		toOverload = false;
 		passes = 1;
-		start(move);
+		super.order(move);
 	}
 
-	/** Ends the effect of {@link #order}. */
-	public void resume() {
-		manual = false;
+	@Override
+	protected List<AttackChoice.Attack> attacks() {
+		java.util.List<AttackChoice.Attack> all = new java.util.ArrayList<>(AttackChoice.of(kind()));
+		double health = boss.getHealth() / boss.getMaxHealth();
+		if (kind() == DragonKind.NOCTYRR) {
+			all.add(AttackChoice.everywhere(DragonMove.SURGE, 3));
+			all.add(AttackChoice.everywhere(DragonMove.HUNT, 3));
+		} else if (health < 0.75) {
+			all.add(AttackChoice.everywhere(DragonMove.NOON, health > 0.4 ? 4 : 2));
+			if (health < 0.5) {
+				all.add(AttackChoice.everywhere(DragonMove.BURNING_SKY, 4));
+			}
+		}
+		return all;
 	}
 
-	// ---- Every tick ----
-	void tick(ServerLevel level) {
-		if (home == null) {
-			home = boss.position();
-		}
-		if (interrupted) {
-			leave(level);
-			return;
-		}
-		if (boss.tickCount <= 1) {
-			start(DragonMove.AWAKEN);
-		}
-		if (!someoneThere(level)) {
-			return;
-		}
-		findTarget(level);
-		// A move starts at the end of a tick, so its first tick is the next one.
-		int age = (int) boss.moveTime(0) - 1;
-		DragonMove move = boss.move();
-		switch (move) {
-			case IDLE -> idle(level);
+	@Override
+	protected double wantedDistance() {
+		return kind() == DragonKind.SOLARETH ? 11 : 8;
+	}
+
+	@Override
+	protected double headHeight() {
+		return 9;
+	}
+
+	@Override
+	protected boolean mirrors(BossMove move) {
+		return move == DragonMove.BREATH || move == DragonMove.CLAWS || move == DragonMove.STORM;
+	}
+
+	@Override
+	protected void prepare() {
+		passes = boss.enraged() ? 3 : 1 + random().nextInt(2);
+		super.prepare();
+	}
+
+	@Override
+	protected void act(ServerLevel level, BossMove move, int age) {
+		switch ((DragonMove) move) {
 			case AWAKEN -> awaken(level, age);
-			case ROAR -> roar(level, age);
 			case BITE -> bite(age);
 			case BREATH -> breath(age);
 			case FEATHERS -> feathers(age);
@@ -168,6 +111,10 @@ public final class DragonFight {
 			case DIVE -> dive(level, age);
 			case LAND -> land(age);
 			case NOVA -> nova(age);
+			case NOON -> noon(level, age);
+			case BURNING_SKY -> burningSky(level, age);
+			case SURGE -> surge(level, age);
+			case HUNT -> hunt(level, age);
 			case CLAWS -> claws(age);
 			case LEAP -> leap(age);
 			case CHARGE_START -> aimCharge(age);
@@ -177,100 +124,14 @@ public final class DragonFight {
 			case LANCE -> lance(age);
 			case TAIL_SWEEP -> whirl(age, 11, 28);
 			case OVERLOAD -> overload(level, age);
-			case STAGGER, STUNNED, DEATH -> { }
-		}
-		boolean loop = move == DragonMove.IDLE || move == DragonMove.FLY || move == DragonMove.DIVE || move == DragonMove.CHARGE;
-		if (!loop && boss.move() == move && age >= move.length(boss.kind()) - 1) {
-			finish(move);
-		}
-		settle();
-	}
-
-	/** False if the dragon has left. */
-	private boolean someoneThere(ServerLevel level) {
-		List<ServerPlayer> here = level.getPlayers(p -> p.isAlive() && !p.isSpectator() && near(p));
-		here.stream().filter(boss::canHit).forEach(p -> participants.add(p.getUUID()));
-		players = (int) Math.max(1, here.stream().filter(boss::canHit).count());
-		alone = here.isEmpty() ? alone + 1 : 0;
-		if (alone == RESET_TICKS || arena && level.getDifficulty() == Difficulty.PEACEFUL) {
-			if (arena) {
-				leave(level);
-				return false;
-			}
-			boss.setHealth(boss.getMaxHealth());
-			boss.setEnraged(false);
-			signatures = 0;
-			participants.clear();
-		}
-		return true;
-	}
-
-	private void leave(ServerLevel level) {
-		boss.leave(level, home.add(0, 4.2, 0), paid);
-	}
-
-	private void findTarget(ServerLevel level) {
-		if (target == null || !target.isAlive() || !near(target) || !boss.canHit(target) || chooseAgain) {
-			chooseAgain = false;
-			List<ServerPlayer> victims = level.getPlayers(p -> boss.canHit(p) && near(p));
-			if (!victims.isEmpty()) {
-				target = victims.get(random().nextInt(victims.size()));
-			} else {
-				// Players in creative mode are not attacked, but looked at.
-				target = level.getPlayers(p -> !p.isSpectator() && near(p)).stream().min(Comparator.comparingDouble(boss::distanceToSqr)).orElse(null);
-			}
-		}
-	}
-
-	private void idle(ServerLevel level) {
-		if (target == null) {
-			return;
-		}
-		face(5);
-		double distance = flat(target.position().subtract(boss.position()));
-		double wanted = boss.kind() == DragonKind.SOLARETH ? 11 : 8;
-		boolean outside = flat(boss.position().subtract(home)) > WALK_RADIUS;
-		if (outside) {
-			step(home.subtract(boss.position()), 0.35);
-		} else if (distance > wanted) {
-			Vec3 before = boss.position();
-			step(target.position().subtract(before), boss.enraged() ? 0.34 : 0.24);
-			if (flat(boss.position().subtract(home)) > WALK_RADIUS) {
-				boss.setPos(before);
-			}
-		}
-		if (pause > 0) {
-			pause--;
-		} else if (!manual && boss.canHit(target)) {
-			double off = Math.abs(Mth.wrapDegrees(yawTo(target.position()) - boss.getYRot()));
-			// Somebody close behind gets the tail, for all others it turns around first.
-			if (off > 20 && !(off > 100 && AttackChoice.reachesBehind(boss.kind(), distance, last))) {
-				face(7);
-			} else {
-				next(distance);
-			}
-		}
-	}
-
-	private void next(double distance) {
-		int due = AttackChoice.signaturesDue(boss.getHealth() / boss.getMaxHealth());
-		if (due > 0 && !boss.enraged()) {
-			start(DragonMove.ROAR);
-		} else if (signatures < due) {
-			signatures++;
-			signature();
-		} else {
-			boolean behind = Math.abs(Mth.wrapDegrees(yawTo(target.position()) - boss.getYRot())) > 100;
-			passes = boss.enraged() ? 3 : 1 + random().nextInt(2);
-			repeats = boss.enraged() ? 1 : 0;
-			last = AttackChoice.choose(boss.kind(), distance, behind, last, random().nextDouble());
-			start(last);
+			case IDLE, ROAR, STAGGER, STUNNED, DEATH -> { }
 		}
 	}
 
 	/** The big attack always happens in the middle, so that everybody can reach a safe place. */
-	private void signature() {
-		if (boss.kind() == DragonKind.SOLARETH) {
+	@Override
+	protected void signature() {
+		if (kind() == DragonKind.SOLARETH) {
 			toNova = true;
 			start(DragonMove.TAKEOFF);
 		} else {
@@ -279,15 +140,9 @@ public final class DragonFight {
 		}
 	}
 
-	private void start(DragonMove move) {
-		rushed.clear();
-		boolean canMirror = move == DragonMove.BREATH || move == DragonMove.CLAWS || move == DragonMove.STORM;
-		boss.play(move, canMirror && random().nextBoolean());
-	}
-
-	/** What follows when an animation is over. */
-	private void finish(DragonMove move) {
-		switch (move) {
+	@Override
+	protected void finish(BossMove move) {
+		switch ((DragonMove) move) {
 			case TAKEOFF -> {
 				circling = 0;
 				start(DragonMove.FLY);
@@ -305,6 +160,14 @@ public final class DragonFight {
 				if (toOverload) {
 					toOverload = false;
 					start(DragonMove.OVERLOAD);
+				} else {
+					rest();
+				}
+			}
+			case BURNING_SKY -> start(DragonMove.STAGGER);
+			case HUNT -> {
+				if (grounded >= 3) {
+					start(DragonMove.STUNNED);
 				} else {
 					rest();
 				}
@@ -332,33 +195,9 @@ public final class DragonFight {
 		}
 	}
 
-	/** An enraged dragon does some attacks twice. */
-	private void again(DragonMove move) {
-		if (repeats > 0 && !manual) {
-			repeats--;
-			start(move);
-		} else {
-			rest();
-		}
-	}
-
-	private void rest() {
-		// Between two attacks it may choose somebody else, but never during one.
-		chooseAgain = true;
-		pause = AttackChoice.pause(boss.enraged(), random().nextDouble());
-		start(DragonMove.IDLE);
-	}
-
 	// ---- Both dragons ----
 	private void awaken(ServerLevel level, int age) {
-		boolean sun = boss.kind() == DragonKind.SOLARETH;
-		wreckage(level).repair(age);
-		if (age == 2) {
-			boss.sound(ModSounds.AWAKEN, 1);
-		}
-		if (age == 0 && target != null) {
-			turn(yawTo(target.position()), 360);
-		}
+		boolean sun = kind() == DragonKind.SOLARETH;
 		if (!sun && age == 40) {
 			LightningBolt bolt = EntityType.LIGHTNING_BOLT.create(level, EntitySpawnReason.TRIGGERED);
 			bolt.setVisualOnly(true);
@@ -373,22 +212,6 @@ public final class DragonFight {
 		}
 	}
 
-	private void roar(ServerLevel level, int age) {
-		face(4);
-		if (age == 24) {
-			boss.setEnraged(true);
-			boss.roar(0.9F);
-			shove(level, 16, 2.2);
-		}
-	}
-
-	/** Pushes everybody away without hurting them. */
-	private void shove(ServerLevel level, double radius, double strength) {
-		boss.sound(ModSounds.SHOCKWAVE, 0.9F);
-		level.sendParticles(ParticleTypes.GUST_EMITTER_LARGE, boss.getX(), boss.getY() + 2, boss.getZ(), 1, 0, 0, 0, 0);
-		level.getEntitiesOfClass(LivingEntity.class, boss.getBoundingBox().inflate(radius), boss::canHit).forEach(e -> boss.push(e, strength));
-	}
-
 	private void whirl(int age, float radius, float damage) {
 		if (age == 0) {
 			BossEffect.circle(boss, ground(boss.position()), radius, 19, damage);
@@ -398,7 +221,241 @@ public final class DragonFight {
 		}
 	}
 
+	/** Tired in the evening. */
+	@Override
+	protected double damageFactor(net.minecraft.world.damagesource.DamageSource source) {
+		return day == 3 ? 1.2 : 1;
+	}
+
+	@Override
+	boolean untouchable() {
+		return boss.form() == Boss.UNSEEN;
+	}
+
+	@Override
+	protected void always(ServerLevel level) {
+		if (boss.form() == Boss.UNSEEN && boss.move() != DragonMove.HUNT) {
+			boss.setForm(0);
+			altitude = 0;
+		}
+		if (kind() == DragonKind.SOLARETH && boss.move() != DragonMove.AWAKEN) {
+			double health = boss.getHealth() / boss.getMaxHealth();
+			int now = health > 0.75 ? 1 : health > 0.3 ? 2 : 3;
+			if (now != day && !boss.isDeadOrDying()) {
+				if (day != 0) {
+					hint(level, "solareth.day" + now);
+				}
+				day = now;
+			}
+			// The light on its way over the sky.
+			if (boss.tickCount % 5 == 0 && now > 1) {
+				puff(level, now == 2 ? ParticleTypes.END_ROD : ParticleTypes.CRIMSON_SPORE, around(home, 4, 34).add(0, 6, 0), 3, 2, 0.01);
+			}
+		}
+	}
+
 	// ---- Solareth ----
+	private void noon(ServerLevel level, int age) {
+		face(2);
+		if (age == 8) {
+			hint(level, "solareth.noon");
+			boss.sound(ModSounds.CONSTELLATION, 0.7F);
+			clear(level, ArenaThing.Look.SHADE);
+			int count = boss.enraged() ? 3 : 4;
+			double first = random().nextDouble() * Math.PI * 2;
+			Vec3 middle = target == null ? home : inside(target.position(), WALK_RADIUS - 8);
+			for (int i = 0; i < count; i++) {
+				double angle = first + i * Math.PI * 2 / count;
+				thing(ArenaThing.Look.SHADE, ground(inside(middle.add(Math.cos(angle) * 13, 0, Math.sin(angle) * 13), CHARGE_RADIUS)), (float) Math.toDegrees(angle), 190).numbered(i, 0);
+			}
+		}
+		if (age == 60) {
+			boss.roar(1.2F);
+		}
+		if (age > 66 && age < 176) {
+			if (age % 3 == 0) {
+				for (int i = 0; i < 9; i++) {
+					Vec3 at = around(home, 2, 38);
+					level.sendParticles(ParticleTypes.END_ROD, true, true, at.x, at.y + 9, at.z, 0, 0, -1, 0, 0.6);
+				}
+			}
+			if (age % 14 == 0) {
+				for (LivingEntity victim : victims(level)) {
+					if (!shaded(victim)) {
+						puff(level, ParticleTypes.FLAME, victim.position().add(0, 1, 0), 14, 0.3, 0.03);
+						boss.strike(level, victim, 9, 0, true);
+						if (boss.canHit(victim)) {
+							victim.igniteForSeconds(2);
+						}
+					}
+				}
+			}
+			if (boss.enraged() && age == 120) {
+				// The first of them does not stand it.
+				things(ArenaThing.Look.SHADE).stream().filter(shade -> shade.number == 0).forEach(shade -> {
+					shade.sound(ModSounds.COLLAPSE, 2, 1.3F);
+					shade.vanish(level, true);
+				});
+			}
+		}
+	}
+
+	private boolean shaded(LivingEntity victim) {
+		return things(ArenaThing.Look.SHADE).stream().anyMatch(shade -> flat(shade.position().subtract(victim.position())) < 3.3 && victim.getY() < shade.getY() + 4.5);
+	}
+
+	/** Fire falls in walls that cross the arena. Every wall has gaps, and in the evening they stop. */
+	private void burningSky(ServerLevel level, int age) {
+		face(3);
+		if (age == 12) {
+			hint(level, "solareth.sky");
+			boss.roar(0.8F);
+		}
+		if (age >= 30 && age <= 170 && (age - 30) % 20 == 0) {
+			int wave = (age - 30) / 20;
+			boss.sound(ModSounds.FEATHER, 0.7F);
+			// A row further on each time, from one side to the other and back.
+			double along = (wave % 8 - 3.5) * 9 * (wave % 2 == 0 ? 1 : -1);
+			boolean across = wave % 2 == 0;
+			int gap = random().nextInt(3) - 1;
+			for (int i = -4; i <= 4; i++) {
+				if (Math.floorMod(i, 3) == Math.floorMod(gap, 3)) {
+					continue;
+				}
+				Vec3 at = home.add(across ? i * 8.5 : along, 0, across ? along : i * 8.5);
+				if (flat(at.subtract(home)) < 42) {
+					BossEffect.pillar(boss, ground(at), 3.4F, 26, 10, 24, false);
+				}
+			}
+			for (LivingEntity victim : victims(level)) {
+				BossEffect.pillar(boss, ground(victim.position()), 2.6F, 24, 6, 22, false);
+			}
+		}
+		if (age == 196) {
+			// Dusk.
+			hint(level, "solareth.dusk");
+			boss.sound(ModSounds.CONSTELLATION, 0.5F);
+			puff(level, ParticleTypes.CRIMSON_SPORE, home.add(0, 8, 0), 200, 16, 0.02);
+		}
+	}
+
+	private void surge(ServerLevel level, int age) {
+		face(3);
+		if (age == 10) {
+			hint(level, "noctyrr.surge");
+			boss.sound(ModSounds.OVERLOAD_CHARGE, 1.3F);
+			clear(level, ArenaThing.Look.DRY);
+			thing(ArenaThing.Look.WATER, ground(home).add(0, -0.42, 0), 0, 154).onTick(water -> water.go(new Vec3(water.getX(), Math.min(ground(home).y + 0.03, water.getY() + 0.02), water.getZ())));
+			double first = random().nextDouble() * Math.PI * 2;
+			Vec3 middle = target == null ? home : inside(target.position(), WALK_RADIUS - 8);
+			int count = boss.enraged() ? 3 : 5;
+			for (int i = 0; i < count; i++) {
+				double angle = first + i * Math.PI * 2 / count;
+				thing(ArenaThing.Look.DRY, ground(inside(middle.add(Math.cos(angle) * 11, 0, Math.sin(angle) * 11), CHARGE_RADIUS)).add(0, 0.15, 0), 0, 154).numbered(i, 0);
+			}
+		}
+		for (int current : CURRENTS) {
+			if (age > current - 26 && age < current && age % 2 == 0) {
+				for (int i = 0; i < 3 + (age - current + 26) / 3; i++) {
+					Vec3 at = around(home, 2, 40);
+					level.sendParticles(ParticleTypes.ELECTRIC_SPARK, true, true, at.x, ground(at).y + 0.7, at.z, 4, 1, 0.05, 1, 0.1);
+				}
+			}
+			if (age == current) {
+				boss.sound(ModSounds.LANCE_CHARGE, 0.7F);
+				boss.sound(SoundEvents.LIGHTNING_BOLT_IMPACT, 0.8F);
+				for (int i = 0; i < 60; i++) {
+					Vec3 at = around(home, 1, 41);
+					level.sendParticles(ParticleTypes.ELECTRIC_SPARK, true, true, at.x, ground(at).y + 0.7, at.z, 10, 1.6, 0.1, 1.6, 0.3);
+				}
+				for (LivingEntity victim : victims(level)) {
+					// It runs through the water, so a jump at the right moment helps as well.
+					if (things(ArenaThing.Look.DRY).stream().noneMatch(stone -> stone.holds(victim)) && victim.getY() < ground(victim.position()).y + 0.5) {
+						boss.strike(level, victim, 26, 0.3, true);
+					}
+				}
+			}
+		}
+	}
+
+	private void hunt(ServerLevel level, int age) {
+		if (age == 0) {
+			grounded = 0;
+			clear(level, ArenaThing.Look.ROD);
+		}
+		if (age < 16) {
+			face(4);
+		}
+		if (age == 18) {
+			hint(level, "noctyrr.hunt");
+			boss.sound(ModSounds.WING, 0.5F);
+			puff(level, ParticleTypes.LARGE_SMOKE, boss.position().add(0, 6, 0), 160, 3, 0.05);
+			boss.setForm(Boss.UNSEEN);
+			Vec3 middle = target == null ? home : inside(target.position(), WALK_RADIUS - 8);
+			double first = random().nextDouble() * Math.PI * 2;
+			int count = boss.enraged() ? 2 : 3;
+			for (int i = 0; i < count; i++) {
+				double angle = first + i * Math.PI * 2 / count;
+				ArenaThing rod = thing(ArenaThing.Look.ROD, ground(inside(middle.add(Math.cos(angle) * 9, 0, Math.sin(angle) * 9), CHARGE_RADIUS)), random().nextInt(360), 190).numbered(i, 3);
+				rod.onHit((player, source, damage) -> {
+					if (rod.mood() == 1) {
+						return false;
+					}
+					rod.mood(1);
+					rod.sound(SoundEvents.ANVIL_PLACE, 1, 1.5F);
+					return true;
+				});
+			}
+		}
+		if (age > 18 && age < 176 && age % 26 == 0) {
+			boss.sound(ModSounds.WING, 0.6F);
+		}
+		for (int bolt : BOLTS) {
+			if (age > bolt - 16 && age < bolt && target != null) {
+				// A dark cloud with sparks above whoever it hunts.
+				puff(level, ParticleTypes.LARGE_SMOKE, target.position().add(0, 7, 0), 8, 1.3, 0.01);
+				puff(level, ParticleTypes.ELECTRIC_SPARK, target.position().add(0, 6.4, 0), 3, 0.8, 0.1);
+			}
+			if (age == bolt && target != null) {
+				ArenaThing rod = things(ArenaThing.Look.ROD).stream().filter(one -> one.mood() == 1 && one.distanceTo(target) < 11).min(java.util.Comparator.comparingDouble(target::distanceToSqr)).orElse(null);
+				LightningBolt flash = EntityType.LIGHTNING_BOLT.create(level, EntitySpawnReason.TRIGGERED);
+				flash.setVisualOnly(true);
+				flash.snapTo(rod != null ? rod.position().add(0, 3, 0) : target.position());
+				level.addFreshEntity(flash);
+				if (rod != null) {
+					grounded++;
+					puff(level, ParticleTypes.ELECTRIC_SPARK, rod.position().add(0, 4, 0), 80, 0.6, 0.5);
+					if (--rod.hits <= 0) {
+						rod.vanish(level, true);
+					}
+				} else {
+					boss.strike(level, target, 14, 0.6, true);
+				}
+			}
+		}
+		if (age == 172) {
+			if (target != null) {
+				Vec3 at = inside(target.position().add(forward(target.getYRot()).scale(12)), WALK_RADIUS);
+				boss.setPos(at.x, boss.getY(), at.z);
+				turn(yawTo(target.position()), 360);
+			}
+			altitude = 16;
+			boss.setForm(0);
+			clear(level, ArenaThing.Look.ROD);
+			if (grounded >= 3) {
+				hint(level, "noctyrr.grounded");
+				chip(0.05);
+			}
+		}
+		if (age > 172) {
+			altitude = Math.max(0, 16 * (1 - (age - 172) / 16.0));
+			if (age == 188) {
+				boss.sound(ModSounds.SLAM, 0.7F);
+				BossEffect.ring(boss, waveGround(boss.position()), 0.7F, 28, 0, 20);
+			}
+		}
+	}
+
 	private void bite(int age) {
 		// The mark stays where it is, so from then on the body does too.
 		if (age <= 3) {
@@ -465,7 +522,7 @@ public final class DragonFight {
 			boss.sound(ModSounds.CONSTELLATION, 0.7F);
 			for (List<Vec3> star : stars.values()) {
 				Vec3 sum = star.stream().reduce(Vec3.ZERO, Vec3::add);
-				BossEffect.pillar(boss, ground(inside(sum.scale(1.0 / star.size()), WALK_RADIUS)), 8, 34, 26, 40);
+				BossEffect.pillar(boss, ground(inside(sum.scale(1.0 / star.size()), WALK_RADIUS)), 8, 34, 26, 40, true);
 			}
 		}
 		if (age == GREAT_PILLAR - 6) {
@@ -490,7 +547,7 @@ public final class DragonFight {
 	private void pillar(int age, List<Vec3> star, Vec3 at) {
 		Vec3 spot = ground(at);
 		boolean corner = star.size() < 8 && star.stream().allMatch(other -> flat(other.subtract(spot)) > 5);
-		BossEffect.pillar(boss, spot, 3, 24, corner ? GREAT_PILLAR - age - 24 : 6, 26);
+		BossEffect.pillar(boss, spot, 3, 24, corner ? GREAT_PILLAR - age - 24 : 6, 26, false);
 		if (corner) {
 			star.add(spot);
 		}
@@ -579,7 +636,7 @@ public final class DragonFight {
 		boss.setYRot(yaw(to.subtract(from)));
 		// Down quickly, along the ground, and up again at the end.
 		altitude = (FLY_HEIGHT + 2) * (1 - smooth(t / 0.3)) + (passes > 1 ? FLY_HEIGHT * smooth((t - 0.8) / 0.2) : 0) + 0.8;
-		rush(level, 4, 34);
+		rush(level, 2.5, 4, 34);
 		if (t > 0.2 && age % 4 == 0) {
 			BossEffect.circle(boss, ground(boss.position()), 3.4F, 16, 22);
 		}
@@ -686,7 +743,7 @@ public final class DragonFight {
 	private void charge(ServerLevel level, int age) {
 		Vec3 direction = forward(boss.getYRot());
 		boss.setPos(boss.position().add(direction.scale(CHARGE_SPEED)));
-		rush(level, 3.6, 36);
+		rush(level, 2.5, 3.6, 36);
 		if (age % 3 == 0) {
 			wreckage(level).crater(ground(boss.position()), 1.8, level.getRandom().nextInt(3) == 0 ? 1 : 0, 25);
 		}
@@ -777,165 +834,12 @@ public final class DragonFight {
 		for (int i = 0; i < BEATS.length; i++) {
 			if (age == BEATS[i] - 27) {
 				// In turns: only close to the dragon is safe, only far away is safe.
-				BossEffect.donut(boss, ground(home), i % 2 == 0 ? 10 : 0, i % 2 == 0 ? 60 : 13, 27, 40);
+				BossEffect.donut(boss, ground(home), i % 2 == 0 ? 10 : 0, i % 2 == 0 ? 60 : 13, 27, 40, true);
 			}
 			// The storm also follows the players, the second time without a break.
 			if (age == BEATS[i] - 18 || signatures > 1 && (age == BEATS[i] - 9 || age == BEATS[i])) {
 				victims(level).forEach(v -> BossEffect.circle(boss, ground(v.position()), 2, 13, 20));
 			}
 		}
-	}
-
-	// ---- Helpers ----
-	private RandomSource random() {
-		return boss.getRandom();
-	}
-
-	private List<LivingEntity> victims(ServerLevel level) {
-		List<LivingEntity> victims = new java.util.ArrayList<>(level.getPlayers(p -> boss.canHit(p) && near(p)));
-		if (victims.isEmpty() && target != null) {
-			victims.add(target);
-		}
-		return victims;
-	}
-
-	/** The body itself hits everybody in the way, once per rush. */
-	private void rush(ServerLevel level, double radius, float damage) {
-		if (altitude > 4) {
-			return;
-		}
-		Vec3 spot = ahead(2.5, 0);
-		for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, AABB.ofSize(spot.add(0, 3, 0), radius * 2, 7, radius * 2), boss::canHit)) {
-			if (flat(victim.position().subtract(spot)) < radius + victim.getBbWidth() / 2 && rushed.add(victim.getId())) {
-				boss.strike(level, victim, damage, 1.8);
-			}
-		}
-	}
-
-	private static double flat(Vec3 v) {
-		return Math.hypot(v.x, v.z);
-	}
-
-	private static double smooth(double t) {
-		double x = Math.clamp(t, 0, 1);
-		return x * x * (3 - 2 * x);
-	}
-
-	private static float yaw(Vec3 way) {
-		return (float) Math.toDegrees(Math.atan2(-way.x, way.z));
-	}
-
-	private float yawTo(Vec3 goal) {
-		Vec3 way = goal.subtract(boss.position());
-		return flat(way) < 0.5 ? boss.getYRot() : yaw(way);
-	}
-
-	private static Vec3 forward(float yaw) {
-		return Vec3.directionFromRotation(0, yaw);
-	}
-
-	/** A place in front of the dragon, {@code right} blocks to its right. */
-	private Vec3 ahead(double distance, double right) {
-		Vec3 forward = forward(boss.getYRot());
-		return boss.position().add(forward.scale(distance)).add(-forward.z * right, 0, forward.x * right);
-	}
-
-	/** Turns the body at most {@code most} degrees. */
-	private void turn(float yaw, float most) {
-		boss.setYRot(Mth.approachDegrees(boss.getYRot(), yaw, most));
-	}
-
-	/** Turns towards the target, the head first. */
-	private void face(float most) {
-		if (target != null) {
-			turn(yawTo(target.position()), most);
-		}
-	}
-
-	private void step(Vec3 way, double speed) {
-		double length = flat(way);
-		if (length > 0.01) {
-			boss.setPos(boss.getX() + way.x / length * speed, boss.getY(), boss.getZ() + way.z / length * speed);
-		}
-	}
-
-	private Vec3 inside(Vec3 spot, double radius) {
-		Vec3 out = spot.subtract(home).multiply(1, 0, 1);
-		return out.length() <= radius ? spot : home.add(out.normalize().scale(radius));
-	}
-
-	/** How far it is along {@code direction} until the circle around the middle ends. */
-	private double exit(Vec3 start, Vec3 direction, double radius) {
-		double x = start.x - home.x;
-		double z = start.z - home.z;
-		double b = x * direction.x + z * direction.z;
-		double root = b * b - (x * x + z * z - radius * radius);
-		return root < 0 ? 0 : -b + Math.sqrt(root);
-	}
-
-	/** A dragon that dies in the air falls down. */
-	void fall(int ticks) {
-		double floor = floorAt(boss.position());
-		boss.setPos(boss.getX(), Math.max(floor, boss.getY() - Math.min(1.2, ticks * 0.05)), boss.getZ());
-	}
-
-	/** Head, height above the ground and the edge of the arena, after everything else has moved. */
-	private void settle() {
-		if (flat(boss.position().subtract(home)) > CHARGE_RADIUS + 2) {
-			Vec3 edge = inside(boss.position(), CHARGE_RADIUS + 2);
-			boss.setPos(edge.x, boss.getY(), edge.z);
-		}
-		DragonMove move = boss.move();
-		boolean air = move == DragonMove.TAKEOFF || move == DragonMove.FLY || move == DragonMove.DIVE || move == DragonMove.LAND || move == DragonMove.NOVA || move == DragonMove.LEAP;
-		if (!air) {
-			altitude = 0;
-		}
-		double y = floorAt(boss.position()) + altitude;
-		boss.setPos(boss.getX(), air ? y : Mth.approach((float) boss.getY(), (float) y, 0.4F), boss.getZ());
-		float head = boss.getYRot();
-		float pitch = 0;
-		if (target != null) {
-			Vec3 way = target.getEyePosition().subtract(boss.position().add(0, 9, 0));
-			head += Mth.clamp(Mth.wrapDegrees(yaw(way) - boss.getYRot()), -60, 60);
-			pitch = (float) Math.clamp(-Math.toDegrees(Math.atan2(way.y, flat(way))), -30, 30);
-		}
-		boss.setYHeadRot(Mth.approachDegrees(boss.getYHeadRot(), head, 8));
-		boss.setXRot(pitch);
-		boss.setDeltaMovement(Vec3.ZERO);
-	}
-
-	private static boolean solid(ServerLevel level, BlockPos pos) {
-		return !level.getBlockState(pos).getCollisionShape(level, pos).isEmpty();
-	}
-
-	/** Where effects are drawn. In the arena the ground is flat. */
-	private Vec3 ground(Vec3 spot) {
-		return new Vec3(spot.x, arena ? home.y : floorAt(spot), spot.z);
-	}
-
-	/** Without an arena the dragon may stand in its own crater, but a wave has to run over the ground around it. */
-	private Vec3 waveGround(Vec3 spot) {
-		Vec3 ground = ground(spot);
-		double y = ground.y;
-		for (int i = 0; i < 8 && !arena; i++) {
-			y = Math.max(y, Math.min(ground.y + 2, floorAt(spot.add(Math.cos(i * Math.PI / 4) * 8, 0, Math.sin(i * Math.PI / 4) * 8))));
-		}
-		return new Vec3(ground.x, y, ground.z);
-	}
-
-	/** What the dragon stands on: the steps of the altar, or the landscape for a dragon without an arena. */
-	private double floorAt(Vec3 spot) {
-		if (arena) {
-			double radius = flat(spot.subtract(home));
-			return home.y + (radius < 3.5 ? 3 : radius < 6 ? 2 : radius < 8.5 ? 1 : 0);
-		}
-		BlockPos.MutableBlockPos pos = BlockPos.containing(spot.x, home.y + 5, spot.z).mutable();
-		for (int i = 0; i < 18; i++, pos.move(0, -1, 0)) {
-			VoxelShape shape = boss.level().getBlockState(pos).getCollisionShape(boss.level(), pos);
-			if (!shape.isEmpty()) {
-				return i == 0 ? home.y : pos.getY() + shape.max(net.minecraft.core.Direction.Axis.Y);
-			}
-		}
-		return home.y;
 	}
 }

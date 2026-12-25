@@ -3,13 +3,10 @@
   "health": 16,
   "attack": 4,
   "speed": 0.3,
-  "catch_rate": 0.7,
-  "favorite_food": "minecraft:wheat_seeds",
+  "role": "swarm",
+  "secondary": "shell",
   "abilities": [
     "water_jet",
     "pounce"
-  ],
-  "work": {
-    "watering": 1
-  }
+  ]
 }

@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "hollow_root",
+    "main": {
+      "Name": "minecraft:stripped_dark_oak_wood"
+    },
+    "second": {
+      "Name": "minecraft:dark_oak_wood"
+    },
+    "light": {
+      "Name": "minecraft:ochre_froglight"
+    },
+    "min": 14,
+    "max": 24
+  }
+}

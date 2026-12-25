@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "A": "crystalbound:silk",
+    "B": "#crystalbound:essences",
+    "C": "crystalbound:sap"
+  },
+  "pattern": [
+    "AAA",
+    "ABC",
+    "CCC"
+  ],
+  "result": {
+    "id": "crystalbound:gentle_fitting",
+    "count": 1
+  }
+}

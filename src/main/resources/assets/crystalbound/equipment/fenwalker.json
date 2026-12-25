@@ -1,0 +1,19 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "crystalbound:fenwalker"
+      }
+    ],
+    "humanoid_baby": [
+      {
+        "texture": "crystalbound:fenwalker"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "crystalbound:fenwalker"
+      }
+    ]
+  }
+}

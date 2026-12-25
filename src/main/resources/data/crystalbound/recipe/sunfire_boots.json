@@ -1,0 +1,35 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "legendary",
+  "boss": "solareth",
+  "ingredients": [
+    {
+      "item": "crystalbound:sun_feather",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:crown_fragment",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:sun_core",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:storm_core",
+      "count": 1
+    },
+    {
+      "item": "#crystalbound:pristine/worldroot",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:pristine_water_ribbon",
+      "count": 3
+    }
+  ],
+  "result": {
+    "id": "crystalbound:sunfire_boots",
+    "count": 1
+  }
+}

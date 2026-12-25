@@ -1,0 +1,35 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "legendary",
+  "boss": "achroma",
+  "ingredients": [
+    {
+      "item": "crystalbound:singing_quartz",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:crown_fragment",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:titan_core",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:abyss_core",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_wick_core",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:pristine_soft_wax_hand",
+      "count": 3
+    }
+  ],
+  "result": {
+    "id": "crystalbound:choir_boots",
+    "count": 1
+  }
+}

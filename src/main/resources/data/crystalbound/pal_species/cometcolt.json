@@ -1,0 +1,14 @@
+{
+  "element": "fire",
+  "health": 142,
+  "attack": 31,
+  "speed": 0.38,
+  "role": "charger",
+  "secondary": "hide",
+  "abilities": [
+    "ram",
+    "ember_spit"
+  ],
+  "realm": "starfall_crater",
+  "part": "comet_trail"
+}

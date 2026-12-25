@@ -1,0 +1,14 @@
+{
+  "element": "plant",
+  "health": 44,
+  "attack": 7,
+  "speed": 0.26,
+  "role": "alpha",
+  "secondary": "silk",
+  "abilities": [
+    "gale",
+    "root_snare"
+  ],
+  "realm": "whisperfield",
+  "part": "mothers_breath"
+}

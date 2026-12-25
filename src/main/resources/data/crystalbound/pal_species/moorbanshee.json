@@ -1,0 +1,14 @@
+{
+  "element": "water",
+  "health": 134,
+  "attack": 30,
+  "speed": 0.31,
+  "role": "flyer",
+  "secondary": "silk",
+  "abilities": [
+    "sonic_pulse",
+    "frost_breath"
+  ],
+  "realm": "shattered_moor",
+  "part": "banshee_glass"
+}

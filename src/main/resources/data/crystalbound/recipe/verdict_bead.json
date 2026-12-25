@@ -1,0 +1,35 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "epic",
+  "boss": "tzakuru",
+  "ingredients": [
+    {
+      "item": "crystalbound:mask_splinter",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:core_dust",
+      "count": 4
+    },
+    {
+      "item": "minecraft:gold_ingot",
+      "count": 1
+    },
+    {
+      "item": "#crystalbound:boss_cores",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_khan_banner",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:pristine_empress_pearl",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "crystalbound:verdict_bead",
+    "count": 1
+  }
+}

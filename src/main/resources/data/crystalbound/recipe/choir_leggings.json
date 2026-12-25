@@ -1,0 +1,35 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "legendary",
+  "boss": "achroma",
+  "ingredients": [
+    {
+      "item": "crystalbound:singing_quartz",
+      "count": 7
+    },
+    {
+      "item": "crystalbound:crown_fragment",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:titan_core",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:abyss_core",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_triple_knot",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:pristine_drift_parasol",
+      "count": 3
+    }
+  ],
+  "result": {
+    "id": "crystalbound:choir_leggings",
+    "count": 1
+  }
+}

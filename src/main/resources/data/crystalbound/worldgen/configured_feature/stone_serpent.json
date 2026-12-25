@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "serpent",
+    "main": {
+      "Name": "minecraft:tuff"
+    },
+    "second": {
+      "Name": "minecraft:polished_tuff"
+    },
+    "light": {
+      "Name": "minecraft:verdant_froglight"
+    },
+    "min": 9,
+    "max": 14
+  }
+}

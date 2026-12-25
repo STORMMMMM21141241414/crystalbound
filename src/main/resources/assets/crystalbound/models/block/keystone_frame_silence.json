@@ -1,0 +1,6 @@
+{
+  "parent": "crystalbound:block/keystone_frame",
+  "textures": {
+    "top": "crystalbound:block/keystone_frame_silence"
+  }
+}

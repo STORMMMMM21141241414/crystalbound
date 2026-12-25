@@ -1,0 +1,14 @@
+{
+  "element": "earth",
+  "health": 66,
+  "attack": 10,
+  "speed": 0.2,
+  "role": "breaker",
+  "secondary": "shell",
+  "abilities": [
+    "ground_slam",
+    "rock_throw"
+  ],
+  "realm": "paper_isles",
+  "part": "bound_cover"
+}

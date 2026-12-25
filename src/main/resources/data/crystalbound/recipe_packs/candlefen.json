@@ -1,0 +1,14 @@
+{
+  "icon": "crystalbound:fen_wax",
+  "level": 4,
+  "cost": 2,
+  "recipes": [
+    "crystalbound:candlebrand",
+    "crystalbound:lurebow",
+    "crystalbound:fenwalker_helmet",
+    "crystalbound:fenwalker_chestplate",
+    "crystalbound:fenwalker_leggings",
+    "crystalbound:fenwalker_boots",
+    "crystalbound:vigil_candle"
+  ]
+}

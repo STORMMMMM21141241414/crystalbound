@@ -1,0 +1,14 @@
+{
+  "element": "plant",
+  "health": 102,
+  "attack": 19,
+  "speed": 0.24,
+  "role": "disruptor",
+  "secondary": "sap",
+  "abilities": [
+    "root_snare",
+    "spore_cloud"
+  ],
+  "realm": "giants_garden",
+  "part": "tyrant_mane"
+}

@@ -1,0 +1,30 @@
+{
+  "type": "crystalbound:pile",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crystalbound:spark_belly",
+      "count": 5
+    },
+    {
+      "item": "crystalbound:lantern_amber",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:core_dust",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:lightning_essence",
+      "count": 4
+    },
+    {
+      "item": "minecraft:copper_helmet",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "crystalbound:lantern_helmet",
+    "count": 1
+  }
+}

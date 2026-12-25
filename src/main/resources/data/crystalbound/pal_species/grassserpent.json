@@ -1,0 +1,14 @@
+{
+  "element": "plant",
+  "health": 32,
+  "attack": 8,
+  "speed": 0.33,
+  "role": "stalker",
+  "secondary": "hide",
+  "abilities": [
+    "pounce",
+    "root_snare"
+  ],
+  "realm": "amber_steppe",
+  "part": "grass_scale"
+}

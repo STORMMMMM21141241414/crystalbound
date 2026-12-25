@@ -1,0 +1,14 @@
+{
+  "element": "lightning",
+  "health": 72,
+  "attack": 15,
+  "speed": 0.31,
+  "role": "flyer",
+  "secondary": "feather",
+  "abilities": [
+    "lightning_leap",
+    "gale"
+  ],
+  "realm": "idol_jungle",
+  "part": "jade_beak"
+}

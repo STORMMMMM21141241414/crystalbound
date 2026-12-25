@@ -1,0 +1,14 @@
+{
+  "element": "lightning",
+  "health": 122,
+  "attack": 27,
+  "speed": 0.25,
+  "role": "shooter",
+  "secondary": "core_dust",
+  "abilities": [
+    "chain_spark",
+    "static_burst"
+  ],
+  "realm": "frostglass_spires",
+  "part": "cold_candle"
+}

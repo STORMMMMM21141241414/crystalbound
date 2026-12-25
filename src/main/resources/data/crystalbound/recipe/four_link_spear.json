@@ -1,0 +1,39 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "legendary",
+  "boss": "pyrrhex",
+  "ingredients": [
+    {
+      "item": "crystalbound:chain_iron",
+      "count": 8
+    },
+    {
+      "item": "crystalbound:thornwood",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:crown_fragment",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:abyss_core",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:glacier_core",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_spark_belly",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:pristine_drowned_clapper",
+      "count": 3
+    }
+  ],
+  "result": {
+    "id": "crystalbound:four_link_spear",
+    "count": 1
+  }
+}

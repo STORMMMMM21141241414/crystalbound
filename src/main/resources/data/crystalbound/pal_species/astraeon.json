@@ -1,0 +1,14 @@
+{
+  "element": "neutral",
+  "health": 292,
+  "attack": 34,
+  "speed": 0.24,
+  "role": "alpha",
+  "secondary": "feather",
+  "abilities": [
+    "sonic_pulse",
+    "void_blink"
+  ],
+  "realm": "starfall_crater",
+  "part": "falling_halo"
+}

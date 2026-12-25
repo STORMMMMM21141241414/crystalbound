@@ -1,0 +1,30 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "rare",
+  "ingredients": [
+    {
+      "item": "crystalbound:riddle_face",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:mirage_glass",
+      "count": 4
+    },
+    {
+      "item": "#crystalbound:essences",
+      "count": 12
+    },
+    {
+      "item": "minecraft:gold_ingot",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_riddle_face",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "crystalbound:oasis_eye",
+    "count": 1
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "ship",
+    "main": {
+      "Name": "minecraft:light_blue_stained_glass"
+    },
+    "second": {
+      "Name": "minecraft:white_stained_glass"
+    },
+    "light": {
+      "Name": "minecraft:sea_lantern"
+    },
+    "min": 13,
+    "max": 15
+  }
+}

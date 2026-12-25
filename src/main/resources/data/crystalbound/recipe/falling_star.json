@@ -1,0 +1,43 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "legendary",
+  "boss": "orrevane",
+  "ingredients": [
+    {
+      "item": "crystalbound:star_core",
+      "count": 5
+    },
+    {
+      "item": "crystalbound:fire_essence",
+      "count": 8
+    },
+    {
+      "item": "minecraft:netherite_sword",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:crown_fragment",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:sun_core",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:storm_core",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_curse_ink",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:pristine_palm_eye",
+      "count": 3
+    }
+  ],
+  "result": {
+    "id": "crystalbound:falling_star",
+    "count": 1
+  }
+}

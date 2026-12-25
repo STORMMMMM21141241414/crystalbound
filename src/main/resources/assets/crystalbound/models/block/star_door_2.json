@@ -1,0 +1,6 @@
+{
+  "parent": "crystalbound:block/star_door",
+  "textures": {
+    "all": "crystalbound:block/star_door_2"
+  }
+}

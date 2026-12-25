@@ -1,0 +1,26 @@
+{
+  "type": "crystalbound:pile",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crystalbound:empress_pearl",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:song_shell",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:water_essence",
+      "count": 12
+    },
+    {
+      "item": "minecraft:gold_ingot",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "crystalbound:pearl_diadem",
+    "count": 1
+  }
+}

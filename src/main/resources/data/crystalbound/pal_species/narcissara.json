@@ -1,0 +1,14 @@
+{
+  "element": "water",
+  "health": 154,
+  "attack": 20,
+  "speed": 0.25,
+  "role": "alpha",
+  "secondary": "feather",
+  "abilities": [
+    "tidal_wave",
+    "water_jet"
+  ],
+  "realm": "mirror_lakes",
+  "part": "vain_crown"
+}

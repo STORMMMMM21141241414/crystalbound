@@ -1,0 +1,43 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "legendary",
+  "boss": "vhoor",
+  "ingredients": [
+    {
+      "item": "crystalbound:quiet_bone",
+      "count": 5
+    },
+    {
+      "item": "crystalbound:earth_essence",
+      "count": 8
+    },
+    {
+      "item": "minecraft:bow",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:crown_fragment",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:glacier_core",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:void_core",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_amber_limb",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:pristine_foam_mane",
+      "count": 3
+    }
+  ],
+  "result": {
+    "id": "crystalbound:silent_bow",
+    "count": 1
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "epic",
+  "ingredients": [
+    {
+      "item": "crystalbound:valkyr_plume",
+      "count": 8
+    },
+    {
+      "item": "crystalbound:frozen_aurora",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:feather",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:water_essence",
+      "count": 8
+    },
+    {
+      "item": "minecraft:diamond_spear",
+      "count": 1
+    },
+    {
+      "item": "#crystalbound:boss_cores",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_valkyr_plume",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:pristine_keystone",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "crystalbound:valkyr_lance",
+    "count": 1
+  }
+}

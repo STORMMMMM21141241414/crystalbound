@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "crystalbound:block/night_clock"
+    },
+    "facing=east": {
+      "model": "crystalbound:block/night_clock",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "crystalbound:block/night_clock",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "crystalbound:block/night_clock",
+      "y": 270
+    }
+  }
+}

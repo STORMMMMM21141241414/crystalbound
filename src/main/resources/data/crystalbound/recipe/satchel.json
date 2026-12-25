@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "L": "minecraft:leather",
+    "S": "minecraft:string"
+  },
+  "pattern": [
+    "SS",
+    "LL"
+  ],
+  "result": {
+    "id": "crystalbound:satchel",
+    "count": 1
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "element": "neutral",
+  "health": 166,
+  "attack": 23,
+  "speed": 0.2,
+  "role": "breaker",
+  "secondary": "hide",
+  "abilities": [
+    "ground_slam",
+    "void_blink"
+  ],
+  "realm": "serpent_mangroves",
+  "part": "empty_skin"
+}

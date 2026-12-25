@@ -1,0 +1,561 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "crystalbound:block/trophy/grave_stone",
+    "grave_stone": "crystalbound:block/trophy/grave_stone",
+    "grave_front": "crystalbound:block/trophy/grave_front",
+    "grave_moss": "crystalbound:block/trophy/grave_moss"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        0,
+        4
+      ],
+      "to": [
+        15,
+        2,
+        12.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1,
+            14,
+            15,
+            16
+          ],
+          "texture": "#grave_stone"
+        },
+        "south": {
+          "uv": [
+            1,
+            14,
+            15,
+            16
+          ],
+          "texture": "#grave_stone"
+        },
+        "east": {
+          "uv": [
+            4,
+            14,
+            12.5,
+            16
+          ],
+          "texture": "#grave_stone"
+        },
+        "west": {
+          "uv": [
+            4,
+            14,
+            12.5,
+            16
+          ],
+          "texture": "#grave_stone"
+        },
+        "up": {
+          "uv": [
+            1,
+            4,
+            15,
+            12.5
+          ],
+          "texture": "#grave_stone"
+        },
+        "down": {
+          "uv": [
+            1,
+            4,
+            15,
+            12.5
+          ],
+          "texture": "#grave_stone"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        2,
+        6.5
+      ],
+      "to": [
+        13,
+        12,
+        10
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2.5,
+            2,
+            12.5,
+            14
+          ],
+          "texture": "#grave_front"
+        },
+        "south": {
+          "uv": [
+            3,
+            4,
+            13,
+            14
+          ],
+          "texture": "#grave_stone"
+        },
+        "east": {
+          "uv": [
+            6.5,
+            4,
+            10.0,
+            14
+          ],
+          "texture": "#grave_stone"
+        },
+        "west": {
+          "uv": [
+            6.5,
+            4,
+            10.0,
+            14
+          ],
+          "texture": "#grave_stone"
+        },
+        "up": {
+          "uv": [
+            3,
+            6.5,
+            13,
+            10.0
+          ],
+          "texture": "#grave_stone"
+        },
+        "down": {
+          "uv": [
+            3,
+            6.5,
+            13,
+            10.0
+          ],
+          "texture": "#grave_stone"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        12,
+        6.5
+      ],
+      "to": [
+        12,
+        13.5,
+        10
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4,
+            2.5,
+            12,
+            4.0
+          ],
+          "texture": "#grave_stone"
+        },
+        "south": {
+          "uv": [
+            4,
+            2.5,
+            12,
+            4.0
+          ],
+          "texture": "#grave_stone"
+        },
+        "east": {
+          "uv": [
+            6.5,
+            2.5,
+            10.0,
+            4.0
+          ],
+          "texture": "#grave_stone"
+        },
+        "west": {
+          "uv": [
+            6.5,
+            2.5,
+            10.0,
+            4.0
+          ],
+          "texture": "#grave_stone"
+        },
+        "up": {
+          "uv": [
+            4,
+            6.5,
+            12,
+            10.0
+          ],
+          "texture": "#grave_stone"
+        },
+        "down": {
+          "uv": [
+            4,
+            6.5,
+            12,
+            10.0
+          ],
+          "texture": "#grave_stone"
+        }
+      }
+    },
+    {
+      "from": [
+        5.5,
+        13.5,
+        6.5
+      ],
+      "to": [
+        10.5,
+        14.5,
+        10
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            5.5,
+            1.5,
+            10.5,
+            2.5
+          ],
+          "texture": "#grave_stone"
+        },
+        "south": {
+          "uv": [
+            5.5,
+            1.5,
+            10.5,
+            2.5
+          ],
+          "texture": "#grave_stone"
+        },
+        "east": {
+          "uv": [
+            6.5,
+            1.5,
+            10.0,
+            2.5
+          ],
+          "texture": "#grave_stone"
+        },
+        "west": {
+          "uv": [
+            6.5,
+            1.5,
+            10.0,
+            2.5
+          ],
+          "texture": "#grave_stone"
+        },
+        "up": {
+          "uv": [
+            5.5,
+            6.5,
+            10.5,
+            10.0
+          ],
+          "texture": "#grave_stone"
+        },
+        "down": {
+          "uv": [
+            5.5,
+            6.5,
+            10.5,
+            10.0
+          ],
+          "texture": "#grave_stone"
+        }
+      }
+    },
+    {
+      "from": [
+        0.8,
+        0,
+        2
+      ],
+      "to": [
+        5,
+        1.2,
+        5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.8,
+            14.8,
+            5.0,
+            16
+          ],
+          "texture": "#grave_moss"
+        },
+        "south": {
+          "uv": [
+            0.8,
+            14.8,
+            5.0,
+            16
+          ],
+          "texture": "#grave_moss"
+        },
+        "east": {
+          "uv": [
+            2,
+            14.8,
+            5,
+            16
+          ],
+          "texture": "#grave_moss"
+        },
+        "west": {
+          "uv": [
+            2,
+            14.8,
+            5,
+            16
+          ],
+          "texture": "#grave_moss"
+        },
+        "up": {
+          "uv": [
+            0.8,
+            2,
+            5.0,
+            5
+          ],
+          "texture": "#grave_moss"
+        },
+        "down": {
+          "uv": [
+            0.8,
+            2,
+            5.0,
+            5
+          ],
+          "texture": "#grave_moss"
+        }
+      }
+    },
+    {
+      "from": [
+        10.6,
+        1.4,
+        5.8
+      ],
+      "to": [
+        13.3,
+        4,
+        10.3
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            10.6,
+            12,
+            13.3,
+            14.6
+          ],
+          "texture": "#grave_moss"
+        },
+        "south": {
+          "uv": [
+            10.6,
+            12,
+            13.3,
+            14.6
+          ],
+          "texture": "#grave_moss"
+        },
+        "east": {
+          "uv": [
+            5.8,
+            12,
+            10.3,
+            14.6
+          ],
+          "texture": "#grave_moss"
+        },
+        "west": {
+          "uv": [
+            5.8,
+            12,
+            10.3,
+            14.6
+          ],
+          "texture": "#grave_moss"
+        },
+        "up": {
+          "uv": [
+            10.6,
+            5.8,
+            13.3,
+            10.3
+          ],
+          "texture": "#grave_moss"
+        },
+        "down": {
+          "uv": [
+            10.6,
+            5.8,
+            13.3,
+            10.3
+          ],
+          "texture": "#grave_moss"
+        }
+      }
+    },
+    {
+      "from": [
+        6.2,
+        2,
+        5
+      ],
+      "to": [
+        9.8,
+        3.4,
+        6.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6.2,
+            12.6,
+            9.8,
+            14.0
+          ],
+          "texture": "#grave_moss"
+        },
+        "south": {
+          "uv": [
+            6.2,
+            12.6,
+            9.8,
+            14.0
+          ],
+          "texture": "#grave_moss"
+        },
+        "east": {
+          "uv": [
+            5,
+            12.6,
+            6.5,
+            14.0
+          ],
+          "texture": "#grave_moss"
+        },
+        "west": {
+          "uv": [
+            5,
+            12.6,
+            6.5,
+            14.0
+          ],
+          "texture": "#grave_moss"
+        },
+        "up": {
+          "uv": [
+            6.2,
+            5,
+            9.8,
+            6.5
+          ],
+          "texture": "#grave_moss"
+        },
+        "down": {
+          "uv": [
+            6.2,
+            5,
+            9.8,
+            6.5
+          ],
+          "texture": "#grave_moss"
+        }
+      }
+    }
+  ],
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "scale": [
+        0.7,
+        0.7,
+        0.7
+      ]
+    },
+    "fixed": {
+      "scale": [
+        0.6,
+        0.6,
+        0.6
+      ]
+    },
+    "ground": {
+      "translation": [
+        0,
+        3,
+        0
+      ],
+      "scale": [
+        0.3,
+        0.3,
+        0.3
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        225,
+        0
+      ],
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ],
+      "scale": [
+        0.375,
+        0.375,
+        0.375
+      ]
+    }
+  }
+}

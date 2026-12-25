@@ -1,0 +1,19 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "crystalbound:matron"
+      }
+    ],
+    "humanoid_baby": [
+      {
+        "texture": "crystalbound:matron"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "crystalbound:matron"
+      }
+    ]
+  }
+}

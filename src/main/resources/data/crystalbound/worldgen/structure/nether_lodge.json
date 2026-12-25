@@ -1,0 +1,12 @@
+{
+  "type": "crystalbound:nether",
+  "kind": "lodge",
+  "biomes": "#crystalbound:has_structure/nether_lodge",
+  "step": "vegetal_decoration",
+  "spawn_overrides": {
+    "monster": {
+      "bounding_box": "full",
+      "spawns": []
+    }
+  }
+}

@@ -3,13 +3,10 @@
   "health": 34,
   "attack": 5,
   "speed": 0.22,
-  "catch_rate": 0.55,
-  "favorite_food": "minecraft:slime_ball",
+  "role": "breaker",
+  "secondary": "hide",
   "abilities": [
     "ground_slam",
     "water_jet"
-  ],
-  "work": {
-    "watering": 1
-  }
+  ]
 }

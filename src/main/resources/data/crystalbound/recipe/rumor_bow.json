@@ -1,0 +1,30 @@
+{
+  "type": "crystalbound:pile",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crystalbound:gossip_tongue",
+      "count": 8
+    },
+    {
+      "item": "crystalbound:whisper_seed",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:feather",
+      "count": 4
+    },
+    {
+      "item": "#crystalbound:essences",
+      "count": 8
+    },
+    {
+      "item": "minecraft:bow",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "crystalbound:rumor_bow",
+    "count": 1
+  }
+}

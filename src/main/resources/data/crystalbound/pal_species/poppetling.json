@@ -1,0 +1,14 @@
+{
+  "element": "plant",
+  "health": 36,
+  "attack": 9,
+  "speed": 0.33,
+  "role": "swarm",
+  "secondary": "silk",
+  "abilities": [
+    "pounce",
+    "spore_cloud"
+  ],
+  "realm": "witchroot_mire",
+  "part": "pinned_straw"
+}

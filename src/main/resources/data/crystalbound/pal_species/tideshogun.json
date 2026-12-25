@@ -1,0 +1,14 @@
+{
+  "element": "water",
+  "health": 150,
+  "attack": 33,
+  "speed": 0.33,
+  "role": "charger",
+  "secondary": "shell",
+  "abilities": [
+    "tidal_wave",
+    "ram"
+  ],
+  "realm": "tempest_crown",
+  "part": "wave_crest"
+}

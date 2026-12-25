@@ -1,0 +1,9 @@
+{
+  "values": [
+    {
+      "id": "incendium:volcanic_deltas",
+      "required": false
+    },
+    "minecraft:basalt_deltas"
+  ]
+}

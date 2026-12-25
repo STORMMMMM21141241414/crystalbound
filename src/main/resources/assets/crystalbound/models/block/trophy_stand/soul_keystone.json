@@ -1,0 +1,6 @@
+{
+  "parent": "crystalbound:block/trophy_stand_part",
+  "textures": {
+    "part": "crystalbound:block/trophy_stand/soul_keystone"
+  }
+}

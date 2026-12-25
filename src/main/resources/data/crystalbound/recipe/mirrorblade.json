@@ -1,0 +1,34 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "rare",
+  "ingredients": [
+    {
+      "item": "crystalbound:stolen_face",
+      "count": 8
+    },
+    {
+      "item": "crystalbound:mirror_shard",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:core_dust",
+      "count": 4
+    },
+    {
+      "item": "#crystalbound:essences",
+      "count": 8
+    },
+    {
+      "item": "minecraft:diamond_sword",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_stolen_face",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "crystalbound:mirrorblade",
+    "count": 1
+  }
+}

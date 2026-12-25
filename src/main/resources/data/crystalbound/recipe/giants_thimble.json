@@ -1,0 +1,38 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "epic",
+  "ingredients": [
+    {
+      "item": "crystalbound:crowstuffed_heart",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:giant_fiber",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:plant_essence",
+      "count": 12
+    },
+    {
+      "item": "minecraft:gold_ingot",
+      "count": 1
+    },
+    {
+      "item": "#crystalbound:boss_cores",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_crowstuffed_heart",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:pristine_first_lantern",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "crystalbound:giants_thimble",
+    "count": 1
+  }
+}

@@ -243,8 +243,10 @@ class Pal:
                 x, y, z = (np.broadcast_to(np.asarray(k, float), fi.shape) for k in where(fi, fj))
                 pos = np.stack([x + b["pos"][0], y + b["pos"][1], z + b["pos"][2], np.ones_like(x)])
                 light = {"top": 1.0, "front": 0.9, "back": 0.7, "west": 0.78, "east": 0.78, "bottom": 0.55}[name]
-                points.append((m @ pos)[:3])
-                colors.append(tex[(v + fj).astype(int), (u + fi).astype(int), :3] * light)
+                texel = tex[(v + fj).astype(int), (u + fi).astype(int)]
+                there = texel[:, 3] > 0
+                points.append((m @ pos)[:3, there])
+                colors.append(texel[there, :3] * light)
         p, c = np.concatenate(points, 1), np.concatenate(colors)
         p = p - (p.max(1, keepdims=True) + p.min(1, keepdims=True)) / 2
         x = p[0] * math.cos(yaw) - p[2] * math.sin(yaw)

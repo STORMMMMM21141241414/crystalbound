@@ -1,0 +1,19 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "crystalbound:tidesong"
+      }
+    ],
+    "humanoid_baby": [
+      {
+        "texture": "crystalbound:tidesong"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "crystalbound:tidesong"
+      }
+    ]
+  }
+}

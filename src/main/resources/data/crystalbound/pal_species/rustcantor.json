@@ -1,0 +1,14 @@
+{
+  "element": "fire",
+  "health": 96,
+  "attack": 18,
+  "speed": 0.22,
+  "role": "disruptor",
+  "secondary": "shell",
+  "abilities": [
+    "heat_wave",
+    "sonic_pulse"
+  ],
+  "realm": "clockwork_caves",
+  "part": "organ_pipe"
+}

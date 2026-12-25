@@ -1,0 +1,14 @@
+{
+  "element": "water",
+  "health": 60,
+  "attack": 8,
+  "speed": 0.26,
+  "role": "alpha",
+  "secondary": "hide",
+  "abilities": [
+    "tidal_wave",
+    "water_jet"
+  ],
+  "realm": "ribbon_rivers",
+  "part": "source_stone"
+}

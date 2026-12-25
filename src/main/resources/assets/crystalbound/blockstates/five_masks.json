@@ -1,0 +1,79 @@
+{
+  "variants": {
+    "facing=north,face=0": {
+      "model": "crystalbound:block/five_masks_fire"
+    },
+    "facing=north,face=1": {
+      "model": "crystalbound:block/five_masks_plant"
+    },
+    "facing=north,face=2": {
+      "model": "crystalbound:block/five_masks_earth"
+    },
+    "facing=north,face=3": {
+      "model": "crystalbound:block/five_masks_lightning"
+    },
+    "facing=north,face=4": {
+      "model": "crystalbound:block/five_masks_water"
+    },
+    "facing=east,face=0": {
+      "model": "crystalbound:block/five_masks_fire",
+      "y": 90
+    },
+    "facing=east,face=1": {
+      "model": "crystalbound:block/five_masks_plant",
+      "y": 90
+    },
+    "facing=east,face=2": {
+      "model": "crystalbound:block/five_masks_earth",
+      "y": 90
+    },
+    "facing=east,face=3": {
+      "model": "crystalbound:block/five_masks_lightning",
+      "y": 90
+    },
+    "facing=east,face=4": {
+      "model": "crystalbound:block/five_masks_water",
+      "y": 90
+    },
+    "facing=south,face=0": {
+      "model": "crystalbound:block/five_masks_fire",
+      "y": 180
+    },
+    "facing=south,face=1": {
+      "model": "crystalbound:block/five_masks_plant",
+      "y": 180
+    },
+    "facing=south,face=2": {
+      "model": "crystalbound:block/five_masks_earth",
+      "y": 180
+    },
+    "facing=south,face=3": {
+      "model": "crystalbound:block/five_masks_lightning",
+      "y": 180
+    },
+    "facing=south,face=4": {
+      "model": "crystalbound:block/five_masks_water",
+      "y": 180
+    },
+    "facing=west,face=0": {
+      "model": "crystalbound:block/five_masks_fire",
+      "y": 270
+    },
+    "facing=west,face=1": {
+      "model": "crystalbound:block/five_masks_plant",
+      "y": 270
+    },
+    "facing=west,face=2": {
+      "model": "crystalbound:block/five_masks_earth",
+      "y": 270
+    },
+    "facing=west,face=3": {
+      "model": "crystalbound:block/five_masks_lightning",
+      "y": 270
+    },
+    "facing=west,face=4": {
+      "model": "crystalbound:block/five_masks_water",
+      "y": 270
+    }
+  }
+}

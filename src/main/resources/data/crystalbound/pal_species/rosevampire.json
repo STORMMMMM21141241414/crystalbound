@@ -1,0 +1,14 @@
+{
+  "element": "neutral",
+  "health": 114,
+  "attack": 24,
+  "speed": 0.33,
+  "role": "flyer",
+  "secondary": "silk",
+  "abilities": [
+    "void_blink",
+    "gale"
+  ],
+  "realm": "bloodrose_thicket",
+  "part": "noble_fang"
+}

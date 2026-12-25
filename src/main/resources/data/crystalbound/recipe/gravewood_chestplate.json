@@ -1,0 +1,34 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "rare",
+  "ingredients": [
+    {
+      "item": "crystalbound:lichen_mail",
+      "count": 7
+    },
+    {
+      "item": "crystalbound:grave_bark",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:bone",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:earth_essence",
+      "count": 6
+    },
+    {
+      "item": "minecraft:diamond_chestplate",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_lichen_mail",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "crystalbound:gravewood_chestplate",
+    "count": 1
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "crystalbound:block/waypoint",
+  "textures": {
+    "crystal": "crystalbound:block/waypoint_frost"
+  }
+}

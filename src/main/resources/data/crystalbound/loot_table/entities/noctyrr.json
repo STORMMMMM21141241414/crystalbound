@@ -26,7 +26,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "crystalbound:iron_crystal",
+          "name": "crystalbound:lightning_essence",
           "weight": 1,
           "functions": [
             {
@@ -35,6 +35,26 @@
                 "type": "minecraft:uniform",
                 "min": 6,
                 "max": 10
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "crystalbound:memory_shard",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 3,
+                "max": 5
               }
             }
           ]

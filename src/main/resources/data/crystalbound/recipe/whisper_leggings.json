@@ -1,0 +1,30 @@
+{
+  "type": "crystalbound:pile",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crystalbound:living_loam",
+      "count": 7
+    },
+    {
+      "item": "crystalbound:whisper_seed",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:claw",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:earth_essence",
+      "count": 6
+    },
+    {
+      "item": "minecraft:copper_leggings",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "crystalbound:whisper_leggings",
+    "count": 1
+  }
+}

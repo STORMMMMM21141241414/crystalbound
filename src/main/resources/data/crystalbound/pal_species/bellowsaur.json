@@ -1,0 +1,14 @@
+{
+  "element": "fire",
+  "health": 56,
+  "attack": 11,
+  "speed": 0.25,
+  "role": "shooter",
+  "secondary": "hide",
+  "abilities": [
+    "ember_spit",
+    "heat_wave"
+  ],
+  "realm": "kiln_barrens",
+  "part": "bellows_lung"
+}

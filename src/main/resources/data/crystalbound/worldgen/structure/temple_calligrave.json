@@ -1,0 +1,12 @@
+{
+  "type": "crystalbound:story_temple",
+  "boss": "calligrave",
+  "biomes": "#crystalbound:has_temple_calligrave",
+  "step": "surface_structures",
+  "spawn_overrides": {
+    "monster": {
+      "bounding_box": "full",
+      "spawns": []
+    }
+  }
+}

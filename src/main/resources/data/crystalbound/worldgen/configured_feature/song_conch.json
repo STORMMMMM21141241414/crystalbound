@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "conch",
+    "main": {
+      "Name": "minecraft:calcite"
+    },
+    "second": {
+      "Name": "minecraft:pink_terracotta"
+    },
+    "light": {
+      "Name": "minecraft:pearlescent_froglight"
+    },
+    "min": 16,
+    "max": 30
+  }
+}

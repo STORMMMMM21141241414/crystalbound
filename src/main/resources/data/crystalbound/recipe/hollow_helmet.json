@@ -1,0 +1,35 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "legendary",
+  "boss": "nihilex",
+  "ingredients": [
+    {
+      "item": "crystalbound:hollow_iris",
+      "count": 5
+    },
+    {
+      "item": "crystalbound:crown_fragment",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:void_core",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:glacier_core",
+      "count": 1
+    },
+    {
+      "item": "#crystalbound:pristine/shattered_moor",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:pristine_reed_hex",
+      "count": 3
+    }
+  ],
+  "result": {
+    "id": "crystalbound:hollow_helmet",
+    "count": 1
+  }
+}

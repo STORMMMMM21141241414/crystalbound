@@ -1,0 +1,14 @@
+{
+  "element": "neutral",
+  "health": 92,
+  "attack": 15,
+  "speed": 0.2,
+  "role": "breaker",
+  "secondary": "silk",
+  "abilities": [
+    "ground_slam",
+    "ram"
+  ],
+  "realm": "dream_meadow",
+  "part": "lit_stitching"
+}

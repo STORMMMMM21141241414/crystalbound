@@ -1,0 +1,14 @@
+{
+  "element": "neutral",
+  "health": 130,
+  "attack": 26,
+  "speed": 0.24,
+  "role": "disruptor",
+  "secondary": "bone",
+  "abilities": [
+    "void_blink",
+    "sonic_pulse"
+  ],
+  "realm": "soulwillow_valley",
+  "part": "soul_oar"
+}

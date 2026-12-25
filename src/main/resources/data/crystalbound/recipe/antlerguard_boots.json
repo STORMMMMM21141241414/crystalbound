@@ -1,0 +1,34 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "rare",
+  "ingredients": [
+    {
+      "item": "crystalbound:lit_rune",
+      "count": 5
+    },
+    {
+      "item": "crystalbound:antlerwood",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:core_dust",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:lightning_essence",
+      "count": 4
+    },
+    {
+      "item": "minecraft:iron_boots",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_lit_rune",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "crystalbound:antlerguard_boots",
+    "count": 1
+  }
+}

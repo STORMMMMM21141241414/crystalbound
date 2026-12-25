@@ -1,0 +1,12 @@
+{
+  "type": "crystalbound:nether",
+  "kind": "chainworks",
+  "biomes": "#crystalbound:has_structure/nether_chainworks",
+  "step": "vegetal_decoration",
+  "spawn_overrides": {
+    "monster": {
+      "bounding_box": "full",
+      "spawns": []
+    }
+  }
+}

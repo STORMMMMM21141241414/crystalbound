@@ -5,10 +5,11 @@ import java.util.Locale;
 public enum PlayerStat {
 	/** Half a heart is one health point. */
 	HEALTH(1.0),
-	ATTACK(0.02),
+	ATTACK(0.04),
 	SPEED(0.005),
 	WORK_SPEED(0.02),
-	CATCH_POWER(0.005);
+	/** Share by which every loot chance grows. */
+	LOOT_LUCK(0.01);
 
 	public static final int MAX_POINTS = 30;
 

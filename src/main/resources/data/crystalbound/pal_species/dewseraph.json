@@ -1,0 +1,14 @@
+{
+  "element": "water",
+  "health": 140,
+  "attack": 32,
+  "speed": 0.31,
+  "role": "flyer",
+  "secondary": "feather",
+  "abilities": [
+    "water_jet",
+    "gale"
+  ],
+  "realm": "worldroot",
+  "part": "morning_dew"
+}

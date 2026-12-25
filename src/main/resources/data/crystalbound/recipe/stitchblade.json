@@ -1,0 +1,34 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "rare",
+  "ingredients": [
+    {
+      "item": "crystalbound:lit_stitching",
+      "count": 8
+    },
+    {
+      "item": "crystalbound:dream_wool",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:silk",
+      "count": 4
+    },
+    {
+      "item": "#crystalbound:essences",
+      "count": 8
+    },
+    {
+      "item": "minecraft:diamond_sword",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_lit_stitching",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "crystalbound:stitchblade",
+    "count": 1
+  }
+}

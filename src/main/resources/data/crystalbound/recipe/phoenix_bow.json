@@ -1,0 +1,42 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "epic",
+  "ingredients": [
+    {
+      "item": "crystalbound:rebirth_down",
+      "count": 8
+    },
+    {
+      "item": "crystalbound:ember_fruit",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:feather",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:fire_essence",
+      "count": 8
+    },
+    {
+      "item": "minecraft:bow",
+      "count": 1
+    },
+    {
+      "item": "#crystalbound:boss_cores",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_rebirth_down",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:pristine_palm_eye",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "crystalbound:phoenix_bow",
+    "count": 1
+  }
+}

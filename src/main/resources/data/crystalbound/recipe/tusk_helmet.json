@@ -1,0 +1,35 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "legendary",
+  "boss": "hrimgard",
+  "ingredients": [
+    {
+      "item": "crystalbound:glacier_ivory",
+      "count": 5
+    },
+    {
+      "item": "crystalbound:crown_fragment",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:glacier_core",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:abyss_core",
+      "count": 1
+    },
+    {
+      "item": "#crystalbound:pristine/frostglass_spires",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:pristine_silent_snow",
+      "count": 3
+    }
+  ],
+  "result": {
+    "id": "crystalbound:tusk_helmet",
+    "count": 1
+  }
+}

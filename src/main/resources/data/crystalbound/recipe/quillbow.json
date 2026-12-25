@@ -1,0 +1,42 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "epic",
+  "ingredients": [
+    {
+      "item": "crystalbound:inked_quill",
+      "count": 8
+    },
+    {
+      "item": "crystalbound:wet_codex",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:feather",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:water_essence",
+      "count": 8
+    },
+    {
+      "item": "minecraft:bow",
+      "count": 1
+    },
+    {
+      "item": "#crystalbound:boss_cores",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_inked_quill",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:pristine_carved_mask",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "crystalbound:quillbow",
+    "count": 1
+  }
+}

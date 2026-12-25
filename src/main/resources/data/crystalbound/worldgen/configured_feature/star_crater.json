@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "crater",
+    "main": {
+      "Name": "minecraft:smooth_basalt"
+    },
+    "second": {
+      "Name": "minecraft:magma_block"
+    },
+    "light": {
+      "Name": "minecraft:ochre_froglight"
+    },
+    "min": 5,
+    "max": 9
+  }
+}

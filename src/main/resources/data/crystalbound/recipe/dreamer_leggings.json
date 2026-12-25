@@ -1,0 +1,34 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "rare",
+  "ingredients": [
+    {
+      "item": "crystalbound:puppet_string",
+      "count": 7
+    },
+    {
+      "item": "crystalbound:dream_wool",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:silk",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:lightning_essence",
+      "count": 6
+    },
+    {
+      "item": "minecraft:diamond_leggings",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_puppet_string",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "crystalbound:dreamer_leggings",
+    "count": 1
+  }
+}

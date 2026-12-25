@@ -1,0 +1,14 @@
+{
+  "icon": "crystalbound:star_iron",
+  "level": 45,
+  "cost": 2,
+  "recipes": [
+    "crystalbound:comet_spear",
+    "crystalbound:zodiac_bow",
+    "crystalbound:starfall_helmet",
+    "crystalbound:starfall_chestplate",
+    "crystalbound:starfall_leggings",
+    "crystalbound:starfall_boots",
+    "crystalbound:orbit_ring"
+  ]
+}

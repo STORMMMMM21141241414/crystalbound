@@ -1,0 +1,158 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "crystalbound:block/snare_trap",
+    "ring": "crystalbound:block/snare_trap",
+    "teeth": "crystalbound:block/snare_trap_teeth"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0.3,
+        0
+      ],
+      "to": [
+        16,
+        0.3,
+        16
+      ],
+      "faces": {
+        "up": {
+          "texture": "#ring"
+        },
+        "down": {
+          "texture": "#ring"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        0,
+        2.2
+      ],
+      "to": [
+        14,
+        5,
+        2.2
+      ],
+      "faces": {
+        "north": {
+          "texture": "#teeth",
+          "uv": [
+            2,
+            11,
+            14,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#teeth",
+          "uv": [
+            2,
+            11,
+            14,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        0,
+        13.8
+      ],
+      "to": [
+        14,
+        5,
+        13.8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#teeth",
+          "uv": [
+            2,
+            11,
+            14,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#teeth",
+          "uv": [
+            2,
+            11,
+            14,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        2.2,
+        0,
+        2
+      ],
+      "to": [
+        2.2,
+        5,
+        14
+      ],
+      "faces": {
+        "east": {
+          "texture": "#teeth",
+          "uv": [
+            2,
+            11,
+            14,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#teeth",
+          "uv": [
+            2,
+            11,
+            14,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        13.8,
+        0,
+        2
+      ],
+      "to": [
+        13.8,
+        5,
+        14
+      ],
+      "faces": {
+        "east": {
+          "texture": "#teeth",
+          "uv": [
+            2,
+            11,
+            14,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#teeth",
+          "uv": [
+            2,
+            11,
+            14,
+            16
+          ]
+        }
+      }
+    }
+  ]
+}

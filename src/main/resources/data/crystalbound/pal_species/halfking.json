@@ -1,0 +1,14 @@
+{
+  "element": "neutral",
+  "health": 212,
+  "attack": 30,
+  "speed": 0.2,
+  "role": "breaker",
+  "secondary": "bone",
+  "abilities": [
+    "ground_slam",
+    "void_blink"
+  ],
+  "realm": "shattered_moor",
+  "part": "split_crown"
+}

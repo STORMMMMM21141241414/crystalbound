@@ -1,0 +1,14 @@
+{
+  "element": "fire",
+  "health": 44,
+  "attack": 8,
+  "speed": 0.3,
+  "role": "charger",
+  "secondary": "hide",
+  "abilities": [
+    "ram",
+    "heat_wave"
+  ],
+  "realm": "amber_steppe",
+  "part": "sunwheel_spoke"
+}

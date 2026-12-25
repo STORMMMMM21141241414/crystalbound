@@ -1,0 +1,42 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "epic",
+  "ingredients": [
+    {
+      "item": "crystalbound:third_jaw",
+      "count": 7
+    },
+    {
+      "item": "crystalbound:abyss_bloom",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:bone",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:earth_essence",
+      "count": 6
+    },
+    {
+      "item": "minecraft:netherite_chestplate",
+      "count": 1
+    },
+    {
+      "item": "#crystalbound:boss_cores",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_third_jaw",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:pristine_soft_wax_hand",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "crystalbound:abyssal_chestplate",
+    "count": 1
+  }
+}

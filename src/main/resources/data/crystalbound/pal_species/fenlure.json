@@ -1,0 +1,14 @@
+{
+  "element": "water",
+  "health": 24,
+  "attack": 6,
+  "speed": 0.31,
+  "role": "stalker",
+  "secondary": "hide",
+  "abilities": [
+    "pounce",
+    "water_jet"
+  ],
+  "realm": "candlefen",
+  "part": "false_flame"
+}

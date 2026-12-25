@@ -1,0 +1,14 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 98,
+    "separation": 32,
+    "salt": 51772686
+  },
+  "structures": [
+    {
+      "structure": "crystalbound:place_windmill_farm",
+      "weight": 1
+    }
+  ]
+}

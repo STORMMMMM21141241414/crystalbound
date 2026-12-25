@@ -1,0 +1,27 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "common",
+  "boss": "calligrave",
+  "ingredients": [
+    {
+      "item": "crystalbound:unwritten_page",
+      "count": 3
+    },
+    {
+      "item": "minecraft:paper",
+      "count": 24
+    },
+    {
+      "item": "crystalbound:silk",
+      "count": 8
+    },
+    {
+      "item": "minecraft:stick",
+      "count": 6
+    }
+  ],
+  "result": {
+    "id": "crystalbound:paper_glider",
+    "count": 1
+  }
+}

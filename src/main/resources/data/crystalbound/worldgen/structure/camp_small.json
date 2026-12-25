@@ -1,0 +1,12 @@
+{
+  "type": "crystalbound:camp",
+  "kind": "small",
+  "biomes": "#minecraft:is_overworld",
+  "step": "surface_structures",
+  "spawn_overrides": {
+    "monster": {
+      "bounding_box": "full",
+      "spawns": []
+    }
+  }
+}

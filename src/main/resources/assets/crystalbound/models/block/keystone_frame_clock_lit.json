@@ -1,0 +1,7 @@
+{
+  "parent": "crystalbound:block/keystone_frame_lit",
+  "textures": {
+    "top": "crystalbound:block/keystone_frame_clock",
+    "stone": "crystalbound:block/keystone_clock"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "element": "earth",
+  "health": 142,
+  "attack": 19,
+  "speed": 0.22,
+  "role": "alpha",
+  "secondary": "core_dust",
+  "abilities": [
+    "ground_slam",
+    "rock_throw"
+  ],
+  "realm": "idol_jungle",
+  "part": "idol_heart"
+}

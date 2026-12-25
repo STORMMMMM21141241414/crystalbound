@@ -1,0 +1,12 @@
+{
+  "type": "crystalbound:story_temple",
+  "boss": "tzakuru",
+  "biomes": "#crystalbound:has_temple_tzakuru",
+  "step": "surface_structures",
+  "spawn_overrides": {
+    "monster": {
+      "bounding_box": "full",
+      "spawns": []
+    }
+  }
+}

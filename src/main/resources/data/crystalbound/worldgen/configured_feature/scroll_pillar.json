@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "scroll",
+    "main": {
+      "Name": "minecraft:bone_block"
+    },
+    "second": {
+      "Name": "minecraft:gold_block"
+    },
+    "light": {
+      "Name": "minecraft:sea_lantern"
+    },
+    "min": 10,
+    "max": 18
+  }
+}

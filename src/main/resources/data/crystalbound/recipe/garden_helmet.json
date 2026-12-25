@@ -1,0 +1,42 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "epic",
+  "ingredients": [
+    {
+      "item": "crystalbound:ember_pip",
+      "count": 5
+    },
+    {
+      "item": "crystalbound:giant_fiber",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:sap",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:fire_essence",
+      "count": 4
+    },
+    {
+      "item": "minecraft:diamond_helmet",
+      "count": 1
+    },
+    {
+      "item": "#crystalbound:boss_cores",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_ember_pip",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:pristine_tide_fang",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "crystalbound:garden_helmet",
+    "count": 1
+  }
+}

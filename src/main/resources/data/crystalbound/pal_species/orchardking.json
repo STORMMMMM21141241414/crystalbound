@@ -1,0 +1,14 @@
+{
+  "element": "fire",
+  "health": 222,
+  "attack": 27,
+  "speed": 0.23,
+  "role": "alpha",
+  "secondary": "sap",
+  "abilities": [
+    "heat_wave",
+    "ground_slam"
+  ],
+  "realm": "ember_orchard",
+  "part": "last_fruit"
+}

@@ -1,0 +1,20 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "torii",
+    "main": {
+      "Name": "minecraft:stripped_mangrove_wood"
+    },
+    "second": {
+      "Name": "minecraft:polished_blackstone"
+    },
+    "light": {
+      "Name": "minecraft:lantern",
+      "Properties": {
+        "hanging": "true"
+      }
+    },
+    "min": 7,
+    "max": 13
+  }
+}

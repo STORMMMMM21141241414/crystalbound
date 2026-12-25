@@ -1,0 +1,14 @@
+{
+  "icon": "crystalbound:mirror_shard",
+  "level": 24,
+  "cost": 2,
+  "recipes": [
+    "crystalbound:mirrorblade",
+    "crystalbound:prism_bow",
+    "crystalbound:reflection_helmet",
+    "crystalbound:reflection_chestplate",
+    "crystalbound:reflection_leggings",
+    "crystalbound:reflection_boots",
+    "crystalbound:hand_mirror"
+  ]
+}

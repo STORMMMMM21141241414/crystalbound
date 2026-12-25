@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "gourd",
+    "main": {
+      "Name": "minecraft:pumpkin"
+    },
+    "second": {
+      "Name": "minecraft:stripped_oak_wood"
+    },
+    "light": {
+      "Name": "minecraft:jack_o_lantern"
+    },
+    "min": 6,
+    "max": 9
+  }
+}

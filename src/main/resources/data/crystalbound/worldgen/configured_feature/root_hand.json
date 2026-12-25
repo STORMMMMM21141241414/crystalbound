@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "hand",
+    "main": {
+      "Name": "minecraft:dark_oak_wood"
+    },
+    "second": {
+      "Name": "minecraft:muddy_mangrove_roots"
+    },
+    "light": {
+      "Name": "minecraft:verdant_froglight"
+    },
+    "min": 14,
+    "max": 22
+  }
+}

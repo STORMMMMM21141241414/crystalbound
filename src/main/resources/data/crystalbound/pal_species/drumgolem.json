@@ -1,0 +1,14 @@
+{
+  "element": "earth",
+  "health": 56,
+  "attack": 9,
+  "speed": 0.24,
+  "role": "charger",
+  "secondary": "hide",
+  "abilities": [
+    "ram",
+    "ground_slam"
+  ],
+  "realm": "chime_hollows",
+  "part": "drumskin"
+}

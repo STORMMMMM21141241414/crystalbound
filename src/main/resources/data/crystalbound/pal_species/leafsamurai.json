@@ -1,0 +1,14 @@
+{
+  "element": "plant",
+  "health": 146,
+  "attack": 33,
+  "speed": 0.34,
+  "role": "charger",
+  "secondary": "silk",
+  "abilities": [
+    "ram",
+    "pounce"
+  ],
+  "realm": "worldroot",
+  "part": "autumn_edge"
+}

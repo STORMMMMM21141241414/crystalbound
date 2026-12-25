@@ -1,0 +1,30 @@
+{
+  "type": "crystalbound:pile",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crystalbound:still_drop",
+      "count": 7
+    },
+    {
+      "item": "crystalbound:bound_water",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:bone",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:water_essence",
+      "count": 6
+    },
+    {
+      "item": "minecraft:copper_leggings",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "crystalbound:riverbound_leggings",
+    "count": 1
+  }
+}

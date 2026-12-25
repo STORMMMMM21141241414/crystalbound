@@ -1,0 +1,30 @@
+{
+  "type": "crystalbound:pile",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crystalbound:twin_half",
+      "count": 5
+    },
+    {
+      "item": "crystalbound:chime_stone",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:silk",
+      "count": 3
+    },
+    {
+      "item": "#crystalbound:essences",
+      "count": 4
+    },
+    {
+      "item": "minecraft:iron_boots",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "crystalbound:resonance_boots",
+    "count": 1
+  }
+}

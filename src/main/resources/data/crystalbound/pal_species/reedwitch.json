@@ -1,0 +1,14 @@
+{
+  "element": "plant",
+  "health": 24,
+  "attack": 6,
+  "speed": 0.26,
+  "role": "shooter",
+  "secondary": "silk",
+  "abilities": [
+    "spore_cloud",
+    "root_snare"
+  ],
+  "realm": "candlefen",
+  "part": "reed_hex"
+}

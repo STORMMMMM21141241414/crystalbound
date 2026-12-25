@@ -1,0 +1,15 @@
+{
+  "icon": "crystalbound:chime_stone",
+  "level": 9,
+  "cost": 2,
+  "recipes": [
+    "crystalbound:resonant_edge",
+    "crystalbound:flutebow",
+    "crystalbound:resonance_helmet",
+    "crystalbound:resonance_chestplate",
+    "crystalbound:resonance_leggings",
+    "crystalbound:resonance_boots",
+    "crystalbound:echo_bell",
+    "crystalbound:gong_buckler"
+  ]
+}

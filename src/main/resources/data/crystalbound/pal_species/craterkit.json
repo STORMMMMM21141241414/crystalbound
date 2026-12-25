@@ -1,0 +1,14 @@
+{
+  "element": "water",
+  "health": 46,
+  "attack": 9,
+  "speed": 0.33,
+  "role": "charger",
+  "secondary": "hide",
+  "abilities": [
+    "ram",
+    "frost_breath"
+  ],
+  "realm": "moonsnow_fields",
+  "part": "crater_fur"
+}

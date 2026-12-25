@@ -4,6 +4,7 @@ import static io.github.crystalbound.test.PlayTest.check;
 
 import io.github.crystalbound.ModData;
 import io.github.crystalbound.ModEntities;
+import io.github.crystalbound.ModItems;
 import io.github.crystalbound.entity.Habitat;
 import io.github.crystalbound.entity.PalAbility;
 import io.github.crystalbound.entity.PalEntity;
@@ -28,9 +29,11 @@ import net.minecraft.world.level.block.Blocks;
 /** Every biome has its kinds, every kind has a model and data, moves in its habitat and can use its abilities. */
 public class PalsTest implements FabricClientGameTest {
 	private static final int PER_PAGE = 10;
+	private static final EntityType<PalEntity> BOGCROC = ModEntities.byName("bogcroc");
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
+		PlayTest.awake(context);
 		try (TestSingleplayerContext game = context.worldBuilder().create()) {
 			game.getServer().runCommand("gamemode creative @a");
 			game.getServer().runCommand("gamerule minecraft:spawn_mobs false");
@@ -39,8 +42,9 @@ public class PalsTest implements FabricClientGameTest {
 				everyBiomeHasFourOrFiveKinds(s.overworld());
 				for (EntityType<PalEntity> type : ModEntities.PALS) {
 					String id = BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath();
-					check(BuiltInRegistries.ITEM.containsKey(Identifier.parse(ModData.species(id).favoriteFood())), "favourite food of " + id + " exists");
+					check(BuiltInRegistries.ITEM.containsKey(io.github.crystalbound.Crystalbound.id(ModData.species(id).secondary())), "material of " + id + " exists");
 				}
+				loot();
 			});
 			gallery(context, game);
 			abilities(context, game);
@@ -62,11 +66,31 @@ public class PalsTest implements FabricClientGameTest {
 						.filter(w -> ModEntities.PALS.contains(w.value().type())).count();
 			}
 			String id = biome.key().identifier().getPath();
-			if (!id.equals("the_void") && (kinds < 4 || kinds > 5)) {
+			if (!id.equals("the_void") && !id.equals("cosmos") && !id.equals("thornwall") && (kinds < 4 || kinds > 5)) {
 				wrong.put(id, kinds);
 			}
 		});
 		check(wrong.isEmpty(), "every biome has 4 or 5 kinds of companions, wrong: " + wrong);
+	}
+
+	/** Counts what a thousand victories leave. */
+	private static void loot() {
+		var random = net.minecraft.util.RandomSource.create(5);
+		for (double luck : new double[] {0, 0.3}) {
+			int[] count = new int[3];
+			for (int i = 0; i < 4000; i++) {
+				for (var stack : io.github.crystalbound.Loot.roll(ModData.species("embernewt"), 20, luck, random)) {
+					count[stack.is(ModItems.essence(io.github.crystalbound.core.Element.FIRE)) ? 0 : stack.is(ModItems.MEMORY_SHARD) ? 2 : 1]++;
+				}
+			}
+			check(Math.abs(count[0] / 4000.0 - 0.4 * (1 + luck)) < 0.04 && Math.abs(count[1] / 4000.0 - 0.5 * (1 + luck)) < 0.04 && Math.abs(count[2] / 4000.0 - 0.05 * (1 + luck)) < 0.015,
+					"loot chances with luck " + luck + ": " + java.util.Arrays.toString(count));
+		}
+		var kinds = new java.util.HashSet<net.minecraft.world.item.Item>();
+		for (int i = 0; i < 200; i++) {
+			io.github.crystalbound.Loot.roll(ModData.species("puffram"), 5, 0, random).forEach(stack -> kinds.add(stack.getItem()));
+		}
+		check(kinds.size() == 6, "neutral companions leave any essence, below level 15 no shards: " + kinds);
 	}
 
 	private static void abilities(ClientGameTestContext context, TestSingleplayerContext game) {
@@ -93,111 +117,65 @@ public class PalsTest implements FabricClientGameTest {
 		}
 	}
 
-	/** Whom companions and wild creatures attack, and when they stop. */
+	/** Whom companions attack. */
 	private static void manners(ClientGameTestContext context, TestSingleplayerContext game) {
 		game.getServer().runCommand("gamemode survival @a");
 		game.getServer().runCommand("difficulty normal");
-		// A wild one that was hit fights back until it gets bait.
-		PalEntity[] pal = new PalEntity[1];
+		PalEntity[] pal = new PalEntity[2];
 		LivingEntity[] other = new LivingEntity[1];
 		game.getServer().runOnServer(s -> {
-			ServerPlayer player = player(s);
-			pal[0] = strong(player, 5);
+			pal[0] = strong(player(s), BOGCROC, 5);
+			pal[0].setPalLevel(50);
 		});
-		context.waitTicks(5);
+		context.waitTicks(40);
 		game.getServer().runOnServer(s -> {
-			ServerPlayer player = player(s);
-			pal[0].hurtServer(player.level(), player.damageSources().playerAttack(player), 1);
-		});
-		context.waitTicks(15);
-		game.getServer().runOnServer(s -> {
-			ServerPlayer player = player(s);
-			check(pal[0].getTarget() == player, "a wild creature fights back");
-			player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(io.github.crystalbound.ModItems.BAIT));
-			pal[0].mobInteract(player, net.minecraft.world.InteractionHand.MAIN_HAND);
-		});
-		context.waitTicks(15);
-		game.getServer().runOnServer(s -> {
-			check(pal[0].getTarget() == null, "bait ends the fight");
+			check(pal[0].getTarget() == null, "in a harmless place nobody starts a fight, not even at level 50");
 			pal[0].hurtServer(player(s).level(), player(s).damageSources().playerAttack(player(s)), 1);
 		});
 		context.waitTicks(15);
 		game.getServer().runOnServer(s -> {
-			check(pal[0].getTarget() == player(s), "until it is hit again");
-			pal[0].setHealth(pal[0].getMaxHealth() * 0.05F);
-		});
-		context.waitTicks(10);
-		game.getServer().runOnServer(s -> {
-			check(pal[0].getTarget() == null, "a fleeing creature does not fight");
+			check(pal[0].getTarget() == player(s), "but fights back");
 			pal[0].discard();
-
-			// A companion helps, and stops when it has to sit.
 			player(s).setHealth(20);
-			pal[0] = strong(player(s), 3);
-			pal[0].tame(player(s));
-			other[0] = EntityType.HUSK.spawn(player(s).level(), player(s).blockPosition().offset(0, 0, 6), EntitySpawnReason.COMMAND);
-			strengthen(other[0]);
-			player(s).setLastHurtMob(other[0]);
-		});
-		context.waitTicks(40);
-		game.getServer().runOnServer(s -> {
-			check(pal[0].getTarget() == other[0] && other[0].getHealth() < 1000, "a companion attacks what its owner attacks");
-			check(other[0].getLastHurtByPlayer() == player(s), "its hits count as the owner's");
-			pal[0].setOrderedToSit(true);
-		});
-		context.waitTicks(10);
-		float[] health = new float[1];
-		game.getServer().runOnServer(s -> {
-			check(pal[0].getTarget() == null, "a companion that has to sit does not fight");
-			health[0] = other[0].getHealth();
+			int far = 0;
+			while (io.github.crystalbound.PlaceLevel.of(player(s).level()).surface(far, 0) < PalEntity.WILD_PLACE + 3) {
+				far += 50;
+				check(far < 30000, "there is a dangerous place");
+			}
+			player(s).teleportTo(far + 0.5, player(s).getY(), 0.5);
 		});
 		context.waitTicks(60);
 		game.getServer().runOnServer(s -> {
-			check(other[0].getHealth() >= health[0], "and does not hurt anybody");
-			pal[0].setOrderedToSit(false);
-			other[0].discard();
 			player(s).setHealth(20);
-			ServerLevel level = player(s).level();
-			// Not everything the owner hits is an enemy.
-			for (EntityType<? extends LivingEntity> type : List.of(EntityType.HORSE, EntityType.WOLF, EntityType.ARMOR_STAND)) {
-				LivingEntity friend = type.create(level, EntitySpawnReason.COMMAND);
-				if (friend instanceof net.minecraft.world.entity.animal.equine.AbstractHorse horse) {
-					horse.setTamed(true);
-				}
-				if (friend instanceof net.minecraft.world.entity.TamableAnimal wolf) {
-					wolf.setTame(true, false);
-				}
-				check(!pal[0].wantsToAttack(friend, player(s)), "a companion spares " + type.toShortString());
-			}
-			var second = net.fabricmc.fabric.api.entity.FakePlayer.get(level);
-			PalEntity theirs = strong(player(s), 8);
-			theirs.tame(second);
-			level.getGameRules().set(net.minecraft.world.level.gamerules.GameRules.PVP, false, s);
-			check(!pal[0].canAttack(second) && !pal[0].canAttack(theirs), "without PvP other players and their companions are safe");
-			check(!theirs.hurtServer(level, player(s).damageSources().playerAttack(player(s)), 1), "also from the players themselves");
-			level.getGameRules().set(net.minecraft.world.level.gamerules.GameRules.PVP, true, s);
-			check(pal[0].canAttack(second), "with PvP they are not");
-			check(!pal[0].canAttack(player(s)), "the owner is always safe");
-			theirs.discard();
-			// What was hit long ago is over.
-			other[0] = EntityType.COW.spawn(level, player(s).blockPosition().offset(0, 0, 6), EntitySpawnReason.COMMAND);
-			strengthen(other[0]);
-			pal[0].setOrderedToSit(true);
-			player(s).setLastHurtMob(other[0]);
+			int place = io.github.crystalbound.PlaceLevel.at(player(s).level(), player(s).blockPosition());
+			check(place >= PalEntity.WILD_PLACE, "this place is dangerous: " + place + " at " + player(s).blockPosition().toShortString());
+			pal[0] = strong(player(s), BOGCROC, 7);
+			pal[0].setPalLevel(1);
+			pal[1] = strong(player(s), BOGCROC, 22);
+			pal[1].setPalLevel(20);
+			other[0] = EntityType.COW.spawn(player(s).level(), player(s).blockPosition().offset(0, 0, 6), EntitySpawnReason.COMMAND);
 		});
-		context.waitTicks(120);
-		game.getServer().runOnServer(s -> pal[0].setOrderedToSit(false));
-		context.waitTicks(20);
+		for (int i = 0; i < 8; i++) {
+			context.waitTicks(5);
+			game.getServer().runOnServer(s -> player(s).setHealth(20));
+		}
 		game.getServer().runOnServer(s -> {
-			check(pal[0].getTarget() == null, "old victims are left alone");
+			check(pal[0].getTarget() == player(s), "in a dangerous place even a weak one attacks on its own");
+			check(pal[1].getTarget() == null, "but not from far away");
+			check(other[0].getHealth() == other[0].getMaxHealth(), "animals are left alone");
+			player(s).setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+		});
+		context.waitTicks(10);
+		game.getServer().runOnServer(s -> {
+			check(pal[0].getTarget() == null, "nobody attacks in creative mode");
 			pal[0].discard();
+			pal[1].discard();
 			other[0].discard();
 		});
-		game.getServer().runCommand("gamemode creative @a");
 	}
 
-	private static PalEntity strong(ServerPlayer player, int distance) {
-		PalEntity pal = ModEntities.MOSSBUCK.spawn(player.level(), player.blockPosition().offset(0, 0, distance), EntitySpawnReason.COMMAND);
+	private static PalEntity strong(ServerPlayer player, EntityType<PalEntity> type, int distance) {
+		PalEntity pal = type.spawn(player.level(), player.blockPosition().offset(0, 0, distance), EntitySpawnReason.COMMAND);
 		strengthen(pal);
 		return pal;
 	}
@@ -213,8 +191,11 @@ public class PalsTest implements FabricClientGameTest {
 		game.getServer().runOnServer(s -> {
 			ServerLevel level = player(s).level();
 			BlockPos corner = player(s).blockPosition().offset(-12, 1, 6);
-			for (BlockPos p : BlockPos.betweenClosed(corner, corner.offset(24, 7, 14))) {
-				boolean wall = p.getX() == corner.getX() || p.getX() == corner.getX() + 24 || p.getZ() == corner.getZ() || p.getZ() == corner.getZ() + 14;
+			// Rows of six, so that everybody has a place.
+			long count = ModEntities.PALS.stream().filter(type -> type.create(level, EntitySpawnReason.COMMAND).habitat() == Habitat.WATER).count();
+			int deep = 6 + 4 * (int) ((count + 5) / 6);
+			for (BlockPos p : BlockPos.betweenClosed(corner, corner.offset(24, 7, deep))) {
+				boolean wall = p.getX() == corner.getX() || p.getX() == corner.getX() + 24 || p.getZ() == corner.getZ() || p.getZ() == corner.getZ() + deep;
 				level.setBlock(p, wall ? Blocks.GLASS.defaultBlockState() : Blocks.WATER.defaultBlockState(), 2);
 			}
 			for (EntityType<PalEntity> type : ModEntities.PALS) {

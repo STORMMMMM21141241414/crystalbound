@@ -1,0 +1,27 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "common",
+  "boss": "mournhild",
+  "ingredients": [
+    {
+      "item": "crystalbound:wardens_nail",
+      "count": 3
+    },
+    {
+      "item": "minecraft:chiseled_stone_bricks",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:earth_essence",
+      "count": 12
+    },
+    {
+      "item": "crystalbound:bone",
+      "count": 6
+    }
+  ],
+  "result": {
+    "id": "crystalbound:keeping_gravestone",
+    "count": 1
+  }
+}

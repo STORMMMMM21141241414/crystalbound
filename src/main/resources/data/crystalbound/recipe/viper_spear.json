@@ -1,0 +1,42 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "epic",
+  "ingredients": [
+    {
+      "item": "crystalbound:tree_fang",
+      "count": 8
+    },
+    {
+      "item": "crystalbound:serpent_root",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:bone",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:plant_essence",
+      "count": 8
+    },
+    {
+      "item": "minecraft:netherite_spear",
+      "count": 1
+    },
+    {
+      "item": "#crystalbound:boss_cores",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_tree_fang",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:pristine_choir_pearl",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "crystalbound:viper_spear",
+    "count": 1
+  }
+}

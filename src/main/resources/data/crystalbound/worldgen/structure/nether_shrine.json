@@ -1,0 +1,12 @@
+{
+  "type": "crystalbound:nether",
+  "kind": "shrine",
+  "biomes": "#crystalbound:has_structure/nether_shrine",
+  "step": "vegetal_decoration",
+  "spawn_overrides": {
+    "monster": {
+      "bounding_box": "full",
+      "spawns": []
+    }
+  }
+}

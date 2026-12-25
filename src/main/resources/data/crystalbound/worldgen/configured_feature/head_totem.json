@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "totem",
+    "main": {
+      "Name": "minecraft:stone_bricks"
+    },
+    "second": {
+      "Name": "minecraft:chiseled_stone_bricks"
+    },
+    "light": {
+      "Name": "minecraft:verdant_froglight"
+    },
+    "min": 3,
+    "max": 5
+  }
+}

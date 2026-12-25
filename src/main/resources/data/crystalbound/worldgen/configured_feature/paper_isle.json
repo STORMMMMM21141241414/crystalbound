@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "folds",
+    "main": {
+      "Name": "minecraft:white_concrete"
+    },
+    "second": {
+      "Name": "minecraft:light_blue_concrete"
+    },
+    "light": {
+      "Name": "minecraft:sea_lantern"
+    },
+    "min": 11,
+    "max": 15
+  }
+}

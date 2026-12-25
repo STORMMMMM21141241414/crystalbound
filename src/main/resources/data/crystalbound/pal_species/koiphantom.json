@@ -1,0 +1,14 @@
+{
+  "element": "water",
+  "health": 124,
+  "attack": 27,
+  "speed": 0.32,
+  "role": "flyer",
+  "secondary": "hide",
+  "abilities": [
+    "water_jet",
+    "tidal_wave"
+  ],
+  "realm": "soulwillow_valley",
+  "part": "phantom_koi_scale"
+}

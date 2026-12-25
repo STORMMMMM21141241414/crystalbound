@@ -1,0 +1,42 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "epic",
+  "ingredients": [
+    {
+      "item": "crystalbound:noble_fang",
+      "count": 8
+    },
+    {
+      "item": "crystalbound:bloodrose",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:silk",
+      "count": 4
+    },
+    {
+      "item": "#crystalbound:essences",
+      "count": 8
+    },
+    {
+      "item": "minecraft:netherite_sword",
+      "count": 1
+    },
+    {
+      "item": "#crystalbound:boss_cores",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_noble_fang",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:pristine_djinn_horn",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "crystalbound:bloodrose_blade",
+    "count": 1
+  }
+}

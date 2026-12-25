@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:beef",
+    "crystalbound:fire_essence",
+    "crystalbound:fire_essence",
+    "crystalbound:claw"
+  ],
+  "result": {
+    "id": "crystalbound:dish_cindermane",
+    "count": 2
+  }
+}

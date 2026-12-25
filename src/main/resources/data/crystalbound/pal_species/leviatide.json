@@ -1,0 +1,14 @@
+{
+  "element": "water",
+  "health": 310,
+  "attack": 36,
+  "speed": 0.27,
+  "role": "alpha",
+  "secondary": "hide",
+  "abilities": [
+    "tidal_wave",
+    "water_jet"
+  ],
+  "realm": "tempest_crown",
+  "part": "breaking_wave"
+}

@@ -1,0 +1,30 @@
+{
+  "type": "crystalbound:pile",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crystalbound:ghost_sail",
+      "count": 7
+    },
+    {
+      "item": "crystalbound:song_shell",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:feather",
+      "count": 4
+    },
+    {
+      "item": "#crystalbound:essences",
+      "count": 6
+    },
+    {
+      "item": "minecraft:copper_chestplate",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "crystalbound:tidesong_chestplate",
+    "count": 1
+  }
+}

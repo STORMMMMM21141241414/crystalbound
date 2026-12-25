@@ -1,0 +1,12 @@
+{
+  "type": "crystalbound:nether",
+  "kind": "conservatory",
+  "biomes": "#crystalbound:has_structure/nether_conservatory",
+  "step": "vegetal_decoration",
+  "spawn_overrides": {
+    "monster": {
+      "bounding_box": "full",
+      "spawns": []
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "type": "crystalbound:pile",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crystalbound:blossom_tea",
+      "count": 7
+    },
+    {
+      "item": "crystalbound:ever_petal",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:sap",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:water_essence",
+      "count": 6
+    },
+    {
+      "item": "minecraft:copper_chestplate",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "crystalbound:petalguard_chestplate",
+    "count": 1
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "common",
+  "boss": "tzakuru",
+  "ingredients": [
+    {
+      "item": "crystalbound:mask_splinter",
+      "count": 3
+    },
+    {
+      "item": "minecraft:jungle_planks",
+      "count": 8
+    },
+    {
+      "item": "minecraft:gold_nugget",
+      "count": 6
+    }
+  ],
+  "result": {
+    "id": "crystalbound:five_masks",
+    "count": 1
+  }
+}

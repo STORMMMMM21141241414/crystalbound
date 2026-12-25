@@ -1,0 +1,34 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "rare",
+  "ingredients": [
+    {
+      "item": "crystalbound:soap_skin",
+      "count": 7
+    },
+    {
+      "item": "crystalbound:bubble_skin",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:hide",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:water_essence",
+      "count": 6
+    },
+    {
+      "item": "minecraft:diamond_leggings",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_soap_skin",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "crystalbound:bubbleguard_leggings",
+    "count": 1
+  }
+}

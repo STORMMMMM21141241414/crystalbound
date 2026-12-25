@@ -1,0 +1,42 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "epic",
+  "ingredients": [
+    {
+      "item": "crystalbound:third_sight",
+      "count": 8
+    },
+    {
+      "item": "crystalbound:world_sap",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:sap",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:plant_essence",
+      "count": 8
+    },
+    {
+      "item": "minecraft:netherite_ingot",
+      "count": 1
+    },
+    {
+      "item": "#crystalbound:boss_cores",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_third_sight",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:pristine_paper_pistol",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "crystalbound:oracle_staff",
+    "count": 1
+  }
+}

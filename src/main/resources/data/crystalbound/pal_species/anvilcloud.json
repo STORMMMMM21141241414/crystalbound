@@ -1,0 +1,14 @@
+{
+  "element": "lightning",
+  "health": 132,
+  "attack": 27,
+  "speed": 0.24,
+  "role": "disruptor",
+  "secondary": "core_dust",
+  "abilities": [
+    "static_burst",
+    "rock_throw"
+  ],
+  "realm": "thunder_steps",
+  "part": "cloud_iron"
+}

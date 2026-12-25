@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "dandelion",
+    "main": {
+      "Name": "minecraft:bamboo_block"
+    },
+    "second": {
+      "Name": "minecraft:white_wool"
+    },
+    "light": {
+      "Name": "minecraft:pearlescent_froglight"
+    },
+    "min": 10,
+    "max": 20
+  }
+}

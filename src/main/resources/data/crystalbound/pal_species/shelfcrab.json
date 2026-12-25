@@ -1,0 +1,14 @@
+{
+  "element": "earth",
+  "health": 172,
+  "attack": 24,
+  "speed": 0.18,
+  "role": "breaker",
+  "secondary": "shell",
+  "abilities": [
+    "rock_throw",
+    "ground_slam"
+  ],
+  "realm": "sunken_library",
+  "part": "heavy_volume"
+}

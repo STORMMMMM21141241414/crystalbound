@@ -26,7 +26,7 @@ final class InventoryButton {
 			int dx;
 			int dy;
 			if (screen instanceof InventoryScreen) {
-				dx = 126;
+				dx = 126 + BackpackSlots.ASIDE;
 				dy = 61;
 			} else if (screen instanceof CreativeModeInventoryScreen) {
 				dx = -WIDTH - 2;
@@ -44,7 +44,7 @@ final class InventoryButton {
 	}
 
 	private static PaintedButton create(Minecraft client) {
-		ItemStack icon = new ItemStack(ModItems.CATCH_CRYSTAL);
+		ItemStack icon = new ItemStack(ModItems.MEMORY_SHARD);
 		PaintedButton button = new PaintedButton(0, 0, WIDTH, HEIGHT, Component.translatable("screen.crystalbound.title"), () -> {
 			// Tells the server, so items on the cursor or in the grid return to the inventory.
 			client.player.closeContainer();

@@ -1,0 +1,14 @@
+{
+  "icon": "crystalbound:ember_fruit",
+  "level": 35,
+  "cost": 2,
+  "recipes": [
+    "crystalbound:harvest_sword",
+    "crystalbound:phoenix_bow",
+    "crystalbound:orchard_helmet",
+    "crystalbound:orchard_chestplate",
+    "crystalbound:orchard_leggings",
+    "crystalbound:orchard_boots",
+    "crystalbound:ember_seal"
+  ]
+}

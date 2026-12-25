@@ -1,0 +1,42 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "epic",
+  "ingredients": [
+    {
+      "item": "crystalbound:stone_gaze",
+      "count": 8
+    },
+    {
+      "item": "crystalbound:serpent_root",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:hide",
+      "count": 4
+    },
+    {
+      "item": "#crystalbound:essences",
+      "count": 8
+    },
+    {
+      "item": "minecraft:netherite_ingot",
+      "count": 1
+    },
+    {
+      "item": "#crystalbound:boss_cores",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_stone_gaze",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:pristine_sunwheel_spoke",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "crystalbound:gaze_staff",
+    "count": 1
+  }
+}

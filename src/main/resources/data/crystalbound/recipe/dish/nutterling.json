@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:pumpkin_seeds",
+    "crystalbound:plant_essence",
+    "crystalbound:plant_essence",
+    "crystalbound:claw"
+  ],
+  "result": {
+    "id": "crystalbound:dish_nutterling",
+    "count": 2
+  }
+}

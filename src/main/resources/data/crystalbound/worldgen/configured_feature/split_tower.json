@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "halves",
+    "main": {
+      "Name": "minecraft:deepslate_bricks"
+    },
+    "second": {
+      "Name": "minecraft:polished_deepslate"
+    },
+    "light": {
+      "Name": "minecraft:pearlescent_froglight"
+    },
+    "min": 13,
+    "max": 21
+  }
+}

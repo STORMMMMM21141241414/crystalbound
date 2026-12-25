@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "orrery",
+    "main": {
+      "Name": "minecraft:honeycomb_block"
+    },
+    "second": {
+      "Name": "minecraft:blue_terracotta"
+    },
+    "light": {
+      "Name": "minecraft:ochre_froglight"
+    },
+    "min": 8,
+    "max": 11
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "epic",
+  "ingredients": [
+    {
+      "item": "crystalbound:top_skull",
+      "count": 5
+    },
+    {
+      "item": "crystalbound:saffron_stone",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:bone",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:earth_essence",
+      "count": 4
+    },
+    {
+      "item": "minecraft:diamond_helmet",
+      "count": 1
+    },
+    {
+      "item": "#crystalbound:boss_cores",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_top_skull",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:pristine_moss_visor",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "crystalbound:saffron_helmet",
+    "count": 1
+  }
+}

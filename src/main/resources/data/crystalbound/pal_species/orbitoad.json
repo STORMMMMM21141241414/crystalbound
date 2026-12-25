@@ -1,0 +1,14 @@
+{
+  "element": "earth",
+  "health": 142,
+  "attack": 29,
+  "speed": 0.24,
+  "role": "disruptor",
+  "secondary": "core_dust",
+  "abilities": [
+    "rock_throw",
+    "sonic_pulse"
+  ],
+  "realm": "shattered_moor",
+  "part": "tiny_moon"
+}

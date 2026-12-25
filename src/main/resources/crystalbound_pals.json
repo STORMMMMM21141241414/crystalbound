@@ -4,440 +4,2103 @@
     "width": 0.65,
     "height": 0.5,
     "habitat": "land",
-    "fire_immune": true
+    "fire_immune": true,
+    "alpha": false
   },
   {
     "id": "mossbuck",
     "width": 0.95,
     "height": 1.55,
     "habitat": "land",
-    "fire_immune": false
+    "fire_immune": false,
+    "alpha": false
   },
   {
     "id": "sparkweasel",
     "width": 0.6,
     "height": 0.75,
     "habitat": "land",
-    "fire_immune": false
+    "fire_immune": false,
+    "alpha": false
   },
   {
     "id": "puffram",
     "width": 0.85,
     "height": 1.0,
     "habitat": "land",
-    "fire_immune": false
+    "fire_immune": false,
+    "alpha": false
   },
   {
     "id": "burrowl",
     "width": 0.6,
     "height": 1.05,
     "habitat": "land",
-    "fire_immune": false
+    "fire_immune": false,
+    "alpha": false
   },
   {
     "id": "petalhare",
     "width": 0.55,
     "height": 1.05,
     "habitat": "land",
-    "fire_immune": false
+    "fire_immune": false,
+    "alpha": false
   },
   {
     "id": "voltbee",
     "width": 0.85,
     "height": 0.95,
     "habitat": "land",
-    "fire_immune": false
+    "fire_immune": false,
+    "alpha": false
   },
   {
     "id": "blossomoth",
     "width": 1.0,
     "height": 1.05,
     "habitat": "land",
-    "fire_immune": false
+    "fire_immune": false,
+    "alpha": false
   },
   {
     "id": "nutterling",
     "width": 0.5,
     "height": 1.0,
     "habitat": "land",
-    "fire_immune": false
+    "fire_immune": false,
+    "alpha": false
   },
   {
     "id": "thornhog",
     "width": 0.7,
     "height": 0.85,
     "habitat": "land",
-    "fire_immune": false
+    "fire_immune": false,
+    "alpha": false
   },
   {
     "id": "shadefox",
     "width": 0.8,
     "height": 1.1,
     "habitat": "land",
-    "fire_immune": false
+    "fire_immune": false,
+    "alpha": false
   },
   {
     "id": "bramblebear",
     "width": 0.85,
     "height": 1.1,
     "habitat": "land",
-    "fire_immune": false
+    "fire_immune": false,
+    "alpha": false
   },
   {
     "id": "gloomcap",
     "width": 0.65,
     "height": 0.95,
     "habitat": "land",
-    "fire_immune": false
+    "fire_immune": false,
+    "alpha": false
   },
   {
     "id": "frostfang",
     "width": 0.75,
     "height": 1.1,
     "habitat": "land",
-    "fire_immune": false
+    "fire_immune": false,
+    "alpha": false
   },
   {
     "id": "snowpuff",
     "width": 0.7,
     "height": 1.0,
     "habitat": "water",
-    "fire_immune": false
+    "fire_immune": false,
+    "alpha": false
   },
   {
     "id": "glacierhorn",
     "width": 1.1,
     "height": 1.35,
     "habitat": "land",
-    "fire_immune": false
+    "fire_immune": false,
+    "alpha": false
   },
   {
     "id": "auroralynx",
     "width": 0.75,
     "height": 1.15,
     "habitat": "land",
-    "fire_immune": false
+    "fire_immune": false,
+    "alpha": false
   },
   {
     "id": "mudgulp",
     "width": 0.75,
     "height": 0.8,
     "habitat": "water",
-    "fire_immune": false
+    "fire_immune": false,
+    "alpha": false
   },
   {
     "id": "bogcroc",
     "width": 0.95,
     "height": 0.6,
     "habitat": "water",
-    "fire_immune": false
+    "fire_immune": false,
+    "alpha": false
   },
   {
     "id": "lilyturtle",
     "width": 0.7,
     "height": 0.75,
     "habitat": "water",
-    "fire_immune": false
+    "fire_immune": false,
+    "alpha": false
   },
   {
     "id": "ripplotter",
     "width": 0.7,
     "height": 0.6,
     "habitat": "water",
-    "fire_immune": false
+    "fire_immune": false,
+    "alpha": false
   },
   {
     "id": "tidegull",
     "width": 0.65,
     "height": 0.95,
     "habitat": "land",
-    "fire_immune": false
+    "fire_immune": false,
+    "alpha": false
   },
   {
     "id": "coralclaw",
     "width": 0.95,
     "height": 0.9,
     "habitat": "water",
-    "fire_immune": false
+    "fire_immune": false,
+    "alpha": false
   },
   {
     "id": "dunescuttle",
     "width": 1.0,
     "height": 0.9,
     "habitat": "land",
-    "fire_immune": false
+    "fire_immune": false,
+    "alpha": false
   },
   {
     "id": "cactling",
     "width": 0.55,
     "height": 0.95,
     "habitat": "land",
-    "fire_immune": false
+    "fire_immune": false,
+    "alpha": false
   },
   {
     "id": "dunecoil",
     "width": 0.95,
     "height": 0.5,
     "habitat": "land",
-    "fire_immune": false
+    "fire_immune": false,
+    "alpha": false
   },
   {
     "id": "mirajackal",
     "width": 0.7,
     "height": 1.4,
     "habitat": "land",
-    "fire_immune": false
+    "fire_immune": false,
+    "alpha": false
   },
   {
     "id": "rockhorn",
     "width": 0.95,
     "height": 1.2,
     "habitat": "land",
-    "fire_immune": false
+    "fire_immune": false,
+    "alpha": false
   },
   {
     "id": "zebrolt",
     "width": 0.75,
     "height": 1.55,
     "habitat": "land",
-    "fire_immune": false
+    "fire_immune": false,
+    "alpha": false
   },
   {
     "id": "cindermane",
     "width": 0.9,
     "height": 1.2,
     "habitat": "land",
-    "fire_immune": true
+    "fire_immune": true,
+    "alpha": false
   },
   {
     "id": "vinemonk",
     "width": 0.6,
     "height": 1.25,
     "habitat": "land",
-    "fire_immune": false
+    "fire_immune": false,
+    "alpha": false
   },
   {
     "id": "stormacaw",
     "width": 0.6,
     "height": 1.05,
     "habitat": "land",
-    "fire_immune": false
+    "fire_immune": false,
+    "alpha": false
   },
   {
     "id": "fernadon",
     "width": 0.9,
     "height": 1.35,
     "habitat": "land",
-    "fire_immune": false
+    "fire_immune": false,
+    "alpha": false
   },
   {
     "id": "cragoat",
     "width": 0.65,
     "height": 1.3,
     "habitat": "land",
-    "fire_immune": false
+    "fire_immune": false,
+    "alpha": false
   },
   {
     "id": "galehawk",
     "width": 0.65,
     "height": 1.05,
     "habitat": "land",
-    "fire_immune": false
+    "fire_immune": false,
+    "alpha": false
   },
   {
     "id": "pebblit",
     "width": 0.6,
     "height": 0.85,
     "habitat": "land",
-    "fire_immune": false
+    "fire_immune": false,
+    "alpha": false
   },
   {
     "id": "gillfin",
     "width": 0.65,
     "height": 0.75,
     "habitat": "water",
-    "fire_immune": false
+    "fire_immune": false,
+    "alpha": false
   },
   {
     "id": "zapeel",
     "width": 0.9,
     "height": 0.5,
     "habitat": "water",
-    "fire_immune": false
+    "fire_immune": false,
+    "alpha": false
   },
   {
     "id": "jellume",
     "width": 0.5,
     "height": 1.15,
     "habitat": "water",
-    "fire_immune": false
+    "fire_immune": false,
+    "alpha": false
   },
   {
     "id": "mantide",
     "width": 1.4,
     "height": 0.5,
     "habitat": "water",
-    "fire_immune": false
+    "fire_immune": false,
+    "alpha": false
   },
   {
     "id": "kelpling",
     "width": 0.5,
     "height": 1.25,
     "habitat": "water",
-    "fire_immune": false
+    "fire_immune": false,
+    "alpha": false
   },
   {
     "id": "narwhisp",
     "width": 1.05,
     "height": 0.6,
     "habitat": "water",
-    "fire_immune": false
+    "fire_immune": false,
+    "alpha": false
   },
   {
     "id": "abyssangler",
     "width": 0.8,
     "height": 1.2,
     "habitat": "water",
-    "fire_immune": false
+    "fire_immune": false,
+    "alpha": false
   },
   {
     "id": "sporesnail",
     "width": 0.6,
     "height": 0.85,
     "habitat": "land",
-    "fire_immune": false
+    "fire_immune": false,
+    "alpha": false
   },
   {
     "id": "lumisnail",
     "width": 0.6,
     "height": 1.0,
     "habitat": "cave",
-    "fire_immune": false
+    "fire_immune": false,
+    "alpha": false
   },
   {
     "id": "glowgeck",
     "width": 0.7,
     "height": 0.6,
     "habitat": "cave",
-    "fire_immune": false
+    "fire_immune": false,
+    "alpha": false
   },
   {
     "id": "gembat",
     "width": 0.7,
     "height": 1.4,
     "habitat": "cave",
-    "fire_immune": false
+    "fire_immune": false,
+    "alpha": false
   },
   {
     "id": "drillmole",
     "width": 1.0,
     "height": 0.6,
     "habitat": "cave",
-    "fire_immune": false
+    "fire_immune": false,
+    "alpha": false
   },
   {
     "id": "dripstalker",
     "width": 0.95,
     "height": 1.05,
     "habitat": "cave",
-    "fire_immune": false
+    "fire_immune": false,
+    "alpha": false
   },
   {
     "id": "echokit",
     "width": 0.65,
     "height": 1.1,
     "habitat": "cave",
-    "fire_immune": false
+    "fire_immune": false,
+    "alpha": false
   },
   {
     "id": "wardling",
     "width": 0.55,
     "height": 1.25,
     "habitat": "cave",
-    "fire_immune": false
+    "fire_immune": false,
+    "alpha": false
   },
   {
     "id": "magmaw",
     "width": 0.85,
     "height": 1.05,
     "habitat": "nether",
-    "fire_immune": true
+    "fire_immune": true,
+    "alpha": false
   },
   {
     "id": "ashwing",
     "width": 1.45,
     "height": 1.1,
     "habitat": "nether",
-    "fire_immune": true
+    "fire_immune": true,
+    "alpha": false
   },
   {
     "id": "basalting",
     "width": 0.7,
     "height": 1.25,
     "habitat": "nether",
-    "fire_immune": true
+    "fire_immune": true,
+    "alpha": false
   },
   {
     "id": "cinderpuff",
     "width": 0.7,
     "height": 1.15,
     "habitat": "nether",
-    "fire_immune": true
+    "fire_immune": true,
+    "alpha": false
   },
   {
     "id": "crimsprout",
     "width": 0.6,
     "height": 0.9,
     "habitat": "nether",
-    "fire_immune": true
+    "fire_immune": true,
+    "alpha": false
   },
   {
     "id": "warpfawn",
     "width": 0.85,
     "height": 1.6,
     "habitat": "nether",
-    "fire_immune": true
+    "fire_immune": true,
+    "alpha": false
   },
   {
     "id": "soulisk",
     "width": 0.95,
     "height": 0.7,
     "habitat": "nether",
-    "fire_immune": true
+    "fire_immune": true,
+    "alpha": false
   },
   {
     "id": "voidray",
     "width": 1.5,
     "height": 0.85,
     "habitat": "end",
-    "fire_immune": false
+    "fire_immune": false,
+    "alpha": false
   },
   {
     "id": "enderpup",
     "width": 0.75,
     "height": 1.15,
     "habitat": "end",
-    "fire_immune": false
+    "fire_immune": false,
+    "alpha": false
   },
   {
     "id": "chorusprite",
     "width": 0.5,
     "height": 1.35,
     "habitat": "end",
-    "fire_immune": false
+    "fire_immune": false,
+    "alpha": false
   },
   {
     "id": "starwisp",
     "width": 0.8,
     "height": 1.25,
     "habitat": "end",
-    "fire_immune": false
+    "fire_immune": false,
+    "alpha": false
   },
   {
     "id": "shulkite",
     "width": 0.85,
     "height": 0.9,
     "habitat": "end",
-    "fire_immune": false
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "pufflet",
+    "width": 0.6,
+    "height": 1.5,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "gossipeep",
+    "width": 0.65,
+    "height": 1.2,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "hushhare",
+    "width": 0.65,
+    "height": 1.3,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "loamling",
+    "width": 0.7,
+    "height": 0.95,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "windmother",
+    "width": 1.15,
+    "height": 1.9,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": true
+  },
+  {
+    "id": "wickwing",
+    "width": 0.85,
+    "height": 1.55,
+    "habitat": "land",
+    "fire_immune": true,
+    "alpha": false
+  },
+  {
+    "id": "barkmask",
+    "width": 0.7,
+    "height": 1.3,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "glimmerimp",
+    "width": 0.7,
+    "height": 1.3,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "mossknight",
+    "width": 0.95,
+    "height": 1.45,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "lampbearer",
+    "width": 1.3,
+    "height": 1.9,
+    "habitat": "land",
+    "fire_immune": true,
+    "alpha": true
+  },
+  {
+    "id": "waxwalker",
+    "width": 0.75,
+    "height": 1.6,
+    "habitat": "land",
+    "fire_immune": true,
+    "alpha": false
+  },
+  {
+    "id": "fenlure",
+    "width": 1.1,
+    "height": 1.15,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "drownbell",
+    "width": 0.6,
+    "height": 1.15,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "reedwitch",
+    "width": 0.7,
+    "height": 1.75,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "wickfather",
+    "width": 1.15,
+    "height": 1.9,
+    "habitat": "land",
+    "fire_immune": true,
+    "alpha": true
+  },
+  {
+    "id": "ribboneel",
+    "width": 1.25,
+    "height": 1.6,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "pebblepriest",
+    "width": 0.85,
+    "height": 1.15,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "bridgeback",
+    "width": 0.95,
+    "height": 1.15,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "droplancer",
+    "width": 1.05,
+    "height": 1.1,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "springsovereign",
+    "width": 1.5,
+    "height": 1.45,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": true
+  },
+  {
+    "id": "petaldancer",
+    "width": 0.7,
+    "height": 1.45,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "pollenmonk",
+    "width": 0.75,
+    "height": 1.2,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "thornsworn",
+    "width": 1.05,
+    "height": 1.3,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "cherubrook",
+    "width": 0.8,
+    "height": 1.3,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "hanamori",
+    "width": 1.4,
+    "height": 1.9,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": true
+  },
+  {
+    "id": "sunstrider",
+    "width": 1.3,
+    "height": 1.4,
+    "habitat": "land",
+    "fire_immune": true,
+    "alpha": false
+  },
+  {
+    "id": "amberborn",
+    "width": 0.9,
+    "height": 1.55,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "dustdjinn",
+    "width": 1.0,
+    "height": 1.65,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "grassserpent",
+    "width": 1.15,
+    "height": 0.65,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "khanhoof",
+    "width": 1.05,
+    "height": 1.9,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": true
+  },
+  {
+    "id": "conchorus",
+    "width": 0.65,
+    "height": 0.9,
+    "habitat": "water",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "foamfoal",
+    "width": 0.7,
+    "height": 1.35,
+    "habitat": "water",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "sandwright",
+    "width": 1.05,
+    "height": 1.3,
+    "habitat": "water",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "gullwraith",
+    "width": 1.5,
+    "height": 1.35,
+    "habitat": "water",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "pearlempress",
+    "width": 0.9,
+    "height": 1.45,
+    "habitat": "water",
+    "fire_immune": false,
+    "alpha": true
+  },
+  {
+    "id": "gongling",
+    "width": 0.65,
+    "height": 1.15,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "fluteworm",
+    "width": 0.95,
+    "height": 1.85,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "echotwin",
+    "width": 0.7,
+    "height": 1.35,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "drumgolem",
+    "width": 0.7,
+    "height": 1.2,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "maestrix",
+    "width": 0.95,
+    "height": 1.8,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": true
+  },
+  {
+    "id": "craterkit",
+    "width": 0.8,
+    "height": 1.05,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "moonmoth",
+    "width": 1.1,
+    "height": 1.55,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "snowmute",
+    "width": 0.7,
+    "height": 1.3,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "tidewolf",
+    "width": 0.7,
+    "height": 0.95,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "selenarch",
+    "width": 0.85,
+    "height": 1.85,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": true
+  },
+  {
+    "id": "origamanta",
+    "width": 1.5,
+    "height": 1.15,
+    "habitat": "water",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "inkscribe",
+    "width": 1.05,
+    "height": 1.6,
+    "habitat": "water",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "cutoutlaw",
+    "width": 0.7,
+    "height": 1.5,
+    "habitat": "water",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "tomecrab",
+    "width": 1.0,
+    "height": 0.75,
+    "habitat": "water",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "thousandfold",
+    "width": 1.5,
+    "height": 1.6,
+    "habitat": "water",
+    "fire_immune": false,
+    "alpha": true
+  },
+  {
+    "id": "cauldronkin",
+    "width": 0.65,
+    "height": 1.15,
+    "habitat": "land",
+    "fire_immune": true,
+    "alpha": false
+  },
+  {
+    "id": "hexhand",
+    "width": 0.75,
+    "height": 1.2,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "poppetling",
+    "width": 0.8,
+    "height": 1.05,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "mirecrone",
+    "width": 0.75,
+    "height": 1.05,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "coventree",
+    "width": 1.35,
+    "height": 1.65,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": true
+  },
+  {
+    "id": "tinehound",
+    "width": 1.05,
+    "height": 1.2,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "velvetwight",
+    "width": 0.65,
+    "height": 1.7,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "runebuck",
+    "width": 0.95,
+    "height": 1.75,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "pinebeard",
+    "width": 0.95,
+    "height": 1.2,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "hornfather",
+    "width": 0.9,
+    "height": 1.9,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": true
+  },
+  {
+    "id": "urnborn",
+    "width": 0.8,
+    "height": 1.2,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "bellowsaur",
+    "width": 1.1,
+    "height": 1.15,
+    "habitat": "land",
+    "fire_immune": true,
+    "alpha": false
+  },
+  {
+    "id": "glazeguard",
+    "width": 1.0,
+    "height": 1.45,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "cindercherub",
+    "width": 0.8,
+    "height": 1.5,
+    "habitat": "land",
+    "fire_immune": true,
+    "alpha": false
+  },
+  {
+    "id": "motherkiln",
+    "width": 1.25,
+    "height": 1.8,
+    "habitat": "land",
+    "fire_immune": true,
+    "alpha": true
+  },
+  {
+    "id": "duneleviathan",
+    "width": 1.5,
+    "height": 1.2,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "fatamorgana",
+    "width": 0.95,
+    "height": 1.45,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "glasscorpion",
+    "width": 1.25,
+    "height": 1.3,
+    "habitat": "land",
+    "fire_immune": true,
+    "alpha": false
+  },
+  {
+    "id": "sailjinn",
+    "width": 0.8,
+    "height": 1.65,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "sphinxling",
+    "width": 1.15,
+    "height": 1.2,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": true
+  },
+  {
+    "id": "tetherghast",
+    "width": 0.65,
+    "height": 1.75,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "galeharpy",
+    "width": 1.0,
+    "height": 1.4,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "stonekite",
+    "width": 0.85,
+    "height": 1.25,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "cloudshepherd",
+    "width": 1.05,
+    "height": 1.3,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "vanelord",
+    "width": 1.3,
+    "height": 1.9,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": true
+  },
+  {
+    "id": "veincrawler",
+    "width": 1.1,
+    "height": 1.2,
+    "habitat": "cave",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "glowgnome",
+    "width": 0.55,
+    "height": 1.3,
+    "habitat": "cave",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "spelunkhag",
+    "width": 0.8,
+    "height": 1.35,
+    "habitat": "cave",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "mycelord",
+    "width": 0.95,
+    "height": 1.5,
+    "habitat": "cave",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "heartroot",
+    "width": 1.35,
+    "height": 1.4,
+    "habitat": "cave",
+    "fire_immune": false,
+    "alpha": true
+  },
+  {
+    "id": "lullalamb",
+    "width": 0.9,
+    "height": 1.8,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "teddygeist",
+    "width": 0.8,
+    "height": 1.55,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "pillowisp",
+    "width": 0.75,
+    "height": 1.55,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "marionyx",
+    "width": 0.95,
+    "height": 1.85,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "nightmarezzo",
+    "width": 1.3,
+    "height": 1.9,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": true
+  },
+  {
+    "id": "doorwraith",
+    "width": 0.95,
+    "height": 1.6,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "ravenscribe",
+    "width": 0.95,
+    "height": 1.15,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "mournoak",
+    "width": 0.85,
+    "height": 1.7,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "lichenknight",
+    "width": 1.0,
+    "height": 1.55,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "sexton",
+    "width": 1.2,
+    "height": 1.9,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": true
+  },
+  {
+    "id": "totemtrio",
+    "width": 0.65,
+    "height": 1.8,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "quetzaling",
+    "width": 1.5,
+    "height": 1.55,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "vinepriest",
+    "width": 0.85,
+    "height": 1.75,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "panthergeist",
+    "width": 0.75,
+    "height": 1.5,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "sunken_idol",
+    "width": 1.15,
+    "height": 1.9,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": true
+  },
+  {
+    "id": "bubblebard",
+    "width": 0.95,
+    "height": 1.9,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "popgoblin",
+    "width": 1.1,
+    "height": 1.2,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "snailcastle",
+    "width": 1.35,
+    "height": 1.7,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "mirrornewt",
+    "width": 1.15,
+    "height": 1.0,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "worldinabottle",
+    "width": 1.35,
+    "height": 1.75,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": true
+  },
+  {
+    "id": "reflectra",
+    "width": 0.6,
+    "height": 1.75,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "prismhart",
+    "width": 0.85,
+    "height": 1.85,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "undertwin",
+    "width": 0.9,
+    "height": 1.55,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "silverknight",
+    "width": 1.05,
+    "height": 1.6,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "narcissara",
+    "width": 1.1,
+    "height": 1.9,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": true
+  },
+  {
+    "id": "tickmite",
+    "width": 0.75,
+    "height": 0.8,
+    "habitat": "cave",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "cuckoonight",
+    "width": 0.95,
+    "height": 1.9,
+    "habitat": "cave",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "rustcantor",
+    "width": 1.2,
+    "height": 1.9,
+    "habitat": "cave",
+    "fire_immune": true,
+    "alpha": false
+  },
+  {
+    "id": "pendulion",
+    "width": 1.25,
+    "height": 1.35,
+    "habitat": "cave",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "chronomancer",
+    "width": 1.3,
+    "height": 1.9,
+    "habitat": "cave",
+    "fire_immune": false,
+    "alpha": true
+  },
+  {
+    "id": "curtainwraith",
+    "width": 0.85,
+    "height": 1.6,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "icevalkyr",
+    "width": 1.3,
+    "height": 1.6,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "glimmerseal",
+    "width": 1.25,
+    "height": 1.15,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "runeglacier",
+    "width": 0.95,
+    "height": 1.4,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "borealis",
+    "width": 1.5,
+    "height": 1.9,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": true
+  },
+  {
+    "id": "dyedervish",
+    "width": 1.0,
+    "height": 1.55,
+    "habitat": "land",
+    "fire_immune": true,
+    "alpha": false
+  },
+  {
+    "id": "vulturoyal",
+    "width": 1.5,
+    "height": 1.65,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "stackskull",
+    "width": 0.65,
+    "height": 1.7,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "spicewyrm",
+    "width": 1.4,
+    "height": 0.75,
+    "habitat": "land",
+    "fire_immune": true,
+    "alpha": false
+  },
+  {
+    "id": "caravanghost",
+    "width": 1.3,
+    "height": 1.8,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": true
+  },
+  {
+    "id": "aphidlancer",
+    "width": 1.2,
+    "height": 1.5,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "weedtyrant",
+    "width": 1.15,
+    "height": 1.75,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "pumpqueen",
+    "width": 1.05,
+    "height": 1.7,
+    "habitat": "land",
+    "fire_immune": true,
+    "alpha": false
+  },
+  {
+    "id": "snailmason",
+    "width": 1.1,
+    "height": 1.3,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "scarecolossus",
+    "width": 1.25,
+    "height": 1.9,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": true
+  },
+  {
+    "id": "nimbusmonk",
+    "width": 1.0,
+    "height": 1.45,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "skyscale",
+    "width": 1.5,
+    "height": 1.75,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "peakoracle",
+    "width": 1.15,
+    "height": 1.85,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "stairgolem",
+    "width": 1.0,
+    "height": 1.65,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "jadegryph",
+    "width": 1.5,
+    "height": 1.85,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": true
+  },
+  {
+    "id": "anemoknight",
+    "width": 1.1,
+    "height": 1.75,
+    "habitat": "water",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "lanternbride",
+    "width": 0.65,
+    "height": 1.8,
+    "habitat": "water",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "hydrocherub",
+    "width": 1.1,
+    "height": 1.5,
+    "habitat": "water",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "trenchwyrm",
+    "width": 1.5,
+    "height": 1.2,
+    "habitat": "water",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "gardenmaw",
+    "width": 1.5,
+    "height": 1.65,
+    "habitat": "water",
+    "fire_immune": false,
+    "alpha": true
+  },
+  {
+    "id": "gorgonette",
+    "width": 0.95,
+    "height": 1.7,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "fangtree",
+    "width": 0.85,
+    "height": 1.75,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "nagadancer",
+    "width": 1.5,
+    "height": 1.5,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "shedskin",
+    "width": 1.4,
+    "height": 1.55,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "ourobora",
+    "width": 1.15,
+    "height": 1.9,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": true
+  },
+  {
+    "id": "quillfish",
+    "width": 1.35,
+    "height": 1.5,
+    "habitat": "water",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "folioray",
+    "width": 1.5,
+    "height": 1.35,
+    "habitat": "water",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "drowned_scholar",
+    "width": 0.8,
+    "height": 1.7,
+    "habitat": "water",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "shelfcrab",
+    "width": 1.35,
+    "height": 1.8,
+    "habitat": "water",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "archivist_eel",
+    "width": 1.5,
+    "height": 1.65,
+    "habitat": "water",
+    "fire_immune": false,
+    "alpha": true
+  },
+  {
+    "id": "coalreaper",
+    "width": 0.95,
+    "height": 1.7,
+    "habitat": "land",
+    "fire_immune": true,
+    "alpha": false
+  },
+  {
+    "id": "phoenling",
+    "width": 0.95,
+    "height": 1.4,
+    "habitat": "land",
+    "fire_immune": true,
+    "alpha": false
+  },
+  {
+    "id": "smokedryad",
+    "width": 0.9,
+    "height": 1.9,
+    "habitat": "land",
+    "fire_immune": true,
+    "alpha": false
+  },
+  {
+    "id": "cinderbull",
+    "width": 1.25,
+    "height": 1.8,
+    "habitat": "land",
+    "fire_immune": true,
+    "alpha": false
+  },
+  {
+    "id": "orchardking",
+    "width": 1.2,
+    "height": 1.9,
+    "habitat": "land",
+    "fire_immune": true,
+    "alpha": true
+  },
+  {
+    "id": "rosevampire",
+    "width": 1.05,
+    "height": 1.4,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "thornbeast",
+    "width": 0.9,
+    "height": 1.5,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "bleeding_heart",
+    "width": 0.8,
+    "height": 1.9,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "rosewindow",
+    "width": 1.05,
+    "height": 1.65,
+    "habitat": "land",
+    "fire_immune": true,
+    "alpha": false
+  },
+  {
+    "id": "countess_briar",
+    "width": 1.4,
+    "height": 1.85,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": true
+  },
+  {
+    "id": "shadetailor",
+    "width": 1.3,
+    "height": 1.9,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "halfsun",
+    "width": 0.95,
+    "height": 1.6,
+    "habitat": "land",
+    "fire_immune": true,
+    "alpha": false
+  },
+  {
+    "id": "longshade",
+    "width": 1.2,
+    "height": 1.7,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "duskmare",
+    "width": 1.0,
+    "height": 1.55,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "eclipsar",
+    "width": 1.5,
+    "height": 1.9,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": true
+  },
+  {
+    "id": "glasswyrmling",
+    "width": 1.5,
+    "height": 1.85,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "frozen_hussar",
+    "width": 1.0,
+    "height": 1.9,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "chandelierm",
+    "width": 1.3,
+    "height": 1.75,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "winterwidow",
+    "width": 1.5,
+    "height": 1.9,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "queen_vitrea",
+    "width": 1.0,
+    "height": 1.9,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": true
+  },
+  {
+    "id": "ferryman",
+    "width": 1.45,
+    "height": 1.65,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "willowmaid",
+    "width": 1.0,
+    "height": 1.8,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "memorimp",
+    "width": 0.7,
+    "height": 1.2,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "koiphantom",
+    "width": 1.45,
+    "height": 1.45,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "grandmother_willow_wisp",
+    "width": 1.5,
+    "height": 1.9,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": true
+  },
+  {
+    "id": "raijack",
+    "width": 1.15,
+    "height": 1.7,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "volthydra",
+    "width": 1.5,
+    "height": 1.9,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "stepgiant",
+    "width": 1.3,
+    "height": 1.7,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "anvilcloud",
+    "width": 1.15,
+    "height": 1.55,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "stormroc",
+    "width": 1.5,
+    "height": 1.9,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": true
+  },
+  {
+    "id": "earless",
+    "width": 0.9,
+    "height": 1.8,
+    "habitat": "cave",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "mutebell",
+    "width": 0.8,
+    "height": 1.9,
+    "habitat": "cave",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "dustseraph",
+    "width": 0.9,
+    "height": 1.75,
+    "habitat": "cave",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "tombsnail",
+    "width": 1.1,
+    "height": 1.4,
+    "habitat": "cave",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "the_unheard",
+    "width": 1.25,
+    "height": 1.9,
+    "habitat": "cave",
+    "fire_immune": false,
+    "alpha": true
+  },
+  {
+    "id": "crackwalker",
+    "width": 1.05,
+    "height": 1.6,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "orbitoad",
+    "width": 1.25,
+    "height": 1.25,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "halfking",
+    "width": 1.3,
+    "height": 1.9,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "moorbanshee",
+    "width": 1.5,
+    "height": 1.9,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "paradox",
+    "width": 1.5,
+    "height": 1.9,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": true
+  },
+  {
+    "id": "cometcolt",
+    "width": 0.9,
+    "height": 1.45,
+    "habitat": "land",
+    "fire_immune": true,
+    "alpha": false
+  },
+  {
+    "id": "constellor",
+    "width": 0.8,
+    "height": 1.9,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "meteorgolem",
+    "width": 1.4,
+    "height": 1.6,
+    "habitat": "land",
+    "fire_immune": true,
+    "alpha": false
+  },
+  {
+    "id": "nebulynx",
+    "width": 0.9,
+    "height": 1.45,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "astraeon",
+    "width": 1.35,
+    "height": 1.9,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": true
+  },
+  {
+    "id": "leafsamurai",
+    "width": 1.05,
+    "height": 1.85,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "rootoracle",
+    "width": 1.2,
+    "height": 1.9,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "dewseraph",
+    "width": 1.05,
+    "height": 1.9,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "barktitan",
+    "width": 1.1,
+    "height": 1.9,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "ratatosk_rex",
+    "width": 0.8,
+    "height": 1.8,
+    "habitat": "land",
+    "fire_immune": false,
+    "alpha": true
+  },
+  {
+    "id": "tideshogun",
+    "width": 1.15,
+    "height": 1.9,
+    "habitat": "water",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "galewitch",
+    "width": 1.0,
+    "height": 1.9,
+    "habitat": "water",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "shipwraith",
+    "width": 1.25,
+    "height": 1.9,
+    "habitat": "water",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "lightningjelly",
+    "width": 0.85,
+    "height": 1.85,
+    "habitat": "water",
+    "fire_immune": false,
+    "alpha": false
+  },
+  {
+    "id": "leviatide",
+    "width": 1.25,
+    "height": 1.7,
+    "habitat": "water",
+    "fire_immune": false,
+    "alpha": true
   }
 ]

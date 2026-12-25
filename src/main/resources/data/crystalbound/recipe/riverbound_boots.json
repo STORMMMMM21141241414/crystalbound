@@ -1,0 +1,30 @@
+{
+  "type": "crystalbound:pile",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crystalbound:keystone",
+      "count": 5
+    },
+    {
+      "item": "crystalbound:bound_water",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:shell",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:earth_essence",
+      "count": 4
+    },
+    {
+      "item": "minecraft:copper_boots",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "crystalbound:riverbound_boots",
+    "count": 1
+  }
+}

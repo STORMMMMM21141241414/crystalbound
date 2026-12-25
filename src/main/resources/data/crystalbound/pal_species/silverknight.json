@@ -1,0 +1,14 @@
+{
+  "element": "earth",
+  "health": 98,
+  "attack": 18,
+  "speed": 0.28,
+  "role": "charger",
+  "secondary": "shell",
+  "abilities": [
+    "ram",
+    "ground_slam"
+  ],
+  "realm": "mirror_lakes",
+  "part": "quicksilver"
+}

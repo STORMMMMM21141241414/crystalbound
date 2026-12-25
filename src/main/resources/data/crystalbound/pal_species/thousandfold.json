@@ -1,0 +1,14 @@
+{
+  "element": "neutral",
+  "health": 90,
+  "attack": 12,
+  "speed": 0.28,
+  "role": "alpha",
+  "secondary": "feather",
+  "abilities": [
+    "gale",
+    "sonic_pulse"
+  ],
+  "realm": "paper_isles",
+  "part": "thousandth_crane"
+}

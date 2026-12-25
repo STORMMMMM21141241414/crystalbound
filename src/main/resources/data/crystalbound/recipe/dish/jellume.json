@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:glow_ink_sac",
+    "crystalbound:water_essence",
+    "crystalbound:water_essence",
+    "crystalbound:sap"
+  ],
+  "result": {
+    "id": "crystalbound:dish_jellume",
+    "count": 2
+  }
+}

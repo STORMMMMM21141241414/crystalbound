@@ -1,0 +1,30 @@
+{
+  "type": "crystalbound:pile",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crystalbound:palm_eye",
+      "count": 8
+    },
+    {
+      "item": "crystalbound:witch_sap",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:claw",
+      "count": 4
+    },
+    {
+      "item": "#crystalbound:essences",
+      "count": 8
+    },
+    {
+      "item": "minecraft:iron_spear",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "crystalbound:grasping_spear",
+    "count": 1
+  }
+}

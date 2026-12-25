@@ -1,0 +1,23 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "hedge",
+    "main": {
+      "Name": "minecraft:azalea_leaves",
+      "Properties": {
+        "persistent": "true"
+      }
+    },
+    "second": {
+      "Name": "minecraft:flowering_azalea_leaves",
+      "Properties": {
+        "persistent": "true"
+      }
+    },
+    "light": {
+      "Name": "minecraft:shroomlight"
+    },
+    "min": 11,
+    "max": 13
+  }
+}

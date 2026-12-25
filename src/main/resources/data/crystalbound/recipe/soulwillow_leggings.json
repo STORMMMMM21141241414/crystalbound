@@ -1,0 +1,42 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "epic",
+  "ingredients": [
+    {
+      "item": "crystalbound:phantom_koi_scale",
+      "count": 7
+    },
+    {
+      "item": "crystalbound:soul_leaf",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:hide",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:water_essence",
+      "count": 6
+    },
+    {
+      "item": "minecraft:netherite_leggings",
+      "count": 1
+    },
+    {
+      "item": "#crystalbound:boss_cores",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_phantom_koi_scale",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:pristine_triple_knot",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "crystalbound:soulwillow_leggings",
+    "count": 1
+  }
+}

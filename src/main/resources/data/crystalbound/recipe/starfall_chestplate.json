@@ -1,0 +1,42 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "epic",
+  "ingredients": [
+    {
+      "item": "crystalbound:nebula_fur",
+      "count": 7
+    },
+    {
+      "item": "crystalbound:star_iron",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:hide",
+      "count": 4
+    },
+    {
+      "item": "#crystalbound:essences",
+      "count": 6
+    },
+    {
+      "item": "minecraft:netherite_chestplate",
+      "count": 1
+    },
+    {
+      "item": "#crystalbound:boss_cores",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_nebula_fur",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:pristine_djinn_horn",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "crystalbound:starfall_chestplate",
+    "count": 1
+  }
+}

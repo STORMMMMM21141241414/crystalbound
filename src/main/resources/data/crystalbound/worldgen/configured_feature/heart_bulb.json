@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "bulb",
+    "main": {
+      "Name": "minecraft:mangrove_roots"
+    },
+    "second": {
+      "Name": "minecraft:red_terracotta"
+    },
+    "light": {
+      "Name": "minecraft:shroomlight"
+    },
+    "min": 3,
+    "max": 4
+  }
+}

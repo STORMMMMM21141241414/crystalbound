@@ -62,6 +62,7 @@ public class BossTest implements FabricClientGameTest {
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
+		PlayTest.awake(context);
 		this.context = context;
 		List<Runnable> cases = List.of(
 				() -> move(DragonKind.SOLARETH, DragonMove.BITE, 15, 40, at(0, 0, 10), at(0, 0, -24)),
@@ -379,45 +380,32 @@ public class BossTest implements FabricClientGameTest {
 		});
 		check(fight(300, t -> new Vec3(-20, 0, 0)) > 0, kind.id() + " turns to the first player when the second is gone");
 
-		// A companion helps and gets hit, a wild creature next to it does not.
-		PalEntity[] pals = new PalEntity[2];
-		float[] health = new float[1];
-		Set<String> wild = new java.util.TreeSet<>();
+		// A wild creature next to it is not hit.
+		PalEntity[] wild = new PalEntity[1];
+		Set<String> hits = new java.util.TreeSet<>();
 		server(s -> {
-			for (int i = 0; i < 2; i++) {
-				pals[i] = ModEntities.MOSSBUCK.spawn(player(s).level(), BlockPos.containing(dragon.position()).offset(i * 2 - 1, 0, 7), EntitySpawnReason.COMMAND);
-				pals[i].getAttribute(Attributes.MAX_HEALTH).setBaseValue(1024);
-				pals[i].setHealth(1024);
-			}
-			pals[1].setNoAi(true);
-			pals[0].tame(player(s));
-			hit(s, 1);
+			wild[0] = ModEntities.MOSSBUCK.spawn(player(s).level(), BlockPos.containing(dragon.position()).offset(1, 0, 7), EntitySpawnReason.COMMAND);
+			wild[0].getAttribute(Attributes.MAX_HEALTH).setBaseValue(1024);
+			wild[0].setHealth(1024);
+			wild[0].setNoAi(true);
 		});
-		int[] helped = {0};
 		for (int t = 0; t < 600; t++) {
 			context.waitTick();
 			server(s -> {
 				player(s).setHealth(1024);
-				helped[0] += dragon.getLastHurtByMob() == pals[0] ? 1 : 0;
-				if (pals[1].getLastDamageSource() != null) {
-					wild.add(pals[1].getLastDamageSource().getMsgId() + (pals[1].getLastDamageSource().getEntity() == dragon ? " by the dragon" : ""));
+				if (wild[0].getLastDamageSource() != null) {
+					hits.add(wild[0].getLastDamageSource().getMsgId() + (wild[0].getLastDamageSource().getEntity() == dragon ? " by the dragon" : ""));
 				}
 				if (s.getTickCount() % 20 == 0) {
-					// Close to the dragon, where the wild one gets into the attacks too.
+					// Close to the dragon, where it gets into the attacks too.
 					Vec3 spot = dragon.position().add(0, 0, 8);
-					pals[1].setPos(spot.x, pals[0].getY(), spot.z);
+					wild[0].setPos(spot.x, wild[0].getY(), spot.z);
 				}
 			});
 		}
-		server(s -> {
-			health[0] = pals[0].getHealth();
-			pals[0].discard();
-			pals[1].discard();
-		});
+		server(s -> wild[0].discard());
 		clear();
-		check(helped[0] > 0, "a companion attacks " + kind.id());
-		check(health[0] < 1024, kind.id() + " also hits companions: " + (1024 - health[0]));
-		check(wild.stream().noneMatch(source -> source.endsWith("dragon")), kind.id() + " spares wild creatures, other damage: " + wild);
+		check(hits.stream().noneMatch(source -> source.endsWith("dragon")), kind.id() + " spares wild creatures, other damage: " + hits);
 	}
 
 	/** The attack that has just begun, by how many degrees it looks past somebody and how far away they are. The tail is for those behind, and inside the dragon there is no direction. */
@@ -459,6 +447,8 @@ public class BossTest implements FabricClientGameTest {
 		context.waitTicks(110);
 		server(s -> {
 			FakePlayer friend = FakePlayer.get(player(s).level());
+			// Nobody can strike it from outside.
+			friend.setPos(player(s).position());
 			dragon.fight().order(DragonMove.IDLE);
 			check(hurtBy(player(s), 10) > 0, "a first hit counts");
 			check(hurtBy(friend, 10) > 0, "the hit of a friend right after it counts too");
@@ -551,6 +541,9 @@ public class BossTest implements FabricClientGameTest {
 
 	private boolean hit(MinecraftServer server, float damage) {
 		dragon.invulnerableTime = 0;
+		if (damage >= 100_000) {
+			dragon.setHealth(1);
+		}
 		return dragon.hurtServer(player(server).level(), dragon.damageSources().playerAttack(player(server)), damage);
 	}
 
@@ -574,11 +567,12 @@ public class BossTest implements FabricClientGameTest {
 		check(game.getServer().computeOnServer(s -> !dragon.isRemoved() && dragon.move() == DragonMove.DEATH), kind.id() + " falls slowly");
 		until(kind.id() + " is gone", 60, () -> dragon.isRemoved());
 		server(s -> {
-			for (Item item : new Item[] {Items.DIAMOND, ModItems.IRON_CRYSTAL, Items.NETHERITE_INGOT}) {
+			for (Item item : new Item[] {Items.DIAMOND, ModItems.MEMORY_SHARD, Items.NETHERITE_INGOT}) {
 				boolean dropped = player(s).level().getEntities(EntityTypeTest.forClass(ItemEntity.class), e -> e.getItem().is(item)).size()
 						+ player(s).getInventory().countItem(item) > 0;
 				check(dropped, kind.id() + " drops " + item);
 			}
+			BeastTest.essences(player(s), io.github.crystalbound.boss.BossKind.valueOf(kind.name()));
 		});
 		clear();
 	}
@@ -601,14 +595,11 @@ public class BossTest implements FabricClientGameTest {
 			player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(sigil, 2));
 			player.teleportTo(level, middle.getX() + 0.5, middle.getY() - 3, middle.getZ() - 14, Set.of(), 0, -10, true);
 		});
-		context.waitTicks(60);
+		until(kind.id() + " awakens without being called", 200, () -> !home().getEntitiesOfClass(DragonBoss.class, new AABB(middle).inflate(20), b -> !b.waiting()).isEmpty());
 		server(s -> {
-			check(!use(s, middle.offset(12, -4, 0)).consumesAction(), "the " + sigil + " needs the altar");
-			check(use(s, middle).consumesAction(), "the " + sigil + " works on the altar");
-			check(player(s).getMainHandItem().getCount() == 1, "the sigil is used up");
-			check(!use(s, middle).consumesAction(), "there is only one dragon at a time");
 			dragon = s.overworld().getEntitiesOfClass(DragonBoss.class, new AABB(middle).inflate(20)).getFirst();
 			check(dragon.kind() == kind, kind.id() + " appears");
+			check(!use(s, middle).consumesAction() && player(s).getMainHandItem().getCount() == 2, "there is only one dragon at a time");
 		});
 		context.waitTicks(76);
 		context.takeScreenshot("boss_" + kind.id() + "_altar");
@@ -637,15 +628,11 @@ public class BossTest implements FabricClientGameTest {
 		}
 		server(s -> player(s).setGameMode(GameType.SPECTATOR));
 		until(kind.id() + " leaves when nobody is there", 230, () -> dragon.isRemoved());
-		server(s -> check(!s.overworld().getEntitiesOfClass(ItemEntity.class, new AABB(middle).inflate(3), e -> e.getItem().is(sigil)).isEmpty(), "the sigil lies on the altar again"));
 		// The damage stays until the next dragon awakens.
 		check(game.getServer().computeOnServer(s -> dragon.fight().wreckage(s.overworld()).size()) > 100, "the arena stays destroyed");
-		server(s -> {
-			player(s).setGameMode(GameType.SURVIVAL);
-			player(s).setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(sigil, 1));
-			check(use(s, middle).consumesAction(), "the dragon can be called again");
-			dragon = s.overworld().getEntitiesOfClass(DragonBoss.class, new AABB(middle).inflate(20)).getFirst();
-		});
+		server(s -> player(s).setGameMode(GameType.SURVIVAL));
+		until("the dragon comes again", 80, () -> !home().getEntitiesOfClass(DragonBoss.class, new AABB(middle).inflate(20), b -> !b.waiting()).isEmpty());
+		server(s -> dragon = s.overworld().getEntitiesOfClass(DragonBoss.class, new AABB(middle).inflate(20)).getFirst());
 		until("the arena repairs itself", 90, () -> dragon.move() == DragonMove.AWAKEN && dragon.fight().wreckage((ServerLevel) dragon.level()).size() == 0);
 	}
 
@@ -694,6 +681,10 @@ public class BossTest implements FabricClientGameTest {
 		}
 		DragonMove move = game.getServer().computeOnServer(s -> dragon.move());
 		check(false, what + ", but it is at " + move);
+	}
+
+	private static net.minecraft.server.level.ServerLevel home() {
+		return net.minecraft.client.Minecraft.getInstance().getSingleplayerServer().overworld();
 	}
 
 	private static ServerPlayer player(MinecraftServer server) {

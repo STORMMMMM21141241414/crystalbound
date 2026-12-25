@@ -1,0 +1,14 @@
+{
+  "element": "neutral",
+  "health": 34,
+  "attack": 7,
+  "speed": 0.28,
+  "role": "disruptor",
+  "secondary": "core_dust",
+  "abilities": [
+    "gale",
+    "void_blink"
+  ],
+  "realm": "amber_steppe",
+  "part": "djinn_horn"
+}

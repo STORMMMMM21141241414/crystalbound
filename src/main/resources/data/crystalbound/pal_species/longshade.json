@@ -1,0 +1,14 @@
+{
+  "element": "neutral",
+  "health": 116,
+  "attack": 26,
+  "speed": 0.32,
+  "role": "stalker",
+  "secondary": "hide",
+  "abilities": [
+    "void_blink",
+    "pounce"
+  ],
+  "realm": "twilight_reach",
+  "part": "peeled_shade"
+}

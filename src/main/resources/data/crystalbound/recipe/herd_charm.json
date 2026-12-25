@@ -1,0 +1,27 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "rare",
+  "boss": "cervane",
+  "ingredients": [
+    {
+      "item": "crystalbound:broken_tine",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:hide",
+      "count": 4
+    },
+    {
+      "item": "minecraft:gold_ingot",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_bound_cover",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "crystalbound:herd_charm",
+    "count": 1
+  }
+}

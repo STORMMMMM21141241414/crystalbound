@@ -1,0 +1,30 @@
+{
+  "type": "crystalbound:pile",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crystalbound:blade_ear",
+      "count": 5
+    },
+    {
+      "item": "crystalbound:whisper_seed",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:hide",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:earth_essence",
+      "count": 4
+    },
+    {
+      "item": "minecraft:copper_boots",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "crystalbound:whisper_boots",
+    "count": 1
+  }
+}

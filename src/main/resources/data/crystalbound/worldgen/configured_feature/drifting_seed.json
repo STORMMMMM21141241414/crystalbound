@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "parasol",
+    "main": {
+      "Name": "minecraft:birch_wood"
+    },
+    "second": {
+      "Name": "minecraft:white_wool"
+    },
+    "light": {
+      "Name": "minecraft:pearlescent_froglight"
+    },
+    "min": 14,
+    "max": 34
+  }
+}

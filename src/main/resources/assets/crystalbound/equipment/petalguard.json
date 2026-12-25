@@ -1,0 +1,19 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "crystalbound:petalguard"
+      }
+    ],
+    "humanoid_baby": [
+      {
+        "texture": "crystalbound:petalguard"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "crystalbound:petalguard"
+      }
+    ]
+  }
+}

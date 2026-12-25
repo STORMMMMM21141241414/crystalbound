@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "crystalbound:block/quartz_chime_0_lit",
+    "end": "crystalbound:block/quartz_chime_top"
+  }
+}

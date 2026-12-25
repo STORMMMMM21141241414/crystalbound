@@ -1,0 +1,14 @@
+{
+  "element": "earth",
+  "health": 58,
+  "attack": 9,
+  "speed": 0.21,
+  "role": "breaker",
+  "secondary": "core_dust",
+  "abilities": [
+    "ground_slam",
+    "sonic_pulse"
+  ],
+  "realm": "chime_hollows",
+  "part": "gong_plate"
+}

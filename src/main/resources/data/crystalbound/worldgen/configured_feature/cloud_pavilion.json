@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "pavilion",
+    "main": {
+      "Name": "minecraft:stripped_warped_stem"
+    },
+    "second": {
+      "Name": "minecraft:dark_prismarine"
+    },
+    "light": {
+      "Name": "minecraft:sea_lantern"
+    },
+    "min": 7,
+    "max": 10
+  }
+}

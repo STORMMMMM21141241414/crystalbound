@@ -1,0 +1,19 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "crystalbound:reflection"
+      }
+    ],
+    "humanoid_baby": [
+      {
+        "texture": "crystalbound:reflection"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "crystalbound:reflection"
+      }
+    ]
+  }
+}

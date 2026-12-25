@@ -1,0 +1,42 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "epic",
+  "ingredients": [
+    {
+      "item": "crystalbound:mute_bronze",
+      "count": 8
+    },
+    {
+      "item": "crystalbound:silence_dust",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:core_dust",
+      "count": 4
+    },
+    {
+      "item": "#crystalbound:essences",
+      "count": 8
+    },
+    {
+      "item": "minecraft:netherite_ingot",
+      "count": 1
+    },
+    {
+      "item": "#crystalbound:boss_cores",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_mute_bronze",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:pristine_boiling_lip",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "crystalbound:null_staff",
+    "count": 1
+  }
+}

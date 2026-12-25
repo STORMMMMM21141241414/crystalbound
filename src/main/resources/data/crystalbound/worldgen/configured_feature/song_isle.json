@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "isle",
+    "main": {
+      "Name": "minecraft:sand"
+    },
+    "second": {
+      "Name": "minecraft:sandstone"
+    },
+    "light": {
+      "Name": "minecraft:pearlescent_froglight"
+    },
+    "min": 9,
+    "max": 14
+  }
+}

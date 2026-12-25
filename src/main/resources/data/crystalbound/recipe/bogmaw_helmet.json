@@ -1,0 +1,19 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "rare",
+  "boss": "gulgrath",
+  "ingredients": [
+    {
+      "item": "crystalbound:bog_maw_tongue",
+      "count": 5
+    },
+    {
+      "item": "#crystalbound:pristine/candlefen",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "crystalbound:bogmaw_helmet",
+    "count": 1
+  }
+}

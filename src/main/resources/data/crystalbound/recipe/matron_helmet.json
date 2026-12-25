@@ -1,0 +1,27 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "epic",
+  "boss": "mycelia",
+  "ingredients": [
+    {
+      "item": "crystalbound:matron_veil",
+      "count": 5
+    },
+    {
+      "item": "crystalbound:spore_core",
+      "count": 1
+    },
+    {
+      "item": "#crystalbound:pristine/dream_meadow",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:pristine_boiling_lip",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "crystalbound:matron_helmet",
+    "count": 1
+  }
+}

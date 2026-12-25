@@ -1,0 +1,14 @@
+{
+  "element": "water",
+  "health": 104,
+  "attack": 18,
+  "speed": 0.27,
+  "role": "charger",
+  "secondary": "hide",
+  "abilities": [
+    "ram",
+    "frost_breath"
+  ],
+  "realm": "aurora_shelf",
+  "part": "star_blubber"
+}

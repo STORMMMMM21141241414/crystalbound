@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "bloom",
+    "main": {
+      "Name": "minecraft:warped_wart_block"
+    },
+    "second": {
+      "Name": "minecraft:purple_stained_glass"
+    },
+    "light": {
+      "Name": "minecraft:sea_lantern"
+    },
+    "min": 9,
+    "max": 16
+  }
+}

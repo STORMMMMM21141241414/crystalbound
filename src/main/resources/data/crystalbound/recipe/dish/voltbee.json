@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:honey_bottle",
+    "crystalbound:lightning_essence",
+    "crystalbound:lightning_essence",
+    "crystalbound:silk",
+    "minecraft:glass_bottle"
+  ],
+  "result": {
+    "id": "crystalbound:dish_voltbee",
+    "count": 2
+  }
+}

@@ -1,0 +1,1252 @@
+[
+  {
+    "id": "whisperfield",
+    "material": "whisper_seed",
+    "parts": [
+      "drift_parasol",
+      "gossip_tongue",
+      "blade_ear",
+      "living_loam",
+      "mothers_breath"
+    ],
+    "gear": [
+      "parasol_saber",
+      "rumor_bow",
+      "whisper_helmet",
+      "whisper_chestplate",
+      "whisper_leggings",
+      "whisper_boots",
+      "wish_locket"
+    ],
+    "boss": "",
+    "alpha": "windmother",
+    "ground": {
+      "pools": false,
+      "sea": false,
+      "cave": false,
+      "ceiling": "",
+      "top": "minecraft:grass_block",
+      "under": "minecraft:dirt",
+      "patch": "minecraft:pale_moss_block"
+    }
+  },
+  {
+    "id": "lanternwood",
+    "material": "lantern_amber",
+    "parts": [
+      "wick_core",
+      "carved_mask",
+      "spark_belly",
+      "moss_visor",
+      "first_lantern"
+    ],
+    "gear": [
+      "wick_wand",
+      "masked_spear",
+      "lantern_helmet",
+      "lantern_chestplate",
+      "lantern_leggings",
+      "lantern_boots",
+      "guiding_lamp",
+      "mask_buckler"
+    ],
+    "boss": "",
+    "alpha": "lampbearer",
+    "ground": {
+      "pools": false,
+      "sea": false,
+      "cave": false,
+      "ceiling": "",
+      "top": "minecraft:grass_block",
+      "under": "minecraft:dirt",
+      "patch": "minecraft:podzol"
+    }
+  },
+  {
+    "id": "candlefen",
+    "material": "fen_wax",
+    "parts": [
+      "soft_wax_hand",
+      "false_flame",
+      "drowned_clapper",
+      "reed_hex",
+      "eternal_wick"
+    ],
+    "gear": [
+      "candlebrand",
+      "lurebow",
+      "fenwalker_helmet",
+      "fenwalker_chestplate",
+      "fenwalker_leggings",
+      "fenwalker_boots",
+      "vigil_candle"
+    ],
+    "boss": "gulgrath",
+    "alpha": "wickfather",
+    "ground": {
+      "pools": true,
+      "sea": false,
+      "cave": false,
+      "ceiling": "",
+      "top": "minecraft:mud",
+      "under": "minecraft:mud",
+      "patch": "minecraft:grass_block"
+    }
+  },
+  {
+    "id": "ribbon_rivers",
+    "material": "bound_water",
+    "parts": [
+      "water_ribbon",
+      "prayer_pebble",
+      "keystone",
+      "still_drop",
+      "source_stone"
+    ],
+    "gear": [
+      "ribbon_rapier",
+      "river_crook",
+      "riverbound_helmet",
+      "riverbound_chestplate",
+      "riverbound_leggings",
+      "riverbound_boots",
+      "spring_band",
+      "keystone_shield"
+    ],
+    "boss": "",
+    "alpha": "springsovereign",
+    "ground": {
+      "pools": true,
+      "sea": false,
+      "cave": false,
+      "ceiling": "",
+      "top": "minecraft:grass_block",
+      "under": "minecraft:dirt",
+      "patch": "minecraft:moss_block"
+    }
+  },
+  {
+    "id": "petalfall_vale",
+    "material": "ever_petal",
+    "parts": [
+      "dancing_petal",
+      "charged_pollen",
+      "sworn_thorn",
+      "blossom_tea",
+      "shrine_branch"
+    ],
+    "gear": [
+      "bloom_foil",
+      "honeyed_bow",
+      "petalguard_helmet",
+      "petalguard_chestplate",
+      "petalguard_leggings",
+      "petalguard_boots",
+      "spring_prayer"
+    ],
+    "boss": "",
+    "alpha": "hanamori",
+    "ground": {
+      "pools": false,
+      "sea": false,
+      "cave": false,
+      "ceiling": "",
+      "top": "minecraft:grass_block",
+      "under": "minecraft:dirt",
+      "patch": "minecraft:moss_block"
+    }
+  },
+  {
+    "id": "amber_steppe",
+    "material": "steppe_amber",
+    "parts": [
+      "sunwheel_spoke",
+      "amber_limb",
+      "djinn_horn",
+      "grass_scale",
+      "khan_banner"
+    ],
+    "gear": [
+      "sunwheel_spear",
+      "resin_blade",
+      "steppe_helmet",
+      "steppe_chestplate",
+      "steppe_leggings",
+      "steppe_boots",
+      "khans_tooth"
+    ],
+    "boss": "",
+    "alpha": "khanhoof",
+    "ground": {
+      "pools": false,
+      "sea": false,
+      "cave": false,
+      "ceiling": "",
+      "top": "minecraft:grass_block",
+      "under": "minecraft:dirt",
+      "patch": "minecraft:coarse_dirt"
+    }
+  },
+  {
+    "id": "shellsong_coast",
+    "material": "song_shell",
+    "parts": [
+      "choir_pearl",
+      "foam_mane",
+      "castle_heart",
+      "ghost_sail",
+      "empress_pearl"
+    ],
+    "gear": [
+      "siren_staff",
+      "foamlance",
+      "tidesong_helmet",
+      "tidesong_chestplate",
+      "tidesong_leggings",
+      "tidesong_boots",
+      "pearl_diadem"
+    ],
+    "boss": "",
+    "alpha": "pearlempress",
+    "ground": {
+      "pools": false,
+      "sea": true,
+      "cave": false,
+      "ceiling": "",
+      "top": "minecraft:sand",
+      "under": "minecraft:sand",
+      "patch": "minecraft:gravel"
+    }
+  },
+  {
+    "id": "chime_hollows",
+    "material": "chime_stone",
+    "parts": [
+      "gong_plate",
+      "hollow_reed",
+      "twin_half",
+      "drumskin",
+      "conductors_fork"
+    ],
+    "gear": [
+      "resonant_edge",
+      "flutebow",
+      "resonance_helmet",
+      "resonance_chestplate",
+      "resonance_leggings",
+      "resonance_boots",
+      "echo_bell",
+      "gong_buckler"
+    ],
+    "boss": "vespergong",
+    "alpha": "maestrix",
+    "ground": {
+      "pools": false,
+      "sea": false,
+      "cave": false,
+      "ceiling": "",
+      "top": "minecraft:grass_block",
+      "under": "minecraft:tuff",
+      "patch": "minecraft:dripstone_block"
+    }
+  },
+  {
+    "id": "moonsnow_fields",
+    "material": "moon_frost",
+    "parts": [
+      "crater_fur",
+      "phase_wing",
+      "silent_snow",
+      "tide_fang",
+      "moon_throne"
+    ],
+    "gear": [
+      "crescent_saber",
+      "lunar_rod",
+      "moonsnow_helmet",
+      "moonsnow_chestplate",
+      "moonsnow_leggings",
+      "moonsnow_boots",
+      "moon_locket"
+    ],
+    "boss": "",
+    "alpha": "selenarch",
+    "ground": {
+      "pools": false,
+      "sea": false,
+      "cave": false,
+      "ceiling": "",
+      "top": "minecraft:snow_block",
+      "under": "minecraft:snow_block",
+      "patch": "minecraft:packed_ice"
+    }
+  },
+  {
+    "id": "paper_isles",
+    "material": "spell_paper",
+    "parts": [
+      "folded_fin",
+      "curse_ink",
+      "paper_pistol",
+      "bound_cover",
+      "thousandth_crane"
+    ],
+    "gear": [
+      "foldblade",
+      "calligraph_staff",
+      "origami_helmet",
+      "origami_chestplate",
+      "origami_leggings",
+      "origami_boots",
+      "folded_compass"
+    ],
+    "boss": "",
+    "alpha": "thousandfold",
+    "ground": {
+      "pools": false,
+      "sea": true,
+      "cave": false,
+      "ceiling": "",
+      "top": "minecraft:calcite",
+      "under": "minecraft:diorite",
+      "patch": "minecraft:gravel"
+    }
+  },
+  {
+    "id": "witchroot_mire",
+    "material": "witch_sap",
+    "parts": [
+      "boiling_lip",
+      "palm_eye",
+      "pinned_straw",
+      "leech_braid",
+      "triple_knot"
+    ],
+    "gear": [
+      "brewstaff",
+      "grasping_spear",
+      "hexbound_helmet",
+      "hexbound_chestplate",
+      "hexbound_leggings",
+      "hexbound_boots",
+      "hex_charm"
+    ],
+    "boss": "",
+    "alpha": "coventree",
+    "ground": {
+      "pools": true,
+      "sea": false,
+      "cave": false,
+      "ceiling": "",
+      "top": "minecraft:mud",
+      "under": "minecraft:mud",
+      "patch": "minecraft:rooted_dirt"
+    }
+  },
+  {
+    "id": "antler_forest",
+    "material": "antlerwood",
+    "parts": [
+      "hooked_tine",
+      "blood_velvet",
+      "lit_rune",
+      "pine_beard",
+      "kingly_tine"
+    ],
+    "gear": [
+      "tine_longspear",
+      "velvet_bow",
+      "antlerguard_helmet",
+      "antlerguard_chestplate",
+      "antlerguard_leggings",
+      "antlerguard_boots",
+      "hunt_horn"
+    ],
+    "boss": "",
+    "alpha": "hornfather",
+    "ground": {
+      "pools": false,
+      "sea": false,
+      "cave": false,
+      "ceiling": "",
+      "top": "minecraft:snow_block",
+      "under": "minecraft:dirt",
+      "patch": "minecraft:podzol"
+    }
+  },
+  {
+    "id": "kiln_barrens",
+    "material": "kiln_clay",
+    "parts": [
+      "painted_shard",
+      "bellows_lung",
+      "glazed_plate",
+      "oven_wing",
+      "kiln_core"
+    ],
+    "gear": [
+      "kilnfire_sword",
+      "bellows_staff",
+      "terracotta_helmet",
+      "terracotta_chestplate",
+      "terracotta_leggings",
+      "terracotta_boots",
+      "potters_ring",
+      "glazed_shield"
+    ],
+    "boss": "cindrak",
+    "alpha": "motherkiln",
+    "ground": {
+      "pools": false,
+      "sea": false,
+      "cave": false,
+      "ceiling": "",
+      "top": "minecraft:terracotta",
+      "under": "minecraft:terracotta",
+      "patch": "minecraft:packed_mud"
+    }
+  },
+  {
+    "id": "mirage_sea",
+    "material": "mirage_glass",
+    "parts": [
+      "sand_baleen",
+      "shimmer_veil",
+      "glass_stinger",
+      "djinn_sail",
+      "riddle_face"
+    ],
+    "gear": [
+      "dunebreaker",
+      "mirage_bow",
+      "mirage_helmet",
+      "mirage_chestplate",
+      "mirage_leggings",
+      "mirage_boots",
+      "oasis_eye"
+    ],
+    "boss": "",
+    "alpha": "sphinxling",
+    "ground": {
+      "pools": false,
+      "sea": false,
+      "cave": false,
+      "ceiling": "",
+      "top": "minecraft:sand",
+      "under": "minecraft:sandstone",
+      "patch": "minecraft:smooth_sandstone"
+    }
+  },
+  {
+    "id": "kite_highlands",
+    "material": "sky_thread",
+    "parts": [
+      "cut_tether",
+      "pinwheel_plume",
+      "kite_rock_chip",
+      "cloud_crook",
+      "storm_vane"
+    ],
+    "gear": [
+      "tether_spear",
+      "galebow",
+      "skybound_helmet",
+      "skybound_chestplate",
+      "skybound_leggings",
+      "skybound_boots",
+      "wind_knot"
+    ],
+    "boss": "",
+    "alpha": "vanelord",
+    "ground": {
+      "pools": false,
+      "sea": false,
+      "cave": false,
+      "ceiling": "",
+      "top": "minecraft:grass_block",
+      "under": "minecraft:dirt",
+      "patch": "minecraft:stone"
+    }
+  },
+  {
+    "id": "rootlight_caverns",
+    "material": "root_light",
+    "parts": [
+      "vein_segment",
+      "crystal_cap",
+      "stone_curl",
+      "bright_weave",
+      "pulsing_root"
+    ],
+    "gear": [
+      "rootpiercer",
+      "gleamrod",
+      "rootlight_helmet",
+      "rootlight_chestplate",
+      "rootlight_leggings",
+      "rootlight_boots",
+      "glowvein_pin"
+    ],
+    "boss": "",
+    "alpha": "heartroot",
+    "ground": {
+      "pools": false,
+      "sea": false,
+      "cave": true,
+      "ceiling": "minecraft:rooted_dirt",
+      "top": "minecraft:rooted_dirt",
+      "under": "minecraft:packed_mud",
+      "patch": "minecraft:moss_block"
+    }
+  },
+  {
+    "id": "dream_meadow",
+    "material": "dream_wool",
+    "parts": [
+      "lullaby_fleece",
+      "lit_stitching",
+      "dream_down",
+      "puppet_string",
+      "music_box"
+    ],
+    "gear": [
+      "slumber_staff",
+      "stitchblade",
+      "dreamer_helmet",
+      "dreamer_chestplate",
+      "dreamer_leggings",
+      "dreamer_boots",
+      "dreamcatcher"
+    ],
+    "boss": "mycelia",
+    "alpha": "nightmarezzo",
+    "ground": {
+      "pools": false,
+      "sea": false,
+      "cave": false,
+      "ceiling": "",
+      "top": "minecraft:grass_block",
+      "under": "minecraft:dirt",
+      "patch": "minecraft:pale_moss_block"
+    }
+  },
+  {
+    "id": "gravewood",
+    "material": "grave_bark",
+    "parts": [
+      "cold_doorknob",
+      "obituary_quill",
+      "mourning_veil",
+      "lichen_mail",
+      "sextons_light"
+    ],
+    "gear": [
+      "threshold_blade",
+      "raven_bow",
+      "gravewood_helmet",
+      "gravewood_chestplate",
+      "gravewood_leggings",
+      "gravewood_boots",
+      "raven_eye"
+    ],
+    "boss": "",
+    "alpha": "sexton",
+    "ground": {
+      "pools": false,
+      "sea": false,
+      "cave": false,
+      "ceiling": "",
+      "top": "minecraft:podzol",
+      "under": "minecraft:dirt",
+      "patch": "minecraft:coarse_dirt"
+    }
+  },
+  {
+    "id": "idol_jungle",
+    "material": "idol_jade",
+    "parts": [
+      "spitting_head",
+      "jade_beak",
+      "gilded_mask",
+      "war_paint",
+      "idol_heart"
+    ],
+    "gear": [
+      "totem_staff",
+      "plumed_spear",
+      "jade_helmet",
+      "jade_chestplate",
+      "jade_leggings",
+      "jade_boots",
+      "idol_bead"
+    ],
+    "boss": "",
+    "alpha": "sunken_idol",
+    "ground": {
+      "pools": false,
+      "sea": false,
+      "cave": false,
+      "ceiling": "",
+      "top": "minecraft:grass_block",
+      "under": "minecraft:dirt",
+      "patch": "minecraft:moss_block"
+    }
+  },
+  {
+    "id": "bubble_marsh",
+    "material": "bubble_skin",
+    "parts": [
+      "song_bubble",
+      "swamp_gas",
+      "tower_shell",
+      "soap_skin",
+      "tiny_world"
+    ],
+    "gear": [
+      "bubble_wand",
+      "popping_bow",
+      "bubbleguard_helmet",
+      "bubbleguard_chestplate",
+      "bubbleguard_leggings",
+      "bubbleguard_boots",
+      "bubble_ring",
+      "castle_gate"
+    ],
+    "boss": "",
+    "alpha": "worldinabottle",
+    "ground": {
+      "pools": true,
+      "sea": false,
+      "cave": false,
+      "ceiling": "",
+      "top": "minecraft:grass_block",
+      "under": "minecraft:mud",
+      "patch": "minecraft:mud"
+    }
+  },
+  {
+    "id": "mirror_lakes",
+    "material": "mirror_shard",
+    "parts": [
+      "stolen_face",
+      "prism_antler",
+      "still_shadow",
+      "quicksilver",
+      "vain_crown"
+    ],
+    "gear": [
+      "mirrorblade",
+      "prism_bow",
+      "reflection_helmet",
+      "reflection_chestplate",
+      "reflection_leggings",
+      "reflection_boots",
+      "hand_mirror"
+    ],
+    "boss": "prismara",
+    "alpha": "narcissara",
+    "ground": {
+      "pools": false,
+      "sea": false,
+      "cave": false,
+      "ceiling": "",
+      "top": "minecraft:grass_block",
+      "under": "minecraft:dirt",
+      "patch": "minecraft:calcite"
+    }
+  },
+  {
+    "id": "clockwork_caves",
+    "material": "old_gear",
+    "parts": [
+      "watch_spring",
+      "cuckoo_door",
+      "organ_pipe",
+      "pendulum_tail",
+      "broken_hour"
+    ],
+    "gear": [
+      "second_hand",
+      "clockbow",
+      "clockwork_helmet",
+      "clockwork_chestplate",
+      "clockwork_leggings",
+      "clockwork_boots",
+      "pocket_hour"
+    ],
+    "boss": "",
+    "alpha": "chronomancer",
+    "ground": {
+      "pools": false,
+      "sea": false,
+      "cave": true,
+      "ceiling": "minecraft:tuff_bricks",
+      "top": "minecraft:packed_mud",
+      "under": "minecraft:tuff",
+      "patch": "minecraft:waxed_weathered_cut_copper"
+    }
+  },
+  {
+    "id": "aurora_shelf",
+    "material": "frozen_aurora",
+    "parts": [
+      "aurora_drape",
+      "valkyr_plume",
+      "star_blubber",
+      "trapped_rune",
+      "boreal_tail"
+    ],
+    "gear": [
+      "aurora_staff",
+      "valkyr_lance",
+      "aurora_helmet",
+      "aurora_chestplate",
+      "aurora_leggings",
+      "aurora_boots",
+      "northern_tiara",
+      "runeblock"
+    ],
+    "boss": "",
+    "alpha": "borealis",
+    "ground": {
+      "pools": false,
+      "sea": false,
+      "cave": false,
+      "ceiling": "",
+      "top": "minecraft:snow_block",
+      "under": "minecraft:packed_ice",
+      "patch": "minecraft:packed_ice"
+    }
+  },
+  {
+    "id": "saffron_mesas",
+    "material": "saffron_stone",
+    "parts": [
+      "whirling_dye",
+      "royal_pinion",
+      "top_skull",
+      "spice_gland",
+      "lost_ledger"
+    ],
+    "gear": [
+      "dervish_sword",
+      "vulture_bow",
+      "saffron_helmet",
+      "saffron_chestplate",
+      "saffron_leggings",
+      "saffron_boots",
+      "gilded_coin"
+    ],
+    "boss": "",
+    "alpha": "caravanghost",
+    "ground": {
+      "pools": false,
+      "sea": false,
+      "cave": false,
+      "ceiling": "",
+      "top": "minecraft:red_sand",
+      "under": "minecraft:orange_terracotta",
+      "patch": "minecraft:yellow_terracotta"
+    }
+  },
+  {
+    "id": "giants_garden",
+    "material": "giant_fiber",
+    "parts": [
+      "lancer_pennant",
+      "tyrant_mane",
+      "ember_pip",
+      "garden_brick",
+      "crowstuffed_heart"
+    ],
+    "gear": [
+      "needle_spear",
+      "tyrant_sword",
+      "garden_helmet",
+      "garden_chestplate",
+      "garden_leggings",
+      "garden_boots",
+      "giants_thimble"
+    ],
+    "boss": "ossuron",
+    "alpha": "scarecolossus",
+    "ground": {
+      "pools": false,
+      "sea": false,
+      "cave": false,
+      "ceiling": "",
+      "top": "minecraft:grass_block",
+      "under": "minecraft:dirt",
+      "patch": "minecraft:coarse_dirt"
+    }
+  },
+  {
+    "id": "cloudstep_peaks",
+    "material": "cloud_stone",
+    "parts": [
+      "nimbus_bead",
+      "sky_scale",
+      "oracle_moss",
+      "loose_step",
+      "gryph_talon"
+    ],
+    "gear": [
+      "nimbus_pole",
+      "skybow",
+      "cloudstep_helmet",
+      "cloudstep_chestplate",
+      "cloudstep_leggings",
+      "cloudstep_boots",
+      "summit_medal"
+    ],
+    "boss": "",
+    "alpha": "jadegryph",
+    "ground": {
+      "pools": false,
+      "sea": false,
+      "cave": false,
+      "ceiling": "",
+      "top": "minecraft:grass_block",
+      "under": "minecraft:stone",
+      "patch": "minecraft:calcite"
+    }
+  },
+  {
+    "id": "abyss_gardens",
+    "material": "abyss_bloom",
+    "parts": [
+      "stinging_crest",
+      "glowing_veil",
+      "wet_halo",
+      "third_jaw",
+      "garden_lure"
+    ],
+    "gear": [
+      "coral_saber",
+      "bridal_staff",
+      "abyssal_helmet",
+      "abyssal_chestplate",
+      "abyssal_leggings",
+      "abyssal_boots",
+      "abyss_lure"
+    ],
+    "boss": "",
+    "alpha": "gardenmaw",
+    "ground": {
+      "pools": false,
+      "sea": true,
+      "cave": false,
+      "ceiling": "",
+      "top": "minecraft:mud",
+      "under": "minecraft:clay",
+      "patch": "minecraft:moss_block"
+    }
+  },
+  {
+    "id": "serpent_mangroves",
+    "material": "serpent_root",
+    "parts": [
+      "stone_gaze",
+      "tree_fang",
+      "fan_scale",
+      "empty_skin",
+      "endless_scale"
+    ],
+    "gear": [
+      "gaze_staff",
+      "viper_spear",
+      "serpent_helmet",
+      "serpent_chestplate",
+      "serpent_leggings",
+      "serpent_boots",
+      "coil_bracelet"
+    ],
+    "boss": "",
+    "alpha": "ourobora",
+    "ground": {
+      "pools": true,
+      "sea": false,
+      "cave": false,
+      "ceiling": "",
+      "top": "minecraft:mud",
+      "under": "minecraft:mud",
+      "patch": "minecraft:moss_block"
+    }
+  },
+  {
+    "id": "sunken_library",
+    "material": "wet_codex",
+    "parts": [
+      "inked_quill",
+      "winged_page",
+      "fishbowl_glass",
+      "heavy_volume",
+      "forbidden_scroll"
+    ],
+    "gear": [
+      "quillbow",
+      "tome_staff",
+      "archivist_helmet",
+      "archivist_chestplate",
+      "archivist_leggings",
+      "archivist_boots",
+      "royal_seal",
+      "volume_shield"
+    ],
+    "boss": "karkathel",
+    "alpha": "archivist_eel",
+    "ground": {
+      "pools": false,
+      "sea": true,
+      "cave": false,
+      "ceiling": "",
+      "top": "minecraft:packed_mud",
+      "under": "minecraft:dripstone_block",
+      "patch": "minecraft:mossy_cobblestone"
+    }
+  },
+  {
+    "id": "ember_orchard",
+    "material": "ember_fruit",
+    "parts": [
+      "hot_sickle",
+      "rebirth_down",
+      "smoke_bark",
+      "furnace_rib",
+      "last_fruit"
+    ],
+    "gear": [
+      "harvest_sword",
+      "phoenix_bow",
+      "orchard_helmet",
+      "orchard_chestplate",
+      "orchard_leggings",
+      "orchard_boots",
+      "ember_seal"
+    ],
+    "boss": "",
+    "alpha": "orchardking",
+    "ground": {
+      "pools": false,
+      "sea": false,
+      "cave": false,
+      "ceiling": "",
+      "top": "minecraft:coarse_dirt",
+      "under": "minecraft:smooth_basalt",
+      "patch": "minecraft:blackstone"
+    }
+  },
+  {
+    "id": "bloodrose_thicket",
+    "material": "bloodrose",
+    "parts": [
+      "noble_fang",
+      "coiled_briar",
+      "heart_bloom",
+      "stained_pane",
+      "crimson_gown"
+    ],
+    "gear": [
+      "bloodrose_blade",
+      "briar_spear",
+      "bloodrose_helmet",
+      "bloodrose_chestplate",
+      "bloodrose_leggings",
+      "bloodrose_boots",
+      "rose_signet",
+      "rosewindow_shield"
+    ],
+    "boss": "",
+    "alpha": "countess_briar",
+    "ground": {
+      "pools": false,
+      "sea": false,
+      "cave": false,
+      "ceiling": "",
+      "top": "minecraft:grass_block",
+      "under": "minecraft:dirt",
+      "patch": "minecraft:moss_block"
+    }
+  },
+  {
+    "id": "twilight_reach",
+    "material": "dusk_silk",
+    "parts": [
+      "shadow_cloth",
+      "sunset_rim",
+      "peeled_shade",
+      "evening_mane",
+      "eclipse_chain"
+    ],
+    "gear": [
+      "duskbow",
+      "sunset_staff",
+      "twilight_helmet",
+      "twilight_chestplate",
+      "twilight_leggings",
+      "twilight_boots",
+      "twilight_thread"
+    ],
+    "boss": "",
+    "alpha": "eclipsar",
+    "ground": {
+      "pools": false,
+      "sea": false,
+      "cave": false,
+      "ceiling": "",
+      "top": "minecraft:grass_block",
+      "under": "minecraft:dirt",
+      "patch": "minecraft:coarse_dirt"
+    }
+  },
+  {
+    "id": "frostglass_spires",
+    "material": "frostglass",
+    "parts": [
+      "blizzard_belly",
+      "iced_spur",
+      "cold_candle",
+      "rime_lace",
+      "glass_scepter"
+    ],
+    "gear": [
+      "frostglass_spear",
+      "hussar_sabre",
+      "frostglass_helmet",
+      "frostglass_chestplate",
+      "frostglass_leggings",
+      "frostglass_boots",
+      "royal_snowflake"
+    ],
+    "boss": "hrimgard",
+    "alpha": "queen_vitrea",
+    "ground": {
+      "pools": false,
+      "sea": false,
+      "cave": false,
+      "ceiling": "",
+      "top": "minecraft:snow_block",
+      "under": "minecraft:packed_ice",
+      "patch": "minecraft:blue_ice"
+    }
+  },
+  {
+    "id": "soulwillow_valley",
+    "material": "soul_leaf",
+    "parts": [
+      "soul_oar",
+      "weeping_twig",
+      "faded_picture",
+      "phantom_koi_scale",
+      "oldest_memory"
+    ],
+    "gear": [
+      "ferry_staff",
+      "willowbow",
+      "soulwillow_helmet",
+      "soulwillow_chestplate",
+      "soulwillow_leggings",
+      "soulwillow_boots",
+      "spirit_bell"
+    ],
+    "boss": "",
+    "alpha": "grandmother_willow_wisp",
+    "ground": {
+      "pools": true,
+      "sea": false,
+      "cave": false,
+      "ceiling": "",
+      "top": "minecraft:grass_block",
+      "under": "minecraft:dirt",
+      "patch": "minecraft:mud"
+    }
+  },
+  {
+    "id": "thunder_steps",
+    "material": "thunder_basalt",
+    "parts": [
+      "thunder_drum",
+      "bolt_head",
+      "basalt_vertebra",
+      "cloud_iron",
+      "roc_bolt"
+    ],
+    "gear": [
+      "thunderspear",
+      "stormstring_bow",
+      "thunderstep_helmet",
+      "thunderstep_chestplate",
+      "thunderstep_leggings",
+      "thunderstep_boots",
+      "cloud_feather",
+      "basalt_buckler"
+    ],
+    "boss": "",
+    "alpha": "stormroc",
+    "ground": {
+      "pools": false,
+      "sea": false,
+      "cave": false,
+      "ceiling": "",
+      "top": "minecraft:smooth_basalt",
+      "under": "minecraft:basalt",
+      "patch": "minecraft:moss_block"
+    }
+  },
+  {
+    "id": "silent_deep",
+    "material": "silence_dust",
+    "parts": [
+      "listening_skin",
+      "mute_bronze",
+      "dust_seraph_wing",
+      "sealed_lid",
+      "closed_hand"
+    ],
+    "gear": [
+      "hushblade",
+      "null_staff",
+      "silent_helmet",
+      "silent_chestplate",
+      "silent_leggings",
+      "silent_boots",
+      "quiet_collar"
+    ],
+    "boss": "",
+    "alpha": "the_unheard",
+    "ground": {
+      "pools": false,
+      "sea": false,
+      "cave": true,
+      "ceiling": "minecraft:deepslate",
+      "top": "minecraft:light_gray_concrete_powder",
+      "under": "minecraft:deepslate",
+      "patch": "minecraft:gray_wool"
+    }
+  },
+  {
+    "id": "shattered_moor",
+    "material": "moor_shard",
+    "parts": [
+      "living_crack",
+      "tiny_moon",
+      "split_crown",
+      "banshee_glass",
+      "impossible_scale"
+    ],
+    "gear": [
+      "riftsword",
+      "gravity_staff",
+      "shattered_helmet",
+      "shattered_chestplate",
+      "shattered_leggings",
+      "shattered_boots",
+      "gravity_bead"
+    ],
+    "boss": "nihilex",
+    "alpha": "paradox",
+    "ground": {
+      "pools": false,
+      "sea": false,
+      "cave": false,
+      "ceiling": "",
+      "top": "minecraft:grass_block",
+      "under": "minecraft:dirt",
+      "patch": "minecraft:coarse_dirt"
+    }
+  },
+  {
+    "id": "starfall_crater",
+    "material": "star_iron",
+    "parts": [
+      "comet_trail",
+      "drawn_star",
+      "star_iron_fist",
+      "nebula_fur",
+      "falling_halo"
+    ],
+    "gear": [
+      "comet_spear",
+      "zodiac_bow",
+      "starfall_helmet",
+      "starfall_chestplate",
+      "starfall_leggings",
+      "starfall_boots",
+      "orbit_ring"
+    ],
+    "boss": "",
+    "alpha": "astraeon",
+    "ground": {
+      "pools": false,
+      "sea": false,
+      "cave": false,
+      "ceiling": "",
+      "top": "minecraft:tuff",
+      "under": "minecraft:andesite",
+      "patch": "minecraft:calcite"
+    }
+  },
+  {
+    "id": "worldroot",
+    "material": "world_sap",
+    "parts": [
+      "autumn_edge",
+      "third_sight",
+      "morning_dew",
+      "ancient_bark",
+      "worldnut"
+    ],
+    "gear": [
+      "worldleaf_blade",
+      "oracle_staff",
+      "worldroot_helmet",
+      "worldroot_chestplate",
+      "worldroot_leggings",
+      "worldroot_boots",
+      "heartwood_sigil"
+    ],
+    "boss": "solareth",
+    "alpha": "ratatosk_rex",
+    "ground": {
+      "pools": false,
+      "sea": false,
+      "cave": false,
+      "ceiling": "",
+      "top": "minecraft:grass_block",
+      "under": "minecraft:dirt",
+      "patch": "minecraft:podzol"
+    }
+  },
+  {
+    "id": "tempest_crown",
+    "material": "tempest_glass",
+    "parts": [
+      "wave_crest",
+      "cyclone_hem",
+      "haunted_mast",
+      "bottled_storm",
+      "breaking_wave"
+    ],
+    "gear": [
+      "tempest_katana",
+      "cyclone_spear",
+      "tempest_helmet",
+      "tempest_chestplate",
+      "tempest_leggings",
+      "tempest_boots",
+      "maelstrom_band",
+      "mastwall"
+    ],
+    "boss": "noctyrr",
+    "alpha": "leviatide",
+    "ground": {
+      "pools": false,
+      "sea": true,
+      "cave": false,
+      "ceiling": "",
+      "top": "minecraft:smooth_basalt",
+      "under": "minecraft:basalt",
+      "patch": "minecraft:gravel"
+    }
+  }
+]

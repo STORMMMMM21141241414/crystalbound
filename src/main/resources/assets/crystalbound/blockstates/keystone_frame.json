@@ -1,0 +1,76 @@
+{
+  "variants": {
+    "boss=0,lit=false": {
+      "model": "crystalbound:block/keystone_frame_lantern"
+    },
+    "boss=0,lit=true": {
+      "model": "crystalbound:block/keystone_frame_lantern_lit"
+    },
+    "boss=1,lit=false": {
+      "model": "crystalbound:block/keystone_frame_paper"
+    },
+    "boss=1,lit=true": {
+      "model": "crystalbound:block/keystone_frame_paper_lit"
+    },
+    "boss=2,lit=false": {
+      "model": "crystalbound:block/keystone_frame_antler"
+    },
+    "boss=2,lit=true": {
+      "model": "crystalbound:block/keystone_frame_antler_lit"
+    },
+    "boss=3,lit=false": {
+      "model": "crystalbound:block/keystone_frame_grave"
+    },
+    "boss=3,lit=true": {
+      "model": "crystalbound:block/keystone_frame_grave_lit"
+    },
+    "boss=4,lit=false": {
+      "model": "crystalbound:block/keystone_frame_jade"
+    },
+    "boss=4,lit=true": {
+      "model": "crystalbound:block/keystone_frame_jade_lit"
+    },
+    "boss=5,lit=false": {
+      "model": "crystalbound:block/keystone_frame_clock"
+    },
+    "boss=5,lit=true": {
+      "model": "crystalbound:block/keystone_frame_clock_lit"
+    },
+    "boss=6,lit=false": {
+      "model": "crystalbound:block/keystone_frame_cloud"
+    },
+    "boss=6,lit=true": {
+      "model": "crystalbound:block/keystone_frame_cloud_lit"
+    },
+    "boss=7,lit=false": {
+      "model": "crystalbound:block/keystone_frame_serpent"
+    },
+    "boss=7,lit=true": {
+      "model": "crystalbound:block/keystone_frame_serpent_lit"
+    },
+    "boss=8,lit=false": {
+      "model": "crystalbound:block/keystone_frame_rose"
+    },
+    "boss=8,lit=true": {
+      "model": "crystalbound:block/keystone_frame_rose_lit"
+    },
+    "boss=9,lit=false": {
+      "model": "crystalbound:block/keystone_frame_soul"
+    },
+    "boss=9,lit=true": {
+      "model": "crystalbound:block/keystone_frame_soul_lit"
+    },
+    "boss=10,lit=false": {
+      "model": "crystalbound:block/keystone_frame_silence"
+    },
+    "boss=10,lit=true": {
+      "model": "crystalbound:block/keystone_frame_silence_lit"
+    },
+    "boss=11,lit=false": {
+      "model": "crystalbound:block/keystone_frame_star"
+    },
+    "boss=11,lit=true": {
+      "model": "crystalbound:block/keystone_frame_star_lit"
+    }
+  }
+}

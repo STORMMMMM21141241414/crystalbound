@@ -1,0 +1,14 @@
+{
+  "element": "fire",
+  "health": 48,
+  "attack": 7,
+  "speed": 0.28,
+  "role": "alpha",
+  "secondary": "bone",
+  "abilities": [
+    "heat_wave",
+    "ember_spit"
+  ],
+  "realm": "lanternwood",
+  "part": "first_lantern"
+}

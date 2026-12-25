@@ -1,0 +1,20 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "lake",
+    "main": {
+      "Name": "minecraft:birch_wood"
+    },
+    "second": {
+      "Name": "minecraft:azalea_leaves",
+      "Properties": {
+        "persistent": "true"
+      }
+    },
+    "light": {
+      "Name": "minecraft:sea_lantern"
+    },
+    "min": 10,
+    "max": 14
+  }
+}

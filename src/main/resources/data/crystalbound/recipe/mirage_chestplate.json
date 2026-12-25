@@ -1,0 +1,34 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "rare",
+  "ingredients": [
+    {
+      "item": "crystalbound:djinn_sail",
+      "count": 7
+    },
+    {
+      "item": "crystalbound:mirage_glass",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:silk",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:lightning_essence",
+      "count": 6
+    },
+    {
+      "item": "minecraft:diamond_chestplate",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_djinn_sail",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "crystalbound:mirage_chestplate",
+    "count": 1
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "rare",
+  "ingredients": [
+    {
+      "item": "crystalbound:war_paint",
+      "count": 7
+    },
+    {
+      "item": "crystalbound:idol_jade",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:hide",
+      "count": 4
+    },
+    {
+      "item": "#crystalbound:essences",
+      "count": 6
+    },
+    {
+      "item": "minecraft:diamond_chestplate",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_war_paint",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "crystalbound:jade_chestplate",
+    "count": 1
+  }
+}

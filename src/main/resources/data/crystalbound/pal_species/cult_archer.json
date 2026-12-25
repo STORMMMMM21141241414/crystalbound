@@ -1,0 +1,9 @@
+{
+  "element": "neutral",
+  "health": 20,
+  "attack": 7,
+  "speed": 0.27,
+  "role": "shooter",
+  "secondary": "cult_medallion",
+  "abilities": []
+}

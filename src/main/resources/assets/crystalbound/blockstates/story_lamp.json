@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=true": {
+      "model": "crystalbound:block/story_lamp"
+    },
+    "lit=false": {
+      "model": "crystalbound:block/story_lamp_off"
+    }
+  }
+}

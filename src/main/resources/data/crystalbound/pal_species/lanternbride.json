@@ -1,0 +1,14 @@
+{
+  "element": "neutral",
+  "health": 106,
+  "attack": 21,
+  "speed": 0.32,
+  "role": "stalker",
+  "secondary": "silk",
+  "abilities": [
+    "void_blink",
+    "sonic_pulse"
+  ],
+  "realm": "abyss_gardens",
+  "part": "glowing_veil"
+}

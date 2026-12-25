@@ -1,0 +1,19 @@
+{
+  "type": "crystalbound:backpack",
+  "category": "equipment",
+  "key": {
+    "B": "crystalbound:wanderers_pack",
+    "C": "minecraft:chest",
+    "I": "minecraft:iron_ingot",
+    "L": "minecraft:leather"
+  },
+  "pattern": [
+    "LCL",
+    "IBI",
+    "LLL"
+  ],
+  "result": {
+    "id": "crystalbound:explorers_pack",
+    "count": 1
+  }
+}

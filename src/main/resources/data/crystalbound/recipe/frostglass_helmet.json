@@ -1,0 +1,42 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "epic",
+  "ingredients": [
+    {
+      "item": "crystalbound:cold_candle",
+      "count": 5
+    },
+    {
+      "item": "crystalbound:frostglass",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:core_dust",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:lightning_essence",
+      "count": 4
+    },
+    {
+      "item": "minecraft:netherite_helmet",
+      "count": 1
+    },
+    {
+      "item": "#crystalbound:boss_cores",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_cold_candle",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:pristine_mothers_breath",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "crystalbound:frostglass_helmet",
+    "count": 1
+  }
+}

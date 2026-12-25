@@ -1,0 +1,14 @@
+{
+  "element": "water",
+  "health": 48,
+  "attack": 10,
+  "speed": 0.3,
+  "role": "flyer",
+  "secondary": "silk",
+  "abilities": [
+    "water_jet",
+    "gale"
+  ],
+  "realm": "paper_isles",
+  "part": "folded_fin"
+}

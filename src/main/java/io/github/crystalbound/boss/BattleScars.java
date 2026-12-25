@@ -13,7 +13,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
 
-/** What the arenas of a world looked like before the fights. The damage stays until the next dragon is called. */
+/** What the arenas of a world looked like before the fights. The damage stays until the next boss is called. */
 public final class BattleScars extends SavedData {
 	private record Entry(BlockPos pos, BlockState state) {
 		static final Codec<Entry> CODEC = RecordCodecBuilder.create(i -> i.group(BlockPos.CODEC.fieldOf("pos").forGetter(Entry::pos),
@@ -23,6 +23,9 @@ public final class BattleScars extends SavedData {
 	private static final Codec<BattleScars> CODEC = Entry.CODEC.listOf().xmap(BattleScars::new,
 			scars -> scars.before.entrySet().stream().map(e -> new Entry(e.getKey(), e.getValue())).toList());
 	private static final SavedDataType<BattleScars> TYPE = new SavedDataType<>(Crystalbound.id("battle_scars"), BattleScars::new, CODEC, DataFixTypes.SAVED_DATA_COMMAND_STORAGE);
+
+	/** What was there before players built something in an arena, see {@link PlacedBlocks}. */
+	private static final SavedDataType<BattleScars> PLACED = new SavedDataType<>(Crystalbound.id("placed_blocks"), BattleScars::new, CODEC, DataFixTypes.SAVED_DATA_COMMAND_STORAGE);
 
 	final Map<BlockPos, BlockState> before = new LinkedHashMap<>();
 
@@ -35,5 +38,9 @@ public final class BattleScars extends SavedData {
 
 	static BattleScars of(ServerLevel level) {
 		return level.getDataStorage().computeIfAbsent(TYPE);
+	}
+
+	static BattleScars placed(ServerLevel level) {
+		return level.getDataStorage().computeIfAbsent(PLACED);
 	}
 }

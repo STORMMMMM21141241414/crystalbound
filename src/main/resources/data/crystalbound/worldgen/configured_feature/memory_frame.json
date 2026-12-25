@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "frame",
+    "main": {
+      "Name": "minecraft:gold_block"
+    },
+    "second": {
+      "Name": "minecraft:light_blue_terracotta"
+    },
+    "light": {
+      "Name": "minecraft:sea_lantern"
+    },
+    "min": 7,
+    "max": 11
+  }
+}

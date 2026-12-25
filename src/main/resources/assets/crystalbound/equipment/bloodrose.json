@@ -1,0 +1,19 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "crystalbound:bloodrose"
+      }
+    ],
+    "humanoid_baby": [
+      {
+        "texture": "crystalbound:bloodrose"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "crystalbound:bloodrose"
+      }
+    ]
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "rare",
+  "ingredients": [
+    {
+      "item": "crystalbound:oven_wing",
+      "count": 7
+    },
+    {
+      "item": "crystalbound:kiln_clay",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:feather",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:fire_essence",
+      "count": 6
+    },
+    {
+      "item": "minecraft:iron_chestplate",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_oven_wing",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "crystalbound:terracotta_chestplate",
+    "count": 1
+  }
+}

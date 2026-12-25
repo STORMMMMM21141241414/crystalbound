@@ -1,4 +1,4 @@
-"""Keyframe animations of the two dragon bosses.
+"""Keyframe animations of the bosses.
 
     python3 tools/boss_anims.py sheet.png solareth breath nova:48,100,122 breath@0    # looks at some of them, without names at all
 
@@ -9,7 +9,7 @@ A sign after the tick says how the key is reached: nothing = gently, ! = faster 
 Parts with a side ("arm_r") are written for the right side, there z raises or spreads them and y sweeps them back.
 "arm_*" does the same on both sides. For parts in the middle, a positive y turns to the right, a positive x bows down (tail: lifts).
 "glow" says how brightly the glowing parts shine; "ground" puts the feet (or the whole body) on the floor all the time.
-The lengths have to match DragonMove.java, which decides when something hits. A unit test compares them.
+The lengths have to match DragonMove.java and the like, which decide when something hits. A unit test compares them.
 """
 import math
 import sys
@@ -20,7 +20,7 @@ from PIL import Image, ImageDraw
 PI = math.pi
 EASE = {"": lambda t: t * t * (3 - 2 * t), "!": lambda t: t ** 3, "^": lambda t: 1 - (1 - t) ** 3, "~": lambda t: t,
         "*": lambda t: 1 + 2.7 * (t - 1) ** 3 + 1.7 * (t - 1) ** 2}
-ANIMS = {"solareth": {}, "noctyrr": {}}
+ANIMS = {"solareth": {}, "noctyrr": {}, "gulgrath": {}}
 
 
 def anim(boss, name, length, tracks, glow=None, ground="feet", loop=False):
@@ -45,7 +45,7 @@ def anim(boss, name, length, tracks, glow=None, ground="feet", loop=False):
 
 
 def sample(keys, t):
-    """The same calculation as in DragonAnimation.java. Before the first key the value grows from it, so tracks start with tick 0."""
+    """The same calculation as in BossAnimation.java. Before the first key the value grows from it, so tracks start with tick 0."""
     if t <= keys[0][0]:
         return keys[0][2:]
     for a, b in zip(keys, keys[1:]):
@@ -86,7 +86,7 @@ def lowest(dragon, mode):
     cache = {}
     for b in dragon.boxes:
         name = b["part"]
-        if mode == "feet" and not any(x in name for x in limbs) or any(x in name for x in ("wing", "fore_", "feather", "blade", "flame", "ray", "sun", "prong", "plume")) \
+        if mode == "feet" and not any(x in name for x in limbs) or any(x in name for x in ("wing", "fore_", "feather", "blade", "flame", "ray", "sun", "prong", "plume", "tongue")) \
                 or mode == "feet" and name.startswith("hand_") and dragon.name == "solareth":
             continue
         if name not in cache:
@@ -441,10 +441,170 @@ noc("death", 120, {
 }, glow="0 2 | 4 .2 | 8 3 | 12 .2 | 18 3 | 24 .3 | 42 .5 | 60 2 | 72 5 | 84 .4 | 90 1 | 94 0 | 120 0", ground="all")
 
 
+# Rules of the dragons: noon, the burning sky, the current in the water and the hunt from the clouds.
+_wide = lambda a, b, c, d, up: {"wing_*0": f"0 0 0 0 | {a} 0 .1 {up:g} | {b} 0 .1 {up:g} | {(b + c) // 2} 0 .1 {up - .2:g} | {c} 0 .1 {up:g} | {d} 0 0 0", "fore_*0": f"0 0 0 0 | {a} 0 .1 .15 | {c} 0 .1 .15 | {d} 0 0 0", "wing_*1": f"0 0 0 0 | {a} 0 0 .3 | {c} 0 0 .3 | {d} 0 0 0"}
+sol("noon", 190, {
+    "body": "0 0 0 0 | 40 -.12 0 0 | 60! -.22 0 0 | 170 -.2 0 0 | 190 0 0 0", "neck0": "0 0 0 0 | 40 -.2 0 0 | 60! -.4 0 0 | 170 -.35 0 0 | 190 0 0 0", "neck1": "0 0 0 0 | 60 -.2 0 0 | 170 -.2 0 0 | 190 0 0 0",
+    "head": "0 0 0 0 | 40 .3 0 0 | 60! .1 0 0 | 90 .1 .2 0 | 130 .1 -.2 0 | 170 .1 0 0 | 190 0 0 0", "jaw": "0 0 0 0 | 54 0 0 0 | 60! .5 0 0 | 80 .2 0 0 | 170 .15 0 0 | 190 0 0 0",
+    **_wide(44, 90, 166, 190, .45), "scale:sun": "0 1 1 1 | 50 1.3 1.3 1.3 | 60 2 2 2 | 170 2 2 2 | 190 1 1 1", "sun": "0 0 0 0 | 190~ 0 0 15.7",
+}, glow="0 1 | 40 2 | 60 4 | 170 4 | 190 1")
+sol("burning_sky", 216, {
+    "body": "0 0 0 0 | 12! -.3 0 0 | 170 -.25 0 0 | 200 .08 0 0 | 216 .08 0 0", "neck0": "0 0 0 0 | 12! -.5 0 0 | 170 -.45 0 0 | 200 .5 0 0 | 216 .5 0 0", "neck1": "0 0 0 0 | 12! -.2 0 0 | 170 -.2 0 0 | 200 .2 0 0 | 216 .2 0 0",
+    "head": "0 0 0 0 | 12! -.1 0 0 | 60 0 .3 0 | 110 0 -.3 0 | 170 0 0 0 | 200 .3 0 0 | 216 .3 0 0", "jaw": "0 0 0 0 | 12! .6 0 0 | 40 .3 0 0 | 170 .3 0 0 | 200 .1 0 0 | 216 .1 0 0",
+    "wing_*0": "0 0 0 0 | 12! 0 .1 .6 | 70 0 .1 .35 | 120 0 .1 .6 | 170 0 .1 .5 | 200 .1 .2 -.4 | 216 .1 .2 -.4", "fore_*0": "0 0 0 0 | 12 0 .1 .2 | 170 0 .1 .2 | 200 0 0 -.3 | 216 0 0 -.3",
+    "scale:sun": "0 1 1 1 | 20 1.6 1.6 1.6 | 170 1.5 1.5 1.5 | 200 .4 .4 .4 | 216 .4 .4 .4", "sun": "0 0 0 0 | 200~ 0 0 15.7 | 216 0 0 15.7",
+}, glow="0 1 | 12 4 | 170 4 | 200 .4 | 216 .5")
+_low = {**SQUAT, "torso": ".7 0 0", "chest": ".3 0 0", "arm_*": "-1.0 0 -.2", "forearm_*": ".5 0 0", "neck0": "-.5 0 0", "head": "-.3 0 0"}
+noc("surge", 170, {**hold(_low, 0, 20, 150, 170), "wing_*": "0 0 0 0 | 20 0 .2 .5 | 74 0 .2 .3 | 80! 0 .2 .8 | 106 0 .2 .3 | 112! 0 .2 .8 | 138 0 .2 .3 | 144! 0 .2 .8 | 170 0 0 0",
+    "jaw": "0 0 0 0 | 74 0 0 0 | 80! .6 0 0 | 92 .1 0 0 | 106 .1 0 0 | 112! .6 0 0 | 124 .1 0 0 | 138 .1 0 0 | 144! .6 0 0 | 158 0 0 0 | 170 0 0 0", "tail1": "0 0 0 0 | 20 .3 0 0 | 150 .3 0 0 | 170 0 0 0",
+}, glow="0 1 | 20 1.5 | 74 1 | 80 5 | 90 1 | 106 1 | 112 5 | 122 1 | 138 1 | 144 5 | 154 1 | 170 1")
+noc("hunt", 210, {
+    **{k: f"0 0 0 0 | 12 {v} | 18! {w} | 172 {w} | 188! {v} | 196 {v} | 210 0 0 0" for k, v, w in (("leg_*", "-.65 0 .15", ".45 0 0"), ("leg_*_shin", "1.1 0 0", "-.3 0 0"), ("leg_*_ankle", "-.45 0 0", ".4 0 0"))},
+    "torso": "0 0 0 0 | 12 .6 0 0 | 18! -.2 0 0 | 172 -.3 0 0 | 188! .7 0 0 | 196 .6 0 0 | 210 0 0 0", "arm_*": "0 0 0 0 | 12 .6 0 .1 | 18! -.6 0 .4 | 172 -2.4 0 -.6 | 188! -.8 0 -.25 | 196 -.8 0 -.25 | 210 0 0 0",
+    "wing_*": "0 0 0 0 | 12 -.2 .1 .7 | 18! .1 0 -.9 | 172 0 0 .8 | 188! 0 .3 -.2 | 210 0 0 0", "neck0": "0 0 0 0 | 172 .3 0 0 | 188! -.4 0 0 | 210 0 0 0", "jaw": "0 0 0 0 | 172 .5 0 0 | 188 .2 0 0 | 210 0 0 0",
+}, glow="0 1 | 12 2 | 18 4 | 172 3 | 188 4 | 210 1", ground="all")
+
+
+# ---------------------------------------------------------------- Gulgrath
+def gul(name, length, tracks, **more):
+    anim("gulgrath", name, length, tracks, **more)
+
+
+def keys(*poses):
+    """The same moments for many parts: every pose is ("tick with its sign", {part: values}). Parts a pose does not mention go back to normal."""
+    names = {part for _, pose in poses for part in pose}
+    return {part: " | ".join(f"{tick} {pose.get(part, '1 1 1' if part.startswith('scale:') else '0 0 0')}" for tick, pose in poses) for part in sorted(names)}
+
+
+# Pressed flat, everything folded, ready to jump.
+COIL = {"body": ".12 0 0", "head": "-.1 0 0", "hindleg_*": "-.12 -.1 0", "hindleg_*_shin": "-.12 0 0", "foreleg_*": ".15 .25 -.22", "foreleg_*_shin": "0 0 .3", "scale:sac": "1.1 1.2 1.1"}
+# Shoots up: hind legs stretched out behind, arms thrown forward.
+SPRING = {"body": "-.55 0 0", "head": "-.05 0 0", "hindleg_*": "1.75 -.35 .3", "hindleg_*_shin": "-1.75 0 0", "hindleg_*_foot": "1.7 0 0", "foreleg_*": "-1.1 0 .55", "foreleg_*_shin": "-.2 0 -.7", "foreleg_*_foot": ".5 0 0"}
+# Highest point: all four spread like somebody who falls on purpose.
+SPREAD = {"body": ".1 0 0", "head": "-.3 0 0", "jaw": ".25 0 0", "hindleg_*": ".5 -.7 .25", "hindleg_*_shin": "-.9 0 0", "hindleg_*_foot": ".6 0 0", "foreleg_*": "-.5 -.1 .8", "foreleg_*_shin": "0 0 -.7", "foreleg_*_foot": ".3 0 0", "scale:body": "1.04 .96 1.04"}
+# Flat on the belly, limbs thrown out, pressed wide by its own weight.
+SPLAT = {"body": ".26 0 0", "head": "-.28 0 0", "jaw": "-.1 0 0", "hindleg_*": "-.1 -.55 .1", "hindleg_*_shin": "-.15 0 0", "foreleg_*": "-.5 0 .55", "foreleg_*_shin": "0 0 -.65", "scale:body": "1.14 .78 1.1", "scale:sac": "1.25 .8 1.1", "lid_*": ".22 0 0"}
+
+HOPS = [("16^", COIL), ("20!", SPRING), ("25", SPRING), ("31", SPREAD)]
+gul("slam", 68, {
+    **keys(("0", {}), ("9", COIL), *HOPS, ("36!", SPLAT), ("39", {**SPLAT, "scale:body": "1.05 .92 1.03"}), ("43", SPLAT), ("52", {**SPLAT, "scale:body": "1.04 .95 1.02"}), ("62*", {}), ("68", {})),
+    "rod1": "0 0 0 0 | 10 .2 0 0 | 20! .5 0 0 | 31 -.4 0 0 | 36! .55 0 0 | 41 -.25 0 0 | 46 .15 0 0 | 54 0 0 0 | 68 0 0 0",
+    "cord": "0 0 0 0 | 12 0 0 0 | 20 .9 0 0 | 31 -.6 0 0 | 38 .9 0 0 | 44 -.7 0 0 | 50 .5 0 0 | 57 -.25 0 0 | 68 0 0 0",
+    "roof_r": "0 0 0 0 | 31 0 0 .1 | 36! 0 0 -.06 | 40 0 0 .04 | 46 0 0 0 | 68 0 0 0", "roof_l": "0 0 0 0 | 31 0 0 -.1 | 36! 0 0 .06 | 40 0 0 -.04 | 46 0 0 0 | 68 0 0 0",
+}, glow="0 1 | 9 1.6 | 31 2.2 | 36 3.2 | 46 1.2 | 68 1", ground="all")
+
+# Draws back, then the whole front of the body becomes a mouth that snaps shut.
+gul("chomp", 38, {
+    "body": "0 0 0 0 | 9 -.2 0 0 | 15 -.26 0 0 | 20! .2 0 0 | 25 .16 0 0 | 38 0 0 0", "pos:body": "0 0 0 0 | 9 0 0 5 | 15 0 0 7 | 20! 0 0 -7 | 25 0 0 -5 | 38 0 0 0",
+    "head": "0 0 0 0 | 9 -.35 0 0 | 15 -.62 0 0 | 20! .12 0 0 | 23 .05 0 0 | 38 0 0 0", "jaw": "0 0 0 0 | 9 .5 0 0 | 15 .95 0 0 | 18 .9 0 0 | 20! -.12 0 0 | 24 .1 0 0 | 28 -.05 0 0 | 38 0 0 0",
+    "foreleg_*": "0 0 0 0 | 15 .25 0 0 | 20! -.35 0 .1 | 26 -.3 0 0 | 38 0 0 0", "hindleg_*": "0 0 0 0 | 15 -.05 0 0 | 20! .3 0 0 | 26 .2 0 0 | 38 0 0 0", "hindleg_*_shin": "0 0 0 0 | 20! -.3 0 0 | 26 -.2 0 0 | 38 0 0 0",
+    "scale:sac": "0 1 1 1 | 15 .8 .7 .8 | 20 1 1 1 | 26 1.25 1.5 1.2 | 31 .95 .9 1 | 38 1 1 1", "lid_*": "0 0 0 0 | 17 -.1 0 0 | 20! .35 0 0 | 26 .3 0 0 | 33 0 0 0 | 38 0 0 0",
+    "rod1": "0 0 0 0 | 15 .15 0 0 | 21! -.35 0 0 | 27 .2 0 0 | 38 0 0 0", "cord": "0 0 0 0 | 15 -.3 0 0 | 21! .8 0 0 | 27 -.5 0 0 | 33 .2 0 0 | 38 0 0 0",
+}, glow="0 1 | 15 2 | 20 1 | 26 1.8 | 38 1")
+
+# Takes aim, the tongue shoots out piece by piece, sticks, and is reeled in.
+OUT = lambda n: f"0 0 0 0 | {19 + n * 0.5:g} 0 0 0 | 24! 0 0 -15 | 27 0 0 -15 | {40 - n * 0.6:g} 0 0 0 | 58 0 0 0"
+WAG = lambda n: f"0 0 0 0 | 24 0 0 0 | 28 0 {.09 * (-1) ** n:g} 0 | 32 0 {-.1 * (-1) ** n:g} 0 | 36 0 {.07 * (-1) ** n:g} 0 | 40 0 0 0 | 58 0 0 0"
+gul("tongue", 58, {
+    "body": "0 0 0 0 | 8 .1 0 0 | 17 -.1 0 0 | 24! .12 0 0 | 28 .1 0 0 | 40 -.14 0 0 | 46 .06 0 0 | 58 0 0 0", "pos:body": "0 0 0 0 | 17 0 0 5 | 24! 0 0 -4 | 30 0 0 -2 | 40 0 0 4 | 48 0 0 0 | 58 0 0 0",
+    "head": "0 0 0 0 | 8 .1 0 0 | 17 -.3 0 0 | 24! -.38 0 0 | 36 -.36 0 0 | 41! 0 0 0 | 47 -.12 0 0 | 58 0 0 0", "jaw": "0 0 0 0 | 8 -.05 0 0 | 17 .55 0 0 | 24! .62 0 0 | 36 .55 0 0 | 41! -.1 0 0 | 46 .06 0 0 | 58 0 0 0",
+    "tongue0": "0 0 0 0 | 19 -.32 0 0 | 24 -.35 0 0 | 30 -.32 0 0 | 40 -.25 0 0 | 44 0 0 0 | 58 0 0 0", "pos:tongue0": "0 0 0 0 | 17 0 0 3 | 24! 0 0 -8 | 28 0 0 -8 | 40 0 0 0 | 58 0 0 0",
+    "scale:tongue0": "0 1 1 1 | 18 1 1 1 | 24! .9 .9 1.14 | 27 1 1.1 1.14 | 40 1 1 1 | 58 1 1 1", "scale:tonguetip": "0 .8 1 .8 | 18 .8 1 .8 | 24! 1.6 1.5 1 | 26 2.1 1.7 1 | 36 1.7 1.6 1 | 41 .8 1 .8 | 58 .8 1 .8",
+    **{f"pos:tongue{n}": OUT(n) for n in range(1, 6)}, **{f"tongue{n}": WAG(n) for n in range(1, 6)},
+    "foreleg_*": "0 0 0 0 | 17 .15 0 -.1 | 24! -.25 0 .1 | 36 .2 0 0 | 46 0 0 0 | 58 0 0 0", "hindleg_*": "0 0 0 0 | 24 .12 0 0 | 36 -.1 0 0 | 46 0 0 0 | 58 0 0 0",
+    "lid_*": "0 0 0 0 | 8 .22 0 0 | 17 .2 0 0 | 24! -.12 0 0 | 40 -.05 0 0 | 43 .4 0 0 | 49 .3 0 0 | 58 0 0 0", "scale:sac": "0 1 1 1 | 17 1.12 1.3 1.1 | 24! .8 .6 .8 | 40 .9 .8 .9 | 46 1.25 1.5 1.2 | 52 .95 .95 1 | 58 1 1 1",
+    "cord": "0 0 0 0 | 17 -.25 0 0 | 25! .6 0 0 | 31 -.4 0 0 | 41 .5 0 0 | 48 -.3 0 0 | 58 0 0 0",
+}, glow="0 1 | 17 2.4 | 24 1.2 | 44 1.8 | 58 1")
+
+# The throat swells up to a lantern of its own and empties in three bursts.
+SHOTS = (28, 42, 56)
+EMPTY = lambda full, shot: " | ".join(f"{t} {full} | {t + 2}^ {shot} | {t + 8} {shot}" for t in SHOTS)
+gul("spit", 82, {
+    "body": f"0 0 0 0 | 12 -.22 0 0 | {EMPTY('-.3 0 0', '-.06 0 0')} | 82 0 0 0", "pos:body": f"0 0 0 0 | 12 0 0 2 | {EMPTY('0 0 4', '0 0 -2')} | 82 0 0 0",
+    "head": f"0 0 0 0 | 12 -.1 0 0 | {EMPTY('-.05 0 0', '-.3 0 0')} | 82 0 0 0", "jaw": f"0 0 0 0 | 10 -.12 0 0 | {EMPTY('-.12 0 0', '.62 0 0')} | 72 .1 0 0 | 82 0 0 0",
+    "scale:sac": "0 1 1 1 | 6 .8 .8 .8 | 24* 1.3 2 1.35 | 28 1.33 2.1 1.4 | 30^ 1.1 1.4 1.1 | 40 1.28 1.9 1.32 | 42 1.3 1.95 1.35 | 44^ 1.05 1.2 1.05 | 54 1.24 1.75 1.3 | 56 1.26 1.8 1.3 | 58^ .8 .6 .8 | 70 .9 .8 .9 | 82 1 1 1",
+    "foreleg_*": "0 0 0 0 | 14 -.1 0 -.25 | 58 -.1 0 -.25 | 82 0 0 0", "foreleg_*_shin": "0 0 0 0 | 14 0 0 .32 | 58 0 0 .32 | 82 0 0 0",
+    "lid_*": f"0 0 0 0 | 12 -.1 0 0 | {EMPTY('-.1 0 0', '.35 0 0')} | 82 0 0 0", "cord": "0 0 0 0 | 28 -.2 0 0 | 32 .45 0 0 | 40 -.3 0 0 | 46 .45 0 0 | 54 -.3 0 0 | 60 .45 0 0 | 68 -.2 0 0 | 82 0 0 0",
+    **{f"reed{n}": "0 0 0 0 | 28 0 0 0 | 31 -.2 0 0 | 38 .08 0 0 | 45 -.2 0 0 | 52 .08 0 0 | 59 -.2 0 0 | 66 .06 0 0 | 82 0 0 0" for n in range(8)},
+}, glow="0 1 | 24 2.2 | 28 2.8 | 30 1.4 | 41 2.3 | 44 1.3 | 55 2.2 | 58 .5 | 82 1")
+
+# Shovels itself into the ground with all four legs, head first.
+SHOVEL = lambda a, b, start: f"0 0 0 0 | {start} {a} | " + " | ".join(f"{start + 5 * n + 5} {b if n % 2 == 0 else a}" for n in range(4)) + f" | 36 {a}"
+_in = {"head": "-.5 0 0", "jaw": ".95 0 0", "body": "-.12 0 0", "foreleg_*": "-.2 0 .1", "scale:sac": "1.3 1.9 1.35", "lid_*": "-.1 0 0"}
+_full = {"head": "-.05 0 0", "jaw": "-.12 0 0", "body": ".08 0 0", "scale:body": "1.1 1.05 1.08", "scale:sac": "1.3 1.7 1.3", "lid_*": ".3 0 0"}
+gul("swallow", 236, keys(("0", {}), ("14", {**_in, "jaw": ".3 0 0"}), ("20", _in), *[(str(t), {**_in, "head": f"{-.5 + .06 * (n % 2):g} 0 0"}) for n, t in enumerate(range(26, 54, 6))], ("56!", {**_full, "head": ".12 0 0"}),
+    *[(str(t), _full if n % 2 else {**_full, "scale:body": "1.04 .98 1.03", "scale:sac": "1.15 1.4 1.15"}) for n, t in enumerate(range(68, 212, 12))], ("218!", _in), ("236", {})), glow="0 1 | 20 2 | 52 3 | 56 1 | 212 2 | 236 1")
+gul("mud", 92, keys(("0", {}), ("14", {**COIL, "scale:sac": "1.3 1.8 1.3"}), ("28", {"body": "-.4 0 0", "head": "-.2 0 0", "foreleg_*": "-.9 0 .4", "foreleg_*_shin": "-.2 0 -.5"}), ("34!", {k: v for k, v in SPLAT.items()}), ("48", SPLAT), ("70", {**SPLAT, "scale:body": "1.05 .92 1.03"}), ("92", {})), glow="0 1 | 14 2 | 34 3 | 92 1", ground="all")
+
+gul("burrow", 36, {
+    "body": "0 0 0 0 | 8 -.18 0 0 | 14! .3 0 0 | 28 .22 0 0 | 36 .05 0 0", "head": "0 0 0 0 | 8 -.1 0 0 | 14! .2 0 0 | 36 .1 0 0", "jaw": "0 0 0 0 | 8 .3 0 0 | 13 -.1 0 0 | 36 -.1 0 0",
+    "foreleg_r": SHOVEL("-.7 0 .4", ".5 .3 -.1", 8), "foreleg_l": SHOVEL("-.7 0 .4", ".5 .3 -.1", 11), "hindleg_r": SHOVEL("-.15 -.3 .1", ".6 -.2 0", 10), "hindleg_l": SHOVEL("-.15 -.3 .1", ".6 -.2 0", 8),
+    "hindleg_*_shin": "0 0 0 0 | 12 -.4 0 0 | 17 0 0 0 | 22 -.4 0 0 | 27 0 0 0 | 36 -.2 0 0", "lid_*": "0 0 0 0 | 12 .3 0 0 | 36 .3 0 0",
+    "shrine": "0 0 0 0 | 12 0 0 .08 | 17 0 0 -.08 | 22 0 0 .08 | 27 0 0 -.06 | 36 0 0 0", "cord": "0 0 0 0 | 12 .5 0 .3 | 18 -.4 0 -.4 | 24 .3 0 .4 | 30 -.2 0 -.3 | 36 0 0 0",
+}, glow="0 1 | 14 2 | 36 2.4", ground=None)
+gul("tunnel", 20, {
+    "body": "0 .05 0 .05 | 5 .08 .06 0 | 10 .05 0 -.05 | 15 .08 -.06 0 | 20 .05 0 .05", "head": "0 .1 0 0 | 20 .1 0 0", "jaw": "0 -.1 0 0 | 20 -.1 0 0",
+    "foreleg_r": "0 -.7 0 .4 | 10 .5 .3 -.1 | 20 -.7 0 .4", "foreleg_l": "0 .5 .3 -.1 | 10 -.7 0 .4 | 20 .5 .3 -.1", "shrine": "0 .12 0 0 | 10 .16 0 0 | 20 .12 0 0",
+    "cord": "0 -.6 0 .15 | 5 -.75 0 0 | 10 -.6 0 -.15 | 15 -.75 0 0 | 20 -.6 0 .15", "rod1": "0 -.12 .05 0 | 10 -.12 -.05 0 | 20 -.12 .05 0", **{f"reed{n}": "0 -.3 0 .05 | 10 -.36 0 -.05 | 20 -.3 0 .05" for n in range(8)},
+}, glow="0 2.4 | 10 3 | 20 2.4", ground=None, loop=True)
+
+# Mouth first out of the ground, over the top with everything stretched, and flat on the belly.
+BREACH = {"body": "-1.0 0 0", "head": "-.3 0 0", "jaw": ".85 0 0", "hindleg_*": "1.6 -.35 .3", "hindleg_*_shin": "-1.6 0 0", "hindleg_*_foot": "1.6 0 0", "foreleg_*": ".5 .3 .2", "foreleg_*_shin": "0 0 -.3", "scale:body": ".94 1.05 1.1", "scale:sac": "1.2 1.4 1.2"}
+GULP = {**BREACH, "body": "-.7 0 0", "head": "0 0 0", "jaw": "-.12 0 0", "foreleg_*": "-.6 0 .6", "scale:sac": "1.3 1.9 1.35"}
+gul("erupt", 66, {
+    **keys(("0", {"body": ".05 0 0", "head": ".1 0 0"}), ("12", COIL), ("28", COIL), ("31!", BREACH), ("35", BREACH), ("38!", GULP), ("43", SPREAD), ("47!", SPLAT), ("50", {**SPLAT, "scale:body": "1.04 .93 1.02"}), ("54", SPLAT), ("62*", {}), ("66", {})),
+    "rod1": "0 0 0 0 | 30 0 0 0 | 34! .6 0 0 | 43 -.4 0 0 | 47! .5 0 0 | 52 -.25 0 0 | 57 .1 0 0 | 66 0 0 0", "cord": "0 0 0 0 | 30 0 0 0 | 34 1.1 0 .3 | 43 -.7 0 -.3 | 49 .9 0 0 | 55 -.5 0 0 | 66 0 0 0",
+}, glow="0 2.4 | 28 3 | 31 5 | 38 3 | 47 2 | 66 1", ground="all")
+
+# Out of breath: lies there with its tongue hanging out, and the lantern almost goes out.
+HEAVE = lambda low, high: " | ".join(f"{t} {low if n % 2 else high}" for n, t in enumerate(range(12, 80, 8)))
+TIRED = {**{k: v for k, v in SPLAT.items() if ":" not in k and k not in ("lid_*", "jaw", "head", "body")}}
+gul("dazed", 90, {
+    **{k: f"0 0 0 0 | 8 {v} | 78 {v} | 90 0 0 0" for k, v in TIRED.items()}, "body": f"0 0 0 0 | 6! .26 0 0 | {HEAVE('.22 0 .02', '.27 0 -.02')} | 90 0 0 0",
+    "scale:body": f"0 1 1 1 | 6 1.1 .84 1.06 | {HEAVE('1.03 .98 1.02', '1.09 .86 1.06')} | 90 1 1 1", "head": f"0 0 0 0 | 8 -.1 0 .06 | {HEAVE('-.16 .06 .08', '-.06 -.04 -.05')} | 84 -.2 0 0 | 90 0 0 0",
+    "jaw": f"0 0 0 0 | 8 .3 0 0 | {HEAVE('.36 0 0', '.2 0 0')} | 86 -.05 0 0 | 90 0 0 0", "lid_*": f"0 0 0 0 | 10 .4 0 0 | {HEAVE('.36 0 0', '.45 0 0')} | 90 0 0 0",
+    "tongue0": "0 0 0 0 | 10 -.12 .2 0 | 76 -.12 .2 0 | 84 0 0 0 | 90 0 0 0", "pos:tongue0": "0 0 0 0 | 10 1 0 -9 | 76 1 0 -9 | 84 0 0 0 | 90 0 0 0",
+    "tongue1": f"0 0 0 0 | 10 .15 .1 0 | {HEAVE('.12 .14 0', '.18 .06 0')} | 84 0 0 0 | 90 0 0 0", "pos:tongue1": "0 0 0 0 | 10 0 0 -9 | 76 0 0 -9 | 84 0 0 0 | 90 0 0 0", "tongue2": "0 0 0 0 | 10 -.42 .1 0 | 76 -.42 .1 0 | 84 0 0 0 | 90 0 0 0", "pos:tongue2": "0 0 0 0 | 10 0 0 -8 | 76 0 0 -8 | 84 0 0 0 | 90 0 0 0",
+    "scale:sac": f"0 1 1 1 | 8 .8 .6 .8 | {HEAVE('1.1 .65 1.05', '.8 .55 .85')} | 90 1 1 1", "rod1": "0 0 0 0 | 8 .5 0 0 | 80 .5 0 0 | 90 0 0 0", "cord": "0 0 0 0 | 8 -.5 0 0 | 80 -.5 0 0 | 90 0 0 0",
+}, glow="0 1 | 8 .3 | 30 .15 | 33 .7 | 36 .1 | 60 .2 | 63 .8 | 66 .2 | 90 1", ground="all")
+
+BELLOW = lambda a, b: " | ".join(f"{t} {a if n % 2 else b}" for n, t in enumerate(range(24, 49, 3)))
+gul("roar", 60, {
+    "body": f"0 0 0 0 | 14 .12 0 0 | {BELLOW('-.34 0 .015', '-.4 0 -.015')} | 60 0 0 0", "pos:body": "0 0 0 0 | 14 0 0 6 | 24! 0 0 -3 | 48 0 0 -2 | 60 0 0 0",
+    "head": f"0 0 0 0 | 14 .25 0 0 | {BELLOW('-.5 .05 .03', '-.55 -.05 -.03')} | 60 0 0 0", "jaw": f"0 0 0 0 | 14 -.12 0 0 | {BELLOW('.95 0 0', '.85 0 0')} | 60 0 0 0",
+    "foreleg_*": "0 0 0 0 | 14 .15 0 -.2 | 24! -.15 0 .12 | 48 -.12 0 .1 | 60 0 0 0", "scale:sac": f"0 1 1 1 | 14 1.3 1.9 1.35 | {BELLOW('1.2 1.4 1.2', '1.05 1.15 1.05')} | 60 1 1 1", "lid_*": "0 0 0 0 | 14 .2 0 0 | 24! -.3 0 0 | 48 -.25 0 0 | 60 0 0 0",
+    "tongue0": f"0 0 0 0 | 20 0 0 0 | {BELLOW('-.35 .05 0', '-.25 -.05 0')} | 60 0 0 0", **{f"reed{n}": f"0 0 0 0 | 20 0 0 0 | {BELLOW('.2 0 .08', '.3 0 -.08')} | 60 0 0 0" for n in range(8)},
+    "rod1": f"0 0 0 0 | 14 -.1 0 0 | {BELLOW('.2 0 0', '.27 0 0')} | 60 0 0 0", "cord": f"0 0 0 0 | 14 .2 0 0 | {BELLOW('-.5 0 .3', '-.2 0 -.3')} | 60 0 0 0",
+}, glow="0 1 | 14 3 | 24 4.5 | 48 3 | 60 1.5")
+
+# Nothing but a sunken shrine with a light. It turns over in its sleep, bursts out of the mud, shakes itself and bellows.
+SHAKE = " | ".join(f"{t} {'.02 .12 .09' if n % 2 else '.02 -.12 -.09'}" for n, t in enumerate(range(66, 75, 2)))
+gul("awaken", 110, {
+    **keys(("0", COIL), ("40", COIL), ("46!", BREACH), ("52", {**SPRING, "jaw": ".3 0 0"}), ("57", SPREAD), ("62!", SPLAT), ("65", {}), ("110", {})),
+    "body": f"0 .12 0 .1 | 14 .12 0 .1 | 26 .12 0 -.06 | 40 .12 0 0 | 46! -1.0 0 0 | 52 -.55 0 0 | 57 .1 0 0 | 62! .26 0 0 | {SHAKE} | 78 .1 0 0 | 84! -.36 0 0 | 100 -.34 0 0 | 110 0 0 0",
+    "head": "0 -.1 0 0 | 40 -.1 0 0 | 46! -.3 0 0 | 57 -.3 0 0 | 62! -.28 0 0 | 68 0 -.15 -.1 | 73 0 .15 .1 | 78 .2 0 0 | 84! -.5 .04 0 | 89 -.54 -.05 0 | 94 -.5 .05 0 | 100 -.5 0 0 | 110 0 0 0",
+    "jaw": "0 0 0 0 | 40 0 0 0 | 46! .85 0 0 | 57 .25 0 0 | 62! -.1 0 0 | 78 -.12 0 0 | 84! .92 0 0 | 89 .82 0 0 | 94 .92 0 0 | 100 .8 0 0 | 110 0 0 0",
+    "scale:sac": "0 1 1 1 | 40 1 1 1 | 46 1.2 1.4 1.2 | 57 1 1 1 | 78 1.3 1.9 1.35 | 84 1.2 1.4 1.2 | 100 1.1 1.2 1.1 | 110 1 1 1", "tongue0": "0 0 0 0 | 80 0 0 0 | 85 -.3 0 0 | 100 -.3 0 0 | 110 0 0 0",
+    "rod1": "0 0 0 0 | 40 0 0 0 | 47! .6 0 0 | 57 -.4 0 0 | 62! .5 0 0 | 68 -.2 .1 0 | 73 0 -.1 0 | 84 .25 0 0 | 100 .2 0 0 | 110 0 0 0", "cord": "0 0 0 0 | 14 .2 0 .25 | 26 -.2 0 -.25 | 40 0 0 0 | 47 1.1 0 0 | 57 -.7 0 0 | 64 .8 0 .4 | 70 -.3 0 -.6 | 76 0 0 .4 | 84 -.5 0 -.2 | 100 -.3 0 0 | 110 0 0 0",
+}, glow="0 .5 | 8 1.2 | 14 .4 | 26 1.8 | 32 .6 | 40 3 | 46 5 | 57 2 | 78 3 | 84 4.5 | 100 3 | 110 1", ground=None)
+
+# Swells up more and more, all the air escapes at once, it topples forward and sinks into the mud with its shrine.
+gul("death", 120, {
+    "body": "0 0 0 0 | 6 -.12 .1 .08 | 12 .05 -.1 -.08 | 20 0 0 0 | 44 -.3 0 0 | 56 -.42 0 0 | 60 -.44 0 .03 | 64 -.42 0 -.03 | 74! .3 0 .1 | 78 .24 0 .08 | 82 .28 0 .1 | 120 .1 .1 .22", "pos:body": "0 0 0 0 | 56 0 0 4 | 74! 0 0 -6 | 84 0 0 -6 | 120~ 0 33 -6",
+    "scale:body": "0 1 1 1 | 20 .97 1 1 | 44 1.12 1.12 1.08 | 58 1.2 1.2 1.12 | 64 1.24 1.24 1.14 | 68! .95 .9 1 | 74! 1.16 .74 1.12 | 79 1.02 .9 1.02 | 84 1.08 .82 1.06 | 120 1.08 .82 1.06",
+    "head": "0 0 0 0 | 6 -.2 .2 0 | 12 .1 -.2 0 | 20 .1 0 0 | 44 -.35 0 0 | 64 -.5 0 0 | 68! -.6 0 0 | 75! .2 .1 .12 | 80 .1 .1 .12 | 120 .1 .15 .15", "jaw": "0 0 0 0 | 6 .4 0 0 | 12 0 0 0 | 44 -.12 0 0 | 64 -.12 0 0 | 67! 1.0 0 0 | 75! .05 0 0 | 80 .22 0 0 | 120 .2 0 0",
+    "scale:sac": "0 1 1 1 | 20 1 1 1 | 44 1.3 1.9 1.3 | 64 1.5 2.3 1.4 | 68! .8 .6 .8 | 75 1.2 .6 1.1 | 120 .8 .5 .8", "lid_*": "0 0 0 0 | 44 -.2 0 0 | 64 -.35 0 0 | 75! .3 0 0 | 90 .5 0 0 | 120 .5 0 0",
+    "foreleg_*": "0 0 0 0 | 20 .2 0 -.1 | 44 -.1 0 .1 | 64 -.1 0 .15 | 74! -.55 0 .5 | 120 -.55 0 .5", "foreleg_*_shin": "0 0 0 0 | 64 0 0 0 | 74! 0 0 -.6 | 120 0 0 -.6", "hindleg_*": "0 0 0 0 | 64 0 0 0 | 74! -.1 -.5 .1 | 120 -.1 -.5 .1",
+    "tongue0": "0 0 0 0 | 74 0 0 0 | 80 .05 -.25 0 | 120 .05 -.25 0", "pos:tongue0": "0 0 0 0 | 67 0 0 0 | 75! 0 0 -10 | 120 0 0 -10", "pos:tongue1": "0 0 0 0 | 67 0 0 0 | 75! 0 0 -10 | 120 0 0 -10", "tongue1": "0 0 0 0 | 74 0 0 0 | 80 .1 -.25 0 | 120 .1 -.25 0",
+    "rod1": "0 0 0 0 | 64 -.2 0 0 | 75! .7 0 0 | 81 .4 0 0 | 86 .6 0 0 | 120 .8 0 0", "cord": "0 0 0 0 | 8 .5 0 .4 | 16 -.5 0 -.4 | 30 0 0 0 | 64 .2 0 0 | 76 1 0 0 | 83 -.6 0 0 | 90 -.2 0 0 | 100 -.7 0 0 | 120 -.9 0 0",
+}, glow="0 2 | 4 .4 | 8 2 | 20 1 | 44 2 | 64 3.4 | 68 1 | 76 .3 | 84 1.4 | 88 .2 | 96 1 | 100 .1 | 108 .5 | 112 0 | 120 0", ground="all")
+
+
 def sheet(path, boss, names, cell=300):
     """Rows of pictures, one animation per row: "breath" shows six moments, "breath:20,28,47" those ticks. A name with @ and an angle turns the camera."""
-    from boss_models import noctyrr, solareth
-    dragon = {"solareth": solareth, "noctyrr": noctyrr}[boss]()
+    from beast_models import BEASTS
+    from boss_models import gulgrath, noctyrr, solareth
+    dragon = {"solareth": solareth, "noctyrr": noctyrr, "gulgrath": gulgrath, **BEASTS}[boss]()
     finish(dragon)
     rows = []
     for name in names or ANIMS[boss]:

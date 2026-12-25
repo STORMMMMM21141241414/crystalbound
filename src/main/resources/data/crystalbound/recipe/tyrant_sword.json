@@ -1,0 +1,42 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "epic",
+  "ingredients": [
+    {
+      "item": "crystalbound:tyrant_mane",
+      "count": 8
+    },
+    {
+      "item": "crystalbound:giant_fiber",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:sap",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:plant_essence",
+      "count": 8
+    },
+    {
+      "item": "minecraft:diamond_sword",
+      "count": 1
+    },
+    {
+      "item": "#crystalbound:boss_cores",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_tyrant_mane",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:pristine_drumskin",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "crystalbound:tyrant_sword",
+    "count": 1
+  }
+}

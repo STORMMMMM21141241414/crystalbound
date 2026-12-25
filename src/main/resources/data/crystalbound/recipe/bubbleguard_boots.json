@@ -1,0 +1,34 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "rare",
+  "ingredients": [
+    {
+      "item": "crystalbound:tower_shell",
+      "count": 5
+    },
+    {
+      "item": "crystalbound:bubble_skin",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:shell",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:earth_essence",
+      "count": 4
+    },
+    {
+      "item": "minecraft:diamond_boots",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_tower_shell",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "crystalbound:bubbleguard_boots",
+    "count": 1
+  }
+}

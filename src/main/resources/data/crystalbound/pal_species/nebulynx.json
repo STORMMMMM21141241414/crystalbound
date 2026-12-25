@@ -1,0 +1,14 @@
+{
+  "element": "neutral",
+  "health": 138,
+  "attack": 32,
+  "speed": 0.35,
+  "role": "stalker",
+  "secondary": "hide",
+  "abilities": [
+    "pounce",
+    "void_blink"
+  ],
+  "realm": "starfall_crater",
+  "part": "nebula_fur"
+}

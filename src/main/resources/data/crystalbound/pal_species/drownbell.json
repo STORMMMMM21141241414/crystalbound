@@ -1,0 +1,14 @@
+{
+  "element": "neutral",
+  "health": 28,
+  "attack": 5,
+  "speed": 0.25,
+  "role": "disruptor",
+  "secondary": "bone",
+  "abilities": [
+    "sonic_pulse",
+    "void_blink"
+  ],
+  "realm": "candlefen",
+  "part": "drowned_clapper"
+}

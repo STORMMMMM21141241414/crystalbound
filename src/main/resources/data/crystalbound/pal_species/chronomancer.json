@@ -1,0 +1,14 @@
+{
+  "element": "neutral",
+  "health": 160,
+  "attack": 21,
+  "speed": 0.24,
+  "role": "alpha",
+  "secondary": "core_dust",
+  "abilities": [
+    "void_blink",
+    "sonic_pulse"
+  ],
+  "realm": "clockwork_caves",
+  "part": "broken_hour"
+}

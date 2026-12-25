@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "orchard",
+    "main": {
+      "Name": "minecraft:polished_basalt"
+    },
+    "second": {
+      "Name": "minecraft:red_terracotta"
+    },
+    "light": {
+      "Name": "minecraft:shroomlight"
+    },
+    "min": 9,
+    "max": 14
+  }
+}

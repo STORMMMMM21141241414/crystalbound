@@ -1,0 +1,14 @@
+{
+  "element": "earth",
+  "health": 98,
+  "attack": 19,
+  "speed": 0.32,
+  "role": "charger",
+  "secondary": "hide",
+  "abilities": [
+    "ram",
+    "ground_slam"
+  ],
+  "realm": "clockwork_caves",
+  "part": "pendulum_tail"
+}

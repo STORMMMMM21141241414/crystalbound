@@ -1,0 +1,14 @@
+{
+  "element": "neutral",
+  "health": 50,
+  "attack": 10,
+  "speed": 0.26,
+  "role": "disruptor",
+  "secondary": "silk",
+  "abilities": [
+    "void_blink",
+    "sonic_pulse"
+  ],
+  "realm": "antler_forest",
+  "part": "blood_velvet"
+}

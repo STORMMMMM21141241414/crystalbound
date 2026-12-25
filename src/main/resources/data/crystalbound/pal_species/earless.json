@@ -1,0 +1,14 @@
+{
+  "element": "neutral",
+  "health": 128,
+  "attack": 30,
+  "speed": 0.34,
+  "role": "stalker",
+  "secondary": "hide",
+  "abilities": [
+    "pounce",
+    "void_blink"
+  ],
+  "realm": "silent_deep",
+  "part": "listening_skin"
+}

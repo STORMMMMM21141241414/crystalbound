@@ -1,0 +1,34 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "rare",
+  "ingredients": [
+    {
+      "item": "crystalbound:still_shadow",
+      "count": 5
+    },
+    {
+      "item": "crystalbound:mirror_shard",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:silk",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:water_essence",
+      "count": 4
+    },
+    {
+      "item": "minecraft:diamond_helmet",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_still_shadow",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "crystalbound:reflection_helmet",
+    "count": 1
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "epic",
+  "ingredients": [
+    {
+      "item": "crystalbound:bottled_storm",
+      "count": 7
+    },
+    {
+      "item": "crystalbound:tempest_glass",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:core_dust",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:lightning_essence",
+      "count": 6
+    },
+    {
+      "item": "minecraft:netherite_leggings",
+      "count": 1
+    },
+    {
+      "item": "#crystalbound:boss_cores",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_bottled_storm",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:pristine_bound_cover",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "crystalbound:tempest_leggings",
+    "count": 1
+  }
+}

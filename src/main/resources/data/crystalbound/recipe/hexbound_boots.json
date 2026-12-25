@@ -1,0 +1,30 @@
+{
+  "type": "crystalbound:pile",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crystalbound:pinned_straw",
+      "count": 5
+    },
+    {
+      "item": "crystalbound:witch_sap",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:silk",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:plant_essence",
+      "count": 4
+    },
+    {
+      "item": "minecraft:iron_boots",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "crystalbound:hexbound_boots",
+    "count": 1
+  }
+}

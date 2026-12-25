@@ -1,0 +1,19 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "crystalbound:choir"
+      }
+    ],
+    "humanoid_baby": [
+      {
+        "texture": "crystalbound:choir"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "crystalbound:choir"
+      }
+    ]
+  }
+}

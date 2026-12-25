@@ -1,0 +1,15 @@
+{
+  "icon": "crystalbound:bloodrose",
+  "level": 36,
+  "cost": 2,
+  "recipes": [
+    "crystalbound:bloodrose_blade",
+    "crystalbound:briar_spear",
+    "crystalbound:bloodrose_helmet",
+    "crystalbound:bloodrose_chestplate",
+    "crystalbound:bloodrose_leggings",
+    "crystalbound:bloodrose_boots",
+    "crystalbound:rose_signet",
+    "crystalbound:rosewindow_shield"
+  ]
+}

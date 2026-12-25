@@ -1,0 +1,35 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "legendary",
+  "boss": "pyrrhex",
+  "ingredients": [
+    {
+      "item": "crystalbound:chain_iron",
+      "count": 5
+    },
+    {
+      "item": "crystalbound:crown_fragment",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:abyss_core",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:glacier_core",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_charged_pollen",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:pristine_amber_limb",
+      "count": 3
+    }
+  ],
+  "result": {
+    "id": "crystalbound:forge_helmet",
+    "count": 1
+  }
+}

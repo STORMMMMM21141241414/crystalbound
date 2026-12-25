@@ -106,27 +106,14 @@ def sprite(path, rows, colors):
     save(img, path)
 
 
-CRYSTAL = ["....oo....", "...obho...", "..obbhho..", ".obbmbhho.", ".obmmbbho.", "obbmmbbbho", "rrrrrrrrrr",
-           "rRRRwwRRRr", "rrrrrrrrrr", "obbmmbbbdo", ".obmmbbdo.", ".obbmbddo.", "..obbddo..", "...obdo...", "....oo...."]
-BAIT = ["....gg....", "...gGg....", "...gg.....", "..obbo....", ".obyybo...", "obyybbbo..", "obybbbdo..", "obbbbddo..",
-        ".obbddo...", "..oooo...."]
-NET = ["o..........o", ".oooooooooo.", ".ow.w..w.wo.", ".o.w.ww.w.o.", ".ow.w..w.wo.", ".o.w.ww.w.o.", ".o.w.ww.w.o.",
-       ".ow.w..w.wo.", ".o.w.ww.w.o.", ".ow.w..w.wo.", ".oooooooooo.", "o..........o"]
 EGG = ["....oooo....", "...obbbho...", "..obbbbhho..", ".obssbbbho..", ".obssbbbbho.", "obbbbbssbbho", "obbbbbssbbbo",
        "obsbbbbbbbbo", "obbbbbbsbbdo", ".obbssbbbdo.", "..obssbddo..", "...oooooo..."]
 
 
 def items():
-    sprite("item/catch_crystal.png", CRYSTAL, dict(o=(66, 38, 104), b=(150, 98, 214), h=(222, 188, 255), m=(182, 134, 240),
-                                                    d=(104, 62, 160), r=(150, 76, 44), R=(216, 122, 74), w=(255, 220, 180)))
-    sprite("item/iron_crystal.png", CRYSTAL, dict(o=(52, 60, 84), b=(128, 156, 206), h=(226, 238, 255), m=(170, 194, 232),
-                                                   d=(86, 108, 156), r=(110, 110, 116), R=(212, 212, 216), w=(255, 255, 255)))
-    sprite("item/bait.png", BAIT, dict(o=(88, 36, 30), b=(206, 78, 56), y=(246, 160, 96), d=(156, 50, 42),
-                                       g=(58, 110, 44), G=(112, 170, 70)))
-    sprite("item/net_trap.png", NET, dict(o=(110, 78, 46), w=(224, 214, 188)))
     for name, base, spot in [("embernewt", (112, 52, 44), (255, 122, 26)), ("mossbuck", (112, 84, 58), (106, 156, 70)),
                              ("sparkweasel", (236, 184, 52), (96, 214, 255)), ("solareth", (236, 230, 218), (255, 122, 36)),
-                             ("noctyrr", (44, 48, 58), (255, 200, 30))]:
+                             ("noctyrr", (44, 48, 58), (255, 200, 30)), ("gulgrath", (74, 90, 52), (210, 216, 96))]:
         sprite(f"item/{name}_spawn_egg.png", EGG, dict(o=shade(base, .5)[:3], b=base, h=shade(base, 1.35)[:3],
                                                         d=shade(base, .75)[:3], s=spot))
 
@@ -154,6 +141,28 @@ def sigils():
                 for n, x in enumerate(xs):
                     img.putpixel((x, y), (light if n == 0 else sign) + (255,))
         save(img, f"item/{name}_sigil.png")
+
+
+def bog_sigil():
+    """The eye of a toad between reeds, set in a mossy stone ring."""
+    img = Image.new("RGBA", (16, 16))
+    for x in range(16):
+        for y in range(16):
+            dx, dy = x - 7.5, y - 7.5
+            r = (dx * dx + dy * dy) ** .5
+            f = 1.15 - (x + y) / 45
+            if r < 8 and r >= 5.8:
+                stone = (96, 132, 58) if (x * 5 + y * 3) % 7 < 3 else (116, 122, 110)
+                img.putpixel((x, y), shade(stone, f * (.55 if r > 7.2 else 1.1)))
+            elif r < 5.8:
+                eye = (dx / 5) ** 2 + (dy / 3) ** 2
+                color = shade((36, 44, 26), f)
+                if eye < 1:
+                    color = (18, 18, 12, 255) if abs(dy) < 1 and abs(dx) < 3 else (246, 192, 64, 255) if dy < 0 else (214, 142, 34, 255)
+                elif abs(dx) in (1.5, 4.5) and dy < 0 or dy > 4:
+                    color = (118, 160, 71, 255)
+                img.putpixel((x, y), color)
+    save(img, "item/bog_sigil.png")
 
 
 def book():
@@ -224,5 +233,6 @@ mossbuck()
 sparkweasel()
 items()
 sigils()
+bog_sigil()
 book()
 level_bar()

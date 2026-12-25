@@ -1,0 +1,14 @@
+{
+  "element": "water",
+  "health": 112,
+  "attack": 23,
+  "speed": 0.28,
+  "role": "shooter",
+  "secondary": "feather",
+  "abilities": [
+    "water_jet",
+    "static_burst"
+  ],
+  "realm": "sunken_library",
+  "part": "inked_quill"
+}

@@ -1,0 +1,12 @@
+{
+  "type": "crystalbound:nether",
+  "kind": "bridge",
+  "biomes": "#crystalbound:has_structure/nether_bridge",
+  "step": "vegetal_decoration",
+  "spawn_overrides": {
+    "monster": {
+      "bounding_box": "full",
+      "spawns": []
+    }
+  }
+}

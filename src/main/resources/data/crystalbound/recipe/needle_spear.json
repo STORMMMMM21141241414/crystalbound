@@ -1,0 +1,42 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "epic",
+  "ingredients": [
+    {
+      "item": "crystalbound:lancer_pennant",
+      "count": 8
+    },
+    {
+      "item": "crystalbound:giant_fiber",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:claw",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:plant_essence",
+      "count": 8
+    },
+    {
+      "item": "minecraft:diamond_spear",
+      "count": 1
+    },
+    {
+      "item": "#crystalbound:boss_cores",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_lancer_pennant",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:pristine_ghost_sail",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "crystalbound:needle_spear",
+    "count": 1
+  }
+}

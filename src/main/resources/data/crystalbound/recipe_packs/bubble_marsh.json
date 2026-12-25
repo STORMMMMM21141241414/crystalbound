@@ -1,0 +1,15 @@
+{
+  "icon": "crystalbound:bubble_skin",
+  "level": 22,
+  "cost": 2,
+  "recipes": [
+    "crystalbound:bubble_wand",
+    "crystalbound:popping_bow",
+    "crystalbound:bubbleguard_helmet",
+    "crystalbound:bubbleguard_chestplate",
+    "crystalbound:bubbleguard_leggings",
+    "crystalbound:bubbleguard_boots",
+    "crystalbound:bubble_ring",
+    "crystalbound:castle_gate"
+  ]
+}

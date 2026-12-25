@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "cloud",
+    "main": {
+      "Name": "minecraft:white_wool"
+    },
+    "second": {
+      "Name": "minecraft:pink_wool"
+    },
+    "light": {
+      "Name": "minecraft:pearlescent_froglight"
+    },
+    "min": 5,
+    "max": 8
+  }
+}

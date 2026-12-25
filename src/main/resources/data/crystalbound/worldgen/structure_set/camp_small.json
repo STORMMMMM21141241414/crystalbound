@@ -1,0 +1,14 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 110,
+    "separation": 44,
+    "salt": 92113347
+  },
+  "structures": [
+    {
+      "structure": "crystalbound:camp_small",
+      "weight": 1
+    }
+  ]
+}

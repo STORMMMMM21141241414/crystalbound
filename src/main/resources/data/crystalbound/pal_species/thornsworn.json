@@ -1,0 +1,14 @@
+{
+  "element": "plant",
+  "health": 40,
+  "attack": 7,
+  "speed": 0.27,
+  "role": "charger",
+  "secondary": "claw",
+  "abilities": [
+    "ram",
+    "root_snare"
+  ],
+  "realm": "petalfall_vale",
+  "part": "sworn_thorn"
+}

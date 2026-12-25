@@ -24,6 +24,20 @@ class AttackChoiceTest {
 	}
 
 	@Test
+	void bossesOfTheStoryNeverRepeatThemselves() {
+		for (var attacks : java.util.List.of(MorrowickFight.ATTACKS, CalligraveFight.ATTACKS, CervaneFight.ATTACKS, HorolithFight.ATTACKS)) {
+			for (var last : attacks) {
+				for (double distance = 0; distance < 90; distance += 0.5) {
+					for (double roll = 0; roll <= 1; roll += 0.1) {
+						assertNotEquals(last.move(), AttackChoice.choose(attacks, distance, false, last.move(), roll), "at " + distance);
+						assertNotEquals(last.move(), AttackChoice.choose(attacks, distance, true, last.move(), roll), "behind at " + distance);
+					}
+				}
+			}
+		}
+	}
+
+	@Test
 	void everyAttackIsUsed() {
 		for (DragonKind kind : DragonKind.values()) {
 			EnumSet<DragonMove> used = EnumSet.noneOf(DragonMove.class);
@@ -84,6 +98,42 @@ class AttackChoiceTest {
 				for (double distance = 0; distance < 300; distance += 0.5) {
 					assertNotNull(AttackChoice.choose(kind, distance, false, last, 0.5));
 					assertNotNull(AttackChoice.choose(kind, distance, true, last, 0.5));
+				}
+			}
+		}
+	}
+
+	@Test
+	void gulgrathAlwaysHasTwoAttacks() {
+		for (var attacks : java.util.List.of(GulgrathFight.CALM, GulgrathFight.ANGRY)) {
+			for (double distance = 0; distance < 300; distance += 0.5) {
+				double d = distance;
+				assertTrue(attacks.stream().filter(a -> d >= a.min() && d <= a.max()).count() >= 2, "at " + d);
+				for (GulgrathMove last : GulgrathMove.values()) {
+					assertNotEquals(last, AttackChoice.choose(attacks, d, false, last, 0.5));
+					assertNotEquals(last, AttackChoice.choose(attacks, d, true, last, 0.5));
+				}
+			}
+		}
+	}
+
+	@Test
+	void numbersFollowTheLevel() {
+		assertEquals(1000, BossKind.SOLARETH.health());
+		assertEquals(1000, BossKind.NOCTYRR.experience());
+		assertEquals(235, BossKind.GULGRATH.health());
+	}
+
+	@Test
+	void beastsAlwaysHaveTwoAttacks() {
+		for (var attacks : java.util.List.of(VespergongFight.ATTACKS, CindrakFight.ATTACKS, MyceliaFight.ATTACKS, PrismaraFight.ATTACKS, OssuronFight.ATTACKS,
+				KarkathelFight.CALM, KarkathelFight.ANGRY, HrimgardFight.ATTACKS, NihilexFight.CALM, NihilexFight.ANGRY)) {
+			for (double distance = 0; distance < 300; distance += 0.5) {
+				double d = distance;
+				assertTrue(attacks.stream().filter(a -> d >= a.min() && d <= a.max()).count() >= 2, attacks.getFirst().move().getClass() + " at " + d);
+				for (var attack : attacks) {
+					assertNotEquals(attack.move(), AttackChoice.choose(attacks, d, false, attack.move(), 0.5));
+					assertNotEquals(attack.move(), AttackChoice.choose(attacks, d, true, attack.move(), 0.5));
 				}
 			}
 		}

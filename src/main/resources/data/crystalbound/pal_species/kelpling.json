@@ -3,14 +3,10 @@
   "health": 20,
   "attack": 4,
   "speed": 0.25,
-  "catch_rate": 0.6,
-  "favorite_food": "minecraft:kelp",
+  "role": "disruptor",
+  "secondary": "sap",
   "abilities": [
     "root_snare",
     "water_jet"
-  ],
-  "work": {
-    "harvesting": 1,
-    "watering": 1
-  }
+  ]
 }

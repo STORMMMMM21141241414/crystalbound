@@ -1,0 +1,34 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "rare",
+  "ingredients": [
+    {
+      "item": "crystalbound:song_bubble",
+      "count": 8
+    },
+    {
+      "item": "crystalbound:bubble_skin",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:core_dust",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:water_essence",
+      "count": 8
+    },
+    {
+      "item": "minecraft:diamond",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_song_bubble",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "crystalbound:bubble_wand",
+    "count": 1
+  }
+}

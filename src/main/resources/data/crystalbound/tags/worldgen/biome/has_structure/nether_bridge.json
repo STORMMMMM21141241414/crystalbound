@@ -1,0 +1,9 @@
+{
+  "values": [
+    {
+      "id": "incendium:infernal_dunes",
+      "required": false
+    },
+    "minecraft:soul_sand_valley"
+  ]
+}

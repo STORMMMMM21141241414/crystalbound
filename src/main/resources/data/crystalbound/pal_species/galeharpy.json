@@ -1,0 +1,14 @@
+{
+  "element": "lightning",
+  "health": 56,
+  "attack": 12,
+  "speed": 0.31,
+  "role": "shooter",
+  "secondary": "feather",
+  "abilities": [
+    "chain_spark",
+    "gale"
+  ],
+  "realm": "kite_highlands",
+  "part": "pinwheel_plume"
+}

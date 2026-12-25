@@ -1,0 +1,14 @@
+{
+  "element": "lightning",
+  "health": 20,
+  "attack": 5,
+  "speed": 0.28,
+  "role": "shooter",
+  "secondary": "core_dust",
+  "abilities": [
+    "chain_spark",
+    "static_burst"
+  ],
+  "realm": "lanternwood",
+  "part": "spark_belly"
+}

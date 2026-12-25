@@ -1,0 +1,42 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "epic",
+  "ingredients": [
+    {
+      "item": "crystalbound:drawn_star",
+      "count": 8
+    },
+    {
+      "item": "crystalbound:star_iron",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:core_dust",
+      "count": 4
+    },
+    {
+      "item": "#crystalbound:essences",
+      "count": 8
+    },
+    {
+      "item": "minecraft:bow",
+      "count": 1
+    },
+    {
+      "item": "#crystalbound:boss_cores",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_drawn_star",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:pristine_drowned_clapper",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "crystalbound:zodiac_bow",
+    "count": 1
+  }
+}

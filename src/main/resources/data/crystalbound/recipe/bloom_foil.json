@@ -1,0 +1,30 @@
+{
+  "type": "crystalbound:pile",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crystalbound:dancing_petal",
+      "count": 8
+    },
+    {
+      "item": "crystalbound:ever_petal",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:silk",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:plant_essence",
+      "count": 8
+    },
+    {
+      "item": "minecraft:copper_sword",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "crystalbound:bloom_foil",
+    "count": 1
+  }
+}

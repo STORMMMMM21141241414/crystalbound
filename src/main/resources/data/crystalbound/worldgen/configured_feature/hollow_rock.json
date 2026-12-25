@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "hollow",
+    "main": {
+      "Name": "minecraft:dripstone_block"
+    },
+    "second": {
+      "Name": "minecraft:tuff"
+    },
+    "light": {
+      "Name": "minecraft:ochre_froglight"
+    },
+    "min": 8,
+    "max": 13
+  }
+}

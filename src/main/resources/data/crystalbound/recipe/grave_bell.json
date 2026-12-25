@@ -1,0 +1,35 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "epic",
+  "boss": "mournhild",
+  "ingredients": [
+    {
+      "item": "crystalbound:wardens_nail",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:bone",
+      "count": 4
+    },
+    {
+      "item": "minecraft:gold_ingot",
+      "count": 1
+    },
+    {
+      "item": "#crystalbound:boss_cores",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_first_lantern",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:pristine_eternal_wick",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "crystalbound:grave_bell",
+    "count": 1
+  }
+}

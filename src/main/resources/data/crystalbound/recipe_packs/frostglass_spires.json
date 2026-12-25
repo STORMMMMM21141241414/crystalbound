@@ -1,0 +1,14 @@
+{
+  "icon": "crystalbound:frostglass",
+  "level": 39,
+  "cost": 2,
+  "recipes": [
+    "crystalbound:frostglass_spear",
+    "crystalbound:hussar_sabre",
+    "crystalbound:frostglass_helmet",
+    "crystalbound:frostglass_chestplate",
+    "crystalbound:frostglass_leggings",
+    "crystalbound:frostglass_boots",
+    "crystalbound:royal_snowflake"
+  ]
+}

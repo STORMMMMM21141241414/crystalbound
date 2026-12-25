@@ -1,0 +1,34 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "rare",
+  "ingredients": [
+    {
+      "item": "crystalbound:organ_pipe",
+      "count": 5
+    },
+    {
+      "item": "crystalbound:old_gear",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:shell",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:fire_essence",
+      "count": 4
+    },
+    {
+      "item": "minecraft:diamond_helmet",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_organ_pipe",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "crystalbound:clockwork_helmet",
+    "count": 1
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "crescent",
+    "main": {
+      "Name": "minecraft:smooth_quartz"
+    },
+    "second": {
+      "Name": "minecraft:calcite"
+    },
+    "light": {
+      "Name": "minecraft:pearlescent_froglight"
+    },
+    "min": 9,
+    "max": 14
+  }
+}

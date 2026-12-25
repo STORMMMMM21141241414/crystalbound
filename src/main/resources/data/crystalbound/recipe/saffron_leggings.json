@@ -1,0 +1,42 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "epic",
+  "ingredients": [
+    {
+      "item": "crystalbound:spice_gland",
+      "count": 7
+    },
+    {
+      "item": "crystalbound:saffron_stone",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:hide",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:fire_essence",
+      "count": 6
+    },
+    {
+      "item": "minecraft:diamond_leggings",
+      "count": 1
+    },
+    {
+      "item": "#crystalbound:boss_cores",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_spice_gland",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:pristine_blossom_tea",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "crystalbound:saffron_leggings",
+    "count": 1
+  }
+}

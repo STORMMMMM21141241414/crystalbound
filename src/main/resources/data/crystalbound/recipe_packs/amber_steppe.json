@@ -1,0 +1,14 @@
+{
+  "icon": "crystalbound:steppe_amber",
+  "level": 7,
+  "cost": 2,
+  "recipes": [
+    "crystalbound:sunwheel_spear",
+    "crystalbound:resin_blade",
+    "crystalbound:steppe_helmet",
+    "crystalbound:steppe_chestplate",
+    "crystalbound:steppe_leggings",
+    "crystalbound:steppe_boots",
+    "crystalbound:khans_tooth"
+  ]
+}

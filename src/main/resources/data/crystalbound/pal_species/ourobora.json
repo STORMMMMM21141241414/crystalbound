@@ -1,0 +1,14 @@
+{
+  "element": "plant",
+  "health": 206,
+  "attack": 25,
+  "speed": 0.31,
+  "role": "alpha",
+  "secondary": "hide",
+  "abilities": [
+    "ram",
+    "spore_cloud"
+  ],
+  "realm": "serpent_mangroves",
+  "part": "endless_scale"
+}

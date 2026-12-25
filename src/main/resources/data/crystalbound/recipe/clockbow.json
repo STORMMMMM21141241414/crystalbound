@@ -1,0 +1,34 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "rare",
+  "ingredients": [
+    {
+      "item": "crystalbound:cuckoo_door",
+      "count": 8
+    },
+    {
+      "item": "crystalbound:old_gear",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:feather",
+      "count": 4
+    },
+    {
+      "item": "#crystalbound:essences",
+      "count": 8
+    },
+    {
+      "item": "minecraft:bow",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_cuckoo_door",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "crystalbound:clockbow",
+    "count": 1
+  }
+}

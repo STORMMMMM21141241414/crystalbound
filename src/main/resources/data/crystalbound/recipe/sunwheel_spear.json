@@ -1,0 +1,30 @@
+{
+  "type": "crystalbound:pile",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crystalbound:sunwheel_spoke",
+      "count": 8
+    },
+    {
+      "item": "crystalbound:steppe_amber",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:hide",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:fire_essence",
+      "count": 8
+    },
+    {
+      "item": "minecraft:iron_spear",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "crystalbound:sunwheel_spear",
+    "count": 1
+  }
+}

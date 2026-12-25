@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:chorus_fruit",
+    "crystalbound:plant_essence",
+    "crystalbound:plant_essence",
+    "crystalbound:sap"
+  ],
+  "result": {
+    "id": "crystalbound:dish_chorusprite",
+    "count": 2
+  }
+}

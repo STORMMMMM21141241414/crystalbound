@@ -1,0 +1,14 @@
+{
+  "icon": "crystalbound:moon_frost",
+  "level": 9,
+  "cost": 2,
+  "recipes": [
+    "crystalbound:crescent_saber",
+    "crystalbound:lunar_rod",
+    "crystalbound:moonsnow_helmet",
+    "crystalbound:moonsnow_chestplate",
+    "crystalbound:moonsnow_leggings",
+    "crystalbound:moonsnow_boots",
+    "crystalbound:moon_locket"
+  ]
+}

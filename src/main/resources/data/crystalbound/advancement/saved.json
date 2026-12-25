@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "id": "crystalbound:heart_of_the_herald"
+    },
+    "title": {
+      "translate": "story.crystalbound.saved"
+    },
+    "description": {
+      "translate": "story.crystalbound.saved.small"
+    },
+    "background": "minecraft:block/end_stone",
+    "frame": "challenge",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "saved": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

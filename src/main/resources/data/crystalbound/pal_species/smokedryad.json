@@ -1,0 +1,14 @@
+{
+  "element": "neutral",
+  "health": 120,
+  "attack": 23,
+  "speed": 0.24,
+  "role": "disruptor",
+  "secondary": "sap",
+  "abilities": [
+    "spore_cloud",
+    "void_blink"
+  ],
+  "realm": "ember_orchard",
+  "part": "smoke_bark"
+}

@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "bed",
+    "main": {
+      "Name": "minecraft:prismarine_bricks"
+    },
+    "second": {
+      "Name": "minecraft:moss_block"
+    },
+    "light": {
+      "Name": "minecraft:sea_lantern"
+    },
+    "min": 7,
+    "max": 11
+  }
+}

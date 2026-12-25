@@ -1,0 +1,14 @@
+{
+  "element": "water",
+  "health": 28,
+  "attack": 5,
+  "speed": 0.32,
+  "role": "charger",
+  "secondary": "hide",
+  "abilities": [
+    "ram",
+    "tidal_wave"
+  ],
+  "realm": "shellsong_coast",
+  "part": "foam_mane"
+}

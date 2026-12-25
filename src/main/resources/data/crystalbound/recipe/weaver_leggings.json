@@ -1,0 +1,27 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "epic",
+  "boss": "prismara",
+  "ingredients": [
+    {
+      "item": "crystalbound:shardsilk",
+      "count": 7
+    },
+    {
+      "item": "crystalbound:crystal_core",
+      "count": 1
+    },
+    {
+      "item": "#crystalbound:pristine/mirror_lakes",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:pristine_foam_mane",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "crystalbound:weaver_leggings",
+    "count": 1
+  }
+}

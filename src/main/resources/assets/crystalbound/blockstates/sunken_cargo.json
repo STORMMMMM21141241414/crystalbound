@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "crystalbound:block/sunken_cargo"
+    },
+    "facing=east": {
+      "model": "crystalbound:block/sunken_cargo",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "crystalbound:block/sunken_cargo",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "crystalbound:block/sunken_cargo",
+      "y": 270
+    }
+  }
+}

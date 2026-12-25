@@ -1,0 +1,14 @@
+{
+  "element": "neutral",
+  "health": 92,
+  "attack": 19,
+  "speed": 0.3,
+  "role": "flyer",
+  "secondary": "feather",
+  "abilities": [
+    "gale",
+    "sonic_pulse"
+  ],
+  "realm": "saffron_mesas",
+  "part": "royal_pinion"
+}

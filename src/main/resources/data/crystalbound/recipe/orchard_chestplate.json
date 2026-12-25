@@ -1,0 +1,42 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "epic",
+  "ingredients": [
+    {
+      "item": "crystalbound:furnace_rib",
+      "count": 7
+    },
+    {
+      "item": "crystalbound:ember_fruit",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:bone",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:fire_essence",
+      "count": 6
+    },
+    {
+      "item": "minecraft:netherite_chestplate",
+      "count": 1
+    },
+    {
+      "item": "#crystalbound:boss_cores",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_furnace_rib",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:pristine_drowned_clapper",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "crystalbound:orchard_chestplate",
+    "count": 1
+  }
+}

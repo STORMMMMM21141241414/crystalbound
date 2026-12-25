@@ -3,13 +3,10 @@
   "health": 28,
   "attack": 7,
   "speed": 0.33,
-  "catch_rate": 0.35,
-  "favorite_food": "minecraft:ender_pearl",
+  "role": "stalker",
+  "secondary": "claw",
   "abilities": [
     "void_blink",
     "pounce"
-  ],
-  "work": {
-    "transporting": 3
-  }
+  ]
 }

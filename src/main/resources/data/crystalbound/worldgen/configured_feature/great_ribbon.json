@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "ribbon",
+    "main": {
+      "Name": "crystalbound:hanging_water"
+    },
+    "second": {
+      "Name": "minecraft:mossy_stone_bricks"
+    },
+    "light": {
+      "Name": "minecraft:sea_lantern"
+    },
+    "min": 30,
+    "max": 44
+  }
+}

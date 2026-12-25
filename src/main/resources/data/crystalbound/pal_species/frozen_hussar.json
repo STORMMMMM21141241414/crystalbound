@@ -1,0 +1,14 @@
+{
+  "element": "water",
+  "health": 136,
+  "attack": 27,
+  "speed": 0.34,
+  "role": "charger",
+  "secondary": "claw",
+  "abilities": [
+    "ram",
+    "frost_breath"
+  ],
+  "realm": "frostglass_spires",
+  "part": "iced_spur"
+}

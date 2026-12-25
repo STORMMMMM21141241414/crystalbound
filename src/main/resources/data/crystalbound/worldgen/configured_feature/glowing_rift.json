@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "rift",
+    "main": {
+      "Name": "minecraft:polished_blackstone"
+    },
+    "second": {
+      "Name": "minecraft:amethyst_block"
+    },
+    "light": {
+      "Name": "minecraft:pearlescent_froglight"
+    },
+    "min": 9,
+    "max": 14
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "epic",
+  "boss": "prismara",
+  "ingredients": [
+    {
+      "item": "crystalbound:shardsilk",
+      "count": 5
+    },
+    {
+      "item": "crystalbound:crystal_core",
+      "count": 1
+    },
+    {
+      "item": "#crystalbound:pristine/mirror_lakes",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:pristine_charged_pollen",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "crystalbound:weaver_helmet",
+    "count": 1
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "type": "crystalbound:pile",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "crystalbound:water_ribbon",
+      "count": 8
+    },
+    {
+      "item": "crystalbound:bound_water",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:silk",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:water_essence",
+      "count": 8
+    },
+    {
+      "item": "minecraft:copper_sword",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "crystalbound:ribbon_rapier",
+    "count": 1
+  }
+}

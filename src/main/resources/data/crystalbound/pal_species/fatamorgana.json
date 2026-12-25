@@ -1,0 +1,14 @@
+{
+  "element": "neutral",
+  "health": 54,
+  "attack": 11,
+  "speed": 0.26,
+  "role": "disruptor",
+  "secondary": "silk",
+  "abilities": [
+    "void_blink",
+    "sonic_pulse"
+  ],
+  "realm": "mirage_sea",
+  "part": "shimmer_veil"
+}

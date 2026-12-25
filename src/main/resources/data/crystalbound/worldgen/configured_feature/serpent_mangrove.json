@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "stilts",
+    "main": {
+      "Name": "minecraft:chiseled_tuff"
+    },
+    "second": {
+      "Name": "minecraft:polished_tuff"
+    },
+    "light": {
+      "Name": "minecraft:verdant_froglight"
+    },
+    "min": 11,
+    "max": 18
+  }
+}

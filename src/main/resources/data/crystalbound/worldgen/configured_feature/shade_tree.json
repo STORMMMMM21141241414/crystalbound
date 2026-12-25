@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "shade",
+    "main": {
+      "Name": "minecraft:dark_oak_wood"
+    },
+    "second": {
+      "Name": "minecraft:orange_terracotta"
+    },
+    "light": {
+      "Name": "minecraft:ochre_froglight"
+    },
+    "min": 9,
+    "max": 15
+  }
+}

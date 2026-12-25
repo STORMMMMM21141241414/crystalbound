@@ -1,0 +1,39 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "legendary",
+  "boss": "nadirra",
+  "ingredients": [
+    {
+      "item": "crystalbound:root_crystal",
+      "count": 8
+    },
+    {
+      "item": "crystalbound:chain_iron",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:crown_fragment",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:abyss_core",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:glacier_core",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_living_loam",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:pristine_moss_visor",
+      "count": 3
+    }
+  ],
+  "result": {
+    "id": "crystalbound:ceiling_staff",
+    "count": 1
+  }
+}

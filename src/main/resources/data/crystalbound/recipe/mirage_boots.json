@@ -1,0 +1,34 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "rare",
+  "ingredients": [
+    {
+      "item": "crystalbound:glass_stinger",
+      "count": 5
+    },
+    {
+      "item": "crystalbound:mirage_glass",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:shell",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:fire_essence",
+      "count": 4
+    },
+    {
+      "item": "minecraft:diamond_boots",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_glass_stinger",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "crystalbound:mirage_boots",
+    "count": 1
+  }
+}

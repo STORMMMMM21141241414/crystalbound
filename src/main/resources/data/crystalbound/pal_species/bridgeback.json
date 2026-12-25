@@ -1,0 +1,14 @@
+{
+  "element": "earth",
+  "health": 48,
+  "attack": 7,
+  "speed": 0.19,
+  "role": "breaker",
+  "secondary": "shell",
+  "abilities": [
+    "ground_slam",
+    "rock_throw"
+  ],
+  "realm": "ribbon_rivers",
+  "part": "keystone"
+}

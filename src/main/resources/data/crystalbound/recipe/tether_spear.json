@@ -1,0 +1,34 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "rare",
+  "ingredients": [
+    {
+      "item": "crystalbound:cut_tether",
+      "count": 8
+    },
+    {
+      "item": "crystalbound:sky_thread",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:silk",
+      "count": 4
+    },
+    {
+      "item": "#crystalbound:essences",
+      "count": 8
+    },
+    {
+      "item": "minecraft:iron_spear",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_cut_tether",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "crystalbound:tether_spear",
+    "count": 1
+  }
+}

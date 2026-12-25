@@ -1,0 +1,14 @@
+{
+  "element": "fire",
+  "health": 58,
+  "attack": 13,
+  "speed": 0.34,
+  "role": "swarm",
+  "secondary": "claw",
+  "abilities": [
+    "ember_spit",
+    "heat_wave"
+  ],
+  "realm": "bubble_marsh",
+  "part": "swamp_gas"
+}

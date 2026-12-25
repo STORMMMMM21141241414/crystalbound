@@ -1,0 +1,34 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "rare",
+  "ingredients": [
+    {
+      "item": "crystalbound:mourning_veil",
+      "count": 5
+    },
+    {
+      "item": "crystalbound:grave_bark",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:sap",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:plant_essence",
+      "count": 4
+    },
+    {
+      "item": "minecraft:diamond_boots",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_mourning_veil",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "crystalbound:gravewood_boots",
+    "count": 1
+  }
+}

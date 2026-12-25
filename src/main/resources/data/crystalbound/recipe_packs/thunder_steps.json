@@ -1,0 +1,15 @@
+{
+  "icon": "crystalbound:thunder_basalt",
+  "level": 41,
+  "cost": 2,
+  "recipes": [
+    "crystalbound:thunderspear",
+    "crystalbound:stormstring_bow",
+    "crystalbound:thunderstep_helmet",
+    "crystalbound:thunderstep_chestplate",
+    "crystalbound:thunderstep_leggings",
+    "crystalbound:thunderstep_boots",
+    "crystalbound:cloud_feather",
+    "crystalbound:basalt_buckler"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "element": "neutral",
+  "health": 274,
+  "attack": 32,
+  "speed": 0.26,
+  "role": "alpha",
+  "secondary": "claw",
+  "abilities": [
+    "ground_slam",
+    "sonic_pulse"
+  ],
+  "realm": "silent_deep",
+  "part": "closed_hand"
+}

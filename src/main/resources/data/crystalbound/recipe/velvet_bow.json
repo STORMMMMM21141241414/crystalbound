@@ -1,0 +1,34 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "rare",
+  "ingredients": [
+    {
+      "item": "crystalbound:blood_velvet",
+      "count": 8
+    },
+    {
+      "item": "crystalbound:antlerwood",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:silk",
+      "count": 4
+    },
+    {
+      "item": "#crystalbound:essences",
+      "count": 8
+    },
+    {
+      "item": "minecraft:bow",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_blood_velvet",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "crystalbound:velvet_bow",
+    "count": 1
+  }
+}

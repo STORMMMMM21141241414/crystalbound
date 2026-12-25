@@ -1,0 +1,1816 @@
+{
+  "sets": [
+    {
+      "id": "bogmaw",
+      "level": 10,
+      "material": "bog_maw_tongue",
+      "boss": "gulgrath",
+      "tier": "rare"
+    },
+    {
+      "id": "sunfire",
+      "level": 55,
+      "material": "sun_feather",
+      "boss": "solareth",
+      "tier": "legendary"
+    },
+    {
+      "id": "stormlord",
+      "level": 55,
+      "material": "storm_scale",
+      "boss": "noctyrr",
+      "tier": "legendary"
+    },
+    {
+      "id": "shriek",
+      "level": 15,
+      "material": "sounding_membrane",
+      "boss": "vespergong",
+      "tier": "rare"
+    },
+    {
+      "id": "ash_king",
+      "level": 20,
+      "material": "slag_crown_spike",
+      "boss": "cindrak",
+      "tier": "rare"
+    },
+    {
+      "id": "matron",
+      "level": 25,
+      "material": "matron_veil",
+      "boss": "mycelia",
+      "tier": "epic"
+    },
+    {
+      "id": "weaver",
+      "level": 30,
+      "material": "shardsilk",
+      "boss": "prismara",
+      "tier": "epic"
+    },
+    {
+      "id": "colossus",
+      "level": 35,
+      "material": "titan_vertebra",
+      "boss": "ossuron",
+      "tier": "epic"
+    },
+    {
+      "id": "drowned_keep",
+      "level": 40,
+      "material": "temple_shell",
+      "boss": "karkathel",
+      "tier": "legendary"
+    },
+    {
+      "id": "tusk",
+      "level": 45,
+      "material": "glacier_ivory",
+      "boss": "hrimgard",
+      "tier": "legendary"
+    },
+    {
+      "id": "hollow",
+      "level": 50,
+      "material": "hollow_iris",
+      "boss": "nihilex",
+      "tier": "legendary"
+    },
+    {
+      "id": "brood",
+      "level": 41,
+      "material": "living_slurry",
+      "boss": "vatmother",
+      "tier": "legendary"
+    },
+    {
+      "id": "choir",
+      "level": 43,
+      "material": "singing_quartz",
+      "boss": "achroma",
+      "tier": "legendary"
+    },
+    {
+      "id": "huntsman",
+      "level": 45,
+      "material": "thornwood",
+      "boss": "morthane",
+      "tier": "legendary"
+    },
+    {
+      "id": "forge",
+      "level": 47,
+      "material": "chain_iron",
+      "boss": "pyrrhex",
+      "tier": "legendary"
+    },
+    {
+      "id": "upside",
+      "level": 49,
+      "material": "root_crystal",
+      "boss": "nadirra",
+      "tier": "legendary"
+    },
+    {
+      "id": "whisper",
+      "level": 4,
+      "material": "whisper_seed",
+      "realm": "whisperfield",
+      "tier": "common"
+    },
+    {
+      "id": "lantern",
+      "level": 6,
+      "material": "lantern_amber",
+      "realm": "lanternwood",
+      "tier": "common"
+    },
+    {
+      "id": "fenwalker",
+      "level": 8,
+      "material": "fen_wax",
+      "realm": "candlefen",
+      "tier": "common"
+    },
+    {
+      "id": "riverbound",
+      "level": 9,
+      "material": "bound_water",
+      "realm": "ribbon_rivers",
+      "tier": "common"
+    },
+    {
+      "id": "petalguard",
+      "level": 10,
+      "material": "ever_petal",
+      "realm": "petalfall_vale",
+      "tier": "common"
+    },
+    {
+      "id": "steppe",
+      "level": 12,
+      "material": "steppe_amber",
+      "realm": "amber_steppe",
+      "tier": "common"
+    },
+    {
+      "id": "tidesong",
+      "level": 7,
+      "material": "song_shell",
+      "realm": "shellsong_coast",
+      "tier": "common"
+    },
+    {
+      "id": "resonance",
+      "level": 13,
+      "material": "chime_stone",
+      "realm": "chime_hollows",
+      "tier": "common"
+    },
+    {
+      "id": "moonsnow",
+      "level": 14,
+      "material": "moon_frost",
+      "realm": "moonsnow_fields",
+      "tier": "common"
+    },
+    {
+      "id": "origami",
+      "level": 16,
+      "material": "spell_paper",
+      "realm": "paper_isles",
+      "tier": "common"
+    },
+    {
+      "id": "hexbound",
+      "level": 16,
+      "material": "witch_sap",
+      "realm": "witchroot_mire",
+      "tier": "common"
+    },
+    {
+      "id": "antlerguard",
+      "level": 17,
+      "material": "antlerwood",
+      "realm": "antler_forest",
+      "tier": "rare"
+    },
+    {
+      "id": "terracotta",
+      "level": 18,
+      "material": "kiln_clay",
+      "realm": "kiln_barrens",
+      "tier": "rare"
+    },
+    {
+      "id": "mirage",
+      "level": 21,
+      "material": "mirage_glass",
+      "realm": "mirage_sea",
+      "tier": "rare"
+    },
+    {
+      "id": "skybound",
+      "level": 20,
+      "material": "sky_thread",
+      "realm": "kite_highlands",
+      "tier": "rare"
+    },
+    {
+      "id": "rootlight",
+      "level": 22,
+      "material": "root_light",
+      "realm": "rootlight_caverns",
+      "tier": "rare"
+    },
+    {
+      "id": "dreamer",
+      "level": 23,
+      "material": "dream_wool",
+      "realm": "dream_meadow",
+      "tier": "rare"
+    },
+    {
+      "id": "gravewood",
+      "level": 25,
+      "material": "grave_bark",
+      "realm": "gravewood",
+      "tier": "rare"
+    },
+    {
+      "id": "jade",
+      "level": 27,
+      "material": "idol_jade",
+      "realm": "idol_jungle",
+      "tier": "rare"
+    },
+    {
+      "id": "bubbleguard",
+      "level": 26,
+      "material": "bubble_skin",
+      "realm": "bubble_marsh",
+      "tier": "rare"
+    },
+    {
+      "id": "reflection",
+      "level": 28,
+      "material": "mirror_shard",
+      "realm": "mirror_lakes",
+      "tier": "rare"
+    },
+    {
+      "id": "clockwork",
+      "level": 30,
+      "material": "old_gear",
+      "realm": "clockwork_caves",
+      "tier": "rare"
+    },
+    {
+      "id": "aurora",
+      "level": 31,
+      "material": "frozen_aurora",
+      "realm": "aurora_shelf",
+      "tier": "epic"
+    },
+    {
+      "id": "saffron",
+      "level": 34,
+      "material": "saffron_stone",
+      "realm": "saffron_mesas",
+      "tier": "epic"
+    },
+    {
+      "id": "garden",
+      "level": 33,
+      "material": "giant_fiber",
+      "realm": "giants_garden",
+      "tier": "epic"
+    },
+    {
+      "id": "cloudstep",
+      "level": 35,
+      "material": "cloud_stone",
+      "realm": "cloudstep_peaks",
+      "tier": "epic"
+    },
+    {
+      "id": "abyssal",
+      "level": 37,
+      "material": "abyss_bloom",
+      "realm": "abyss_gardens",
+      "tier": "epic"
+    },
+    {
+      "id": "serpent",
+      "level": 37,
+      "material": "serpent_root",
+      "realm": "serpent_mangroves",
+      "tier": "epic"
+    },
+    {
+      "id": "archivist",
+      "level": 38,
+      "material": "wet_codex",
+      "realm": "sunken_library",
+      "tier": "epic"
+    },
+    {
+      "id": "orchard",
+      "level": 40,
+      "material": "ember_fruit",
+      "realm": "ember_orchard",
+      "tier": "epic"
+    },
+    {
+      "id": "bloodrose",
+      "level": 41,
+      "material": "bloodrose",
+      "realm": "bloodrose_thicket",
+      "tier": "epic"
+    },
+    {
+      "id": "twilight",
+      "level": 42,
+      "material": "dusk_silk",
+      "realm": "twilight_reach",
+      "tier": "epic"
+    },
+    {
+      "id": "frostglass",
+      "level": 43,
+      "material": "frostglass",
+      "realm": "frostglass_spires",
+      "tier": "epic"
+    },
+    {
+      "id": "soulwillow",
+      "level": 44,
+      "material": "soul_leaf",
+      "realm": "soulwillow_valley",
+      "tier": "epic"
+    },
+    {
+      "id": "thunderstep",
+      "level": 45,
+      "material": "thunder_basalt",
+      "realm": "thunder_steps",
+      "tier": "epic"
+    },
+    {
+      "id": "silent",
+      "level": 47,
+      "material": "silence_dust",
+      "realm": "silent_deep",
+      "tier": "epic"
+    },
+    {
+      "id": "shattered",
+      "level": 48,
+      "material": "moor_shard",
+      "realm": "shattered_moor",
+      "tier": "epic"
+    },
+    {
+      "id": "starfall",
+      "level": 50,
+      "material": "star_iron",
+      "realm": "starfall_crater",
+      "tier": "epic"
+    },
+    {
+      "id": "worldroot",
+      "level": 50,
+      "material": "world_sap",
+      "realm": "worldroot",
+      "tier": "epic"
+    },
+    {
+      "id": "tempest",
+      "level": 50,
+      "material": "tempest_glass",
+      "realm": "tempest_crown",
+      "tier": "epic"
+    }
+  ],
+  "weapons": [
+    {
+      "id": "tonguelash",
+      "kind": "spear",
+      "level": 10,
+      "element": "water",
+      "material": "bog_maw_tongue",
+      "boss": "gulgrath",
+      "tier": "rare"
+    },
+    {
+      "id": "daybreak",
+      "kind": "bow",
+      "level": 55,
+      "element": "fire",
+      "material": "sun_feather",
+      "boss": "solareth",
+      "tier": "legendary"
+    },
+    {
+      "id": "nightbolt",
+      "kind": "sword",
+      "level": 55,
+      "element": "lightning",
+      "material": "storm_scale",
+      "boss": "noctyrr",
+      "tier": "legendary"
+    },
+    {
+      "id": "echobow",
+      "kind": "bow",
+      "level": 15,
+      "element": "neutral",
+      "material": "sounding_membrane",
+      "boss": "vespergong",
+      "tier": "rare"
+    },
+    {
+      "id": "crownbrand",
+      "kind": "sword",
+      "level": 20,
+      "element": "fire",
+      "material": "slag_crown_spike",
+      "boss": "cindrak",
+      "tier": "rare"
+    },
+    {
+      "id": "sporecaller",
+      "kind": "staff",
+      "level": 25,
+      "element": "plant",
+      "material": "matron_veil",
+      "boss": "mycelia",
+      "tier": "epic"
+    },
+    {
+      "id": "shardweaver",
+      "kind": "bow",
+      "level": 30,
+      "element": "earth",
+      "material": "shardsilk",
+      "boss": "prismara",
+      "tier": "epic"
+    },
+    {
+      "id": "bonepillar",
+      "kind": "spear",
+      "level": 35,
+      "element": "earth",
+      "material": "titan_vertebra",
+      "boss": "ossuron",
+      "tier": "epic"
+    },
+    {
+      "id": "keeptide",
+      "kind": "sword",
+      "level": 40,
+      "element": "water",
+      "material": "temple_shell",
+      "boss": "karkathel",
+      "tier": "legendary"
+    },
+    {
+      "id": "hrimtusk",
+      "kind": "spear",
+      "level": 45,
+      "element": "water",
+      "material": "glacier_ivory",
+      "boss": "hrimgard",
+      "tier": "legendary"
+    },
+    {
+      "id": "gazebreaker",
+      "kind": "staff",
+      "level": 50,
+      "element": "neutral",
+      "material": "hollow_iris",
+      "boss": "nihilex",
+      "tier": "legendary"
+    },
+    {
+      "id": "vat_ladle",
+      "kind": "staff",
+      "level": 41,
+      "element": "plant",
+      "material": "living_slurry",
+      "boss": "vatmother",
+      "tier": "legendary"
+    },
+    {
+      "id": "tuning_blade",
+      "kind": "sword",
+      "level": 43,
+      "element": "lightning",
+      "material": "singing_quartz",
+      "boss": "achroma",
+      "tier": "legendary"
+    },
+    {
+      "id": "huntsmans_bow",
+      "kind": "bow",
+      "level": 45,
+      "element": "neutral",
+      "material": "thornwood",
+      "boss": "morthane",
+      "tier": "legendary"
+    },
+    {
+      "id": "four_link_spear",
+      "kind": "spear",
+      "level": 47,
+      "element": "fire",
+      "material": "chain_iron",
+      "boss": "pyrrhex",
+      "tier": "legendary"
+    },
+    {
+      "id": "ceiling_staff",
+      "kind": "staff",
+      "level": 49,
+      "element": "earth",
+      "material": "root_crystal",
+      "boss": "nadirra",
+      "tier": "legendary"
+    },
+    {
+      "id": "parasol_saber",
+      "kind": "sword",
+      "level": 4,
+      "element": "plant",
+      "material": "whisper_seed",
+      "realm": "whisperfield",
+      "tier": "common"
+    },
+    {
+      "id": "rumor_bow",
+      "kind": "bow",
+      "level": 4,
+      "element": "neutral",
+      "material": "whisper_seed",
+      "realm": "whisperfield",
+      "tier": "common"
+    },
+    {
+      "id": "wick_wand",
+      "kind": "staff",
+      "level": 6,
+      "element": "fire",
+      "material": "lantern_amber",
+      "realm": "lanternwood",
+      "tier": "common"
+    },
+    {
+      "id": "masked_spear",
+      "kind": "spear",
+      "level": 6,
+      "element": "plant",
+      "material": "lantern_amber",
+      "realm": "lanternwood",
+      "tier": "common"
+    },
+    {
+      "id": "candlebrand",
+      "kind": "sword",
+      "level": 8,
+      "element": "fire",
+      "material": "fen_wax",
+      "realm": "candlefen",
+      "tier": "common"
+    },
+    {
+      "id": "lurebow",
+      "kind": "bow",
+      "level": 8,
+      "element": "water",
+      "material": "fen_wax",
+      "realm": "candlefen",
+      "tier": "common"
+    },
+    {
+      "id": "ribbon_rapier",
+      "kind": "sword",
+      "level": 9,
+      "element": "water",
+      "material": "bound_water",
+      "realm": "ribbon_rivers",
+      "tier": "common"
+    },
+    {
+      "id": "river_crook",
+      "kind": "staff",
+      "level": 9,
+      "element": "earth",
+      "material": "bound_water",
+      "realm": "ribbon_rivers",
+      "tier": "common"
+    },
+    {
+      "id": "bloom_foil",
+      "kind": "sword",
+      "level": 10,
+      "element": "plant",
+      "material": "ever_petal",
+      "realm": "petalfall_vale",
+      "tier": "common"
+    },
+    {
+      "id": "honeyed_bow",
+      "kind": "bow",
+      "level": 10,
+      "element": "lightning",
+      "material": "ever_petal",
+      "realm": "petalfall_vale",
+      "tier": "common"
+    },
+    {
+      "id": "sunwheel_spear",
+      "kind": "spear",
+      "level": 12,
+      "element": "fire",
+      "material": "steppe_amber",
+      "realm": "amber_steppe",
+      "tier": "common"
+    },
+    {
+      "id": "resin_blade",
+      "kind": "sword",
+      "level": 12,
+      "element": "earth",
+      "material": "steppe_amber",
+      "realm": "amber_steppe",
+      "tier": "common"
+    },
+    {
+      "id": "siren_staff",
+      "kind": "staff",
+      "level": 7,
+      "element": "water",
+      "material": "song_shell",
+      "realm": "shellsong_coast",
+      "tier": "common"
+    },
+    {
+      "id": "foamlance",
+      "kind": "spear",
+      "level": 7,
+      "element": "water",
+      "material": "song_shell",
+      "realm": "shellsong_coast",
+      "tier": "common"
+    },
+    {
+      "id": "resonant_edge",
+      "kind": "sword",
+      "level": 13,
+      "element": "earth",
+      "material": "chime_stone",
+      "realm": "chime_hollows",
+      "tier": "common"
+    },
+    {
+      "id": "flutebow",
+      "kind": "bow",
+      "level": 13,
+      "element": "neutral",
+      "material": "chime_stone",
+      "realm": "chime_hollows",
+      "tier": "common"
+    },
+    {
+      "id": "crescent_saber",
+      "kind": "sword",
+      "level": 14,
+      "element": "water",
+      "material": "moon_frost",
+      "realm": "moonsnow_fields",
+      "tier": "common"
+    },
+    {
+      "id": "lunar_rod",
+      "kind": "staff",
+      "level": 14,
+      "element": "neutral",
+      "material": "moon_frost",
+      "realm": "moonsnow_fields",
+      "tier": "common"
+    },
+    {
+      "id": "foldblade",
+      "kind": "sword",
+      "level": 16,
+      "element": "water",
+      "material": "spell_paper",
+      "realm": "paper_isles",
+      "tier": "common"
+    },
+    {
+      "id": "calligraph_staff",
+      "kind": "staff",
+      "level": 16,
+      "element": "neutral",
+      "material": "spell_paper",
+      "realm": "paper_isles",
+      "tier": "common"
+    },
+    {
+      "id": "brewstaff",
+      "kind": "staff",
+      "level": 16,
+      "element": "fire",
+      "material": "witch_sap",
+      "realm": "witchroot_mire",
+      "tier": "common"
+    },
+    {
+      "id": "grasping_spear",
+      "kind": "spear",
+      "level": 16,
+      "element": "neutral",
+      "material": "witch_sap",
+      "realm": "witchroot_mire",
+      "tier": "common"
+    },
+    {
+      "id": "tine_longspear",
+      "kind": "spear",
+      "level": 17,
+      "element": "earth",
+      "material": "antlerwood",
+      "realm": "antler_forest",
+      "tier": "rare"
+    },
+    {
+      "id": "velvet_bow",
+      "kind": "bow",
+      "level": 17,
+      "element": "neutral",
+      "material": "antlerwood",
+      "realm": "antler_forest",
+      "tier": "rare"
+    },
+    {
+      "id": "kilnfire_sword",
+      "kind": "sword",
+      "level": 18,
+      "element": "earth",
+      "material": "kiln_clay",
+      "realm": "kiln_barrens",
+      "tier": "rare"
+    },
+    {
+      "id": "bellows_staff",
+      "kind": "staff",
+      "level": 18,
+      "element": "fire",
+      "material": "kiln_clay",
+      "realm": "kiln_barrens",
+      "tier": "rare"
+    },
+    {
+      "id": "dunebreaker",
+      "kind": "spear",
+      "level": 21,
+      "element": "earth",
+      "material": "mirage_glass",
+      "realm": "mirage_sea",
+      "tier": "rare"
+    },
+    {
+      "id": "mirage_bow",
+      "kind": "bow",
+      "level": 21,
+      "element": "neutral",
+      "material": "mirage_glass",
+      "realm": "mirage_sea",
+      "tier": "rare"
+    },
+    {
+      "id": "tether_spear",
+      "kind": "spear",
+      "level": 20,
+      "element": "neutral",
+      "material": "sky_thread",
+      "realm": "kite_highlands",
+      "tier": "rare"
+    },
+    {
+      "id": "galebow",
+      "kind": "bow",
+      "level": 20,
+      "element": "lightning",
+      "material": "sky_thread",
+      "realm": "kite_highlands",
+      "tier": "rare"
+    },
+    {
+      "id": "rootpiercer",
+      "kind": "spear",
+      "level": 22,
+      "element": "plant",
+      "material": "root_light",
+      "realm": "rootlight_caverns",
+      "tier": "rare"
+    },
+    {
+      "id": "gleamrod",
+      "kind": "staff",
+      "level": 22,
+      "element": "lightning",
+      "material": "root_light",
+      "realm": "rootlight_caverns",
+      "tier": "rare"
+    },
+    {
+      "id": "slumber_staff",
+      "kind": "staff",
+      "level": 23,
+      "element": "neutral",
+      "material": "dream_wool",
+      "realm": "dream_meadow",
+      "tier": "rare"
+    },
+    {
+      "id": "stitchblade",
+      "kind": "sword",
+      "level": 23,
+      "element": "neutral",
+      "material": "dream_wool",
+      "realm": "dream_meadow",
+      "tier": "rare"
+    },
+    {
+      "id": "threshold_blade",
+      "kind": "sword",
+      "level": 25,
+      "element": "neutral",
+      "material": "grave_bark",
+      "realm": "gravewood",
+      "tier": "rare"
+    },
+    {
+      "id": "raven_bow",
+      "kind": "bow",
+      "level": 25,
+      "element": "neutral",
+      "material": "grave_bark",
+      "realm": "gravewood",
+      "tier": "rare"
+    },
+    {
+      "id": "totem_staff",
+      "kind": "staff",
+      "level": 27,
+      "element": "earth",
+      "material": "idol_jade",
+      "realm": "idol_jungle",
+      "tier": "rare"
+    },
+    {
+      "id": "plumed_spear",
+      "kind": "spear",
+      "level": 27,
+      "element": "lightning",
+      "material": "idol_jade",
+      "realm": "idol_jungle",
+      "tier": "rare"
+    },
+    {
+      "id": "bubble_wand",
+      "kind": "staff",
+      "level": 26,
+      "element": "water",
+      "material": "bubble_skin",
+      "realm": "bubble_marsh",
+      "tier": "rare"
+    },
+    {
+      "id": "popping_bow",
+      "kind": "bow",
+      "level": 26,
+      "element": "fire",
+      "material": "bubble_skin",
+      "realm": "bubble_marsh",
+      "tier": "rare"
+    },
+    {
+      "id": "mirrorblade",
+      "kind": "sword",
+      "level": 28,
+      "element": "neutral",
+      "material": "mirror_shard",
+      "realm": "mirror_lakes",
+      "tier": "rare"
+    },
+    {
+      "id": "prism_bow",
+      "kind": "bow",
+      "level": 28,
+      "element": "lightning",
+      "material": "mirror_shard",
+      "realm": "mirror_lakes",
+      "tier": "rare"
+    },
+    {
+      "id": "second_hand",
+      "kind": "spear",
+      "level": 30,
+      "element": "lightning",
+      "material": "old_gear",
+      "realm": "clockwork_caves",
+      "tier": "rare"
+    },
+    {
+      "id": "clockbow",
+      "kind": "bow",
+      "level": 30,
+      "element": "neutral",
+      "material": "old_gear",
+      "realm": "clockwork_caves",
+      "tier": "rare"
+    },
+    {
+      "id": "aurora_staff",
+      "kind": "staff",
+      "level": 31,
+      "element": "lightning",
+      "material": "frozen_aurora",
+      "realm": "aurora_shelf",
+      "tier": "epic"
+    },
+    {
+      "id": "valkyr_lance",
+      "kind": "spear",
+      "level": 31,
+      "element": "water",
+      "material": "frozen_aurora",
+      "realm": "aurora_shelf",
+      "tier": "epic"
+    },
+    {
+      "id": "dervish_sword",
+      "kind": "sword",
+      "level": 34,
+      "element": "fire",
+      "material": "saffron_stone",
+      "realm": "saffron_mesas",
+      "tier": "epic"
+    },
+    {
+      "id": "vulture_bow",
+      "kind": "bow",
+      "level": 34,
+      "element": "neutral",
+      "material": "saffron_stone",
+      "realm": "saffron_mesas",
+      "tier": "epic"
+    },
+    {
+      "id": "needle_spear",
+      "kind": "spear",
+      "level": 33,
+      "element": "plant",
+      "material": "giant_fiber",
+      "realm": "giants_garden",
+      "tier": "epic"
+    },
+    {
+      "id": "tyrant_sword",
+      "kind": "sword",
+      "level": 33,
+      "element": "plant",
+      "material": "giant_fiber",
+      "realm": "giants_garden",
+      "tier": "epic"
+    },
+    {
+      "id": "nimbus_pole",
+      "kind": "spear",
+      "level": 35,
+      "element": "lightning",
+      "material": "cloud_stone",
+      "realm": "cloudstep_peaks",
+      "tier": "epic"
+    },
+    {
+      "id": "skybow",
+      "kind": "bow",
+      "level": 35,
+      "element": "water",
+      "material": "cloud_stone",
+      "realm": "cloudstep_peaks",
+      "tier": "epic"
+    },
+    {
+      "id": "coral_saber",
+      "kind": "sword",
+      "level": 37,
+      "element": "water",
+      "material": "abyss_bloom",
+      "realm": "abyss_gardens",
+      "tier": "epic"
+    },
+    {
+      "id": "bridal_staff",
+      "kind": "staff",
+      "level": 37,
+      "element": "neutral",
+      "material": "abyss_bloom",
+      "realm": "abyss_gardens",
+      "tier": "epic"
+    },
+    {
+      "id": "gaze_staff",
+      "kind": "staff",
+      "level": 37,
+      "element": "neutral",
+      "material": "serpent_root",
+      "realm": "serpent_mangroves",
+      "tier": "epic"
+    },
+    {
+      "id": "viper_spear",
+      "kind": "spear",
+      "level": 37,
+      "element": "plant",
+      "material": "serpent_root",
+      "realm": "serpent_mangroves",
+      "tier": "epic"
+    },
+    {
+      "id": "quillbow",
+      "kind": "bow",
+      "level": 38,
+      "element": "water",
+      "material": "wet_codex",
+      "realm": "sunken_library",
+      "tier": "epic"
+    },
+    {
+      "id": "tome_staff",
+      "kind": "staff",
+      "level": 38,
+      "element": "neutral",
+      "material": "wet_codex",
+      "realm": "sunken_library",
+      "tier": "epic"
+    },
+    {
+      "id": "harvest_sword",
+      "kind": "sword",
+      "level": 40,
+      "element": "fire",
+      "material": "ember_fruit",
+      "realm": "ember_orchard",
+      "tier": "epic"
+    },
+    {
+      "id": "phoenix_bow",
+      "kind": "bow",
+      "level": 40,
+      "element": "fire",
+      "material": "ember_fruit",
+      "realm": "ember_orchard",
+      "tier": "epic"
+    },
+    {
+      "id": "bloodrose_blade",
+      "kind": "sword",
+      "level": 41,
+      "element": "neutral",
+      "material": "bloodrose",
+      "realm": "bloodrose_thicket",
+      "tier": "epic"
+    },
+    {
+      "id": "briar_spear",
+      "kind": "spear",
+      "level": 41,
+      "element": "plant",
+      "material": "bloodrose",
+      "realm": "bloodrose_thicket",
+      "tier": "epic"
+    },
+    {
+      "id": "duskbow",
+      "kind": "bow",
+      "level": 42,
+      "element": "neutral",
+      "material": "dusk_silk",
+      "realm": "twilight_reach",
+      "tier": "epic"
+    },
+    {
+      "id": "sunset_staff",
+      "kind": "staff",
+      "level": 42,
+      "element": "fire",
+      "material": "dusk_silk",
+      "realm": "twilight_reach",
+      "tier": "epic"
+    },
+    {
+      "id": "frostglass_spear",
+      "kind": "spear",
+      "level": 43,
+      "element": "water",
+      "material": "frostglass",
+      "realm": "frostglass_spires",
+      "tier": "epic"
+    },
+    {
+      "id": "hussar_sabre",
+      "kind": "sword",
+      "level": 43,
+      "element": "water",
+      "material": "frostglass",
+      "realm": "frostglass_spires",
+      "tier": "epic"
+    },
+    {
+      "id": "ferry_staff",
+      "kind": "staff",
+      "level": 44,
+      "element": "neutral",
+      "material": "soul_leaf",
+      "realm": "soulwillow_valley",
+      "tier": "epic"
+    },
+    {
+      "id": "willowbow",
+      "kind": "bow",
+      "level": 44,
+      "element": "plant",
+      "material": "soul_leaf",
+      "realm": "soulwillow_valley",
+      "tier": "epic"
+    },
+    {
+      "id": "thunderspear",
+      "kind": "spear",
+      "level": 45,
+      "element": "lightning",
+      "material": "thunder_basalt",
+      "realm": "thunder_steps",
+      "tier": "epic"
+    },
+    {
+      "id": "stormstring_bow",
+      "kind": "bow",
+      "level": 45,
+      "element": "lightning",
+      "material": "thunder_basalt",
+      "realm": "thunder_steps",
+      "tier": "epic"
+    },
+    {
+      "id": "hushblade",
+      "kind": "sword",
+      "level": 47,
+      "element": "neutral",
+      "material": "silence_dust",
+      "realm": "silent_deep",
+      "tier": "epic"
+    },
+    {
+      "id": "null_staff",
+      "kind": "staff",
+      "level": 47,
+      "element": "neutral",
+      "material": "silence_dust",
+      "realm": "silent_deep",
+      "tier": "epic"
+    },
+    {
+      "id": "riftsword",
+      "kind": "sword",
+      "level": 48,
+      "element": "neutral",
+      "material": "moor_shard",
+      "realm": "shattered_moor",
+      "tier": "epic"
+    },
+    {
+      "id": "gravity_staff",
+      "kind": "staff",
+      "level": 48,
+      "element": "earth",
+      "material": "moor_shard",
+      "realm": "shattered_moor",
+      "tier": "epic"
+    },
+    {
+      "id": "comet_spear",
+      "kind": "spear",
+      "level": 50,
+      "element": "fire",
+      "material": "star_iron",
+      "realm": "starfall_crater",
+      "tier": "epic"
+    },
+    {
+      "id": "zodiac_bow",
+      "kind": "bow",
+      "level": 50,
+      "element": "neutral",
+      "material": "star_iron",
+      "realm": "starfall_crater",
+      "tier": "epic"
+    },
+    {
+      "id": "worldleaf_blade",
+      "kind": "sword",
+      "level": 50,
+      "element": "plant",
+      "material": "world_sap",
+      "realm": "worldroot",
+      "tier": "epic"
+    },
+    {
+      "id": "oracle_staff",
+      "kind": "staff",
+      "level": 50,
+      "element": "plant",
+      "material": "world_sap",
+      "realm": "worldroot",
+      "tier": "epic"
+    },
+    {
+      "id": "tempest_katana",
+      "kind": "sword",
+      "level": 50,
+      "element": "water",
+      "material": "tempest_glass",
+      "realm": "tempest_crown",
+      "tier": "epic"
+    },
+    {
+      "id": "cyclone_spear",
+      "kind": "spear",
+      "level": 50,
+      "element": "lightning",
+      "material": "tempest_glass",
+      "realm": "tempest_crown",
+      "tier": "epic"
+    },
+    {
+      "id": "lampkeepers_pike",
+      "kind": "spear",
+      "level": 11,
+      "element": "fire",
+      "material": "undying_wick",
+      "boss": "morrowick",
+      "tier": "rare"
+    },
+    {
+      "id": "quill_blade",
+      "kind": "sword",
+      "level": 17,
+      "element": "plant",
+      "material": "unwritten_page",
+      "boss": "calligrave",
+      "tier": "rare"
+    },
+    {
+      "id": "ghost_antler_bow",
+      "kind": "bow",
+      "level": 21,
+      "element": "plant",
+      "material": "broken_tine",
+      "boss": "cervane",
+      "tier": "rare"
+    },
+    {
+      "id": "five_faced_staff",
+      "kind": "staff",
+      "level": 31,
+      "element": "fire",
+      "material": "mask_splinter",
+      "boss": "tzakuru",
+      "tier": "epic"
+    },
+    {
+      "id": "minute_hand",
+      "kind": "spear",
+      "level": 34,
+      "element": "lightning",
+      "material": "stopped_cog",
+      "boss": "horolith",
+      "tier": "epic"
+    },
+    {
+      "id": "gale_staff",
+      "kind": "staff",
+      "level": 38,
+      "element": "lightning",
+      "material": "prayer_bead",
+      "boss": "skaelor",
+      "tier": "legendary"
+    },
+    {
+      "id": "twin_fang",
+      "kind": "sword",
+      "level": 41,
+      "element": "plant",
+      "material": "shed_scale",
+      "boss": "vipressa",
+      "tier": "legendary"
+    },
+    {
+      "id": "duelists_rose",
+      "kind": "sword",
+      "level": 44,
+      "element": "fire",
+      "material": "red_steel",
+      "boss": "rosmarrow",
+      "tier": "legendary"
+    },
+    {
+      "id": "silent_bow",
+      "kind": "bow",
+      "level": 51,
+      "element": "earth",
+      "material": "quiet_bone",
+      "boss": "vhoor",
+      "tier": "legendary"
+    },
+    {
+      "id": "falling_star",
+      "kind": "sword",
+      "level": 55,
+      "element": "fire",
+      "material": "star_core",
+      "boss": "orrevane",
+      "tier": "legendary"
+    }
+  ],
+  "accessories": [
+    {
+      "id": "lantern_rod",
+      "boss": "gulgrath",
+      "tier": "rare"
+    },
+    {
+      "id": "halo_shard",
+      "boss": "solareth",
+      "tier": "legendary"
+    },
+    {
+      "id": "bolt_prong",
+      "boss": "noctyrr",
+      "tier": "legendary"
+    },
+    {
+      "id": "silent_chime",
+      "boss": "vespergong",
+      "tier": "rare"
+    },
+    {
+      "id": "living_slag",
+      "boss": "cindrak",
+      "tier": "rare"
+    },
+    {
+      "id": "spore_child",
+      "boss": "mycelia",
+      "tier": "epic"
+    },
+    {
+      "id": "sixth_eye",
+      "boss": "prismara",
+      "tier": "epic"
+    },
+    {
+      "id": "still_heart",
+      "boss": "ossuron",
+      "tier": "epic"
+    },
+    {
+      "id": "tiny_temple",
+      "boss": "karkathel",
+      "tier": "legendary"
+    },
+    {
+      "id": "frozen_breath",
+      "boss": "hrimgard",
+      "tier": "legendary"
+    },
+    {
+      "id": "fifth_hand",
+      "boss": "nihilex",
+      "tier": "legendary"
+    },
+    {
+      "id": "drain_valve",
+      "boss": "vatmother",
+      "tier": "legendary"
+    },
+    {
+      "id": "metronome",
+      "boss": "achroma",
+      "tier": "legendary"
+    },
+    {
+      "id": "hound_whistle",
+      "boss": "morthane",
+      "tier": "legendary"
+    },
+    {
+      "id": "furnace_heart",
+      "boss": "pyrrhex",
+      "tier": "legendary"
+    },
+    {
+      "id": "upside_crown",
+      "boss": "nadirra",
+      "tier": "legendary"
+    },
+    {
+      "id": "wish_locket",
+      "realm": "whisperfield",
+      "tier": "common"
+    },
+    {
+      "id": "guiding_lamp",
+      "realm": "lanternwood",
+      "tier": "common"
+    },
+    {
+      "id": "vigil_candle",
+      "realm": "candlefen",
+      "tier": "common"
+    },
+    {
+      "id": "spring_band",
+      "realm": "ribbon_rivers",
+      "tier": "common"
+    },
+    {
+      "id": "spring_prayer",
+      "realm": "petalfall_vale",
+      "tier": "common"
+    },
+    {
+      "id": "khans_tooth",
+      "realm": "amber_steppe",
+      "tier": "common"
+    },
+    {
+      "id": "pearl_diadem",
+      "realm": "shellsong_coast",
+      "tier": "common"
+    },
+    {
+      "id": "echo_bell",
+      "realm": "chime_hollows",
+      "tier": "common"
+    },
+    {
+      "id": "moon_locket",
+      "realm": "moonsnow_fields",
+      "tier": "common"
+    },
+    {
+      "id": "folded_compass",
+      "realm": "paper_isles",
+      "tier": "common"
+    },
+    {
+      "id": "hex_charm",
+      "realm": "witchroot_mire",
+      "tier": "common"
+    },
+    {
+      "id": "hunt_horn",
+      "realm": "antler_forest",
+      "tier": "rare"
+    },
+    {
+      "id": "potters_ring",
+      "realm": "kiln_barrens",
+      "tier": "rare"
+    },
+    {
+      "id": "oasis_eye",
+      "realm": "mirage_sea",
+      "tier": "rare"
+    },
+    {
+      "id": "wind_knot",
+      "realm": "kite_highlands",
+      "tier": "rare"
+    },
+    {
+      "id": "glowvein_pin",
+      "realm": "rootlight_caverns",
+      "tier": "rare"
+    },
+    {
+      "id": "dreamcatcher",
+      "realm": "dream_meadow",
+      "tier": "rare"
+    },
+    {
+      "id": "raven_eye",
+      "realm": "gravewood",
+      "tier": "rare"
+    },
+    {
+      "id": "idol_bead",
+      "realm": "idol_jungle",
+      "tier": "rare"
+    },
+    {
+      "id": "bubble_ring",
+      "realm": "bubble_marsh",
+      "tier": "rare"
+    },
+    {
+      "id": "hand_mirror",
+      "realm": "mirror_lakes",
+      "tier": "rare"
+    },
+    {
+      "id": "pocket_hour",
+      "realm": "clockwork_caves",
+      "tier": "rare"
+    },
+    {
+      "id": "northern_tiara",
+      "realm": "aurora_shelf",
+      "tier": "epic"
+    },
+    {
+      "id": "gilded_coin",
+      "realm": "saffron_mesas",
+      "tier": "epic"
+    },
+    {
+      "id": "giants_thimble",
+      "realm": "giants_garden",
+      "tier": "epic"
+    },
+    {
+      "id": "summit_medal",
+      "realm": "cloudstep_peaks",
+      "tier": "epic"
+    },
+    {
+      "id": "abyss_lure",
+      "realm": "abyss_gardens",
+      "tier": "epic"
+    },
+    {
+      "id": "coil_bracelet",
+      "realm": "serpent_mangroves",
+      "tier": "epic"
+    },
+    {
+      "id": "royal_seal",
+      "realm": "sunken_library",
+      "tier": "epic"
+    },
+    {
+      "id": "ember_seal",
+      "realm": "ember_orchard",
+      "tier": "epic"
+    },
+    {
+      "id": "rose_signet",
+      "realm": "bloodrose_thicket",
+      "tier": "epic"
+    },
+    {
+      "id": "twilight_thread",
+      "realm": "twilight_reach",
+      "tier": "epic"
+    },
+    {
+      "id": "royal_snowflake",
+      "realm": "frostglass_spires",
+      "tier": "epic"
+    },
+    {
+      "id": "spirit_bell",
+      "realm": "soulwillow_valley",
+      "tier": "epic"
+    },
+    {
+      "id": "cloud_feather",
+      "realm": "thunder_steps",
+      "tier": "epic"
+    },
+    {
+      "id": "quiet_collar",
+      "realm": "silent_deep",
+      "tier": "epic"
+    },
+    {
+      "id": "gravity_bead",
+      "realm": "shattered_moor",
+      "tier": "epic"
+    },
+    {
+      "id": "orbit_ring",
+      "realm": "starfall_crater",
+      "tier": "epic"
+    },
+    {
+      "id": "heartwood_sigil",
+      "realm": "worldroot",
+      "tier": "epic"
+    },
+    {
+      "id": "maelstrom_band",
+      "realm": "tempest_crown",
+      "tier": "epic"
+    },
+    {
+      "id": "keepers_light",
+      "boss": "morrowick",
+      "tier": "rare"
+    },
+    {
+      "id": "bookmark",
+      "boss": "calligrave",
+      "tier": "rare"
+    },
+    {
+      "id": "herd_charm",
+      "boss": "cervane",
+      "tier": "rare"
+    },
+    {
+      "id": "grave_bell",
+      "boss": "mournhild",
+      "tier": "epic"
+    },
+    {
+      "id": "verdict_bead",
+      "boss": "tzakuru",
+      "tier": "epic"
+    },
+    {
+      "id": "spare_minute",
+      "boss": "horolith",
+      "tier": "epic"
+    },
+    {
+      "id": "cloud_sandal",
+      "boss": "skaelor",
+      "tier": "legendary"
+    },
+    {
+      "id": "second_skin",
+      "boss": "vipressa",
+      "tier": "legendary"
+    },
+    {
+      "id": "knights_oath",
+      "boss": "rosmarrow",
+      "tier": "legendary"
+    },
+    {
+      "id": "memory_pearl",
+      "boss": "lethewyn",
+      "tier": "legendary"
+    },
+    {
+      "id": "dust_ring",
+      "boss": "vhoor",
+      "tier": "legendary"
+    },
+    {
+      "id": "small_sun",
+      "boss": "orrevane",
+      "tier": "legendary"
+    }
+  ],
+  "shields": [
+    {
+      "id": "slag_bulwark",
+      "kind": "kite",
+      "level": 20,
+      "material": "slag_crown_spike",
+      "boss": "cindrak",
+      "tier": "rare"
+    },
+    {
+      "id": "temple_gate",
+      "kind": "tower",
+      "level": 40,
+      "material": "temple_shell",
+      "boss": "karkathel",
+      "tier": "legendary"
+    },
+    {
+      "id": "ivory_wall",
+      "kind": "tower",
+      "level": 45,
+      "material": "glacier_ivory",
+      "boss": "hrimgard",
+      "tier": "legendary"
+    },
+    {
+      "id": "mask_buckler",
+      "kind": "buckler",
+      "level": 6,
+      "material": "lantern_amber",
+      "realm": "lanternwood",
+      "tier": "common"
+    },
+    {
+      "id": "keystone_shield",
+      "kind": "kite",
+      "level": 9,
+      "material": "bound_water",
+      "realm": "ribbon_rivers",
+      "tier": "common"
+    },
+    {
+      "id": "gong_buckler",
+      "kind": "buckler",
+      "level": 13,
+      "material": "chime_stone",
+      "realm": "chime_hollows",
+      "tier": "common"
+    },
+    {
+      "id": "glazed_shield",
+      "kind": "kite",
+      "level": 18,
+      "material": "kiln_clay",
+      "realm": "kiln_barrens",
+      "tier": "rare"
+    },
+    {
+      "id": "castle_gate",
+      "kind": "tower",
+      "level": 26,
+      "material": "bubble_skin",
+      "realm": "bubble_marsh",
+      "tier": "rare"
+    },
+    {
+      "id": "runeblock",
+      "kind": "kite",
+      "level": 31,
+      "material": "frozen_aurora",
+      "realm": "aurora_shelf",
+      "tier": "epic"
+    },
+    {
+      "id": "volume_shield",
+      "kind": "tower",
+      "level": 38,
+      "material": "wet_codex",
+      "realm": "sunken_library",
+      "tier": "epic"
+    },
+    {
+      "id": "rosewindow_shield",
+      "kind": "kite",
+      "level": 41,
+      "material": "bloodrose",
+      "realm": "bloodrose_thicket",
+      "tier": "epic"
+    },
+    {
+      "id": "basalt_buckler",
+      "kind": "buckler",
+      "level": 45,
+      "material": "thunder_basalt",
+      "realm": "thunder_steps",
+      "tier": "epic"
+    },
+    {
+      "id": "mastwall",
+      "kind": "tower",
+      "level": 50,
+      "material": "tempest_glass",
+      "realm": "tempest_crown",
+      "tier": "epic"
+    },
+    {
+      "id": "coffin_lid",
+      "kind": "tower",
+      "level": 27,
+      "material": "wardens_nail",
+      "boss": "mournhild",
+      "tier": "epic"
+    },
+    {
+      "id": "willow_veil",
+      "kind": "buckler",
+      "level": 47,
+      "material": "drowned_tear",
+      "boss": "lethewyn",
+      "tier": "legendary"
+    }
+  ]
+}

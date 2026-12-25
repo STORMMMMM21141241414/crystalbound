@@ -1,0 +1,35 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "legendary",
+  "boss": "noctyrr",
+  "ingredients": [
+    {
+      "item": "crystalbound:storm_scale",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:crown_fragment",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:storm_core",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:sun_core",
+      "count": 1
+    },
+    {
+      "item": "#crystalbound:pristine/tempest_crown",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:pristine_crater_fur",
+      "count": 3
+    }
+  ],
+  "result": {
+    "id": "crystalbound:stormlord_boots",
+    "count": 1
+  }
+}

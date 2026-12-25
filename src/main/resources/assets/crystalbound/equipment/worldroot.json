@@ -1,0 +1,19 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "crystalbound:worldroot"
+      }
+    ],
+    "humanoid_baby": [
+      {
+        "texture": "crystalbound:worldroot"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "crystalbound:worldroot"
+      }
+    ]
+  }
+}

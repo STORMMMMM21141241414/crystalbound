@@ -1,0 +1,14 @@
+{
+  "element": "lightning",
+  "health": 144,
+  "attack": 32,
+  "speed": 0.25,
+  "role": "disruptor",
+  "secondary": "silk",
+  "abilities": [
+    "gale",
+    "static_burst"
+  ],
+  "realm": "tempest_crown",
+  "part": "cyclone_hem"
+}

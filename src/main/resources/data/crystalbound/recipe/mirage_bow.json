@@ -1,0 +1,34 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "rare",
+  "ingredients": [
+    {
+      "item": "crystalbound:shimmer_veil",
+      "count": 8
+    },
+    {
+      "item": "crystalbound:mirage_glass",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:silk",
+      "count": 4
+    },
+    {
+      "item": "#crystalbound:essences",
+      "count": 8
+    },
+    {
+      "item": "minecraft:bow",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_shimmer_veil",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "crystalbound:mirage_bow",
+    "count": 1
+  }
+}

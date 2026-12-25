@@ -1,0 +1,20 @@
+{
+  "type": "crystalbound:backpack",
+  "category": "equipment",
+  "key": {
+    "B": "crystalbound:expedition_pack",
+    "C": "minecraft:chest",
+    "E": "#crystalbound:essences",
+    "H": "crystalbound:hide",
+    "N": "crystalbound:bone"
+  },
+  "pattern": [
+    "NEN",
+    "HBH",
+    "HCH"
+  ],
+  "result": {
+    "id": "crystalbound:behemoth_pack",
+    "count": 1
+  }
+}

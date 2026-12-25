@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:gold_nugget",
+    "crystalbound:fire_essence",
+    "crystalbound:fire_essence",
+    "crystalbound:hide",
+    "minecraft:glass_bottle"
+  ],
+  "result": {
+    "id": "crystalbound:dish_mirajackal",
+    "count": 2
+  }
+}

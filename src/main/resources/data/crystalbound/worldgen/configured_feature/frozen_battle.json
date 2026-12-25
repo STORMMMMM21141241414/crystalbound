@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "frozen",
+    "main": {
+      "Name": "minecraft:ice"
+    },
+    "second": {
+      "Name": "minecraft:polished_deepslate"
+    },
+    "light": {
+      "Name": "minecraft:sea_lantern"
+    },
+    "min": 6,
+    "max": 9
+  }
+}

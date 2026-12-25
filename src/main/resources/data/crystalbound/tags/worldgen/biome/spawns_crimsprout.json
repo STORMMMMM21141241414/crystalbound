@@ -1,5 +1,13 @@
 {
   "values": [
+    {
+      "id": "incendium:inverted_forest",
+      "required": false
+    },
+    {
+      "id": "incendium:weeping_valley",
+      "required": false
+    },
     "minecraft:crimson_forest"
   ]
 }

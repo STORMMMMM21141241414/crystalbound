@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/bow",
+  "textures": {
+    "layer0": "crystalbound:item/echobow_pulling_2"
+  }
+}

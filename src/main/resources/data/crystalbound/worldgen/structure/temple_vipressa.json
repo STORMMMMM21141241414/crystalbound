@@ -1,0 +1,12 @@
+{
+  "type": "crystalbound:story_temple",
+  "boss": "vipressa",
+  "biomes": "#crystalbound:has_temple_vipressa",
+  "step": "surface_structures",
+  "spawn_overrides": {
+    "monster": {
+      "bounding_box": "full",
+      "spawns": []
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "element": "lightning",
+  "health": 138,
+  "attack": 28,
+  "speed": 0.36,
+  "role": "charger",
+  "secondary": "hide",
+  "abilities": [
+    "lightning_leap",
+    "chain_spark"
+  ],
+  "realm": "thunder_steps",
+  "part": "thunder_drum"
+}

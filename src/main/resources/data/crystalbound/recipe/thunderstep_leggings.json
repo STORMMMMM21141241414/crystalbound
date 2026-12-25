@@ -1,0 +1,42 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "epic",
+  "ingredients": [
+    {
+      "item": "crystalbound:cloud_iron",
+      "count": 7
+    },
+    {
+      "item": "crystalbound:thunder_basalt",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:core_dust",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:lightning_essence",
+      "count": 6
+    },
+    {
+      "item": "minecraft:netherite_leggings",
+      "count": 1
+    },
+    {
+      "item": "#crystalbound:boss_cores",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_cloud_iron",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:pristine_choir_pearl",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "crystalbound:thunderstep_leggings",
+    "count": 1
+  }
+}

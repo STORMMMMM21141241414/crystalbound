@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "panes",
+    "main": {
+      "Name": "minecraft:white_stained_glass"
+    },
+    "second": {
+      "Name": "minecraft:blue_ice"
+    },
+    "light": {
+      "Name": "minecraft:pearlescent_froglight"
+    },
+    "min": 8,
+    "max": 14
+  }
+}

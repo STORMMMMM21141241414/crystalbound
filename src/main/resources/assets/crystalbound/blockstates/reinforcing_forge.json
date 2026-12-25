@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "crystalbound:block/reinforcing_forge"
+    },
+    "facing=east": {
+      "model": "crystalbound:block/reinforcing_forge",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "crystalbound:block/reinforcing_forge",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "crystalbound:block/reinforcing_forge",
+      "y": 270
+    }
+  }
+}

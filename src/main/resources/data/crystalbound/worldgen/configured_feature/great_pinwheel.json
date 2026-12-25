@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "pinwheel",
+    "main": {
+      "Name": "minecraft:red_wool"
+    },
+    "second": {
+      "Name": "minecraft:white_wool"
+    },
+    "light": {
+      "Name": "minecraft:yellow_wool"
+    },
+    "min": 13,
+    "max": 19
+  }
+}

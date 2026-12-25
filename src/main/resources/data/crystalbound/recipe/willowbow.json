@@ -1,0 +1,42 @@
+{
+  "type": "crystalbound:gear",
+  "tier": "epic",
+  "ingredients": [
+    {
+      "item": "crystalbound:weeping_twig",
+      "count": 8
+    },
+    {
+      "item": "crystalbound:soul_leaf",
+      "count": 3
+    },
+    {
+      "item": "crystalbound:sap",
+      "count": 4
+    },
+    {
+      "item": "crystalbound:plant_essence",
+      "count": 8
+    },
+    {
+      "item": "minecraft:bow",
+      "count": 1
+    },
+    {
+      "item": "#crystalbound:boss_cores",
+      "count": 1
+    },
+    {
+      "item": "crystalbound:pristine_weeping_twig",
+      "count": 2
+    },
+    {
+      "item": "crystalbound:pristine_empress_pearl",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "crystalbound:willowbow",
+    "count": 1
+  }
+}

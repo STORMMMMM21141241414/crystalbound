@@ -1,0 +1,17 @@
+{
+  "type": "crystalbound:landmark",
+  "config": {
+    "shape": "blades",
+    "main": {
+      "Name": "minecraft:lime_concrete"
+    },
+    "second": {
+      "Name": "minecraft:green_concrete"
+    },
+    "light": {
+      "Name": "minecraft:verdant_froglight"
+    },
+    "min": 10,
+    "max": 20
+  }
+}

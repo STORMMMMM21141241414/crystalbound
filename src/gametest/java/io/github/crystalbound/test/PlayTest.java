@@ -1,18 +1,18 @@
 package io.github.crystalbound.test;
 
+import io.github.crystalbound.Crystalbound;
 import io.github.crystalbound.MobScaling;
 import io.github.crystalbound.ModAttachments;
 import io.github.crystalbound.ModEntities;
 import io.github.crystalbound.ModItems;
-import io.github.crystalbound.PalData;
-import io.github.crystalbound.PalTeam;
 import io.github.crystalbound.Progression;
-import io.github.crystalbound.Teams;
 import io.github.crystalbound.client.CrystalboundClient;
 import io.github.crystalbound.client.SkillScreen;
+import io.github.crystalbound.core.Element;
 import io.github.crystalbound.core.PlayerProgress;
 import io.github.crystalbound.core.PlayerStat;
 import io.github.crystalbound.entity.PalEntity;
+import java.util.List;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
@@ -22,6 +22,7 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -35,14 +36,21 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.FurnaceBlockEntity;
 
-/** Plays the core loop in a real client: gather, unlock, catch, call, fight and reload the world. */
+/** Plays the core loop in a real client: gather, unlock, hunt, cook and reload the world. */
 public class PlayTest implements FabricClientGameTest {
 	private static ServerPlayer player(MinecraftServer server) {
 		return server.getPlayerList().getPlayers().getFirst();
 	}
 
+	/** Nobody presses a key in a test, and after ten minutes of that the game would only draw ten pictures, so ten ticks, in a second. */
+	static void awake(ClientGameTestContext context) {
+		context.runOnClient(mc -> mc.options.inactivityFpsLimit().set(net.minecraft.client.InactivityFpsLimit.MINIMIZED));
+	}
+
 	static void check(boolean condition, String what) {
 		if (!condition) {
+			// The game may hang while it closes the world. Then nobody would see why.
+			System.out.println("[crystalbound-test] FAILED: " + what);
 			throw new AssertionError(what);
 		}
 		System.out.println("[crystalbound-test] ok: " + what);
@@ -62,8 +70,8 @@ public class PlayTest implements FabricClientGameTest {
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
+		awake(context);
 		TestWorldSave save;
-		PalData before;
 		try (TestSingleplayerContext game = context.worldBuilder().create()) {
 			game.getClientLevel().waitForChunksRender();
 			TestServerContext server = game.getServer();
@@ -71,36 +79,33 @@ public class PlayTest implements FabricClientGameTest {
 			server.runCommand("time set noon");
 			recipes(context, server);
 			looks(context, server);
-			catching(context, server);
-			fighting(context, server);
+			hunting(context, server);
 			menus(context, server);
 			server.runOnServer(s -> {
-				Teams.recall(player(s));
-				player(s).setHealth(player(s).getMaxHealth());
-				PalTeam team = Teams.get(player(s));
-				check(team.members().size() == PalTeam.SIZE && !Teams.join(player(s), team.members().getFirst()), "the team has three slots");
-				PalData extra = new PalData(java.util.UUID.randomUUID(), "mossbuck", 9, 0, 40, 50, java.util.Optional.empty());
-				player(s).setAttached(ModAttachments.TEAM, team.add(extra));
+				ServerPlayer p = player(s);
+				p.setHealth(p.getMaxHealth());
+				p.setAttached(ModAttachments.FORMER_TEAM, List.of(new ModAttachments.FormerCompanion("mossbuck", 20), new ModAttachments.FormerCompanion("zapeel", 3)));
+				p.getInventory().clearContent();
 			});
-			before = server.computeOnServer(s -> Teams.get(player(s)).members().getFirst());
 			save = game.getWorldSave();
 		}
-		PalData saved = before;
 		try (TestSingleplayerContext game = save.open()) {
 			// Closing a world right after it opened deadlocks the test framework.
 			context.waitTicks(40);
 			game.getServer().runOnServer(s -> {
-				PalData after = Teams.get(player(s)).members().getFirst();
-				check(after.id().equals(saved.id()) && after.level() == saved.level() && after.species().equals(saved.species())
-						&& after.experience() == saved.experience() && after.name().equals(saved.name())
-						&& after.health() >= saved.health(), "companion survives a world restart: " + after);
-				boolean stored = false;
-				for (ItemStack stack : player(s).getInventory()) {
-					PalData inside = stack.get(ModItems.STORED_PAL);
-					stored |= inside != null && inside.level() == 9;
-				}
-				check(stored && Teams.get(player(s)).members().size() == PalTeam.SIZE, "a companion beyond the third slot moves into a crystal");
-				check(Progression.get(player(s)).packs().contains("wood"), "recipe packs survive a world restart");
+				ServerPlayer p = player(s);
+				check(Progression.get(p).packs().contains("wood") && Progression.get(p).knownSpecies().contains("mossbuck"), "progress survives a world restart");
+				check(p.getInventory().countItem(ModItems.essence(Element.PLANT)) == 8 && p.getInventory().countItem(ModItems.essence(Element.LIGHTNING)) == 8
+						&& p.getInventory().countItem(ModItems.MEMORY_SHARD) == 1, "a team from an old save becomes materials");
+				check(!p.hasAttached(ModAttachments.FORMER_TEAM), "only once");
+				PlayerProgress old = ModAttachments.PROGRESS.persistenceCodec().parse(com.mojang.serialization.JsonOps.INSTANCE, com.google.gson.JsonParser.parseString("""
+						{"level": 12, "experience": 5, "recipe_points": 1, "stat_points": 2, "stats": [3, 0, 0, 0, 7],
+						 "packs": ["wood", "catch_crystal", "iron_crystal"], "caught_species": ["embernewt"]}""")).getOrThrow();
+				check(old.recipePoints() == 6 && old.statPoints() == 9 && old.points(PlayerStat.LOOT_LUCK) == 0 && old.points(PlayerStat.HEALTH) == 3
+						&& old.packs().equals(java.util.Set.of("wood")), "points spent on catching come back: " + old);
+				var ops = s.registryAccess().createSerializationContext(com.mojang.serialization.JsonOps.INSTANCE);
+				PlayerProgress again = ModAttachments.PROGRESS.persistenceCodec().parse(ops, ModAttachments.PROGRESS.persistenceCodec().encodeStart(ops, old.spend(PlayerStat.LOOT_LUCK)).getOrThrow()).getOrThrow();
+				check(again.points(PlayerStat.LOOT_LUCK) == 1, "but only for old saves");
 			});
 		}
 	}
@@ -116,7 +121,7 @@ public class PlayTest implements FabricClientGameTest {
 			}
 			check(Progression.get(p).level() == 2, "20 logs reach level 2");
 			Progression.buy(p, "furnace");
-			check(Progression.get(p).packs().isEmpty(), "packs above the player level cannot be bought");
+			check(!Progression.get(p).packs().contains("furnace"), "packs above the player level cannot be bought");
 		});
 		context.waitTicks(5);
 		context.runOnClient(c -> CrystalboundClient.send(io.github.crystalbound.Network.Action.BUY, "wood"));
@@ -166,99 +171,88 @@ public class PlayTest implements FabricClientGameTest {
 		context.waitTicks(25);
 	}
 
-	private static void catching(ClientGameTestContext context, TestServerContext server) {
-		server.runOnServer(s -> {
-			ServerPlayer p = player(s);
-			PalEntity pal = spawn(p, ModEntities.EMBERNEWT, 0, 4);
-			pal.setNoAi(true);
-			pal.setPalLevel(30);
-			check(!Teams.tryCatch(p, pal, new ItemStack(ModItems.CATCH_CRYSTAL), 0), "a level 30 companion is too strong for level 2");
-			pal.setPalLevel(3);
-			pal.setHealth(pal.getMaxHealth() * 0.25F);
-			check(Math.abs(Teams.catchChance(p, pal, 0) - 0.48) < 0.001, "catch chance is 48 % at a quarter health");
-			// 30 throws at 48 % practically always succeed.
-			p.getInventory().setItem(0, new ItemStack(ModItems.CATCH_CRYSTAL, 30));
-			p.getInventory().setSelectedSlot(0);
-		});
-		context.waitTicks(5);
-		context.getInput().lookAt(0, 20);
-		for (int i = 0; i < 30 && server.computeOnServer(s -> Teams.get(player(s)).members().isEmpty()); i++) {
-			context.getInput().pressKey(options -> options.keyUse);
-			context.waitTicks(15);
+	private static ItemStack cook(ServerPlayer player, Item... input) {
+		for (int i = 0; i < input.length; i++) {
+			player.inventoryMenu.getSlot(1 + i).set(new ItemStack(input[i]));
 		}
-		server.runOnServer(s -> {
-			ServerPlayer p = player(s);
-			check(Teams.get(p).members().size() == 1, "a thrown crystal catches the companion");
-			check(p.level().getEntitiesOfClass(PalEntity.class, p.getBoundingBox().inflate(20)).isEmpty(), "the caught companion leaves the world");
-			Progression.addExperience(p, 3000);
-			PlayerProgress progress = Progression.get(p);
-			Progression.spend(p, PlayerStat.HEALTH.id());
-			check(p.getMaxHealth() == 21 && Progression.get(p).statPoints() == progress.statPoints() - 1, "a health point adds half a heart");
-		});
+		ItemStack result = player.inventoryMenu.getSlot(0).getItem().copy();
+		for (int i = 0; i < input.length; i++) {
+			player.inventoryMenu.getSlot(1 + i).set(ItemStack.EMPTY);
+		}
+		return result;
 	}
 
-	private static void fighting(ClientGameTestContext context, TestServerContext server) {
-		context.waitTicks(40);
-		context.getInput().pressKey(CrystalboundClient.TOGGLE);
-		context.waitTicks(10);
+	/** Companions attack from level 5 on, leave materials and teach their dish. */
+	private static void hunting(ClientGameTestContext context, TestServerContext server) {
+		Item[] cider = {Items.APPLE, ModItems.essence(Element.PLANT), ModItems.essence(Element.PLANT), BuiltInRegistries.ITEM.getValue(Crystalbound.id("bone"))};
+		Item[] jam = {Items.SWEET_BERRIES, ModItems.essence(Element.LIGHTNING), ModItems.essence(Element.LIGHTNING), BuiltInRegistries.ITEM.getValue(Crystalbound.id("hide"))};
+		server.runCommand("difficulty normal");
 		server.runOnServer(s -> {
 			ServerPlayer p = player(s);
-			if (Teams.active(p) == null) {
-				// Caught at low health: rest until it is ready.
-				p.setAttached(ModAttachments.TEAM, Teams.get(p).update(Teams.get(p).members().getFirst().id(), m -> m.withHealth(m.maxHealth())));
-				Teams.toggle(p);
-			}
-			PalEntity pal = Teams.active(p);
-			check(pal != null && pal.isOwnedBy(p), "the call key brings the companion out");
-			pal.setHealth(pal.getMaxHealth());
-			pal.setCustomName(Component.literal("Sparky"));
+			check(cook(p, jam).isEmpty(), "a dish is unknown before the first victory over its species");
+			spawn(p, ModEntities.SPARKWEASEL, 0, 5).setPalLevel(5);
+		});
+		context.waitTicks(60);
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			PalEntity pal = p.level().getEntitiesOfClass(PalEntity.class, p.getBoundingBox().inflate(40)).getFirst();
+			check(pal.getTarget() == null && p.getHealth() == p.getMaxHealth(), "a peaceful companion leaves the player alone");
+			pal.enrage();
+			pal.snapTo(p.getX(), p.getY(), p.getZ() + 5);
+		});
+		context.getInput().lookAt(0, 15);
+		context.waitTicks(25);
+		context.takeScreenshot("fight");
+		context.waitTicks(60);
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			PalEntity pal = p.level().getEntitiesOfClass(PalEntity.class, p.getBoundingBox().inflate(40)).getFirst();
+			check(p.getHealth() < p.getMaxHealth(), "a level 5 companion attacks: " + p.getHealth());
+			PlayerProgress before = Progression.get(p);
+			pal.hurtServer(p.level(), p.damageSources().playerAttack(p), 1000);
+			PlayerProgress after = Progression.get(p);
+			check(after.knownSpecies().contains("sparkweasel") && after.equals(before.addExperience(11 + 30).withKnown("sparkweasel")), "the first victory over a level 5 monster gives 30 more experience");
+			ItemStack jams = cook(p, jam);
+			check(jams.is(BuiltInRegistries.ITEM.getValue(Crystalbound.id("dish_sparkweasel"))), "and teaches the dish of the species: " + jams);
+			Item essence = ModItems.essence(Element.LIGHTNING);
+			int found = p.getInventory().countItem(essence) + p.level().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, p.getBoundingBox().inflate(40)).stream()
+					.filter(e -> e.getItem().is(essence)).mapToInt(e -> e.getItem().getCount()).sum();
+			check(found <= 1, "it leaves at most one essence: " + found);
+			PalEntity burning = spawn(p, ModEntities.MOSSBUCK, 0, 5);
+			burning.hurtServer(p.level(), p.damageSources().lava(), 1000);
+			check(Progression.get(p).knownSpecies().size() == after.knownSpecies().size(), "deaths without a player do not count");
+			spawn(p, ModEntities.MOSSBUCK, 0, 5).hurtServer(p.level(), p.damageSources().playerAttack(p), 1000);
 
-			PalEntity moss = spawn(p, ModEntities.MOSSBUCK, 0, 12);
-			PalEntity weasel = spawn(p, ModEntities.SPARKWEASEL, 4, 12);
-			for (PalEntity target : new PalEntity[] {moss, weasel}) {
-				target.setNoAi(true);
-				target.setPalLevel(40);
-			}
-			float mossHealth = moss.getHealth();
-			float weaselHealth = weasel.getHealth();
-			pal.strike(p.level(), moss, 1);
-			pal.strike(p.level(), weasel, 1);
-			float strong = mossHealth - moss.getHealth();
-			float normal = weaselHealth - weasel.getHealth();
-			check(Math.abs(strong / normal - 1.5) < 0.05, "fire deals 1.5x damage to plant: " + strong + " against " + normal);
-			moss.discard();
-			weasel.discard();
+			p.setHealth(4);
+			ItemStack drink = cook(p, cider);
+			check(drink.isEmpty(), "a drink needs a bottle");
+			ItemStack dish = new ItemStack(BuiltInRegistries.ITEM.getValue(Crystalbound.id("dish_mossbuck")));
+			ItemStack rest = dish.finishUsingItem(p.level(), p);
+			check(p.hasEffect(net.minecraft.world.effect.MobEffects.REGENERATION) && rest.is(Items.GLASS_BOTTLE), "drinking gives its effect and returns the bottle: " + rest);
 
 			Zombie zombie = spawn(p, EntityType.ZOMBIE, 0, 6);
 			MobScaling.scale(zombie, 20);
 			check(Math.abs(zombie.getMaxHealth() - 36) < 0.01, "a danger 20 zombie has 36 health");
-			zombie.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
-			pal.setTarget(zombie);
+			zombie.discard();
+
+			p.setHealth(p.getMaxHealth());
+			Progression.addExperience(p, 3000);
+			PlayerProgress progress = Progression.get(p);
+			Progression.spend(p, PlayerStat.HEALTH.id());
+			check(p.getMaxHealth() == 21 && Progression.get(p).statPoints() == progress.statPoints() - 1, "a health point adds half a heart");
+			// Those of the new biomes have none.
+			List<String> eaters = ModEntities.PALS.stream().map(type -> BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath()).filter(id -> io.github.crystalbound.ModData.species(id).realm() == null).toList();
+			eaters.forEach(id -> check(BuiltInRegistries.ITEM.containsKey(Crystalbound.id("dish_" + id)), "dish of " + id));
+			long recipes = s.getRecipeManager().getRecipes().stream().filter(x -> x.id().identifier().getPath().startsWith("dish/")).count();
+			check(recipes == eaters.size(), "every dish has a recipe that loads: " + recipes);
 		});
-		context.getInput().lookAt(0, 15);
-		context.waitTicks(12);
-		context.takeScreenshot("fight");
-		int waited = 0;
-		while (waited < 800 && server.computeOnServer(s -> !player(s).level().getEntitiesOfClass(Zombie.class, player(s).getBoundingBox().inflate(40)).isEmpty())) {
-			server.runOnServer(s -> {
-				player(s).setHealth(player(s).getMaxHealth());
-				if (Teams.active(player(s)) != null) {
-					Teams.active(player(s)).setHealth(Teams.active(player(s)).getMaxHealth());
-				}
-			});
-			context.waitTicks(20);
-			waited += 20;
-		}
-		int ticks = waited;
-		server.runOnServer(s -> {
-			check(ticks < 800, "the companion defeats the zombie in " + ticks + " ticks");
-			PalEntity pal = Teams.active(player(s));
-			check(pal.toData().experience() > 0 || pal.palLevel() > 3, "the companion earns experience: " + pal.toData());
-		});
+		context.waitTicks(20);
+		server.runCommand("difficulty peaceful");
+		server.runCommand("kill @e[type=!player]");
 	}
 
 	/** Moves the mouse onto a button and clicks it. */
-	private static void click(ClientGameTestContext context, String key) {
+	static void click(ClientGameTestContext context, String key) {
 		double[] spot = context.computeOnClient(client -> {
 			for (var child : client.screen.children()) {
 				if (child instanceof AbstractWidget widget && widget.getMessage().getString().equals(Component.translatable(key).getString())) {
@@ -276,8 +270,11 @@ public class PlayTest implements FabricClientGameTest {
 
 	private static void menus(ClientGameTestContext context, TestServerContext server) {
 		server.runOnServer(s -> {
-			Teams.join(player(s), new PalData(java.util.UUID.randomUUID(), "mossbuck", 7, 90, 30, 46.8F, java.util.Optional.empty()));
-			Teams.join(player(s), new PalData(java.util.UUID.randomUUID(), "sparkweasel", 5, 20, 2, 21.6F, java.util.Optional.empty()));
+			int slot = 9;
+			for (String item : List.of("fire_essence", "plant_essence", "earth_essence", "lightning_essence", "water_essence", "hide", "claw", "shell", "feather", "silk", "bone", "sap",
+					"core_dust", "memory_shard", "dish_mossbuck", "dish_embernewt", "dish_burrowl", "dish_petalhare")) {
+				player(s).getInventory().setItem(slot++, new ItemStack(BuiltInRegistries.ITEM.getValue(Crystalbound.id(item)), 5));
+			}
 		});
 		context.waitTicks(25);
 		context.takeScreenshot("hud");
@@ -298,6 +295,11 @@ public class PlayTest implements FabricClientGameTest {
 		context.getInput().setCursorPos(0, 0);
 		context.waitTicks(5);
 		context.takeScreenshot("menu_recipes");
+		// It is further down in the list.
+		context.getInput().scroll(-1);
+		context.getInput().scroll(-1);
+		context.getInput().scroll(-1);
+		context.waitTicks(2);
 		click(context, "pack.crystalbound.furnace");
 		click(context, "screen.crystalbound.unlock");
 		context.waitTicks(10);
@@ -307,13 +309,6 @@ public class PlayTest implements FabricClientGameTest {
 		context.getInput().setCursorPos(0, 0);
 		context.waitTicks(5);
 		context.takeScreenshot("menu_stats");
-		click(context, "screen.crystalbound.next");
-		context.getInput().setCursorPos(0, 0);
-		context.waitTicks(5);
-		context.takeScreenshot("menu_team");
-		click(context, "screen.crystalbound.recall");
-		context.waitTicks(10);
-		server.runOnServer(s -> check(Teams.active(player(s)) == null, "the menu recalls the companion"));
 		context.getInput().pressKey(options -> options.keyInventory);
 		context.waitForScreen(InventoryScreen.class);
 		context.getInput().pressKey(options -> options.keyInventory);

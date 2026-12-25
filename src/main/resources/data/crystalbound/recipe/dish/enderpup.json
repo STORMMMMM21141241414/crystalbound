@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:ender_pearl",
+    "#crystalbound:essences",
+    "#crystalbound:essences",
+    "crystalbound:claw",
+    "minecraft:glass_bottle"
+  ],
+  "result": {
+    "id": "crystalbound:dish_enderpup",
+    "count": 2
+  }
+}

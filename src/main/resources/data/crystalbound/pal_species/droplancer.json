@@ -1,0 +1,14 @@
+{
+  "element": "water",
+  "health": 36,
+  "attack": 7,
+  "speed": 0.27,
+  "role": "charger",
+  "secondary": "bone",
+  "abilities": [
+    "ram",
+    "water_jet"
+  ],
+  "realm": "ribbon_rivers",
+  "part": "still_drop"
+}

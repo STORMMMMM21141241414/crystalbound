@@ -1,0 +1,19 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "crystalbound:soulwillow"
+      }
+    ],
+    "humanoid_baby": [
+      {
+        "texture": "crystalbound:soulwillow"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "crystalbound:soulwillow"
+      }
+    ]
+  }
+}
