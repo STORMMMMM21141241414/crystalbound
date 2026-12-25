@@ -68,7 +68,7 @@ public final class TrophyStandBlock extends Block {
 
 	@Override
 	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player user, BlockHitResult hit) {
-		if (user instanceof ServerPlayer player && Cities.at(level, pos) == null) {
+		if (user instanceof ServerPlayer player && (Cities.at(level, pos) == null || CityBuilding.isBuilt(level, pos))) {
 			int count = StoryBoss.values().length;
 			int now = state.getValue(PART) > count ? 0 : state.getValue(PART);
 			int next = 0;

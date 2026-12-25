@@ -162,6 +162,7 @@ TEXTS = {
     "screen.crystalbound.shop.garden.tomorrow": "Come back tomorrow",
     "message.crystalbound.city.safe": "You are safe in %s. The watch protects you",
     "message.crystalbound.city.unsafe": "You leave the protection of the city",
+    "message.crystalbound.city.not_here": "This would change the city",
     "message.crystalbound.city.hello.morning.0": "Good morning!",
     "message.crystalbound.city.hello.morning.1": "Early on your feet, traveler!",
     "message.crystalbound.city.hello.morning.2": "The bread is still warm today.",

@@ -7,7 +7,7 @@ Im Spiel ist alles auf Englisch, die Kreaturen heißen dort „Monsters“.
 
 1. Im Prism Launcher **Instanz hinzufügen**, Version **26.1.2**, Mod-Loader **Fabric**.
 2. Instanz **bearbeiten › Mods › Mods herunterladen**: **Fabric API** installieren.
-3. Unter **Mods › Datei hinzufügen** die Datei `crystalbound-1.0.9.jar` auswählen.
+3. Unter **Mods › Datei hinzufügen** die Datei `crystalbound-1.0.10.jar` auswählen.
 4. Unter **Einstellungen › Java** muss **Java 25** eingestellt sein. Prism kann es selbst herunterladen.
 5. Instanz starten und eine **neue Welt** anlegen, zum schnellen Ausprobieren mit erlaubten Cheats. In alten Welten gilt die neue Verteilung der Biome und Bauwerke nur für neu erzeugte Gebiete.
 
@@ -491,7 +491,7 @@ Jede Welt hat drei große Städte, etwa 1.500 Blöcke vom Spawn, in drei Richtun
 | **Bellmere** | Fachwerk im Tal, Glockenturm | Bibliothek, Markt mit sechs Ständen, Hall of Records |
 
 - Überall gibt es Laden, Bäckerei, Gasthaus (Bett für 2 Smaragde), Essenztausch 2 gegen 1, Bank (27 Plätze, in allen Städten derselbe Inhalt) und Karawanen (3 Smaragde).
-- In den Mauern erscheinen keine Monster, und Blöcke lassen sich weder abbauen noch setzen.
+- In den Mauern erscheinen keine Monster, und die Blöcke der Stadt lassen sich nicht abbauen. Du kannst aber überall eigene Blöcke setzen, benutzen und wieder abbauen. Nur TNT, Kolben, Schwämme, Eimer und Feuer gehen dort nicht.
 - **Sicher:** Innerhalb der Mauern können Monster dich nicht verletzen und verlieren dich als Ziel, die Wachen kümmern sich um sie. Nach fünf ruhigen Sekunden heilen Wunden langsam. Wer ein Verbrechen offen hat, verliert den Schutz, und der Kampf in der Arena of Trials bleibt echt.
 - **Leben:** Bürger reden miteinander, kaufen ein und grüßen, Kinder laufen durch die Straßen, ein Barde spielt die Melodie der Stadt, und Katzen, Hunde und Hühner lassen sich streicheln. Morgens, mittags und abends läutet die Glocke, abends trifft man sich beim Barden und im Gasthaus.
 - **Verbrechen:** Wer einen Bürger direkt schlägt, wird von den Wachen gejagt, und die Läden schließen. Strafe beim Hauptmann am Tor: 10 Smaragde nach einem Schlag, 40 nach einem Mord. Ein Schlag ist auch nach 20 Minuten außerhalb der Stadt vergessen. Flächenskills treffen keine Bürger.
@@ -643,7 +643,7 @@ Nach einer Änderung das Skript laufen lassen und neu bauen. Direkt geänderte D
 Braucht Java 25.
 
 ```
-./gradlew build                # fertige Datei: build/libs/crystalbound-1.0.9.jar
+./gradlew build                # fertige Datei: build/libs/crystalbound-1.0.10.jar
 ./gradlew test                 # Formeln und Daten
 ./gradlew runClientGameTest    # spielt die Kernpunkte in einem echten Client durch
 python3 tools/make_textures.py # Texturen neu zeichnen

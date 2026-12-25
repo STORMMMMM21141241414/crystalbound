@@ -74,6 +74,8 @@ public class CityLifeTest implements FabricClientGameTest {
 			});
 			if (System.getenv().getOrDefault("PART", "watch").equals("watch")) {
 				watch(context, game);
+			} else if (System.getenv("PART").equals("build")) {
+				build(context, game);
 			} else if (System.getenv("PART").equals("mood")) {
 				mood(context, game);
 			} else {
@@ -108,6 +110,103 @@ public class CityLifeTest implements FabricClientGameTest {
 	private static void face(ServerPlayer p, Entity who, double far) {
 		Vec3 way = Vec3.directionFromRotation(0, who.getYRot()).scale(far);
 		p.teleportTo(p.level(), who.getX() + way.x, who.getY(), who.getZ() + way.z, Set.of(), who.getYRot() + 180, 5, true);
+	}
+
+	/** Players may add blocks and take them away again, those of the city stay. */
+	private void build(ClientGameTestContext context, TestSingleplayerContext game) {
+		game.getServer().runOnServer(s -> Cities.plan(city));
+		BlockPos gate = Cities.plan(city).spots.stream().filter(spot -> spot.what().equals("captain")).findFirst().orElseThrow().pos();
+		go(context, game, city == City.THORNWALL ? gate.offset(4, 0, 6) : new BlockPos(0, 1, 40), 180, 300);
+		BlockPos g = game.getServer().computeOnServer(s -> {
+			ServerPlayer p = player(s);
+			p.removeAllEffects();
+			p.getInventory().clearContent();
+			// Three blocks of street in a row with air above
+			BlockPos found = BlockPos.findClosestMatch(p.blockPosition().below(), 12, 4, pos -> {
+				for (int i = 0; i < 9; i++) {
+					BlockPos at = pos.offset(i % 3, 0, i / 3);
+					if (!s.overworld().getBlockState(at).isFaceSturdy(s.overworld(), at, net.minecraft.core.Direction.UP) || !s.overworld().isEmptyBlock(at.above()) || !s.overworld().isEmptyBlock(at.above(2)) || !s.overworld().isEmptyBlock(at.above(3))) {
+						return false;
+					}
+				}
+				return true;
+			}).orElseThrow();
+			check(Cities.at(s.overworld(), found) != null, "the street belongs to the city");
+			p.teleportTo(s.overworld(), found.getX() + 0.5, found.getY() + 1, found.getZ() + 2.5, Set.of(), 180, 30, true);
+			return found;
+		});
+		context.waitTicks(20);
+		BlockPos a = g.above();
+		put(context, game, new ItemStack(Items.STONE, 16), g, net.minecraft.core.Direction.UP);
+		game.getServer().runOnServer(s -> {
+			ServerPlayer p = player(s);
+			check(s.overworld().getBlockState(a).is(net.minecraft.world.level.block.Blocks.STONE) && p.getMainHandItem().getCount() == 15, "a block can be placed in the city: " + s.overworld().getBlockState(a));
+			check(!p.gameMode.destroyBlock(g), "the street below cannot be broken");
+			check(s.overworld().mayInteract(p, a) && p.gameMode.destroyBlock(a) && s.overworld().isEmptyBlock(a), "the own block can");
+		});
+		// Sand falls from the side of a pillar.
+		put(context, game, new ItemStack(Items.STONE, 16), g, net.minecraft.core.Direction.UP);
+		put(context, game, new ItemStack(Items.STONE, 16), a, net.minecraft.core.Direction.UP);
+		put(context, game, new ItemStack(Items.SAND, 16), a.above(), net.minecraft.core.Direction.EAST);
+		context.waitTicks(20);
+		context.takeScreenshot("build_" + city.id);
+		game.getServer().runOnServer(s -> {
+			ServerPlayer p = player(s);
+			check(s.overworld().getBlockState(a.east()).is(net.minecraft.world.level.block.Blocks.SAND), "the sand has fallen: " + s.overworld().getBlockState(a.east()));
+			check(p.gameMode.destroyBlock(a.east()) && p.gameMode.destroyBlock(a.above()) && p.gameMode.destroyBlock(a), "it can be broken where it lies");
+		});
+		put(context, game, new ItemStack(Items.OAK_DOOR), g, net.minecraft.core.Direction.UP);
+		game.getServer().runOnServer(s -> check(s.overworld().getBlockState(a.above()).is(net.minecraft.world.level.block.Blocks.OAK_DOOR) && player(s).gameMode.destroyBlock(a.above()) && s.overworld().isEmptyBlock(a), "a door, broken at its upper half"));
+		put(context, game, new ItemStack(Items.CHEST), g, net.minecraft.core.Direction.UP);
+		put(context, game, new ItemStack(Items.STICK), a, net.minecraft.core.Direction.UP);
+		context.waitTicks(10);
+		context.runOnClient(mc -> {
+			check(mc.screen instanceof net.minecraft.client.gui.screens.inventory.ContainerScreen, "the own chest opens: " + mc.screen);
+			mc.player.closeContainer();
+		});
+		context.waitTicks(5);
+		game.getServer().runOnServer(s -> {
+			ServerPlayer p = player(s);
+			check(p.gameMode.destroyBlock(a), "and breaks");
+			// Something of the city, which has nothing to do with the player
+			s.overworld().setBlockAndUpdate(a, net.minecraft.world.level.block.Blocks.STONE_SLAB.defaultBlockState());
+		});
+		context.waitTicks(5);
+		put(context, game, new ItemStack(Items.STONE_SLAB, 16), a, net.minecraft.core.Direction.UP);
+		game.getServer().runOnServer(s -> {
+			check(s.overworld().getBlockState(a).equals(net.minecraft.world.level.block.Blocks.STONE_SLAB.defaultBlockState()), "no second slab on one of the city");
+			s.overworld().setBlockAndUpdate(a, net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState());
+		});
+		context.waitTicks(5);
+		put(context, game, new ItemStack(Items.STONE, 16), a, net.minecraft.core.Direction.UP);
+		game.getServer().runOnServer(s -> {
+			check(player(s).containerMenu == player(s).inventoryMenu && s.overworld().getBlockState(a.above()).is(net.minecraft.world.level.block.Blocks.STONE), "a chest of the city stays closed, but holds a block");
+			check(player(s).gameMode.destroyBlock(a.above()), "which can be broken");
+			s.overworld().removeBlock(a, false);
+		});
+		context.waitTicks(5);
+		put(context, game, new ItemStack(Items.TNT, 16), g, net.minecraft.core.Direction.UP);
+		context.waitTicks(5);
+		context.runOnClient(mc -> check(mc.player.getMainHandItem().getCount() == 16 && mc.level.isEmptyBlock(a), "no TNT, and the client knows it"));
+		put(context, game, new ItemStack(Items.STONE, 16), g, net.minecraft.core.Direction.UP);
+		put(context, game, new ItemStack(Items.FLINT_AND_STEEL), a, net.minecraft.core.Direction.UP);
+		game.getServer().runOnServer(s -> {
+			ServerPlayer p = player(s);
+			check(s.overworld().isEmptyBlock(a.above()), "no fire");
+			p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.WATER_BUCKET));
+			p.teleportTo(s.overworld(), a.getX() + 0.5, a.getY() + 1, a.getZ() + 0.5, Set.of(), 0, 90, true);
+			p.gameMode.useItem(p, s.overworld(), p.getMainHandItem(), InteractionHand.MAIN_HAND);
+			check(s.overworld().getBlockState(a.above()).isAir() && p.getMainHandItem().is(Items.WATER_BUCKET), "no water");
+		});
+	}
+
+	/** A click of the player on a side of a block. */
+	private static void put(ClientGameTestContext context, TestSingleplayerContext game, ItemStack stack, BlockPos pos, net.minecraft.core.Direction side) {
+		game.getServer().runOnServer(s -> player(s).setItemInHand(InteractionHand.MAIN_HAND, stack));
+		context.waitTicks(3);
+		context.runOnClient(mc -> mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND,
+				new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(pos).add(Vec3.atLowerCornerOf(side.getUnitVec3i()).scale(0.5)), side, pos, false)));
+		context.waitTicks(5);
 	}
 
 	private void watch(ClientGameTestContext context, TestSingleplayerContext game) {
