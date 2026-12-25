@@ -77,6 +77,12 @@ public class CityLifeTest implements FabricClientGameTest {
 			} else if (System.getenv("PART").equals("build")) {
 				build(context, game);
 				save = game.getWorldSave();
+			} else if (System.getenv("PART").equals("grave")) {
+				game.getServer().runOnServer(s -> Cities.plan(city));
+				BlockPos gate = Cities.plan(city).spots.stream().filter(spot -> spot.what().equals("captain")).findFirst().orElseThrow().pos();
+				grave(context, game, "a click with a block in the hand", city == City.THORNWALL ? gate.offset(4, 0, 6) : new BlockPos(0, 1, 40), 0);
+				grave(context, game, "a click while sneaking, beside the board", Cities.plan(city).places.get("board"), 1);
+				grave(context, game, "a hit", Cities.plan(city).places.get("map"), 2);
 			} else if (System.getenv("PART").equals("mood")) {
 				mood(context, game);
 			} else {
@@ -215,6 +221,58 @@ public class CityLifeTest implements FabricClientGameTest {
 			own = a;
 			io.github.crystalbound.Progression.set(p, io.github.crystalbound.core.BossBook.SKILL.read(io.github.crystalbound.Progression.get(p)));
 		});
+	}
+
+	/** Somebody dies in the city and comes back for the grave. {@code how}: 0 click, 1 click while sneaking, 2 hit. */
+	private void grave(ClientGameTestContext context, TestSingleplayerContext game, String name, BlockPos where, int how) {
+		game.getServer().runCommand("gamemode creative @a");
+		go(context, game, where, 180, 200);
+		game.getServer().runOnServer(s -> {
+			ServerPlayer p = player(s);
+			p.removeAllEffects();
+			p.getInventory().clearContent();
+			p.getInventory().setItem(5, new ItemStack(Items.DIAMOND, 40));
+			p.getInventory().setItem(30, new ItemStack(Items.BREAD, 3));
+			p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+			p.kill(p.level());
+		});
+		context.waitTicks(20);
+		context.runOnClient(mc -> mc.player.respawn());
+		context.waitTicks(20);
+		BlockPos stone = game.getServer().computeOnServer(s -> {
+			ServerPlayer p = player(s);
+			BlockPos at = p.getLastDeathLocation().orElseThrow().pos();
+			check(Cities.at(s.overworld(), at) != null && s.overworld().getBlockState(at).toString().contains("grave=true"), name + ": the grave stands in the city");
+			p.teleportTo(s.overworld(), at.getX() + 0.5, at.getY() + 1, at.getZ() + 0.5, Set.of(), 0, 60, true);
+			p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.RESISTANCE, -1, 9, false, false));
+			return at;
+		});
+		context.waitTicks(60);
+		if (how == 0) {
+			context.takeScreenshot("grave_" + city.id);
+		}
+		if (how == 1) {
+			context.getInput().holdKey(options -> options.keyShift);
+			context.waitTicks(5);
+		}
+		if (how == 2) {
+			game.getServer().runOnServer(s -> player(s).setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STONE, 16)));
+			context.waitTicks(3);
+			context.runOnClient(mc -> mc.gameMode.startDestroyBlock(stone, net.minecraft.core.Direction.UP));
+			context.waitTicks(5);
+		} else {
+			put(context, game, new ItemStack(Items.STONE, 16), stone, net.minecraft.core.Direction.UP);
+		}
+		if (how == 1) {
+			context.getInput().releaseKey(options -> options.keyShift);
+		}
+		context.waitTicks(5);
+		game.getServer().runOnServer(s -> {
+			ServerPlayer p = player(s);
+			check(p.getInventory().getItem(5).getCount() == 40 && p.getInventory().getItem(30).getCount() == 3 && p.getInventory().countItem(Items.STONE) == 16, name + ": everything is back at its place: " + p.getInventory().getNonEquipmentItems());
+			check(s.overworld().isEmptyBlock(stone) && s.overworld().isEmptyBlock(stone.above()), name + ": the grave is gone and nothing was built on it");
+		});
+		context.runOnClient(mc -> check(mc.screen == null && mc.player.getInventory().countItem(Items.STONE) == 16 && mc.player.getInventory().countItem(Items.DIAMOND) == 40, name + ": the client sees the same, and no board is open"));
 	}
 
 	/** A click of the player on a side of a block. */

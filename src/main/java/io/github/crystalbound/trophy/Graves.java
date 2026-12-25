@@ -14,15 +14,19 @@ import java.util.Map;
 import java.util.UUID;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.event.Event;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Containers;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -49,7 +53,19 @@ public final class Graves {
 	private Graves() {
 	}
 
+	/** Before all other rules for clicks: neither a city nor a thing in the hand keeps somebody from the own grave. */
 	static void register() {
+		Identifier first = Crystalbound.id("graves");
+		UseBlockCallback.EVENT.addPhaseOrdering(first, Event.DEFAULT_PHASE);
+		UseBlockCallback.EVENT.register(first, (player, level, hand, hit) -> {
+			if (!(player instanceof ServerPlayer owner) || player.isSpectator() || !isOwner(owner, hit.getBlockPos())) {
+				return InteractionResult.PASS;
+			}
+			open(owner, hit.getBlockPos());
+			// The client may have placed the block in its hand already.
+			owner.inventoryMenu.sendAllDataToRemote();
+			return InteractionResult.SUCCESS;
+		});
 	}
 
 	private static Grave at(ServerLevel level, BlockPos pos) {
@@ -156,7 +172,7 @@ public final class Graves {
 	}
 
 	/** Whether it keeps something for this player. */
-	static boolean isOwner(ServerPlayer player, BlockPos pos) {
+	public static boolean isOwner(ServerPlayer player, BlockPos pos) {
 		Grave grave = at(player.level(), pos);
 		return grave != null && grave.owner.equals(player.getUUID());
 	}

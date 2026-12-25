@@ -177,6 +177,7 @@ public class DeathTest implements FabricClientGameTest {
 			ServerPlayer player = player(s);
 			player.getInventory().clearContent();
 			player.getInventory().setItem(0, new ItemStack(Items.DIRT, 5));
+			check(level.mayInteract(player, grave), place + ": the grave answers to clicks");
 			player.gameMode.useItemOn(player, level, player.getMainHandItem(), net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(grave), net.minecraft.core.Direction.UP, grave, false));
 			check(player.getInventory().getItem(0).is(Items.DIAMOND) && player.getInventory().getItem(0).getCount() == 40 && player.getInventory().getItem(1).is(Items.IRON_SWORD) && Backpacks.worn(player).is(Backpacks.item(Backpack.SATCHEL).getItem())
 					&& player.getInventory().countItem(Items.DIRT) == 5, place + ": one click, and everything is where it was before");

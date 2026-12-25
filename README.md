@@ -7,7 +7,7 @@ Im Spiel ist alles auf Englisch, die Kreaturen heißen dort „Monsters“.
 
 1. Im Prism Launcher **Instanz hinzufügen**, Version **26.1.2**, Mod-Loader **Fabric**.
 2. Instanz **bearbeiten › Mods › Mods herunterladen**: **Fabric API** installieren.
-3. Unter **Mods › Datei hinzufügen** die Datei `crystalbound-1.0.10.jar` auswählen.
+3. Unter **Mods › Datei hinzufügen** die Datei `crystalbound-1.0.11.jar` auswählen.
 4. Unter **Einstellungen › Java** muss **Java 25** eingestellt sein. Prism kann es selbst herunterladen.
 5. Instanz starten und eine **neue Welt** anlegen, zum schnellen Ausprobieren mit erlaubten Cheats. In alten Welten gilt die neue Verteilung der Biome und Bauwerke nur für neu erzeugte Gebiete.
 
@@ -307,7 +307,7 @@ Fünf Größen, jede mit eigenem Aussehen auf dem Rücken. Getragen wird genau e
 
 ## Gräber
 
-Wenn du stirbst, steht dort ein Grab mit allem, was du dabeihattest. Die Stelle steht im Chat, und der Bergungskompass zeigt hin. Ein Klick (links oder rechts) legt alles wieder genau dorthin, wo es war: Leiste, Rüstung, Zweithand und Rucksack. Was du inzwischen eingesammelt hast, rückt zur Seite.
+Wenn du stirbst, steht dort ein Grab mit allem, was du dabeihattest. Die Stelle steht im Chat, und der Bergungskompass zeigt hin. Ein Klick (links oder rechts) legt alles wieder genau dorthin, wo es war: Leiste, Rüstung, Zweithand und Rucksack. Das geht überall, auch in den geschützten Städten und Tempeln. Was du inzwischen eingesammelt hast, rückt zur Seite.
 
 - Stirbst du in einer Boss-Arena, steht das Grab davor. Es steht nie in Lava oder unter Wasser, und wer aus der Welt fällt, findet es auf festem Boden.
 - Die Erfahrung von Minecraft fällt wie immer zu Boden. Trägst du einen **Keeping Gravestone** bei dir, bewahrt das Grab sie vollständig auf.
@@ -644,7 +644,7 @@ Nach einer Änderung das Skript laufen lassen und neu bauen. Direkt geänderte D
 Braucht Java 25.
 
 ```
-./gradlew build                # fertige Datei: build/libs/crystalbound-1.0.10.jar
+./gradlew build                # fertige Datei: build/libs/crystalbound-1.0.11.jar
 ./gradlew test                 # Formeln und Daten
 ./gradlew runClientGameTest    # spielt die Kernpunkte in einem echten Client durch
 python3 tools/make_textures.py # Texturen neu zeichnen
