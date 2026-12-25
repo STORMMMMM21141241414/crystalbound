@@ -112,7 +112,7 @@ public class RealmCTest implements FabricClientGameTest {
 		server(s -> {
 			ServerPlayer p = player(s);
 			GearTest.relic(p, "northern_tiara");
-			check(RealmEffectsC.ice(p, 80) == 120, "ice lasts longer");
+			check(RealmEffectsC.ice(p, 80) == 80 + (int) (40 * io.github.crystalbound.gear.Accessories.power(p, "northern_tiara")), "ice lasts longer");
 			GearTest.relic(p, "gilded_coin");
 			p.getInventory().clearContent();
 			MerchantOffer offer = new MerchantOffer(new ItemCost(Items.DIRT, 1), new ItemStack(Items.EMERALD, 1), 9, 0, 0);

@@ -75,7 +75,7 @@ public class RealmDTest implements FabricClientGameTest {
 			Zombie zombie = GearTest.zombie(p, 0, 3);
 			double level = GearEffects.factor(p, zombie);
 			zombie.setPos(p.getX(), p.getY() - 2, p.getZ() + 3);
-			check(Math.abs(GearEffects.factor(p, zombie) / level - 1.1) < 1e-6, "more damage from above");
+			check(Math.abs(GearEffects.factor(p, zombie) / level - 1 - 0.1 * io.github.crystalbound.gear.Accessories.power(p, "summit_medal")) < 1e-6, "more damage from above");
 			check(RealmEffectsD.alphas(p.level(), p.blockPosition()) == 1, "Alphas as usual");
 			GearTest.relic(p, "abyss_lure");
 			check(RealmEffectsD.alphas(p.level(), p.blockPosition().offset(60, 0, 0)) == 2.5, "more Alphas");

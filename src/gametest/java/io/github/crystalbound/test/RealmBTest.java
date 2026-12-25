@@ -225,12 +225,13 @@ public class RealmBTest implements FabricClientGameTest {
 				Skills.use(p, "0");
 				int paid = 100 - Combat.focus(p);
 				int price = Skill.WHIRLWIND.focus;
-				check(paid == (relic.equals("bubble_ring") ? (int) (price * 0.95) : price) && RealmEffectsB.focus(p, 20) == (relic.equals("bubble_ring") ? 19 : 20), relic + " and the price of " + price + ": " + paid);
+				double less = 1 - 0.05 * io.github.crystalbound.gear.Accessories.power(p, "bubble_ring");
+				check(paid == (int) (price * less) && RealmEffectsB.focus(p, 20) == (int) (20 * less) && relic.equals("bubble_ring") == less < 1, relic + " and the price of " + price + ": " + paid);
 				Progression.set(p, progress);
 			});
 			context.waitTicks(20);
 		}
-		context.runOnClient(mc -> check(RealmEffectsB.focus(mc.player, 20) == 19, "the client knows the price"));
+		context.runOnClient(mc -> check(RealmEffectsB.focus(mc.player, 20) == (int) (20 * (1 - 0.05 * io.github.crystalbound.gear.Accessories.power(mc.player, "bubble_ring"))) && RealmEffectsB.focus(mc.player, 20) < 20, "the client knows the price"));
 		game.getServer().runOnServer(s -> player(s).setAttached(ModAttachments.ACCESSORIES, List.of()));
 	}
 
