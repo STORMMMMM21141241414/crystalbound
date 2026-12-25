@@ -82,7 +82,7 @@ public class CityLifeTest implements FabricClientGameTest {
 				BlockPos gate = Cities.plan(city).spots.stream().filter(spot -> spot.what().equals("captain")).findFirst().orElseThrow().pos();
 				grave(context, game, "a click with a block in the hand", city == City.THORNWALL ? gate.offset(4, 0, 6) : new BlockPos(0, 1, 40), 0);
 				grave(context, game, "a click while sneaking, beside the board", Cities.plan(city).places.get("board"), 1);
-				grave(context, game, "a hit", Cities.plan(city).places.get("map"), 2);
+				grave(context, game, "a hit", Cities.plan(city).places.get("board"), 2);
 			} else if (System.getenv("PART").equals("mood")) {
 				mood(context, game);
 			} else {
