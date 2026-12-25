@@ -133,7 +133,7 @@ public class RealmBTest implements FabricClientGameTest {
 				boss.setPos(p.getX(), p.getY(), p.getZ() + 5);
 				p.setHealth(p.getMaxHealth());
 				p.invulnerableTime = 0;
-				p.hurtServer(p.level(), p.damageSources().mobAttack(boss), 8);
+				p.hurtServer(p.level(), p.damageSources().mobAttack(boss), io.github.crystalbound.core.CombatMath.blow(8, BossKind.MYCELIA.level, p.getArmorValue(), p.getAttributeValue(Attributes.ARMOR_TOUGHNESS), p.getMaxHealth()));
 				float bite = p.getMaxHealth() - p.getHealth();
 				p.setHealth(p.getMaxHealth());
 				p.invulnerableTime = 0;
