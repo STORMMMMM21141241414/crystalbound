@@ -429,7 +429,7 @@ public final class DragonFight extends BossFight {
 						rod.vanish(level, true);
 					}
 				} else {
-					boss.strike(level, target, 17, 0.6, true);
+					boss.strike(level, target, 14, 0.6, true);
 				}
 			}
 		}
