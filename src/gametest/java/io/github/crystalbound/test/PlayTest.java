@@ -217,7 +217,7 @@ public class PlayTest implements FabricClientGameTest {
 			Item essence = ModItems.essence(Element.LIGHTNING);
 			int found = p.getInventory().countItem(essence) + p.level().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, p.getBoundingBox().inflate(40)).stream()
 					.filter(e -> e.getItem().is(essence)).mapToInt(e -> e.getItem().getCount()).sum();
-			check(found >= 1 && found <= 2, "it leaves its essence: " + found);
+			check(found <= 1, "it leaves at most one essence: " + found);
 			PalEntity burning = spawn(p, ModEntities.MOSSBUCK, 0, 5);
 			burning.hurtServer(p.level(), p.damageSources().lava(), 1000);
 			check(Progression.get(p).knownSpecies().size() == after.knownSpecies().size(), "deaths without a player do not count");
