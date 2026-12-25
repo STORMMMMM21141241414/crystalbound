@@ -572,6 +572,7 @@ public class BossTest implements FabricClientGameTest {
 						+ player(s).getInventory().countItem(item) > 0;
 				check(dropped, kind.id() + " drops " + item);
 			}
+			BeastTest.essences(player(s), io.github.crystalbound.boss.BossKind.valueOf(kind.name()));
 		});
 		clear();
 	}

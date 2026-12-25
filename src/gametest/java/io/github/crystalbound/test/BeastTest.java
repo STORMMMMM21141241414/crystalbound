@@ -17,6 +17,9 @@ import io.github.crystalbound.boss.StoryFight;
 import io.github.crystalbound.boss.FallenKnight;
 import io.github.crystalbound.boss.Sporeling;
 import io.github.crystalbound.core.PlayerProgress;
+import io.github.crystalbound.core.Element;
+import io.github.crystalbound.core.LootRules;
+import io.github.crystalbound.story.StoryBoss;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -92,6 +95,9 @@ public class BeastTest implements FabricClientGameTest {
 					// StoryEndTest plays the three phases of Herald of the Cosmos.
 					if (kind != BossKind.HERALD) {
 						run(part, "fight", this::fight);
+						if (part.equals("loot")) {
+							death();
+						}
 					}
 					run(part, "pictures", this::pictures);
 				}
@@ -425,8 +431,24 @@ public class BeastTest implements FabricClientGameTest {
 			left.removeIf(text -> text.contains("minecraft:air"));
 			// Those of the Nether have no core. A fragment and a relic are luck.
 			check(left.size() >= (kind.nether() ? 2 : 3), kind.id() + " leaves something behind: " + left);
+			essences(player(s), kind);
 		});
 		clear();
+	}
+
+	/** One kind of essence, as much as the level gives. */
+	static void essences(ServerPlayer player, BossKind kind) {
+		StoryBoss story = StoryBoss.of(kind);
+		Element own = story != null ? story.element : kind.element();
+		int[] found = new int[Element.NEUTRAL.ordinal()];
+		for (int i = 0; i < found.length; i++) {
+			var item = ModItems.essence(Element.values()[i]);
+			found[i] = player.getInventory().countItem(item) + player.level().getEntities(EntityTypeTest.forClass(ItemEntity.class), e -> e.getItem().is(item)).stream().mapToInt(e -> e.getItem().getCount()).sum();
+		}
+		int all = java.util.Arrays.stream(found).sum();
+		int most = kind == BossKind.SOLARETH || kind == BossKind.NOCTYRR ? 10 : LootRules.bossEssences(kind.level, 0.99);
+		check(all >= LootRules.bossEssences(kind.level, 0) && all <= most && java.util.Arrays.stream(found).filter(n -> n > 0).count() == 1
+				&& (own == Element.NEUTRAL || found[own.ordinal()] == all), kind.id() + " leaves essence of " + own + ": " + java.util.Arrays.toString(found));
 	}
 
 	// ---- Pictures ----

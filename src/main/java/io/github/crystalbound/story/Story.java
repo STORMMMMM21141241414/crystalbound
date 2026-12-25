@@ -2,6 +2,7 @@ package io.github.crystalbound.story;
 
 import io.github.crystalbound.ModAttachments;
 import io.github.crystalbound.ModItems;
+import io.github.crystalbound.core.LootRules;
 import io.github.crystalbound.story.end.Ending;
 import io.github.crystalbound.story.last.BlackoutPayload;
 import io.github.crystalbound.story.last.EyesPayload;
@@ -103,7 +104,7 @@ public final class Story {
 			loot.add(keystone(server, boss));
 		}
 		loot.add(new ItemStack(ModItems.MEMORY_SHARD, 2 + boss.level / 10 + random.nextInt(3)));
-		loot.add(new ItemStack(ModItems.essence(boss.element), 3 + boss.level / 15 + random.nextInt(2)));
+		loot.add(new ItemStack(ModItems.essence(boss.element), LootRules.bossEssences(boss.level, random.nextDouble())));
 		return loot;
 	}
 

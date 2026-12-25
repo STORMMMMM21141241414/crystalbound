@@ -7,7 +7,7 @@ Im Spiel ist alles auf Englisch, die Kreaturen heißen dort „Monsters“.
 
 1. Im Prism Launcher **Instanz hinzufügen**, Version **26.1.2**, Mod-Loader **Fabric**.
 2. Instanz **bearbeiten › Mods › Mods herunterladen**: **Fabric API** installieren.
-3. Unter **Mods › Datei hinzufügen** die Datei `crystalbound-1.0.14.jar` auswählen.
+3. Unter **Mods › Datei hinzufügen** die Datei `crystalbound-1.0.15.jar` auswählen.
 4. Unter **Einstellungen › Java** muss **Java 25** eingestellt sein. Prism kann es selbst herunterladen.
 5. Instanz starten und eine **neue Welt** anlegen, zum schnellen Ausprobieren mit erlaubten Cheats. In alten Welten gilt die neue Verteilung der Biome und Bauwerke nur für neu erzeugte Gebiete.
 
@@ -217,6 +217,7 @@ Einstellung **Calm camera**: das Bild dreht sich nicht mit, wenn Nadirra oben un
 - Ein höheres Level allein macht dich nicht stärker: Der Schaden kommt von der Waffe in der Hand, auch bei Skills. Jeder Statpunkt in Attack gibt 4 % mehr Schaden, höchstens 120 % mit 30 Punkten.
 - Jeder Boss hinterlässt jedem, der mitgekämpft hat, ein **Book of Recipe Points**: benutzen gibt 2 Rezeptpunkte.
 - Selten liegt ein **Book of Stat Points** (1 Statpunkt) oder ein **Book of Skill Points** (1 Skillpunkt) dabei. Die Chance steigt gleichmäßig mit dem Level des Bosses: Statpunkt 5 % bei Level 5 bis 20 % bei Level 50, Skillpunkt 3 % bis 12 %. Loot Luck erhöht beides. Mehr Punkte, als man ausgeben kann, gibt es nicht.
+- Dazu bekommt jeder **Essenz** eines Elements, das zum Boss passt: 3 bis 4 bei den ersten Bossen, 6 bis 7 auf Level 50, 6 bis 10 bei den beiden Drachen. Bosse ohne eigenes Element geben ein zufälliges.
 - Skills der Stufe III brauchen den Kern und 5 Material eines bestimmten Bosses. Jeder Boss außer Gulgrath öffnet einen davon.
 
 ## Reinforcing Forge
@@ -659,7 +660,7 @@ Nach einer Änderung das Skript laufen lassen und neu bauen. Direkt geänderte D
 Braucht Java 25.
 
 ```
-./gradlew build                # fertige Datei: build/libs/crystalbound-1.0.14.jar
+./gradlew build                # fertige Datei: build/libs/crystalbound-1.0.15.jar
 ./gradlew test                 # Formeln und Daten
 ./gradlew runClientGameTest    # spielt die Kernpunkte in einem echten Client durch
 python3 tools/make_textures.py # Texturen neu zeichnen

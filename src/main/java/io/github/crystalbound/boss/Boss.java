@@ -2,11 +2,13 @@ package io.github.crystalbound.boss;
 
 import io.github.crystalbound.core.CombatMath;
 import io.github.crystalbound.combat.Combat;
+import io.github.crystalbound.Loot;
 import io.github.crystalbound.ModItems;
 import io.github.crystalbound.ModSounds;
 import io.github.crystalbound.Progression;
 import io.github.crystalbound.core.BossBook;
 import io.github.crystalbound.core.BossTrophy;
+import io.github.crystalbound.core.LootRules;
 import io.github.crystalbound.core.PlayerStat;
 import io.github.crystalbound.gear.GearEffects;
 import io.github.crystalbound.realm.Realms;
@@ -486,6 +488,10 @@ public abstract class Boss extends Monster {
 				vanish(level);
 				dropLoot(level, killedBy != null ? killedBy : damageSources().generic(), fight.participants());
 				for (ServerPlayer player : fight.participants()) {
+					// Those of the story and the two dragons leave theirs with the rest of their loot.
+					if (!bossKind.story() && bossKind != BossKind.SOLARETH && bossKind != BossKind.NOCTYRR) {
+						give(level, player, Loot.essence(bossKind.element(), random), LootRules.bossEssences(bossKind.level, random.nextDouble()));
+					}
 					double luck = Progression.get(player).bonus(PlayerStat.LOOT_LUCK);
 					for (BossBook book : BossBook.values()) {
 						if (random.nextDouble() < book.chance(bossKind.level, luck)) {

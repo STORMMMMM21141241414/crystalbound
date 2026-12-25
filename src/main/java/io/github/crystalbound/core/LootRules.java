@@ -31,6 +31,11 @@ public enum LootRules {
 		this.fromLevel = fromLevel;
 	}
 
+	/** Essences of one element that every player gets for a win against a boss: enough for a step or two at the forge. {@code random} from 0 up to 1. */
+	public static int bossEssences(int level, double random) {
+		return 3 + level / 15 + (int) (random * 2);
+	}
+
 	/** @param luck 0.3 raises every chance by 30 percent */
 	public double chance(boolean alpha, int level, double luck) {
 		return level < fromLevel ? 0 : Math.min(1, (alpha ? alphaChance : chance) * (1 + luck));

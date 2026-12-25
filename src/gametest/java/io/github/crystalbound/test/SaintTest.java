@@ -194,6 +194,7 @@ public class SaintTest implements FabricClientGameTest {
 						.filter(e -> e.getItem().is(item)).mapToInt(e -> e.getItem().getCount()).sum();
 				check(count >= 1, "he leaves " + count + " " + item);
 			}
+			BeastTest.essences(player(s), io.github.crystalbound.boss.BossKind.SAINT);
 			BlockPos wall = LastTemple.at(new BlockPos(0, 17, -42));
 			s.overworld().setBlockAndUpdate(wall, net.minecraft.world.level.block.Blocks.DEEPSLATE_BRICKS.defaultBlockState());
 			s.overworld().setBlockAndUpdate(wall.south(), ModBlocks.SAINT_HALO.defaultBlockState().setValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING, net.minecraft.core.Direction.SOUTH));

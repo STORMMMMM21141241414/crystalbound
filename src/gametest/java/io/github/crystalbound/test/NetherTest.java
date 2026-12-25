@@ -88,6 +88,9 @@ public class NetherTest extends BeastTest {
 				run(part, "hall", this::hall);
 				run(part, "attacks", this::attacks);
 				run(part, "fight", this::fight);
+				if (part.equals("loot")) {
+					death();
+				}
 				run(part, "pictures", this::pictures);
 				run(part, "gear", this::gear);
 			}
@@ -169,6 +172,7 @@ public class NetherTest extends BeastTest {
 			player(s).level().getEntitiesOfClass(ItemEntity.class, new AABB(middle).inflate(40)).forEach(e -> left.add(e.getItem().getItem().toString()));
 			player(s).getInventory().forEach(stack -> left.add(stack.getItem().toString()));
 			check(left.contains(NetherGear.material(kind).toString()), kind.id() + " leaves its material: " + left);
+			essences(player(s), kind);
 			check(Halls.call(s.overworld(), Halls.heart(s.overworld(), middle), kind, player(s)) == null, "nobody comes on the same day");
 		});
 	}

@@ -64,8 +64,8 @@ public final class Loot {
 		}
 	}
 
-	/** Neutral companions leave any essence. */
-	private static Item essence(Element element, RandomSource random) {
+	/** Neutral companions and bosses leave any essence. */
+	public static Item essence(Element element, RandomSource random) {
 		return ModItems.essence(element == Element.NEUTRAL ? Element.values()[random.nextInt(Element.NEUTRAL.ordinal())] : element);
 	}
 

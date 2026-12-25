@@ -1,5 +1,6 @@
 package io.github.crystalbound.boss;
 
+import io.github.crystalbound.core.Element;
 import java.util.List;
 import java.util.Locale;
 import java.util.stream.Stream;
@@ -75,6 +76,18 @@ public enum BossKind {
 	/** As small as the player. */
 	public boolean human() {
 		return this == SAINT || this == HERALD;
+	}
+
+	/** Of the essence it leaves, that of its weapon. Neutral stands for any. Those of the story have theirs in StoryBoss. */
+	public Element element() {
+		return switch (this) {
+			case CINDRAK, SOLARETH, PYRRHEX -> Element.FIRE;
+			case MYCELIA, VATMOTHER -> Element.PLANT;
+			case PRISMARA, OSSURON, NADIRRA -> Element.EARTH;
+			case NOCTYRR, ACHROMA -> Element.LIGHTNING;
+			case GULGRATH, KARKATHEL, HRIMGARD -> Element.WATER;
+			default -> Element.NEUTRAL;
+		};
 	}
 
 	public String id() {

@@ -13,6 +13,23 @@ import org.junit.jupiter.api.Test;
 
 class RulesTest {
 	@Test
+	void everyBossLeavesTheEssenceOfItsWeapon() throws IOException {
+		for (var weapon : JsonParser.parseString(Files.readString(Path.of("src/main/resources/crystalbound_gear.json"))).getAsJsonObject().getAsJsonArray("weapons")) {
+			var entry = weapon.getAsJsonObject();
+			if (entry.has("boss")) {
+				var boss = io.github.crystalbound.boss.BossKind.valueOf(entry.get("boss").getAsString().toUpperCase(java.util.Locale.ROOT));
+				if (!boss.story()) {
+					assertEquals(entry.get("element").getAsString(), boss.element().id(), boss.id());
+				}
+			}
+		}
+		assertEquals(3, LootRules.bossEssences(5, 0));
+		assertEquals(4, LootRules.bossEssences(5, 0.99));
+		assertEquals(6, LootRules.bossEssences(50, 0));
+		assertEquals(7, LootRules.bossEssences(50, 0.99));
+	}
+
+	@Test
 	void booksOfBossesAreRareAndEnd() {
 		assertEquals(1, BossBook.RECIPE.chance(5, 0));
 		assertEquals(0.05, BossBook.STAT.chance(5, 0), 1e-9);

@@ -83,6 +83,9 @@ public class GulgrathTest implements FabricClientGameTest {
 					neverStuck();
 					death();
 				}
+				if (part.equals("loot")) {
+					death();
+				}
 				if (part.equals("all") || part.equals("pictures")) {
 					pictures();
 				}
@@ -378,6 +381,7 @@ public class GulgrathTest implements FabricClientGameTest {
 			check(game.getServer().computeOnServer(s -> !boss.isRemoved() && boss.move() == GulgrathMove.DEATH && Math.abs(boss.getY() - middle.getY()) < 2.5), "gulgrath falls slowly");
 			until("gulgrath is gone", 60, () -> boss.isRemoved());
 			server(s -> check(!player(s).level().getEntities(EntityTypeTest.forClass(ItemEntity.class), e -> e.distanceToSqr(boss) < 400).isEmpty() || !player(s).getInventory().isEmpty(), "gulgrath leaves something behind"));
+			server(s -> BeastTest.essences(player(s), BossKind.GULGRATH));
 			clear();
 		}
 	}
