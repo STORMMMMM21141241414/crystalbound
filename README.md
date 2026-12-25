@@ -120,7 +120,7 @@ Zwölf neue Bosse warten in riesigen Hallen unter ihren Tempeln. Wer alle besieg
 - Jeder Boss hat ein eigenes Biom. In etwa jedem dritten Gebiet dieses Bioms steht sein **Tempel**. Je nach Welt sind das vom Spawn aus etwa 700 bis 23.000 Blöcke. Jeder der zwölf Tempel ist ein eigenes Bauwerk, vom Leuchtturm bis zur Riesenschlange. Kommt man hinein, erscheint sein Name.
 - Im Tempel führt eine **Wendeltreppe** hinunter in die Arena, bei den beiden Höhlentempeln (Horolith und Vhoor) ein Gang. Wer in die offene Mitte der Treppe springt, wird vom Licht getragen. Betritt man die Arena, erwacht der Boss und das Tor schließt sich.
 - Diese Bosse sind viel größer als die anderen. Arme, Beine und Körper haben eigene Trefferflächen.
-- In der Arena kann man Blöcke setzen, aber nichts von ihr abbauen, und der Boss zerschlägt, was im Weg steht. Wer hinunterfällt, kommt leicht verletzt an den Rand zurück. Stirbst du, liegen deine Sachen, dein Rucksack und deine Erfahrung vor der Arena; die Koordinaten stehen im Chat, und der Bergungskompass zeigt dorthin. Im Kampf gegen den Herald bekommst du alles beim Aufwachen zurück. Der Boss ist nach 10 Sekunden weg und das Tor wieder offen. Beim nächsten Betreten kämpft man von vorn.
+- In der Arena kann man Blöcke setzen, aber nichts von ihr abbauen, und der Boss zerschlägt, was im Weg steht. Wer hinunterfällt, kommt leicht verletzt an den Rand zurück. Stirbst du, steht dein Grab mit allen Sachen vor der Arena; die Koordinaten stehen im Chat, und der Bergungskompass zeigt dorthin. Im Kampf gegen den Herald bekommst du alles beim Aufwachen zurück. Der Boss ist nach 10 Sekunden weg und das Tor wieder offen. Beim nächsten Betreten kämpft man von vorn.
 - Jeder, der mitgekämpft hat, bekommt einen eigenen **Keystone**. Ein Licht in der Mitte führt zurück in den Tempel. Nach etwa 3 Minecraft-Tagen (1 Stunde Spielzeit) kommt der Boss wieder.
 
 | Boss | Level | Biom | Besonderheit |
@@ -297,7 +297,7 @@ Relikte kommen in die zwei neuen Plätze neben der Spielfigur im Inventar, oder 
 
 ## Rucksäcke
 
-Fünf Größen, jede mit eigenem Aussehen auf dem Rücken. Getragen wird genau einer, im eigenen Platz rechts neben dem Schild. Nur dieser lässt sich öffnen: mit **B** oder per Rechtsklick auf den Platz im Inventar.
+Fünf Größen, jede mit eigenem Aussehen auf dem Rücken. Getragen wird genau einer, im eigenen Platz rechts neben dem Schild. Nur dieser lässt sich öffnen: mit **I** oder per Rechtsklick auf den Platz im Inventar.
 
 | Rucksack | Plätze | Rezept ab | Zutaten |
 |---|---|---|---|
