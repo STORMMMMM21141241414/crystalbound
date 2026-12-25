@@ -64,7 +64,7 @@ public class RealmDTest implements FabricClientGameTest {
 		server(s -> {
 			ServerPlayer p = player(s);
 			check(p.getAirSupply() == p.getMaxAirSupply(), "breath under water: " + p.getAirSupply());
-			check(p.getMaxHealth() == 28, "four more hearts: " + p.getMaxHealth());
+			check(p.getMaxHealth() == 30, "five more hearts, as it is Epic: " + p.getMaxHealth());
 			GearTest.relic(p, "summit_medal");
 		});
 		context.waitTicks(12);
