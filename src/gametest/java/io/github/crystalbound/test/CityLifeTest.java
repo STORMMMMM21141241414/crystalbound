@@ -488,6 +488,23 @@ public class CityLifeTest implements FabricClientGameTest {
 			}
 			game.getServer().runOnServer(s -> trade(s, job));
 			context.waitTicks(3);
+			if (job == Job.GENERAL) {
+				game.getServer().runOnServer(s -> {
+					ServerPlayer p = player(s);
+					Counter.choose(p, Counter.TABS + 1);
+					check(Counter.names(p).size() == 17, "shulker boxes in every color: " + Counter.names(p));
+					p.getInventory().clearContent();
+					p.getInventory().add(new ItemStack(Items.EMERALD, 59));
+					for (int choice : new int[] {0, 16, 1}) {
+						Counter.choose(p, choice);
+					}
+					var bought = p.getInventory().getNonEquipmentItems().stream().filter(stack -> !stack.isEmpty() && !stack.is(Items.EMERALD)).toList();
+					check(bought.size() == 2 && bought.getFirst().is(Items.SHULKER_BOX) && count(p, Items.EMERALD) == 19, "20 emeralds for a box, and nothing for 19: " + bought);
+				});
+				context.waitTicks(4);
+				context.takeScreenshot("shop_" + city.id + "_shulkers");
+				game.getServer().runOnServer(s -> player(s).getInventory().add(new ItemStack(Items.EMERALD, 64)));
+			}
 			if (job == Job.STALL) {
 				int[] kinds = new int[1];
 				for (int tab = 1; tab <= 5; tab++) {

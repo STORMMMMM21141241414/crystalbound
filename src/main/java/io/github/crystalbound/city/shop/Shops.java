@@ -56,6 +56,7 @@ public final class Shops {
 	private static final int REPAIR_PRICE = 6;
 	private static final int SCROLL_PRICE = 14;
 	private static final int SCROLL_WORTH = 4;
+	private static final int SHULKER_PRICE = 20;
 	private static final int STALLS = 6;
 	private static final EquipmentSlot[] WORN = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
 
@@ -73,7 +74,7 @@ public final class Shops {
 	public static void open(ServerPlayer player, CityPerson person) {
 		City city = person.city();
 		Function<ServerPlayer, Counter.Page> page = switch (person.job()) {
-			case GENERAL -> Shops::general;
+			case GENERAL -> who -> general(who, 0);
 			case BAKERY -> Shops::bakery;
 			case INN -> who -> inn(who, city);
 			case ESSENCE -> who -> essence(who, 2);
@@ -156,7 +157,22 @@ public final class Shops {
 		return page;
 	}
 
-	private static Counter.Page general(ServerPlayer player) {
+	/** @param tab 0 for the goods of every day, 1 for shulker boxes: the End, where they come from, opens only after the whole story */
+	private static Counter.Page general(ServerPlayer player, int tab) {
+		Counter.Page page;
+		if (tab == 0) {
+			page = goods(player);
+		} else {
+			page = new Counter.Page(Component.translatable("screen.crystalbound.shop.general"), Component.translatable("screen.crystalbound.shop.general.shulkers"), false);
+			for (Item box : items("shulker_box " + dyed("shulker_box"))) {
+				sell(page, player, new ItemStack(box), SHULKER_PRICE, 0);
+			}
+		}
+		return page.tabs(tab, List.of(Component.translatable("screen.crystalbound.shop.general.goods"), Component.translatable("screen.crystalbound.shop.general.boxes")),
+				List.of(who -> general(who, 0), who -> general(who, 1)));
+	}
+
+	private static Counter.Page goods(ServerPlayer player) {
 		return shelf("general", player, Items.TORCH, 16, 1, 0, Items.ARROW, 16, 2, 0, Items.OAK_LOG, 16, 2, 0, Items.COBBLESTONE, 32, 1, 0, Items.GLASS, 8, 2, 0, Items.COAL, 8, 2, 0, Items.IRON_INGOT, 4, 3, 6,
 				Items.LADDER, 8, 1, 0, Items.STRING, 6, 2, 0, Items.LEATHER, 4, 3, 6, Items.BUCKET, 1, 3, 0, Items.WATER_BUCKET, 1, 3, 0, Items.FLINT_AND_STEEL, 1, 3, 0, Items.SHEARS, 1, 2, 0, Items.LEAD, 1, 2, 0,
 				Items.OAK_BOAT, 1, 2, 0, Items.NAME_TAG, 1, 8, 1, Items.SADDLE, 1, 8, 1, Items.LANTERN, 4, 2, 0, Items.PAPER, 8, 1, 0);
