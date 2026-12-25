@@ -10,5 +10,6 @@
     "gale"
   ],
   "realm": "chime_hollows",
-  "part": "hollow_reed"
+  "part": "hollow_reed",
+  "fierce": true
 }

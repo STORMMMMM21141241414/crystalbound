@@ -10,5 +10,6 @@
     "root_snare"
   ],
   "realm": "witchroot_mire",
-  "part": "leech_braid"
+  "part": "leech_braid",
+  "fierce": true
 }

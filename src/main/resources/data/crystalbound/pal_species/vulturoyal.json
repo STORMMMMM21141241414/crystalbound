@@ -10,5 +10,6 @@
     "sonic_pulse"
   ],
   "realm": "saffron_mesas",
-  "part": "royal_pinion"
+  "part": "royal_pinion",
+  "fierce": true
 }

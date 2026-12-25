@@ -10,5 +10,6 @@
     "water_jet"
   ],
   "realm": "candlefen",
-  "part": "false_flame"
+  "part": "false_flame",
+  "fierce": true
 }

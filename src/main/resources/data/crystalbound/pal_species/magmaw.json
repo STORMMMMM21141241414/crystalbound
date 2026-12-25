@@ -8,5 +8,6 @@
   "abilities": [
     "heat_wave",
     "ground_slam"
-  ]
+  ],
+  "fierce": true
 }

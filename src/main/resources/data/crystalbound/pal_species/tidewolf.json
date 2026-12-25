@@ -10,5 +10,6 @@
     "water_jet"
   ],
   "realm": "moonsnow_fields",
-  "part": "tide_fang"
+  "part": "tide_fang",
+  "fierce": true
 }

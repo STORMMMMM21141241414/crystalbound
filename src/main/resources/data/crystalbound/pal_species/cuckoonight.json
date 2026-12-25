@@ -10,5 +10,6 @@
     "gale"
   ],
   "realm": "clockwork_caves",
-  "part": "cuckoo_door"
+  "part": "cuckoo_door",
+  "fierce": true
 }

@@ -10,5 +10,6 @@
     "sonic_pulse"
   ],
   "realm": "shellsong_coast",
-  "part": "ghost_sail"
+  "part": "ghost_sail",
+  "fierce": true
 }

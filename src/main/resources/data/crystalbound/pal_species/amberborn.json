@@ -10,5 +10,6 @@
     "rock_throw"
   ],
   "realm": "amber_steppe",
-  "part": "amber_limb"
+  "part": "amber_limb",
+  "fierce": true
 }

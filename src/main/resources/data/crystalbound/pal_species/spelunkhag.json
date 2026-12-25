@@ -10,5 +10,6 @@
     "sonic_pulse"
   ],
   "realm": "rootlight_caverns",
-  "part": "stone_curl"
+  "part": "stone_curl",
+  "fierce": true
 }

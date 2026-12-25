@@ -190,14 +190,14 @@ public class PlayTest implements FabricClientGameTest {
 		server.runOnServer(s -> {
 			ServerPlayer p = player(s);
 			check(cook(p, jam).isEmpty(), "a dish is unknown before the first victory over its species");
-			spawn(p, ModEntities.SPARKWEASEL, 0, 5).setPalLevel(4);
+			spawn(p, ModEntities.SPARKWEASEL, 0, 5).setPalLevel(5);
 		});
 		context.waitTicks(60);
 		server.runOnServer(s -> {
 			ServerPlayer p = player(s);
 			PalEntity pal = p.level().getEntitiesOfClass(PalEntity.class, p.getBoundingBox().inflate(40)).getFirst();
-			check(pal.getTarget() == null && p.getHealth() == p.getMaxHealth(), "a level 4 companion leaves the player alone");
-			pal.setPalLevel(5);
+			check(pal.getTarget() == null && p.getHealth() == p.getMaxHealth(), "a peaceful companion leaves the player alone");
+			pal.enrage();
 			pal.snapTo(p.getX(), p.getY(), p.getZ() + 5);
 		});
 		context.getInput().lookAt(0, 15);

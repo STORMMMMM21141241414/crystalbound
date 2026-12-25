@@ -10,5 +10,6 @@
     "root_snare"
   ],
   "realm": "amber_steppe",
-  "part": "grass_scale"
+  "part": "grass_scale",
+  "fierce": true
 }

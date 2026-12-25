@@ -10,5 +10,6 @@
     "heat_wave"
   ],
   "realm": "kiln_barrens",
-  "part": "bellows_lung"
+  "part": "bellows_lung",
+  "fierce": true
 }

@@ -10,5 +10,6 @@
     "void_blink"
   ],
   "realm": "serpent_mangroves",
-  "part": "empty_skin"
+  "part": "empty_skin",
+  "fierce": true
 }

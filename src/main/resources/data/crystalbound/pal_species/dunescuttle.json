@@ -8,5 +8,6 @@
   "abilities": [
     "pounce",
     "spore_cloud"
-  ]
+  ],
+  "fierce": true
 }

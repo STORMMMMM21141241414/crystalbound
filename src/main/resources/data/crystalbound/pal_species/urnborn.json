@@ -10,5 +10,6 @@
     "rock_throw"
   ],
   "realm": "kiln_barrens",
-  "part": "painted_shard"
+  "part": "painted_shard",
+  "fierce": true
 }

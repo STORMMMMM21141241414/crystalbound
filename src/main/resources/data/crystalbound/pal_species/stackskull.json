@@ -10,5 +10,6 @@
     "rock_throw"
   ],
   "realm": "saffron_mesas",
-  "part": "top_skull"
+  "part": "top_skull",
+  "fierce": true
 }

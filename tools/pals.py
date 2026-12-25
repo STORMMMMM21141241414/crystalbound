@@ -174,6 +174,18 @@ def egg_colors(texture):
     return base, spot
 
 
+# Those who look dangerous attack on their own, all others only defend themselves.
+FIERCE = set("""
+    abyssangler amberborn archivist_eel basalting bellowsaur bogcroc bramblebear cinderbull cindermane coalreaper countess_briar coventree
+    crackwalker cuckoonight cutoutlaw doorwraith dripstalker dunecoil duneleviathan dunescuttle duskmare fangtree fenlure fluteworm
+    frostfang frozen_hussar gardenmaw glasscorpion gorgonette grassserpent gullwraith halfking hexhand leafsamurai leviatide longshade
+    magmaw meteorgolem mirecrone moorbanshee mournoak nightmarezzo orchardking ourobora panthergeist paradox rosevampire rustcantor
+    scarecolossus sexton shedskin shipwraith soulisk spelunkhag spicewyrm stackskull stormroc sunken_idol the_unheard thornbeast
+    thornsworn tidewolf tideshogun tinehound trenchwyrm undertwin urnborn veincrawler velvetwight volthydra vulturoyal weedtyrant
+    winterwidow
+""".split())
+
+
 def main():
     homes = {}
     for biomes, species in BIOMES.items():
@@ -204,7 +216,8 @@ def main():
         write(ASSETS / f"models/item/{name}_spawn_egg.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"crystalbound:item/{name}_spawn_egg"}})
         write(DATA / f"pal_species/{name}.json", {"element": element, "health": health, "attack": attack, "speed": speed,
                                                  "role": extras[name][1], "secondary": extras[name][0], "abilities": abilities.split(),
-                                                 **({"realm": realms.OWNER[name][0].id, "part": realms.OWNER[name][1].part} if name in realms.OWNER else {})})
+                                                 **({"realm": realms.OWNER[name][0].id, "part": realms.OWNER[name][1].part} if name in realms.OWNER else {}),
+                                                 **({"fierce": True} if name in FIERCE else {})})
         write(DATA / f"tags/worldgen/biome/spawns_{name}.json", {"values": [{"id": home, "required": False} if home.startswith("incendium:") else home for home in sorted(homes[name])]})
         lang[f"entity.crystalbound.{name}"] = name.replace("_", " ").title()
         lang[f"item.crystalbound.{name}_spawn_egg"] = name.replace("_", " ").title() + " Spawn Egg"

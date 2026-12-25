@@ -10,5 +10,6 @@
     "void_blink"
   ],
   "realm": "gravewood",
-  "part": "sextons_light"
+  "part": "sextons_light",
+  "fierce": true
 }

@@ -7,7 +7,7 @@ Im Spiel ist alles auf Englisch, die Kreaturen heißen dort „Monsters“.
 
 1. Im Prism Launcher **Instanz hinzufügen**, Version **26.1.2**, Mod-Loader **Fabric**.
 2. Instanz **bearbeiten › Mods › Mods herunterladen**: **Fabric API** installieren.
-3. Unter **Mods › Datei hinzufügen** die Datei `crystalbound-1.0.8.jar` auswählen.
+3. Unter **Mods › Datei hinzufügen** die Datei `crystalbound-1.0.9.jar` auswählen.
 4. Unter **Einstellungen › Java** muss **Java 25** eingestellt sein. Prism kann es selbst herunterladen.
 5. Instanz starten und eine **neue Welt** anlegen, zum schnellen Ausprobieren mit erlaubten Cheats. In alten Welten gilt die neue Verteilung der Biome und Bauwerke nur für neu erzeugte Gebiete.
 
@@ -70,7 +70,7 @@ Städte, neue Orte und Gebäude entstehen nur in neu erzeugtem Land. Am besten e
 
 ## Was neu ist seit 0.8.1
 
-- **Monsters sind Gegner.** Man fängt sie nicht mehr. Jede der 263 Arten hat eine von acht Rollen und kämpft entsprechend. Bis Level 4 greifen sie nur an, wenn man sie angreift.
+- **Monsters sind Gegner.** Man fängt sie nicht mehr. Jede der 263 Arten hat eine von acht Rollen und kämpft entsprechend. Die meisten sind friedlich, egal welches Level sie haben, und wehren sich nur. Nur 73 Arten, die gefährlich aussehen (etwa Bogcroc, Magmaw, Winterwidow oder The Unheard), greifen ab Level 5 von selbst an, ebenso der Kult, der Boss der Mine und die Ziele von Aufträgen der Gilde.
 - **Neuer Kampf** mit Schlagfolgen, schweren Schlägen, Haltung und Fokus.
 - **Fünf Skill-Bäume** mit 50 Skills.
 - **Reinforcing Forge** statt Verzaubern.
@@ -643,7 +643,7 @@ Nach einer Änderung das Skript laufen lassen und neu bauen. Direkt geänderte D
 Braucht Java 25.
 
 ```
-./gradlew build                # fertige Datei: build/libs/crystalbound-1.0.8.jar
+./gradlew build                # fertige Datei: build/libs/crystalbound-1.0.9.jar
 ./gradlew test                 # Formeln und Daten
 ./gradlew runClientGameTest    # spielt die Kernpunkte in einem echten Client durch
 python3 tools/make_textures.py # Texturen neu zeichnen

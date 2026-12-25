@@ -10,5 +10,6 @@
     "ember_spit"
   ],
   "realm": "ember_orchard",
-  "part": "hot_sickle"
+  "part": "hot_sickle",
+  "fierce": true
 }

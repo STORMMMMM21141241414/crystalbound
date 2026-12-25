@@ -10,5 +10,6 @@
     "ground_slam"
   ],
   "realm": "mirage_sea",
-  "part": "sand_baleen"
+  "part": "sand_baleen",
+  "fierce": true
 }

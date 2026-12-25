@@ -10,5 +10,6 @@
     "void_blink"
   ],
   "realm": "idol_jungle",
-  "part": "war_paint"
+  "part": "war_paint",
+  "fierce": true
 }

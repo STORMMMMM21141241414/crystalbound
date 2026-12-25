@@ -192,8 +192,9 @@ public class PalEntity extends PathfinderMob implements Enemy {
 		return entityData.get(LEVEL);
 	}
 
+	/** Whether it attacks players on its own. */
 	public boolean aggressive() {
-		return palLevel() >= AGGRESSIVE_LEVEL;
+		return furious || species().fierce() && palLevel() >= AGGRESSIVE_LEVEL;
 	}
 
 	/** Base health with which a creature has this share of the health of a boss of its level, after the danger of the place is added. */
@@ -225,6 +226,7 @@ public class PalEntity extends PathfinderMob implements Enemy {
 	protected void addAdditionalSaveData(ValueOutput output) {
 		super.addAdditionalSaveData(output);
 		output.putInt("PalLevel", palLevel());
+		output.putBoolean("Furious", furious);
 	}
 
 	@Override
@@ -232,8 +234,16 @@ public class PalEntity extends PathfinderMob implements Enemy {
 		super.readAdditionalSaveData(input);
 		float health = getHealth();
 		setPalLevel(input.getIntOr("PalLevel", 1));
+		furious = input.getBooleanOr("Furious", false);
 		setHealth(input.getFloatOr("Health", health));
 	}
+
+	/** For one that has a reason to attack no matter what it looks like, such as the prey of a contract. */
+	public void enrage() {
+		furious = true;
+	}
+
+	private boolean furious;
 
 	/** Whether what it does right now is an ability. */
 	boolean casting;

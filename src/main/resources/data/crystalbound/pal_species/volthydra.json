@@ -10,5 +10,6 @@
     "static_burst"
   ],
   "realm": "thunder_steps",
-  "part": "bolt_head"
+  "part": "bolt_head",
+  "fierce": true
 }

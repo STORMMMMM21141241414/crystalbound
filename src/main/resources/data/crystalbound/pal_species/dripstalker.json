@@ -8,5 +8,6 @@
   "abilities": [
     "rock_throw",
     "pounce"
-  ]
+  ],
+  "fierce": true
 }

@@ -10,5 +10,6 @@
     "water_jet"
   ],
   "realm": "abyss_gardens",
-  "part": "garden_lure"
+  "part": "garden_lure",
+  "fierce": true
 }

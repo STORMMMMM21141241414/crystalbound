@@ -10,5 +10,6 @@
     "frost_breath"
   ],
   "realm": "shattered_moor",
-  "part": "banshee_glass"
+  "part": "banshee_glass",
+  "fierce": true
 }

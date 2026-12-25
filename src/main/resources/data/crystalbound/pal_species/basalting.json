@@ -8,5 +8,6 @@
   "abilities": [
     "ground_slam",
     "rock_throw"
-  ]
+  ],
+  "fierce": true
 }

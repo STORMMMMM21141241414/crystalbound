@@ -437,6 +437,7 @@ public final class Contracts {
 			return;
 		}
 		String[] extra = contract.extra().split("/");
+		alpha.enrage();
 		alpha.setPalLevel(contract.level());
 		alpha.setAttached(WANTED, contract.id());
 		alpha.setCustomName(Component.literal(extra[0]).withStyle(style -> style.withColor(contract.bounty() ? 0xFFC83C : 0xF08070)));

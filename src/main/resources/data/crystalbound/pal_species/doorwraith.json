@@ -10,5 +10,6 @@
     "pounce"
   ],
   "realm": "gravewood",
-  "part": "cold_doorknob"
+  "part": "cold_doorknob",
+  "fierce": true
 }

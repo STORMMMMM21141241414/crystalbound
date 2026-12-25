@@ -8,5 +8,6 @@
   "abilities": [
     "frost_breath",
     "pounce"
-  ]
+  ],
+  "fierce": true
 }

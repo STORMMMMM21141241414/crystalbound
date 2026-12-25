@@ -10,5 +10,6 @@
     "gale"
   ],
   "realm": "thunder_steps",
-  "part": "roc_bolt"
+  "part": "roc_bolt",
+  "fierce": true
 }

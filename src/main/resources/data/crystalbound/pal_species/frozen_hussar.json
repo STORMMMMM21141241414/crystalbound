@@ -10,5 +10,6 @@
     "frost_breath"
   ],
   "realm": "frostglass_spires",
-  "part": "iced_spur"
+  "part": "iced_spur",
+  "fierce": true
 }

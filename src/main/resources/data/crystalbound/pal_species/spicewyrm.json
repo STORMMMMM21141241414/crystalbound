@@ -10,5 +10,6 @@
     "heat_wave"
   ],
   "realm": "saffron_mesas",
-  "part": "spice_gland"
+  "part": "spice_gland",
+  "fierce": true
 }

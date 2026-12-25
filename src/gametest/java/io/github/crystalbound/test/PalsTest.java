@@ -29,6 +29,7 @@ import net.minecraft.world.level.block.Blocks;
 /** Every biome has its kinds, every kind has a model and data, moves in its habitat and can use its abilities. */
 public class PalsTest implements FabricClientGameTest {
 	private static final int PER_PAGE = 10;
+	private static final EntityType<PalEntity> BOGCROC = ModEntities.byName("bogcroc");
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
@@ -43,6 +44,7 @@ public class PalsTest implements FabricClientGameTest {
 					String id = BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath();
 					check(BuiltInRegistries.ITEM.containsKey(io.github.crystalbound.Crystalbound.id(ModData.species(id).secondary())), "material of " + id + " exists");
 				}
+				check(ModEntities.PALS.stream().filter(type -> ModData.species(BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath()).fierce()).count() * 3 < ModEntities.PALS.size(), "most companions are peaceful");
 				loot();
 			});
 			gallery(context, game);
@@ -120,25 +122,31 @@ public class PalsTest implements FabricClientGameTest {
 	private static void manners(ClientGameTestContext context, TestSingleplayerContext game) {
 		game.getServer().runCommand("gamemode survival @a");
 		game.getServer().runCommand("difficulty normal");
-		PalEntity[] pal = new PalEntity[2];
+		PalEntity[] pal = new PalEntity[3];
 		LivingEntity[] other = new LivingEntity[1];
 		game.getServer().runOnServer(s -> {
-			pal[0] = strong(player(s), 5);
+			pal[0] = strong(player(s), BOGCROC, 5);
+			pal[2] = strong(player(s), ModEntities.MOSSBUCK, 6);
+			pal[2].setPalLevel(50);
 			pal[0].setPalLevel(4);
 		});
 		context.waitTicks(40);
 		game.getServer().runOnServer(s -> {
 			check(pal[0].getTarget() == null, "a weak companion does not start a fight");
+			check(pal[2].getTarget() == null && !pal[2].aggressive(), "nor does a harmless one of level 50");
+			pal[2].hurtServer(player(s).level(), player(s).damageSources().playerAttack(player(s)), 1);
 			pal[0].hurtServer(player(s).level(), player(s).damageSources().playerAttack(player(s)), 1);
 		});
 		context.waitTicks(15);
 		game.getServer().runOnServer(s -> {
 			check(pal[0].getTarget() == player(s), "but fights back");
+			check(pal[2].getTarget() == player(s), "and so does the harmless one");
+			pal[2].discard();
 			pal[0].discard();
 			player(s).setHealth(20);
-			pal[0] = strong(player(s), 7);
+			pal[0] = strong(player(s), BOGCROC, 7);
 			pal[0].setPalLevel(20);
-			pal[1] = strong(player(s), 22);
+			pal[1] = strong(player(s), BOGCROC, 22);
 			pal[1].setPalLevel(20);
 			other[0] = EntityType.COW.spawn(player(s).level(), player(s).blockPosition().offset(0, 0, 6), EntitySpawnReason.COMMAND);
 		});
@@ -161,8 +169,8 @@ public class PalsTest implements FabricClientGameTest {
 		});
 	}
 
-	private static PalEntity strong(ServerPlayer player, int distance) {
-		PalEntity pal = ModEntities.MOSSBUCK.spawn(player.level(), player.blockPosition().offset(0, 0, distance), EntitySpawnReason.COMMAND);
+	private static PalEntity strong(ServerPlayer player, EntityType<PalEntity> type, int distance) {
+		PalEntity pal = type.spawn(player.level(), player.blockPosition().offset(0, 0, distance), EntitySpawnReason.COMMAND);
 		strengthen(pal);
 		return pal;
 	}

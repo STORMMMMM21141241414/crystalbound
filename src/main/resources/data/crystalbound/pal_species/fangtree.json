@@ -10,5 +10,6 @@
     "pounce"
   ],
   "realm": "serpent_mangroves",
-  "part": "tree_fang"
+  "part": "tree_fang",
+  "fierce": true
 }

@@ -10,5 +10,6 @@
     "rock_throw"
   ],
   "realm": "idol_jungle",
-  "part": "idol_heart"
+  "part": "idol_heart",
+  "fierce": true
 }

@@ -10,5 +10,6 @@
     "rock_throw"
   ],
   "realm": "starfall_crater",
-  "part": "star_iron_fist"
+  "part": "star_iron_fist",
+  "fierce": true
 }

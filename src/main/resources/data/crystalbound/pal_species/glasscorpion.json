@@ -10,5 +10,6 @@
     "ember_spit"
   ],
   "realm": "mirage_sea",
-  "part": "glass_stinger"
+  "part": "glass_stinger",
+  "fierce": true
 }

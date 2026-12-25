@@ -643,6 +643,7 @@ final class PlaceTasks {
 		if (state.stage() == 0) {
 			if (!site.within(cave, 11).isEmpty()) {
 				PalEntity boss = site.appear(ModEntities.byName("drillmole"), site.piece.mark("boss"), text("mine_boss"));
+				boss.enrage();
 				boss.setPalLevel(Math.clamp(danger(site) + 3, 1, WorldLevel.MAX));
 				more(boss, Attributes.SCALE, "size", 1.4);
 				more(boss, Attributes.MAX_HEALTH, "health", 3);

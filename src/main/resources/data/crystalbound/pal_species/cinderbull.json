@@ -10,5 +10,6 @@
     "heat_wave"
   ],
   "realm": "ember_orchard",
-  "part": "furnace_rib"
+  "part": "furnace_rib",
+  "fierce": true
 }

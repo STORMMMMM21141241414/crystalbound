@@ -8,5 +8,6 @@
   "abilities": [
     "sonic_pulse",
     "pounce"
-  ]
+  ],
+  "fierce": true
 }
