@@ -10,6 +10,5 @@
     "ground_slam"
   ],
   "realm": "ember_orchard",
-  "part": "last_fruit",
-  "fierce": true
+  "part": "last_fruit"
 }

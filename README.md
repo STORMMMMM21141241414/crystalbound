@@ -70,7 +70,7 @@ Städte, neue Orte und Gebäude entstehen nur in neu erzeugtem Land. Am besten e
 
 ## Was neu ist seit 0.8.1
 
-- **Monsters sind Gegner.** Man fängt sie nicht mehr. Jede der 263 Arten hat eine von acht Rollen und kämpft entsprechend. Die meisten sind friedlich, egal welches Level sie haben, und wehren sich nur. Nur 73 Arten, die gefährlich aussehen (etwa Bogcroc, Magmaw, Winterwidow oder The Unheard), greifen ab Level 5 von selbst an, ebenso der Kult, der Boss der Mine und die Ziele von Aufträgen der Gilde.
+- **Monsters sind Gegner.** Man fängt sie nicht mehr. Jede der 263 Arten hat eine von acht Rollen und kämpft entsprechend. Sie sind friedlich und wehren sich nur, wenn man sie angreift. Von selbst greifen sie erst an Orten mit Gefahrenlevel 30 oder mehr an, also auch im ganzen Nether und im End. Der Bonus in der Nacht zählt dafür nicht. Der Kult, der Boss der Mine und die Ziele von Aufträgen der Gilde greifen überall an.
 - **Neuer Kampf** mit Schlagfolgen, schweren Schlägen, Haltung und Fokus.
 - **Fünf Skill-Bäume** mit 50 Skills.
 - **Reinforcing Forge** statt Verzaubern.

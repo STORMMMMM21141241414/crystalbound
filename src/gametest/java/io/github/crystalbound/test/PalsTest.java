@@ -44,7 +44,6 @@ public class PalsTest implements FabricClientGameTest {
 					String id = BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath();
 					check(BuiltInRegistries.ITEM.containsKey(io.github.crystalbound.Crystalbound.id(ModData.species(id).secondary())), "material of " + id + " exists");
 				}
-				check(ModEntities.PALS.stream().filter(type -> ModData.species(BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath()).fierce()).count() * 3 < ModEntities.PALS.size(), "most companions are peaceful");
 				loot();
 			});
 			gallery(context, game);
@@ -122,30 +121,36 @@ public class PalsTest implements FabricClientGameTest {
 	private static void manners(ClientGameTestContext context, TestSingleplayerContext game) {
 		game.getServer().runCommand("gamemode survival @a");
 		game.getServer().runCommand("difficulty normal");
-		PalEntity[] pal = new PalEntity[3];
+		PalEntity[] pal = new PalEntity[2];
 		LivingEntity[] other = new LivingEntity[1];
 		game.getServer().runOnServer(s -> {
 			pal[0] = strong(player(s), BOGCROC, 5);
-			pal[2] = strong(player(s), ModEntities.MOSSBUCK, 6);
-			pal[2].setPalLevel(50);
-			pal[0].setPalLevel(4);
+			pal[0].setPalLevel(50);
 		});
 		context.waitTicks(40);
 		game.getServer().runOnServer(s -> {
-			check(pal[0].getTarget() == null, "a weak companion does not start a fight");
-			check(pal[2].getTarget() == null && !pal[2].aggressive(), "nor does a harmless one of level 50");
-			pal[2].hurtServer(player(s).level(), player(s).damageSources().playerAttack(player(s)), 1);
+			check(pal[0].getTarget() == null, "in a harmless place nobody starts a fight, not even at level 50");
 			pal[0].hurtServer(player(s).level(), player(s).damageSources().playerAttack(player(s)), 1);
 		});
 		context.waitTicks(15);
 		game.getServer().runOnServer(s -> {
 			check(pal[0].getTarget() == player(s), "but fights back");
-			check(pal[2].getTarget() == player(s), "and so does the harmless one");
-			pal[2].discard();
 			pal[0].discard();
 			player(s).setHealth(20);
+			int far = 0;
+			while (io.github.crystalbound.PlaceLevel.of(player(s).level()).surface(far, 0) < PalEntity.WILD_PLACE + 3) {
+				far += 50;
+				check(far < 30000, "there is a dangerous place");
+			}
+			player(s).teleportTo(far + 0.5, player(s).getY(), 0.5);
+		});
+		context.waitTicks(60);
+		game.getServer().runOnServer(s -> {
+			player(s).setHealth(20);
+			int place = io.github.crystalbound.PlaceLevel.at(player(s).level(), player(s).blockPosition());
+			check(place >= PalEntity.WILD_PLACE, "this place is dangerous: " + place + " at " + player(s).blockPosition().toShortString());
 			pal[0] = strong(player(s), BOGCROC, 7);
-			pal[0].setPalLevel(20);
+			pal[0].setPalLevel(1);
 			pal[1] = strong(player(s), BOGCROC, 22);
 			pal[1].setPalLevel(20);
 			other[0] = EntityType.COW.spawn(player(s).level(), player(s).blockPosition().offset(0, 0, 6), EntitySpawnReason.COMMAND);
@@ -155,7 +160,7 @@ public class PalsTest implements FabricClientGameTest {
 			game.getServer().runOnServer(s -> player(s).setHealth(20));
 		}
 		game.getServer().runOnServer(s -> {
-			check(pal[0].getTarget() == player(s), "a strong one attacks on its own");
+			check(pal[0].getTarget() == player(s), "in a dangerous place even a weak one attacks on its own");
 			check(pal[1].getTarget() == null, "but not from far away");
 			check(other[0].getHealth() == other[0].getMaxHealth(), "animals are left alone");
 			player(s).setGameMode(net.minecraft.world.level.GameType.CREATIVE);

@@ -5,6 +5,7 @@ import io.github.crystalbound.core.DangerMath;
 import io.github.crystalbound.Loot;
 import io.github.crystalbound.MobScaling;
 import io.github.crystalbound.ModData;
+import io.github.crystalbound.PlaceLevel;
 import io.github.crystalbound.combat.Combat;
 import io.github.crystalbound.gear.RealmEffectsB;
 import io.github.crystalbound.core.CombatMath;
@@ -61,7 +62,8 @@ public class PalEntity extends PathfinderMob implements Enemy {
 	private static final byte ATTACK_EVENT = 4;
 	public static final int ATTACK_ANIMATION_TICKS = 10;
 	/** Weaker ones only fight back. */
-	public static final int AGGRESSIVE_LEVEL = 5;
+	/** In places of this level and above everybody attacks, elsewhere they only fight back. */
+	public static final int WILD_PLACE = 30;
 	/** How far they notice a player on their own. */
 	private static final double SIGHT = 14;
 
@@ -168,7 +170,7 @@ public class PalEntity extends PathfinderMob implements Enemy {
 		targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false, (target, level) -> distanceTo(target) < SIGHT * target.getVisibilityPercent(this)) {
 			@Override
 			public boolean canUse() {
-				return aggressive() && super.canUse();
+				return super.canUse() && aggressive();
 			}
 		});
 	}
@@ -192,9 +194,9 @@ public class PalEntity extends PathfinderMob implements Enemy {
 		return entityData.get(LEVEL);
 	}
 
-	/** Whether it attacks players on its own. */
+	/** Whether it attacks players on its own. The night does not count, it makes them stronger but not wilder. */
 	public boolean aggressive() {
-		return furious || species().fierce() && palLevel() >= AGGRESSIVE_LEVEL;
+		return furious || level() instanceof ServerLevel server && PlaceLevel.at(server, blockPosition()) >= WILD_PLACE;
 	}
 
 	/** Base health with which a creature has this share of the health of a boss of its level, after the danger of the place is added. */
@@ -238,7 +240,7 @@ public class PalEntity extends PathfinderMob implements Enemy {
 		setHealth(input.getFloatOr("Health", health));
 	}
 
-	/** For one that has a reason to attack no matter what it looks like, such as the prey of a contract. */
+	/** For one that has a reason to attack no matter where it is, such as the prey of a contract. */
 	public void enrage() {
 		furious = true;
 	}
