@@ -10,6 +10,7 @@ import io.github.crystalbound.client.SettingsScreen;
 import io.github.crystalbound.client.SkillKeys;
 import io.github.crystalbound.client.map.DioramaMap;
 import io.github.crystalbound.client.map.DioramaMinimap;
+import io.github.crystalbound.waypoint.Waypoints;
 import java.lang.reflect.Method;
 import java.util.Arrays;
 import java.util.Collection;
@@ -25,10 +26,12 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import org.lwjgl.glfw.GLFW;
 
 /**
@@ -194,6 +197,7 @@ public class DioramaTest implements FabricClientGameTest {
 
 			icons(context, game);
 			minimap(context);
+			waypoints(context, game);
 			toggle(context);
 
 			context.runOnClient(mc -> ClientSettings.setMapRadius(1));
@@ -207,6 +211,7 @@ public class DioramaTest implements FabricClientGameTest {
 		try (TestSingleplayerContext game = save.open()) {
 			game.getClientLevel().waitForChunksRender();
 			expect(context, "still the same after a restart", LATER);
+			markers(context, "the waypoints are back after a restart", "Waypoint 1", "Waypoint 2");
 			check(map(context, "map_restart") > 0.03, "the picture is back after a restart");
 			// So far away that none of it is loaded: now it can only come from the disk.
 			go(context, game, 60, 0);
@@ -217,6 +222,7 @@ public class DioramaTest implements FabricClientGameTest {
 		try (TestSingleplayerContext game = context.worldBuilder().create()) {
 			GearTest.prepare(context, game);
 			expect(context, "another world starts empty", "0 0");
+			markers(context, "without the waypoints of the other world");
 		}
 	}
 
@@ -253,6 +259,45 @@ public class DioramaTest implements FabricClientGameTest {
 		} catch (ReflectiveOperationException e) {
 			throw new AssertionError(e);
 		}
+	}
+
+	private static void place(ServerLevel level, BlockPos pos) {
+		level.setBlockAndUpdate(pos.below(), Blocks.STONE.defaultBlockState());
+		level.setBlockAndUpdate(pos, Waypoints.BLOCK.defaultBlockState());
+		Waypoints.BLOCK.setPlacedBy(level, pos, level.getBlockState(pos), null, net.minecraft.world.item.ItemStack.EMPTY);
+	}
+
+	/** The names in our layer of the map. */
+	private static List<String> markers() {
+		for (Object layer : (Collection<?>) call(null, "dev.diorama.addon.AddonLayers", "open")) {
+			if (call(layer, "dev.diorama.addon.AddonLayers$Layer", "modId").equals("crystalbound") && (boolean) call(layer, "dev.diorama.addon.AddonLayers$Layer", "shown")) {
+				Object content = call(layer, "dev.diorama.addon.AddonLayers$Layer", "content");
+				return ((Collection<?>) call(content, "dev.diorama.api.LayerContent", "markers")).stream().map(marker -> (String) call(marker, "dev.diorama.api.Marker", "label")).sorted().toList();
+			}
+		}
+		return null;
+	}
+
+	private static void markers(ClientGameTestContext context, String what, String... names) {
+		context.waitTicks(30);
+		List<String> found = context.computeOnClient(mc -> markers());
+		check(List.of(names).equals(found), what + ", on the map: " + found);
+	}
+
+	/** Ours, to travel between. */
+	private static void waypoints(ClientGameTestContext context, TestSingleplayerContext game) {
+		markers(context, "no waypoint yet");
+		BlockPos second = game.getServer().computeOnServer(s -> {
+			ServerLevel level = s.overworld();
+			place(level, level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, new BlockPos(20, 0, 6)));
+			BlockPos pos = level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, new BlockPos(44, 0, 24));
+			place(level, pos);
+			return pos;
+		});
+		markers(context, "both waypoints", "Waypoint 1", "Waypoint 2");
+		map(context, "map_waypoints");
+		game.getServer().runOnServer(s -> s.overworld().setBlockAndUpdate(second, Blocks.AIR.defaultBlockState()));
+		markers(context, "a broken one goes", "Waypoint 1");
 	}
 
 	private static void icons(ClientGameTestContext context, TestSingleplayerContext game) {
@@ -307,6 +352,8 @@ public class DioramaTest implements FabricClientGameTest {
 		});
 		context.waitFor(mc -> mc.level != null && mc.level.dimension() == Level.NETHER, WAIT);
 		expect(context, "the Nether has its own walked chunks", "0 0");
+		game.getServer().runOnServer(s -> place(s.getLevel(Level.NETHER), new BlockPos(11, 100, 5)));
+		markers(context, "one more in the Nether", "Waypoint 1", "Waypoint 2");
 		map(context, "map_nether");
 		game.getServer().runOnServer(s -> {
 			ServerPlayer p = s.getPlayerList().getPlayers().getFirst();

@@ -31,6 +31,7 @@ public final class DioramaMinimap {
 			LOGGER.warn("Hiding Diorama's minimap is turned off: this version of Diorama has another API", e);
 		}
 		update();
+		DioramaWaypoints.ready(api);
 	}
 
 	/** Whether this version of Diorama lets us hide its minimap. */

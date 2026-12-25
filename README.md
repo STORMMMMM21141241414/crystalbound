@@ -7,7 +7,7 @@ Im Spiel ist alles auf Englisch, die Kreaturen heißen dort „Monsters“.
 
 1. Im Prism Launcher **Instanz hinzufügen**, Version **26.1.2**, Mod-Loader **Fabric**.
 2. Instanz **bearbeiten › Mods › Mods herunterladen**: **Fabric API** installieren.
-3. Unter **Mods › Datei hinzufügen** die Datei `crystalbound-1.0.13.jar` auswählen.
+3. Unter **Mods › Datei hinzufügen** die Datei `crystalbound-1.0.14.jar` auswählen.
 4. Unter **Einstellungen › Java** muss **Java 25** eingestellt sein. Prism kann es selbst herunterladen.
 5. Instanz starten und eine **neue Welt** anlegen, zum schnellen Ausprobieren mit erlaubten Cheats. In alten Welten gilt die neue Verteilung der Biome und Bauwerke nur für neu erzeugte Gebiete.
 
@@ -36,6 +36,8 @@ Ist die Karten-Mod **Diorama** (getestet mit 0.15.1) installiert, ändert Crysta
 - Die Minikarte ist ausgeblendet, es gibt nur noch die Weltkarte (Taste M).
 - Aufgedeckt wird nur der Chunk, in dem man steht, auf Wunsch mit einem Umkreis von bis zu 8 Chunks. Diese Karte liegt in eigenen Ordnern (`…-walked`) neben Dioramas Karte. Ausgeschaltet ist Dioramas eigene Karte unverändert wieder da.
 - Spieler, Monster, Tiere und Gegenstände erscheinen nicht auf der Karte. Der eigene Pfeil und die Wegpunkte bleiben.
+
+Außerdem zeigt die Karte alle **Waypoints** von Crystalbound, zwischen denen man reist: ein Kristall in der Farbe des Wegpunkts mit seinem Namen.
 
 Passt eine andere Version von Diorama nicht, schaltet sich der betroffene Teil ab und schreibt eine Warnung ins Log.
 
@@ -657,7 +659,7 @@ Nach einer Änderung das Skript laufen lassen und neu bauen. Direkt geänderte D
 Braucht Java 25.
 
 ```
-./gradlew build                # fertige Datei: build/libs/crystalbound-1.0.13.jar
+./gradlew build                # fertige Datei: build/libs/crystalbound-1.0.14.jar
 ./gradlew test                 # Formeln und Daten
 ./gradlew runClientGameTest    # spielt die Kernpunkte in einem echten Client durch
 python3 tools/make_textures.py # Texturen neu zeichnen

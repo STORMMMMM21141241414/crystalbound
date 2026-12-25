@@ -384,6 +384,14 @@ def waypoint_marker():
                 light = 255 if far <= 1 else light
                 img.putpixel((x, y), (light, light, light, 255 if light else 210))
     save(img, "gui/sprites/hud/waypoint.png")
+    # The map of the mod Diorama shows its icons as they are.
+    for name, (_, color) in COLORS.items():
+        tinted = img.copy()
+        for x in range(11):
+            for y in range(11):
+                light, _, _, alpha = img.getpixel((x, y))
+                tinted.putpixel((x, y), tuple(c * light // 255 for c in bytes.fromhex(color)) + (255 if alpha else 0,))
+        save(tinted, f"waypoint_icons/waypoint_{name}.png")
 
 
 def waypoints(assets, data):
