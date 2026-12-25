@@ -151,7 +151,7 @@ public class WaitTest implements FabricClientGameTest {
 			check(io.github.crystalbound.Progression.get(player(s)).recipePoints() == progress + 2, place + ": it gives two points");
 			player(s).getInventory().clearContent();
 			s.getLevel(dimension).getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, AABB.ofSize(home, 60, 60, 60)).forEach(net.minecraft.world.entity.Entity::discard);
-			player(s).teleportTo(s.getLevel(dimension), home.x, home.y + (nether ? 4 : 30), home.z + (nether ? 58 : 90), Set.of(), 180, 8, true);
+			player(s).teleportTo(s.getLevel(dimension), home.x, home.y + (nether ? 4 : 30), home.z + (nether ? 58 : 66), Set.of(), 180, 8, true);
 		});
 		until(place + ": it is back once everybody has left", 100, s -> !ArenaWatch.beaten(s.getLevel(dimension), middle0) && all(s).size() == 1 && all(s).getFirst().waiting());
 		game.getServer().runOnServer(s -> player(s).teleportTo(s.overworld(), 0, 200, 0, Set.of(), 0, 0, true));
