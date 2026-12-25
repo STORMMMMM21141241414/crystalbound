@@ -488,6 +488,29 @@ public class CityLifeTest implements FabricClientGameTest {
 			}
 			game.getServer().runOnServer(s -> trade(s, job));
 			context.waitTicks(3);
+			if (job == Job.STALL) {
+				int[] kinds = new int[1];
+				for (int tab = 1; tab <= 5; tab++) {
+					int number = tab;
+					game.getServer().runOnServer(s -> {
+						ServerPlayer p = player(s);
+						Counter.choose(p, Counter.TABS + number);
+						List<String> names = Counter.names(p);
+						kinds[0] += names.size();
+						p.getInventory().clearContent();
+						p.getInventory().add(new ItemStack(Items.EMERALD, 2));
+						for (int choice : new int[] {0, names.size() - 1, 1}) {
+							Counter.choose(p, choice);
+						}
+						var bought = p.getInventory().getNonEquipmentItems().stream().filter(stack -> !stack.isEmpty()).toList();
+						check(bought.size() == 2 && bought.stream().allMatch(stack -> stack.getCount() == 16 && stack.getItem() instanceof net.minecraft.world.item.BlockItem), "one emerald for 16 blocks, and nothing without one: " + bought);
+					});
+					context.waitTicks(4);
+					context.takeScreenshot("stall_blocks_" + tab);
+				}
+				check(kinds[0] == 119, "119 kinds of blocks: " + kinds[0]);
+				game.getServer().runOnServer(s -> player(s).getInventory().add(new ItemStack(Items.EMERALD, 64)));
+			}
 			context.runOnClient(mc -> mc.setScreen(null));
 			game.getServer().runOnServer(s -> player(s).closeContainer());
 		}

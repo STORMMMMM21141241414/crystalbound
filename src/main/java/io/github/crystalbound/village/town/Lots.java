@@ -60,8 +60,8 @@ final class Lots {
 					for (int z : new int[] {box.minZ(), box.maxZ()}) {
 						Lot lot = new Lot(new BlockPos(x, box.minY(), z), front);
 						if (box.isInside(lot.at(LAST, LAST))) {
-							// A hill has grown over it: nobody has to dig, there are other places.
-							Lot other = isOnlyLand(level, lot) ? beside(level, hamlet, start) : null;
+							// A hill or giant mushrooms have grown over it: nobody has to dig, there are other places.
+							Lot other = isOnlyLand(level, lot, true) ? beside(level, hamlet, start) : null;
 							return other != null ? other : lot;
 						}
 					}
@@ -172,7 +172,7 @@ final class Lots {
 
 	/** Whether only a solid piece of a hill is in the way, which can be cut off. A hut of earth has air under its roof and is not one. */
 	static boolean isHill(ServerLevel level, Lot lot) {
-		if (!isOnlyLand(level, lot)) {
+		if (!isOnlyLand(level, lot, false)) {
 			return false;
 		}
 		for (int u = 0; u <= LAST; u++) {
@@ -196,10 +196,13 @@ final class Lots {
 		return obstacles(level, lot).isEmpty();
 	}
 
-	/** Whether there is something in the way, but nothing except the land itself. */
-	private static boolean isOnlyLand(ServerLevel level, Lot lot) {
+	/**
+	 * Whether there is something in the way, but nothing except the land itself.
+	 * @param mushrooms whether giant mushrooms count as land
+	 */
+	private static boolean isOnlyLand(ServerLevel level, Lot lot, boolean mushrooms) {
 		List<BlockPos> found = obstacles(level, lot);
-		return !found.isEmpty() && found.stream().allMatch(pos -> isLand(level.getBlockState(pos)) || !level.getBlockState(pos).getFluidState().isEmpty());
+		return !found.isEmpty() && found.stream().allMatch(pos -> isLand(level.getBlockState(pos)) || mushrooms && level.getBlockState(pos).getBlock() instanceof net.minecraft.world.level.block.HugeMushroomBlock || !level.getBlockState(pos).getFluidState().isEmpty());
 	}
 
 	/** Everything in the way of a building. */

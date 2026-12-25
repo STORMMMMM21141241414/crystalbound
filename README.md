@@ -504,6 +504,7 @@ Jede Welt hat drei große Städte, etwa 1.500 Blöcke vom Spawn, in drei Richtun
 | **Bellmere** | Fachwerk im Tal, Glockenturm | Bibliothek, Markt mit sechs Ständen, Hall of Records |
 
 - Überall gibt es Laden, Bäckerei, Gasthaus (Bett für 2 Smaragde), Essenztausch 2 gegen 1, Bank (27 Plätze, in allen Städten derselbe Inhalt) und Karawanen (3 Smaragde).
+- **Baublöcke in Bellmere:** Jeder der sechs Marktstände verkauft unter Wood, Stone, Colors, Wool und Glass 119 Sorten, immer 16 Stück für 1 Smaragd und ohne Limit.
 - In den Mauern erscheinen keine Monster, und die Blöcke der Stadt lassen sich nicht abbauen. Du kannst aber überall eigene Blöcke setzen, benutzen und wieder abbauen. Nur TNT, Kolben, Schwämme, Eimer und Feuer gehen dort nicht.
 - **Sicher:** Innerhalb der Mauern können Monster dich nicht verletzen und verlieren dich als Ziel, die Wachen kümmern sich um sie. Nach fünf ruhigen Sekunden heilen Wunden langsam. Wer ein Verbrechen offen hat, verliert den Schutz, und der Kampf in der Arena of Trials bleibt echt.
 - **Leben:** Bürger reden miteinander, kaufen ein und grüßen, Kinder laufen durch die Straßen, ein Barde spielt die Melodie der Stadt, und Katzen, Hunde und Hühner lassen sich streicheln. Morgens, mittags und abends läutet die Glocke, abends trifft man sich beim Barden und im Gasthaus.

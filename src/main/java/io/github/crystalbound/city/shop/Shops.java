@@ -22,6 +22,7 @@ import io.github.crystalbound.story.StoryBoss;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -81,7 +82,7 @@ public final class Shops {
 			case FLETCHER -> Shops::fletcher;
 			case ARENA -> Trials::page;
 			case LIBRARY -> Shops::library;
-			case STALL -> who -> stall(who, person);
+			case STALL -> who -> stall(who, person, 0);
 			case GUILD_MASTER -> Shops::guild;
 			case GUILD_SMITH -> Shops::repair;
 			case EXAMINER -> who -> Exams.page(who, city);
@@ -338,7 +339,7 @@ public final class Shops {
 				List.of(new Ware(Items.WHEAT_SEEDS, 16, 1), new Ware(Items.PUMPKIN_SEEDS, 8, 2), new Ware(Items.MELON_SEEDS, 8, 2), new Ware(Items.TORCHFLOWER_SEEDS, 2, 5), new Ware(Items.PITCHER_POD, 2, 5), new Ware(Items.CHERRY_SAPLING, 3, 3),
 						new Ware(Items.BAMBOO, 8, 2), new Ware(Items.COCOA_BEANS, 6, 2)),
 				List.of(new Ware(Items.AMETHYST_SHARD, 6, 4), new Ware(Items.LAPIS_LAZULI, 10, 3), new Ware(Items.QUARTZ, 10, 4), new Ware(Items.GOLD_INGOT, 4, 5), new Ware(Items.DIAMOND, 1, 12), new Ware(Items.REDSTONE, 12, 3)),
-				List.of(new Ware(Items.WHITE_WOOL, 12, 3), new Ware(Items.RED_CARPET, 12, 3), new Ware(Items.PAINTING, 3, 3), new Ware(Items.WHITE_CANDLE, 6, 3), new Ware(Items.FLOWER_POT, 4, 2), new Ware(Items.ITEM_FRAME, 4, 3),
+				List.of(new Ware(Items.ARMOR_STAND, 2, 3), new Ware(Items.RED_CARPET, 12, 3), new Ware(Items.PAINTING, 3, 3), new Ware(Items.WHITE_CANDLE, 6, 3), new Ware(Items.FLOWER_POT, 4, 2), new Ware(Items.ITEM_FRAME, 4, 3),
 						new Ware(Items.BELL, 1, 14)),
 				List.of(new Ware(Items.ENDER_PEARL, 2, 6), new Ware(Items.BLAZE_POWDER, 3, 5), new Ware(Items.GHAST_TEAR, 1, 7), new Ware(Items.GLOWSTONE_DUST, 8, 3), new Ware(Items.NAUTILUS_SHELL, 1, 7), new Ware(Items.SLIME_BALL, 4, 3),
 						new Ware(Items.PHANTOM_MEMBRANE, 2, 5)),
@@ -347,6 +348,48 @@ public final class Shops {
 	}
 
 	/** Four goods that are the same for everybody on one day. */
+	/** Behind the tabs of every stall, always the same. No logs, clay or clear glass: villagers would pay more for what can be made of them. */
+	private static final Map<String, List<Item>> BLOCKS = blocks();
+	private static final int BLOCKS_FOR_ONE = 16;
+
+	private static Map<String, List<Item>> blocks() {
+		Map<String, List<Item>> all = new java.util.LinkedHashMap<>();
+		all.put("wood", items("oak_planks spruce_planks birch_planks jungle_planks acacia_planks dark_oak_planks mangrove_planks cherry_planks pale_oak_planks bamboo_planks bamboo_mosaic crimson_planks warped_planks"));
+		all.put("stone", items("stone smooth_stone stone_bricks mossy_stone_bricks cracked_stone_bricks chiseled_stone_bricks mossy_cobblestone polished_andesite polished_diorite polished_granite"
+				+ " bricks mud_bricks tuff_bricks polished_tuff calcite deepslate_bricks deepslate_tiles polished_deepslate sandstone cut_sandstone smooth_sandstone red_sandstone cut_red_sandstone smooth_red_sandstone"
+				+ " prismarine prismarine_bricks dark_prismarine quartz_block smooth_quartz quartz_bricks quartz_pillar nether_bricks red_nether_bricks polished_blackstone polished_blackstone_bricks"
+				+ " polished_basalt smooth_basalt end_stone_bricks purpur_block purpur_pillar resin_bricks"));
+		all.put("colors", items(dyed("concrete") + " terracotta " + dyed("terracotta")));
+		all.put("wool", items(dyed("wool")));
+		all.put("glass", items(dyed("stained_glass")));
+		return all;
+	}
+
+	private static String dyed(String what) {
+		return java.util.Arrays.stream(net.minecraft.world.item.DyeColor.values()).map(color -> color.getSerializedName() + "_" + what).collect(java.util.stream.Collectors.joining(" "));
+	}
+
+	private static List<Item> items(String names) {
+		return java.util.Arrays.stream(names.split(" ")).map(name -> net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(net.minecraft.resources.Identifier.withDefaultNamespace(name)).orElseThrow()).toList();
+	}
+
+	/** @param tab 0 for what there is only today */
+	private static Counter.Page stall(ServerPlayer player, CityPerson keeper, int tab) {
+		List<String> kinds = List.copyOf(BLOCKS.keySet());
+		Counter.Page page = tab == 0 ? stall(player, keeper) : new Counter.Page(Component.translatable("screen.crystalbound.shop.stall"), Component.translatable("screen.crystalbound.shop.stall.blocks"), false);
+		if (tab > 0) {
+			BLOCKS.get(kinds.get(tab - 1)).forEach(block -> sell(page, player, new ItemStack(block, BLOCKS_FOR_ONE), 1, 0));
+		}
+		List<Component> names = new ArrayList<>(List.of(Component.translatable("screen.crystalbound.shop.stall.today")));
+		List<java.util.function.Function<ServerPlayer, Counter.Page>> pages = new ArrayList<>(List.of(who -> stall(who, keeper, 0)));
+		for (int i = 0; i < kinds.size(); i++) {
+			int number = i + 1;
+			names.add(Component.translatable("screen.crystalbound.shop.stall." + kinds.get(i)));
+			pages.add(who -> stall(who, keeper, number));
+		}
+		return page.tabs(tab, names, pages);
+	}
+
 	private static Counter.Page stall(ServerPlayer player, CityPerson keeper) {
 		int stall = Math.floorMod(keeper.stall(), STALLS);
 		Counter.Page page = Counter.Page.of("stall");
