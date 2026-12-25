@@ -188,6 +188,7 @@ public class CityLifeTest implements FabricClientGameTest {
 		context.waitTicks(5);
 		game.getServer().runOnServer(s -> {
 			ServerPlayer p = player(s);
+			check(io.github.crystalbound.storage.Storage.near(p, 16).stream().anyMatch(chest -> chest.places().contains(a)), "Quick Stash uses it");
 			check(p.gameMode.destroyBlock(a), "and breaks");
 			// Something of the city, which has nothing to do with the player
 			s.overworld().setBlockAndUpdate(a, net.minecraft.world.level.block.Blocks.STONE_SLAB.defaultBlockState());
@@ -202,6 +203,7 @@ public class CityLifeTest implements FabricClientGameTest {
 		put(context, game, new ItemStack(Items.STONE, 16), a, net.minecraft.core.Direction.UP);
 		game.getServer().runOnServer(s -> {
 			check(player(s).containerMenu == player(s).inventoryMenu && s.overworld().getBlockState(a.above()).is(net.minecraft.world.level.block.Blocks.STONE), "a chest of the city stays closed, but holds a block");
+			check(io.github.crystalbound.storage.Storage.near(player(s), 32).isEmpty(), "Quick Stash and the finder leave the chests of the city alone");
 			check(player(s).gameMode.destroyBlock(a.above()), "which can be broken");
 			s.overworld().removeBlock(a, false);
 		});

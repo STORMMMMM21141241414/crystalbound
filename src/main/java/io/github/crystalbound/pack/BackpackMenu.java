@@ -45,6 +45,10 @@ public final class BackpackMenu extends AbstractContainerMenu {
 		return kind;
 	}
 
+	Container content() {
+		return slots.getFirst().container;
+	}
+
 	/** Closes as soon as another backpack is worn, or none. */
 	@Override
 	public boolean stillValid(Player player) {
@@ -79,7 +83,7 @@ public final class BackpackMenu extends AbstractContainerMenu {
 		}
 	}
 
-	private static final class Content extends SimpleContainer {
+	static final class Content extends SimpleContainer {
 		private final Player player;
 		private final ItemStack worn;
 
@@ -93,6 +97,12 @@ public final class BackpackMenu extends AbstractContainerMenu {
 			NonNullList<ItemStack> items = NonNullList.withSize(kind.slots(), ItemStack.EMPTY);
 			worn.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).copyInto(items);
 			return items.toArray(ItemStack[]::new);
+		}
+
+		/** Like the slots: a backpack does not go into another one. */
+		@Override
+		public boolean canPlaceItem(int slot, ItemStack stack) {
+			return stack.getItem().canFitInsideContainerItems();
 		}
 
 		@Override

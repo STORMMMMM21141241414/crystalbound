@@ -61,6 +61,8 @@ public class CrystalboundClient implements ClientModInitializer {
 		MenuScreens.register(ModBlocks.FORGE_MENU, ForgeScreen::new);
 		InventoryButton.register();
 		BackpackSlots.register();
+		StorageButtons.register();
+		StorageGlow.register();
 		BackpackLayer.register();
 		WaypointHud.register();
 		WaypointStars.register();

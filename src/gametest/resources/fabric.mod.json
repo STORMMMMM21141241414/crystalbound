@@ -60,7 +60,8 @@
 			"io.github.crystalbound.test.GraveTest",
 			"io.github.crystalbound.test.DeathTest",
 			"io.github.crystalbound.test.WaterLookTest",
-      "io.github.crystalbound.test.DashTest"
+      "io.github.crystalbound.test.DashTest",
+      "io.github.crystalbound.test.StorageTest"
     ]
   },
   "depends": { "crystalbound": "*" }

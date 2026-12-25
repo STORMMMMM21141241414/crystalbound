@@ -12,6 +12,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Player;
@@ -70,6 +71,15 @@ public final class Backpacks {
 
 	public static void wear(Player player, ItemStack stack) {
 		player.setAttached(WORN, stack);
+	}
+
+	/** What lies in the worn backpack, also while it is open. Null without one. Changes go into the backpack at once. */
+	public static Container content(ServerPlayer player) {
+		ItemStack worn = worn(player);
+		if (player.containerMenu instanceof BackpackMenu menu && menu.stillValid(player)) {
+			return menu.content();
+		}
+		return worn.getItem() instanceof BackpackItem item ? new BackpackMenu.Content(item.kind(), player, worn) : null;
 	}
 
 	public static void open(ServerPlayer player) {

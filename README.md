@@ -7,7 +7,7 @@ Im Spiel ist alles auf Englisch, die Kreaturen heißen dort „Monsters“.
 
 1. Im Prism Launcher **Instanz hinzufügen**, Version **26.1.2**, Mod-Loader **Fabric**.
 2. Instanz **bearbeiten › Mods › Mods herunterladen**: **Fabric API** installieren.
-3. Unter **Mods › Datei hinzufügen** die Datei `crystalbound-1.0.11.jar` auswählen.
+3. Unter **Mods › Datei hinzufügen** die Datei `crystalbound-1.0.12.jar` auswählen.
 4. Unter **Einstellungen › Java** muss **Java 25** eingestellt sein. Prism kann es selbst herunterladen.
 5. Instanz starten und eine **neue Welt** anlegen, zum schnellen Ausprobieren mit erlaubten Cheats. In alten Welten gilt die neue Verteilung der Biome und Bauwerke nur für neu erzeugte Gebiete.
 
@@ -19,6 +19,9 @@ Im Spiel ist alles auf Englisch, die Kreaturen heißen dort „Monsters“.
 | Linksklick halten | schwerer Schlag, bricht die Haltung des Gegners |
 | Rechtsklick halten | mit Schild blocken, nur mit Schwert oder Speer |
 | I | den getragenen Rucksack öffnen und schließen |
+| N | **Quick Stash**: Sachen in Kisten in der Nähe einräumen |
+| Y (auf deutschen Tastaturen die Taste Z) | **Item Finder**: Gegenstände in Kisten in der Nähe suchen |
+| Alt + Linksklick auf einen Platz | Platz sperren oder wieder freigeben |
 | Linke Alt-Taste | ausweichen, ab dem Skill **Dash**: ein kurzer Satz mit violetten Nachbildern, kurz unverwundbar |
 | H, V, G, X | vier Fähigkeiten, X erst mit dem **Bog Core** von Gulgrath |
 | J | Buch mit Rezepten, Statpunkten und Skills |
@@ -304,6 +307,15 @@ Fünf Größen, jede mit eigenem Aussehen auf dem Rücken. Getragen wird genau e
 
 - Der Inhalt bleibt im Gegenstand, auch beim Aufrüsten. Rucksäcke und Shulkerkisten passen nicht hinein.
 - Beim Tod kommt der Rucksack mit ins Grab, mit `keepInventory` bleibt er an.
+
+### Lager
+
+- **Quick Stash** (N oder der Knopf mit dem Pfeil): Was in Inventar und Rucksack liegt, kommt in Kisten im Umkreis von 16 Blöcken, die schon etwas davon enthalten. Schnellleiste, Rüstung und gesperrte Plätze bleiben. Die Kisten leuchten kurz auf.
+- **Sortieren:** Der Knopf mit den Linien sortiert Kiste, Rucksack, Bank oder Inventar: erst Werkzeuge und Waffen, dann Blöcke, dann der Rest.
+- **Sperren:** Alt + Linksklick auf einen Platz im Inventar oder Rucksack. Ein kleines Schloss zeigt es an, Einräumen und Sortieren lassen ihn in Ruhe.
+- **Item Finder** (Y): zeigt alles, was in Kisten im Umkreis von 32 Blöcken liegt, auch in Shulkerkisten darin. Ein Klick lässt die richtigen Kisten 30 Sekunden durch Wände leuchten, mit Anzahl.
+- **Suche in Kisten:** Tippe oben in der Kiste einen Namen ein (oder Strg + F), alles andere wird dunkel.
+- Das gilt für Kisten, Fässer und Shulkerkisten. Beutekisten, die noch niemand geöffnet hat, und die Kisten der Städte zählen nicht mit.
 
 ## Gräber
 
@@ -644,7 +656,7 @@ Nach einer Änderung das Skript laufen lassen und neu bauen. Direkt geänderte D
 Braucht Java 25.
 
 ```
-./gradlew build                # fertige Datei: build/libs/crystalbound-1.0.11.jar
+./gradlew build                # fertige Datei: build/libs/crystalbound-1.0.12.jar
 ./gradlew test                 # Formeln und Daten
 ./gradlew runClientGameTest    # spielt die Kernpunkte in einem echten Client durch
 python3 tools/make_textures.py # Texturen neu zeichnen

@@ -4,6 +4,7 @@ import io.github.crystalbound.combat.Heavy;
 import io.github.crystalbound.pack.Backpacks;
 import io.github.crystalbound.skill.Movement;
 import io.github.crystalbound.skill.Skills;
+import io.github.crystalbound.storage.Storage;
 import io.github.crystalbound.village.Quests;
 import java.util.List;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -17,7 +18,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
 
 public final class Network {
-	public enum Action { BUY, SPEND, CHARGE, HEAVY, CAST, LEARN, ASSIGN, USE, MOVE, CLAIM, BACKPACK, PAGES }
+	public enum Action { BUY, SPEND, CHARGE, HEAVY, CAST, LEARN, ASSIGN, USE, MOVE, CLAIM, BACKPACK, PAGES, STASH, SORT, LOCK, FIND }
 
 	/** A button or key press. The server checks everything itself. */
 	public record ActionPayload(Action action, String argument) implements CustomPacketPayload {
@@ -109,6 +110,7 @@ public final class Network {
 		PayloadTypeRegistry.clientboundPlay().register(CooldownPayload.TYPE, CooldownPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(BoardPayload.TYPE, BoardPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(MarkPayload.TYPE, MarkPayload.CODEC);
+		Storage.register();
 		ServerPlayNetworking.registerGlobalReceiver(ActionPayload.TYPE, (payload, context) -> handle(context.player(), payload));
 		ServerLifecycleEvents.SYNC_DATA_PACK_CONTENTS.register((player, joined) -> sendPacks(player));
 	}
@@ -127,6 +129,10 @@ public final class Network {
 			case CLAIM -> Quests.claim(player, payload.argument());
 			case BACKPACK -> Backpacks.open(player);
 			case PAGES -> RecipePages.send(player, payload.argument());
+			case STASH -> Storage.stash(player);
+			case SORT -> Storage.sort(player, payload.argument());
+			case LOCK -> Storage.lock(player, payload.argument());
+			case FIND -> Storage.find(player);
 		}
 	}
 

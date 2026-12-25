@@ -27,7 +27,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 
 /** What clicks do in a village that has grown: the second board, the home for sale, and shops that are closed after a lost raid. */
-final class HamletRules {
+public final class HamletRules {
 	static final int HOME_PRICE = 60;
 	/** How long a second click still means yes. */
 	private static final int CONFIRM = 200;
@@ -94,6 +94,12 @@ final class HamletRules {
 
 	private static boolean isKeeper(Entity entity) {
 		return entity instanceof Villager || entity instanceof Townsman man && man.role() != Townsman.Role.GUARD || entity instanceof CityPerson person && person.hamlet() != 0 && !person.job().fights();
+	}
+
+	/** Whether this is a thing of a home that somebody else, or nobody yet, has bought. */
+	public static boolean isForeign(ServerPlayer player, BlockPos pos) {
+		Hamlet.Post post = post(player.level(), pos);
+		return post != null && post.what().startsWith("home_") && !isOwner(player, Hamlets.at(player.level(), post.pos()));
 	}
 
 	private static boolean isOwner(Player player, Hamlet hamlet) {
