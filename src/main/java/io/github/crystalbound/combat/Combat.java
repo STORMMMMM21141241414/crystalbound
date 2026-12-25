@@ -113,7 +113,8 @@ public final class Combat {
 			result *= weapon.damage() * Reinforced.damage(source.getDirectEntity().getWeaponItem()) / ARROW * (1 + Progression.get(player).bonus(PlayerStat.ATTACK));
 		}
 		boolean melee = source.getDirectEntity() == player;
-		fighter.full = !melee || damage >= player.getAttributeValue(Attributes.ATTACK_DAMAGE) * CombatMath.FULL_HIT;
+		// What a boss withstands does not make a blow a hasty one.
+		fighter.full = !melee || (victim instanceof Boss boss ? boss.swung() : damage) >= player.getAttributeValue(Attributes.ATTACK_DAMAGE) * CombatMath.FULL_HIT;
 		if (melee && weapon != null && !fighter.heavy && fighter.full && finishes(player, fighter)) {
 			result *= CombatMath.FINISHER;
 		}

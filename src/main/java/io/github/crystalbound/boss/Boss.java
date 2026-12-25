@@ -307,11 +307,17 @@ public abstract class Boss extends Monster {
 	}
 
 	private final Map<UUID, Hit> hits = new HashMap<>();
+	private float swung;
 
 	/** No more than this share of its health is taken by one hit. */
 	private static final float MOST = 0.1F;
 	/** What golems, wolves and ghosts do to it. */
 	private static final float HELPERS = 0.3F;
+
+	/** How strong the hit was that lands right now, before the boss withstood some of it. */
+	public float swung() {
+		return swung;
+	}
 
 	/** Hits from outside the arena, blasts of things and everything nobody has done themselves. */
 	private boolean refuses(DamageSource source) {
@@ -357,6 +363,7 @@ public abstract class Boss extends Monster {
 
 	@Override
 	public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
+		swung = damage;
 		if (!source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
 			if (refuses(source)) {
 				return false;

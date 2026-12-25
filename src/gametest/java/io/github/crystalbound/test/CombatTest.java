@@ -65,6 +65,11 @@ public class CombatTest implements FabricClientGameTest {
 					}
 				}
 			}
+			if (part(3)) {
+				for (String kind : System.getenv().getOrDefault("KINDS", "GULGRATH,CINDRAK,VATMOTHER,NOCTYRR").split(",")) {
+					boss(context, game, io.github.crystalbound.boss.BossKind.valueOf(kind));
+				}
+			}
 		}
 	}
 
@@ -132,6 +137,54 @@ public class CombatTest implements FabricClientGameTest {
 				"the third hit of a combo is stronger: " + hits);
 		game.getServer().runOnServer(s -> check(Combat.focus(player(s)) == 24, "four hits give 24 focus: " + Combat.focus(player(s))));
 		context.takeScreenshot("combo");
+	}
+
+	private static io.github.crystalbound.boss.Boss boss;
+
+	/** Blows against a boss count as much as any others, however much of them it withstands. */
+	private static void boss(ClientGameTestContext context, TestSingleplayerContext game, io.github.crystalbound.boss.BossKind kind) {
+		hold(game, new ItemStack(Items.IRON_SWORD), ItemStack.EMPTY);
+		game.getServer().runCommand("effect give @a minecraft:resistance infinite 9 true");
+		Vec3 middle = Vec3.atBottomCenterOf(home.above(20));
+		game.getServer().runOnServer(s -> {
+			clear(s);
+			for (BlockPos pos : BlockPos.betweenClosed(home.offset(-12, 19, -12), home.offset(12, 19, 12))) {
+				player(s).level().setBlock(pos, net.minecraft.world.level.block.Blocks.BEDROCK.defaultBlockState(), 2);
+			}
+			player(s).teleportTo(middle.x, middle.y, middle.z - 4);
+			boss = ModEntities.boss(kind).create(player(s).level(), EntitySpawnReason.TRIGGERED);
+			boss.snapTo(middle.x, middle.y, middle.z, 180, 0);
+			boss.enterArena(middle, false);
+			player(s).level().addFreshEntity(boss);
+		});
+		context.waitTicks(20);
+		int[] counted = new int[3];
+		List<String> all = new ArrayList<>();
+		for (int i = 0; i < 40 && counted[0] < 9; i++) {
+			context.waitTicks(16);
+			game.getServer().runOnServer(s -> {
+				ServerPlayer p = player(s);
+				p.setHealth(p.getMaxHealth());
+				p.teleportTo(middle.x, middle.y, middle.z - 3);
+				p.setAttached(ModAttachments.FOCUS, 0);
+				float health = boss.getHealth();
+				int posture = boss.getAttachedOrElse(ModAttachments.POSTURE, 100);
+				p.attack(boss);
+				if (boss.getHealth() < health) {
+					counted[0]++;
+					counted[1] += Combat.focus(p);
+					counted[2] += boss.getAttachedOrElse(ModAttachments.POSTURE, 100) != posture || Combat.staggered(boss) ? 1 : 0;
+					all.add(String.format("%.1f", health - boss.getHealth()) + "/" + Combat.focus(p));
+				}
+				boss.setHealth(boss.getMaxHealth());
+			});
+		}
+		System.out.println("[combat] " + kind + " damage/focus " + all);
+		context.takeScreenshot("boss_" + kind);
+		game.getServer().runOnServer(s -> boss.discard());
+		check(counted[0] == 9, kind + ": nine blows have landed: " + counted[0]);
+		check(counted[1] == 54, kind + ": each gives 6 focus: " + counted[1]);
+		check(counted[2] == 9, kind + ": and each hurts its posture: " + counted[2]);
 	}
 
 	private static void heavy(ClientGameTestContext context, TestSingleplayerContext game) {
