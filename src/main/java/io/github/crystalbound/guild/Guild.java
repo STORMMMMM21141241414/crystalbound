@@ -5,6 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.github.crystalbound.nether.NetherKind;
 import io.github.crystalbound.nether.NetherStructure;
 import io.github.crystalbound.Crystalbound;
+import io.github.crystalbound.city.shop.MonsterLoot;
 import io.github.crystalbound.ModItems;
 import io.github.crystalbound.Network;
 import io.github.crystalbound.boss.Boss;
@@ -220,6 +221,8 @@ public final class Guild {
 
 	/** Not a good: the master shows the board with the contracts. */
 	public static final String CONTRACTS = "contracts";
+	/** Opens the page for the parts of single monsters. */
+	public static final String MONSTER_LOOT = "monster_loot";
 
 	private static void deal(ServerPlayer player, DealPayload deal) {
 		if (!player.isAlive() || !(player.level().getEntity(deal.master) instanceof Townsman master) || master.role() != Townsman.Role.HUNTER || !master.isAlive()
@@ -228,6 +231,10 @@ public final class Guild {
 		}
 		if (deal.what.equals(CONTRACTS)) {
 			Contracts.openBoard(player, master.blockPosition());
+			return;
+		}
+		if (deal.what.equals(MONSTER_LOOT)) {
+			MonsterLoot.open(player, master);
 			return;
 		}
 		Good good = Good.parse(deal.what);

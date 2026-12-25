@@ -63,14 +63,8 @@ class GuildScreen extends Screen {
 				centered(graphics, self.getMessage(), self.getX() + 19, self.getY() + 3, here ? 0xFFFFFFFF : DIM);
 			}));
 		}
-		Component contracts = Component.translatable("screen.crystalbound.contracts");
-		int wide = font.width(contracts) + 14;
-		addRenderableWidget(new PaintedButton(left + 8, top - 14, wide, 15, contracts, () -> deal(Guild.CONTRACTS, false), (graphics, self, x, y) -> {
-			graphics.fill(self.getX(), self.getY(), self.getX() + wide, self.getY() + 15, 0xFF2A1C10);
-			graphics.fill(self.getX() + 1, self.getY() + 1, self.getX() + wide - 1, self.getY() + 15, on(self) ? 0xFFF0CC78 : 0xFF8A6A3C);
-			graphics.fill(self.getX() + 2, self.getY() + 2, self.getX() + wide - 2, self.getY() + 15, on(self) ? 0xFF56703A : 0xFF3E4A2A);
-			graphics.text(font, self.getMessage(), self.getX() + 7, self.getY() + 5, LIGHT, false);
-		}));
+		int next = page(left + 8, Component.translatable("screen.crystalbound.contracts"), Guild.CONTRACTS);
+		page(next, Component.translatable("screen.crystalbound.guild.loot"), Guild.MONSTER_LOOT);
 		if (selling) {
 			for (int i = 0; i < Quest.MATERIALS.size(); i++) {
 				String material = Quest.MATERIALS.get(i);
@@ -90,6 +84,18 @@ class GuildScreen extends Screen {
 			}
 			addRenderableWidget(new PaintedButton(cellX(i), cellY(i), CELL, CELL_HEIGHT, name(good), () -> deal(good.id(), good.emeralds == 0), (graphics, self, x, y) -> paintGood(graphics, self, good, x, y)));
 		}
+	}
+
+	/** A tab above the window for a page that the server writes. Returns where the next one begins. */
+	private int page(int from, Component name, String what) {
+		int wide = font.width(name) + 14;
+		addRenderableWidget(new PaintedButton(from, top - 14, wide, 15, name, () -> deal(what, false), (graphics, self, x, y) -> {
+			graphics.fill(self.getX(), self.getY(), self.getX() + wide, self.getY() + 15, 0xFF2A1C10);
+			graphics.fill(self.getX() + 1, self.getY() + 1, self.getX() + wide - 1, self.getY() + 15, on(self) ? 0xFFF0CC78 : 0xFF8A6A3C);
+			graphics.fill(self.getX() + 2, self.getY() + 2, self.getX() + wide - 2, self.getY() + 15, on(self) ? 0xFF56703A : 0xFF3E4A2A);
+			graphics.text(font, self.getMessage(), self.getX() + 7, self.getY() + 5, LIGHT, false);
+		}));
+		return from + wide + 2;
 	}
 
 	private int cellX(int i) {

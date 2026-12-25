@@ -180,6 +180,11 @@ public final class ChestLoot {
 		return recipes.isEmpty() ? ItemStack.EMPTY : new ItemStack(ModItems.byName(recipes.get(random.nextInt(recipes.size())).id() + "_scroll"));
 	}
 
+	/** Of the gear from this biome. */
+	public static Tier tier(Realms.Realm realm) {
+		return ofLevel(level(realm));
+	}
+
 	private static int level(Realms.Realm realm) {
 		return LEVELS.getOrDefault(realm.id(), 50);
 	}

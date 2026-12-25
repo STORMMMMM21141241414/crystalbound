@@ -441,8 +441,8 @@ public final class Shops {
 	}
 
 	private static Counter.Page tabs(Counter.Page page, int tab) {
-		return page.tabs(tab, List.of(Component.translatable("screen.crystalbound.shop.guild.new"), Component.translatable("screen.crystalbound.guild.buy"), Component.translatable("screen.crystalbound.guild.sell")),
-				List.of(Shops::guild, Shops::supplies, Shops::sales));
+		return page.tabs(tab, List.of(Component.translatable("screen.crystalbound.shop.guild.new"), Component.translatable("screen.crystalbound.guild.buy"), Component.translatable("screen.crystalbound.guild.sell"),
+				Component.translatable("screen.crystalbound.guild.loot")), List.of(Shops::guild, Shops::supplies, Shops::sales, who -> tabs(MonsterLoot.page(who), 3)));
 	}
 
 	/** What only the headquarters have. */

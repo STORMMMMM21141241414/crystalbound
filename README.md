@@ -7,7 +7,7 @@ Im Spiel ist alles auf Englisch, die Kreaturen heißen dort „Monsters“.
 
 1. Im Prism Launcher **Instanz hinzufügen**, Version **26.1.2**, Mod-Loader **Fabric**.
 2. Instanz **bearbeiten › Mods › Mods herunterladen**: **Fabric API** installieren.
-3. Unter **Mods › Datei hinzufügen** die Datei `crystalbound-1.0.17.jar` auswählen.
+3. Unter **Mods › Datei hinzufügen** die Datei `crystalbound-1.0.18.jar` auswählen.
 4. Unter **Einstellungen › Java** muss **Java 25** eingestellt sein. Prism kann es selbst herunterladen.
 5. Instanz starten und eine **neue Welt** anlegen, zum schnellen Ausprobieren mit erlaubten Cheats. In alten Welten gilt die neue Verteilung der Biome und Bauwerke nur für neu erzeugte Gebiete.
 
@@ -508,6 +508,7 @@ Jede Welt hat drei große Städte, etwa 1.500 Blöcke vom Spawn, in drei Richtun
 
 - Überall gibt es Laden, Bäckerei, Gasthaus (Bett für 2 Smaragde), Essenztausch 2 gegen 1, Bank (27 Plätze, in allen Städten derselbe Inhalt) und Karawanen (3 Smaragde).
 - **Shulkerkisten:** Der Laden (General Store) jeder Stadt verkauft sie unter Shulker Boxes, normal und in allen 16 Farben, für 20 Smaragde und ohne Limit.
+- **Monster-Beute verkaufen:** Die Hunter Guild kauft unter Monster Loot auch, was nur eine Monsterart hinterlässt, in jeder Lodge und in den Städten: 5 Teile, 3 Biom-Materialien oder 1 Pristine-Teil auf einmal. Teile und Materialien bringen 1 Smaragd, ab Biom-Level 17 zwei, ab 31 drei; Pristine-Teile das Doppelte. Jede Sorte bis zu 12-mal am Tag.
 - **Baublöcke in Bellmere:** Jeder der sechs Marktstände verkauft unter Wood, Stone, Colors, Wool und Glass 119 Sorten, immer 16 Stück für 1 Smaragd und ohne Limit.
 - In den Mauern erscheinen keine Monster, und die Blöcke der Stadt lassen sich nicht abbauen. Du kannst aber überall eigene Blöcke setzen, benutzen und wieder abbauen. Nur TNT, Kolben, Schwämme, Eimer und Feuer gehen dort nicht.
 - **Sicher:** Innerhalb der Mauern können Monster dich nicht verletzen und verlieren dich als Ziel, die Wachen kümmern sich um sie. Nach fünf ruhigen Sekunden heilen Wunden langsam. Wer ein Verbrechen offen hat, verliert den Schutz, und der Kampf in der Arena of Trials bleibt echt.
@@ -661,7 +662,7 @@ Nach einer Änderung das Skript laufen lassen und neu bauen. Direkt geänderte D
 Braucht Java 25.
 
 ```
-./gradlew build                # fertige Datei: build/libs/crystalbound-1.0.17.jar
+./gradlew build                # fertige Datei: build/libs/crystalbound-1.0.18.jar
 ./gradlew test                 # Formeln und Daten
 ./gradlew runClientGameTest    # spielt die Kernpunkte in einem echten Client durch
 python3 tools/make_textures.py # Texturen neu zeichnen

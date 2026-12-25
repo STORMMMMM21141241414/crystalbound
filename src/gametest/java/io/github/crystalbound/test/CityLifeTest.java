@@ -2,6 +2,7 @@ package io.github.crystalbound.test;
 
 import static io.github.crystalbound.test.PlayTest.check;
 
+import io.github.crystalbound.ModItems;
 import io.github.crystalbound.city.Cities;
 import io.github.crystalbound.city.City;
 import io.github.crystalbound.city.CitySite;
@@ -488,6 +489,53 @@ public class CityLifeTest implements FabricClientGameTest {
 			}
 			game.getServer().runOnServer(s -> trade(s, job));
 			context.waitTicks(3);
+			if (job == Job.GUILD_MASTER) {
+				game.getServer().runOnServer(s -> {
+					ServerPlayer p = player(s);
+					var realms = io.github.crystalbound.realm.Realms.ALL;
+					int[] paid = new int[4];
+					for (int from = 0; from < realms.size(); from += 2) {
+						// Two biomes at a time: that fits into the inventory.
+						p.getInventory().clearContent();
+						p.removeAttached(io.github.crystalbound.guild.Guild.LEDGER);
+						for (var realm : realms.subList(from, from + 2)) {
+							p.getInventory().add(new ItemStack(ModItems.byName(realm.material()), 3));
+							for (String part : realm.parts()) {
+								p.getInventory().add(new ItemStack(ModItems.byName(part), 5));
+								p.getInventory().add(new ItemStack(ModItems.byName("pristine_" + part)));
+							}
+						}
+						Counter.choose(p, Counter.TABS + 3);
+						check(Counter.names(p).size() == 22, "five parts, five pristine ones and a material of each biome: " + Counter.names(p));
+						for (int i = 0; i < 22; i++) {
+							int before = count(p, Items.EMERALD);
+							Counter.choose(p, i);
+							int more = count(p, Items.EMERALD) - before;
+							check(more >= 1 && more <= 6, "everything is worth something: " + Counter.names(p).get(i) + " " + more);
+							if (i % 11 == 0) {
+								paid[more]++;
+							}
+						}
+						check(p.getInventory().getNonEquipmentItems().stream().allMatch(stack -> stack.isEmpty() || stack.is(Items.EMERALD)), "and all of it is sold");
+					}
+					System.out.println("[city] biomes that pay 1, 2, 3: " + java.util.Arrays.toString(paid));
+					check(paid[1] > 0 && paid[2] > 0 && paid[3] > 0, "dangerous biomes pay more");
+					p.getInventory().clearContent();
+					p.removeAttached(io.github.crystalbound.guild.Guild.LEDGER);
+					var last = realms.stream().filter(realm -> io.github.crystalbound.tier.ChestLoot.tier(realm).ordinal() == 2).findFirst().orElseThrow();
+					for (String part : last.parts()) {
+						p.getInventory().add(new ItemStack(ModItems.byName(part), 12));
+						p.getInventory().add(new ItemStack(ModItems.byName("pristine_" + part), 2));
+					}
+					Counter.choose(p, Counter.TABS + 3);
+				});
+				context.waitTicks(4);
+				context.takeScreenshot("shop_" + city.id + "_monster_loot");
+				game.getServer().runOnServer(s -> {
+					player(s).getInventory().clearContent();
+					player(s).getInventory().add(new ItemStack(Items.EMERALD, 64));
+				});
+			}
 			if (job == Job.GENERAL) {
 				game.getServer().runOnServer(s -> {
 					ServerPlayer p = player(s);

@@ -7,6 +7,7 @@ import io.github.crystalbound.ModItems;
 import io.github.crystalbound.Network;
 import io.github.crystalbound.combat.Combat;
 import io.github.crystalbound.core.Quest;
+import io.github.crystalbound.city.shop.Counter;
 import io.github.crystalbound.guild.Good;
 import io.github.crystalbound.guild.Guild;
 import io.github.crystalbound.story.Story;
@@ -251,6 +252,46 @@ public class GuildTest implements FabricClientGameTest {
 			deal(context, "hide", false);
 		}
 		on(game, p -> money(p) == before + 12 && p.getInventory().countItem(ModItems.byName("hide")) == 4, "the guild buys 12 times 5 hides");
+		// What single monsters leave
+		game.getServer().runOnServer(s -> {
+			ServerPlayer p = player(s);
+			check(Counter.names(p).isEmpty(), "no other page is open yet");
+			for (Object[] loot : new Object[][] {{"drift_parasol", 11}, {"pristine_drift_parasol", 2}, {"whisper_seed", 2}}) {
+				p.getInventory().add(new ItemStack(ModItems.byName((String) loot[0]), (int) loot[1]));
+			}
+		});
+		double[] tab2 = context.computeOnClient(mc -> new double[] {(mc.screen.width / 2 - 128 + 8 + mc.font.width(net.minecraft.network.chat.Component.translatable("screen.crystalbound.contracts")) + 16 + 20) * mc.getWindow().getGuiScale(),
+				(mc.screen.height / 2 - 103 - 7) * mc.getWindow().getGuiScale()});
+		context.getInput().setCursorPos(tab2[0], tab2[1]);
+		context.waitTicks(3);
+		context.takeScreenshot("guild_tabs");
+		context.getInput().pressMouse(0);
+		context.waitTicks(6);
+		context.takeScreenshot("guild_monster_loot");
+		game.getServer().runOnServer(s -> {
+			ServerPlayer p = player(s);
+			check(Counter.names(p).size() == 3, "the guild buys what the player carries: " + Counter.names(p));
+			int money = money(p);
+			for (int i = 0; i < 4; i++) {
+				Counter.choose(p, 0);
+			}
+			check(money(p) == money + 2 && p.getInventory().countItem(ModItems.byName("drift_parasol")) == 1, "1 emerald for 5 parts, and nothing for the last one");
+			for (int i = 0; i < 4; i++) {
+				Counter.choose(p, 1);
+			}
+			check(money(p) == money + 6 && p.getInventory().countItem(ModItems.byName("pristine_drift_parasol")) == 0, "2 emeralds for a pristine one");
+			Counter.choose(p, 2);
+			check(money(p) == money + 6 && p.getInventory().countItem(ModItems.byName("whisper_seed")) == 2 && Counter.names(p).size() == 3, "nothing moves up and nothing is sold by mistake");
+			p.getInventory().add(new ItemStack(ModItems.byName("drift_parasol"), 64));
+			for (int i = 0; i < 14; i++) {
+				Counter.choose(p, 0);
+			}
+			check(money(p) == money + 16 && p.getInventory().countItem(ModItems.byName("drift_parasol")) == 15, "12 times a day");
+			p.getInventory().clearOrCountMatchingItems(stack -> stack.is(ModItems.byName("drift_parasol")), -1, p.inventoryMenu.getCraftSlots());
+			p.getInventory().clearOrCountMatchingItems(stack -> stack.is(Items.EMERALD), 16, p.inventoryMenu.getCraftSlots());
+		});
+		context.waitTicks(4);
+		context.takeScreenshot("guild_monster_loot_sold");
 		// Too far away
 		game.getServer().runOnServer(s -> s.overworld().getEntity(master).snapTo(home.getX() + 0.5, home.getY() + 30, home.getZ(), 0, 0));
 		deal(context, "boss_notes", false);
