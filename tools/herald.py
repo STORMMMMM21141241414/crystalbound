@@ -17,7 +17,7 @@ RES = Path(__file__).parents[1] / "src/main/resources"
 TEXTS = {
     "entity.crystalbound.floating_piece": "Piece of the Island",
     "entity.crystalbound.herald_wing": "Wing of Herald of the Cosmos",
-    "message.crystalbound.items_kept": "Your items wait for you here",
+    "message.crystalbound.items_kept": "You have everything back",
     "message.crystalbound.scene.skip": "Sneak to skip",
     "screen.crystalbound.settings": "Settings",
     "screen.crystalbound.settings.eyes": "Fewer eyes in the sky",

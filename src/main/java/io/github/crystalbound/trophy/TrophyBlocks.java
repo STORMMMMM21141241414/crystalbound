@@ -214,11 +214,6 @@ public final class TrophyBlocks {
 		}
 
 		@Override
-		protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean moved) {
-			Graves.spill(level, pos);
-		}
-
-		@Override
 		public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
 			if (random.nextInt(4) == 0) {
 				level.addParticle(ParticleTypes.SOUL, pos.getX() + random.nextDouble(), pos.getY() + 0.3, pos.getZ() + random.nextDouble(), 0, 0.03, 0);

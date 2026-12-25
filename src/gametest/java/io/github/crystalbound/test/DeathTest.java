@@ -36,11 +36,12 @@ import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-/** Dies in the arenas and looks where the things are. WHERE is a list of rare biomes, structures of the Nether, story, last and end. */
+/** Dies in the air of the arenas, or beside the edge, looks where the grave stands, and whether it outlasts the next fight and everything else. WHERE is a list of rare biomes, structures of the Nether, story, last and end. */
 public class DeathTest implements FabricClientGameTest {
 	private static Vec3 home;
 	private static Boss boss;
 	private static Vec3 lies;
+	private static Vec3 died;
 
 	private static ServerPlayer player(MinecraftServer server) {
 		return server.getPlayerList().getPlayers().getFirst();
@@ -99,6 +100,19 @@ public class DeathTest implements FabricClientGameTest {
 		return Vec3.atBottomCenterOf(below ? at.above() : at.below(4));
 	}
 
+	private static void stands(ServerLevel level, String what) {
+		BlockPos grave = BlockPos.containing(lies);
+		check(level.getBlockState(grave).toString().contains("grave=true") && level.getEntitiesOfClass(ItemEntity.class, AABB.ofSize(home, 500, 600, 500), item -> item.getItem().is(Items.DIAMOND)).isEmpty(), what + ": " + level.getBlockState(grave));
+	}
+
+	private static void inArena(ServerLevel level, String place) {
+		double far = Math.hypot(lies.x - home.x, lies.z - home.z);
+		double walk = Math.hypot(lies.x - died.x, lies.z - died.z);
+		BlockPos ground = BlockPos.containing(lies).below();
+		check(far < 41 && Math.abs(lies.y - home.y) < 5 && walk < 14 && level.getBlockState(ground).isFaceSturdy(level, ground, net.minecraft.core.Direction.UP),
+				place + ": the grave stands in the arena, " + (int) far + " blocks from the middle, " + (int) walk + " from the death, on " + level.getBlockState(ground).getBlock());
+	}
+
 	private static void die(ClientGameTestContext context, TestSingleplayerContext game, String place, ResourceKey<Level> dimension, BossKind kind) {
 		game.getServer().runCommand("gamemode survival @a");
 		game.getServer().runOnServer(s -> {
@@ -122,12 +136,20 @@ public class DeathTest implements FabricClientGameTest {
 				level.addFreshEntity(boss);
 			}
 		});
+		// The boss must not come first.
+		game.getServer().runCommand("effect give @a minecraft:resistance infinite 9 true");
 		context.waitTicks(50);
 		game.getServer().runOnServer(s -> {
 			if (!place.equals("end") && !place.equals("last")) {
 				boss = s.getLevel(dimension).getEntitiesOfClass(Boss.class, new AABB(BlockPos.containing(home)).inflate(60)).getFirst();
 			}
 			System.out.println("[death] " + place + " dies at " + player(s).position() + " in " + player(s).level().dimension().identifier() + ", boss at " + boss.position() + " removed " + boss.getRemovalReason() + " part " + boss.fight().within(player(s).position()) + " health " + player(s).getHealth());
+			check(player(s).isAlive(), place + ": still alive before the death that counts");
+			if (!place.equals("end")) {
+				// In the air, and in the story beside the edge.
+				died = place.equals("story") ? home.add(47, -2, 0) : home.add(18, 7, 0);
+				player(s).teleportTo(player(s).level(), died.x, died.y, died.z, Set.of(), 0, 0, true);
+			}
 			player(s).kill(player(s).level());
 		});
 		context.waitTicks(5);
@@ -136,7 +158,7 @@ public class DeathTest implements FabricClientGameTest {
 				return;
 			}
 			lies = Vec3.atBottomCenterOf(player(s).getLastDeathLocation().orElseThrow().pos());
-			check(lies.distanceTo(home) > 25, place + ": the compass leads out of the arena");
+			inArena(s.getLevel(dimension), place);
 		});
 		context.runOnClient(mc -> mc.player.respawn());
 		context.waitTicks(20);
@@ -165,11 +187,56 @@ public class DeathTest implements FabricClientGameTest {
 			BlockPos grave = BlockPos.containing(lies);
 			System.out.println("[death] " + place + " home " + home + " grave " + grave + " on " + level.getBlockState(grave.below()).getBlock() + " things " + things.size());
 			check(level.getBlockState(grave).is(ModItems.byName("keeping_gravestone") instanceof net.minecraft.world.item.BlockItem item ? item.getBlock() : null) && things.isEmpty(), place + ": the compass leads to a grave, and nothing lies around");
-			check(kind.human() ? lies.distanceTo(home) > 55 : !boss.fight().within(lies) && lies.distanceTo(home) > 25, place + ": it stands outside of the arena, " + (int) lies.distanceTo(home) + " blocks from the middle");
 			check(level.getEntitiesOfClass(net.minecraft.world.entity.ExperienceOrb.class, new AABB(grave).inflate(8)).size() > 0, place + ": the experience lies there, too");
-			check(io.github.crystalbound.story.Cosmos.at(level, lies) == null, place + ": not in the hollow of a temple");
 		});
 		context.takeScreenshot("death_" + place);
+		// The boss goes back to its place, awakens again and rages around the grave.
+		context.waitTicks(200);
+		game.getServer().runCommand("effect give @a minecraft:resistance infinite 9 true");
+		game.getServer().runCommand("gamemode survival @a");
+		game.getServer().runOnServer(s -> player(s).teleportTo(s.getLevel(dimension), lies.x + 1, lies.y + 0.2, lies.z, Set.of(), 0, 0, true));
+		context.waitTicks(20);
+		for (int i = 0; i < 8; i++) {
+			context.waitTicks(20);
+			game.getServer().runOnServer(s -> player(s).setHealth(player(s).getMaxHealth()));
+		}
+		game.getServer().runOnServer(s -> {
+			ServerLevel level = s.getLevel(dimension);
+			var there = level.getEntitiesOfClass(Boss.class, new AABB(BlockPos.containing(home)).inflate(60));
+			System.out.println("[death] " + place + " again: " + there + " waiting " + there.stream().map(Boss::waiting).toList());
+			for (Boss again : there) {
+				boss = again;
+				again.fight().wreckage(level).restore(0);
+			}
+		});
+		context.waitTicks(25);
+		context.takeScreenshot("death_" + place + "_fight");
+		game.getServer().runOnServer(s -> {
+			ServerLevel level = s.getLevel(dimension);
+			stands(level, place + ": the grave outlasts the next fight");
+			level.setBlock(BlockPos.containing(lies), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+		});
+		context.waitTicks(25);
+		game.getServer().runOnServer(s -> {
+			ServerLevel level = s.getLevel(dimension);
+			stands(level, place + ": it stands up again");
+			level.getEntitiesOfClass(Boss.class, new AABB(BlockPos.containing(home)).inflate(60)).forEach(Boss::discard);
+			player(s).setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
+			level.setBlock(BlockPos.containing(lies), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 2);
+		});
+		context.waitTicks(25);
+		game.getServer().runOnServer(s -> {
+			lies = lies.add(0, 1, 0);
+			stands(s.getLevel(dimension), place + ": the ground closes, and it stands above");
+			s.getLevel(dimension).setBlock(BlockPos.containing(lies).below(), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+			// Nothing below: it comes down.
+		});
+		context.waitTicks(25);
+		game.getServer().runOnServer(s -> {
+			lies = lies.add(0, -1, 0);
+			stands(s.getLevel(dimension), place + ": it never floats");
+		});
+		game.getServer().runCommand("effect clear @a");
 		game.getServer().runCommand("gamemode survival @a");
 		game.getServer().runOnServer(s -> {
 			ServerLevel level = s.getLevel(dimension);

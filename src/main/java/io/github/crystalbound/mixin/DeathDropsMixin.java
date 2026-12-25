@@ -10,11 +10,11 @@ import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-/** What somebody loses in the arena of a boss falls down outside of it. */
+/** What somebody loses in the arena of a boss falls down where the grave stands. */
 @Mixin(LivingEntity.class)
 abstract class DeathDropsMixin {
 	@ModifyReturnValue(method = "createItemStackToDrop", at = @At("RETURN"))
-	private ItemEntity crystalbound$outside(ItemEntity item) {
+	private ItemEntity crystalbound$together(ItemEntity item) {
 		Vec3 spot = item == null ? null : DeathSpot.of(this);
 		if (spot != null) {
 			item.setPos(spot.x, spot.y + 0.3, spot.z);

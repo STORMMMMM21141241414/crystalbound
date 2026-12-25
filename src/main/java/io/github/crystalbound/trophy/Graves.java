@@ -5,6 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.github.crystalbound.Crystalbound;
 import io.github.crystalbound.ModItems;
 import io.github.crystalbound.boss.DeathSpot;
+import io.github.crystalbound.boss.PlacedBlocks;
 import io.github.crystalbound.herald.Keepsakes;
 import io.github.crystalbound.pack.Backpacks;
 import java.util.ArrayList;
@@ -15,6 +16,7 @@ import java.util.UUID;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.Event;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
@@ -25,7 +27,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
@@ -56,6 +57,11 @@ public final class Graves {
 	/** Before all other rules for clicks: neither a city nor a thing in the hand keeps somebody from the own grave. */
 	static void register() {
 		Identifier first = Crystalbound.id("graves");
+		ServerTickEvents.END_LEVEL_TICK.register(level -> {
+			if (level.getGameTime() % 20 == 0) {
+				watch(level);
+			}
+		});
 		UseBlockCallback.EVENT.addPhaseOrdering(first, Event.DEFAULT_PHASE);
 		UseBlockCallback.EVENT.register(first, (player, level, hand, hit) -> {
 			if (!(player instanceof ServerPlayer owner) || player.isSpectator() || !isOwner(owner, hit.getBlockPos())) {
@@ -91,7 +97,9 @@ public final class Graves {
 		if (level.getGameRules().get(GameRules.KEEP_INVENTORY) || inventory.isEmpty() && worn.isEmpty() || Keepsakes.keeps(player)) {
 			return;
 		}
-		BlockPos pos = place(level, spot(player));
+		// In an arena the place is chosen already.
+		Vec3 arena = DeathSpot.of(player);
+		BlockPos pos = arena != null && level.getBlockState(BlockPos.containing(arena)).canBeReplaced() ? BlockPos.containing(arena) : place(level, arena != null ? BlockPos.containing(arena) : player.blockPosition());
 		if (pos == null) {
 			return;
 		}
@@ -127,11 +135,6 @@ public final class Graves {
 		level.sendParticles(ParticleTypes.SOUL, pos.getX() + 0.5, pos.getY() + 0.8, pos.getZ() + 0.5, 30, 0.4, 0.5, 0.4, 0.03);
 		DeathSpot.leads(player, pos);
 		player.sendSystemMessage(Component.translatable("message.crystalbound.trophy.grave", pos.getX(), pos.getY(), pos.getZ()));
-	}
-
-	private static BlockPos spot(ServerPlayer player) {
-		Vec3 outside = DeathSpot.of(player);
-		return outside == null ? player.blockPosition() : BlockPos.containing(outside);
 	}
 
 	/** Somebody fell out of the world: the nearest ground, in the End at the latest the place where everybody arrives. */
@@ -220,11 +223,66 @@ public final class Graves {
 		player.sendOverlayMessage(Component.translatable("message.crystalbound.trophy.grave_back"));
 	}
 
-	/** Whatever happens to the stone, nothing is lost. */
-	static void spill(ServerLevel level, BlockPos pos) {
-		Grave grave = take(level, pos);
-		if (grave != null) {
-			grave.things.forEach(stack -> Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), stack.copy()));
+	/** Whether there is a grave with something in it. */
+	public static boolean keeps(ServerLevel level, BlockPos pos) {
+		return at(level, pos) != null;
+	}
+
+	/** Whatever happens to the stone, nothing is lost: a boss may break it and an arena may put itself back together, but it stands up again. */
+	private static void watch(ServerLevel level) {
+		for (BlockPos pos : level.getAttachedOrElse(GRAVES, Map.<BlockPos, Grave>of()).keySet()) {
+			if (!level.isLoaded(pos)) {
+				continue;
+			}
+			BlockState state = level.getBlockState(pos);
+			boolean stands = state.is(TrophyBlocks.KEEPING_GRAVESTONE);
+			if (!stands && state.canBeReplaced()) {
+				level.setBlockAndUpdate(pos, TrophyBlocks.KEEPING_GRAVESTONE.defaultBlockState().setValue(TrophyBlocks.Gravestone.GRAVE, true));
+				stands = true;
+			}
+			// During a fight the ground comes and goes.
+			boolean floats = stands && level.getBlockState(pos.below()).isAir();
+			if ((!stands || floats) && PlacedBlocks.builtAgainst(level, pos) == null) {
+				BlockPos next = stands ? below(level, pos) : above(level, pos);
+				if (next != null) {
+					move(level, pos, next);
+				}
+			}
 		}
+	}
+
+	private static BlockPos below(ServerLevel level, BlockPos pos) {
+		for (BlockPos next = pos.below(); next.getY() > Math.max(level.getMinY(), pos.getY() - 40); next = next.below()) {
+			if (!level.getBlockState(next).canBeReplaced() || level.getFluidState(next).is(net.minecraft.tags.FluidTags.LAVA)) {
+				return null;
+			}
+			if (level.getBlockState(next.below()).isFaceSturdy(level, next.below(), net.minecraft.core.Direction.UP)) {
+				return next;
+			}
+		}
+		return null;
+	}
+
+	/** The ground has closed over it. */
+	private static BlockPos above(ServerLevel level, BlockPos pos) {
+		for (int up = 1; up <= 8; up++) {
+			if (level.getBlockState(pos.above(up)).canBeReplaced() && level.getFluidState(pos.above(up)).isEmpty()) {
+				return pos.above(up);
+			}
+		}
+		return place(level, pos);
+	}
+
+	private static void move(ServerLevel level, BlockPos from, BlockPos to) {
+		Map<BlockPos, Grave> all = new HashMap<>(level.getAttachedOrElse(GRAVES, Map.of()));
+		if (all.containsKey(to)) {
+			return;
+		}
+		all.put(to, all.remove(from));
+		level.setAttached(GRAVES, Map.copyOf(all));
+		if (level.getBlockState(from).is(TrophyBlocks.KEEPING_GRAVESTONE)) {
+			level.removeBlock(from, false);
+		}
+		level.setBlockAndUpdate(to, TrophyBlocks.KEEPING_GRAVESTONE.defaultBlockState().setValue(TrophyBlocks.Gravestone.GRAVE, true));
 	}
 }

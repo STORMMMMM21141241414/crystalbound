@@ -23,7 +23,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
 
-/** The things of everybody who died in the last fight. Nothing falls out of the world: all of it waits where its owner awakens. */
+/** The things of everybody who died in the last fight. Nothing falls out of the world: all of it is back when its owner awakens. */
 public final class Keepsakes extends SavedData {
 	private record Entry(UUID owner, List<ItemStack> items) {
 		static final Codec<Entry> CODEC = RecordCodecBuilder.create(i -> i.group(UUIDUtil.CODEC.fieldOf("owner").forGetter(Entry::owner), ItemStack.CODEC.listOf().fieldOf("items").forGetter(Entry::items)).apply(i, Entry::new));
@@ -78,6 +78,11 @@ public final class Keepsakes extends SavedData {
 		}
 		all.setDirty();
 		for (ItemStack stack : items) {
+			// Only what has no room lies at the feet, where it could roll away.
+			player.getInventory().add(stack);
+			if (stack.isEmpty()) {
+				continue;
+			}
 			ItemEntity item = new ItemEntity(player.level(), player.getX(), player.getY() + 0.4, player.getZ(), stack, player.getRandom().nextGaussian() * 0.06, 0.15, player.getRandom().nextGaussian() * 0.06);
 			item.setTarget(player.getUUID());
 			item.setUnlimitedLifetime();

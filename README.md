@@ -7,7 +7,7 @@ Im Spiel ist alles auf Englisch, die Kreaturen heißen dort „Monsters“.
 
 1. Im Prism Launcher **Instanz hinzufügen**, Version **26.1.2**, Mod-Loader **Fabric**.
 2. Instanz **bearbeiten › Mods › Mods herunterladen**: **Fabric API** installieren.
-3. Unter **Mods › Datei hinzufügen** die Datei `crystalbound-1.0.16.jar` auswählen.
+3. Unter **Mods › Datei hinzufügen** die Datei `crystalbound-1.0.17.jar` auswählen.
 4. Unter **Einstellungen › Java** muss **Java 25** eingestellt sein. Prism kann es selbst herunterladen.
 5. Instanz starten und eine **neue Welt** anlegen, zum schnellen Ausprobieren mit erlaubten Cheats. In alten Welten gilt die neue Verteilung der Biome und Bauwerke nur für neu erzeugte Gebiete.
 
@@ -120,7 +120,7 @@ Zwölf neue Bosse warten in riesigen Hallen unter ihren Tempeln. Wer alle besieg
 - Jeder Boss hat ein eigenes Biom. In etwa jedem dritten Gebiet dieses Bioms steht sein **Tempel**. Je nach Welt sind das vom Spawn aus etwa 700 bis 23.000 Blöcke. Jeder der zwölf Tempel ist ein eigenes Bauwerk, vom Leuchtturm bis zur Riesenschlange. Kommt man hinein, erscheint sein Name.
 - Im Tempel führt eine **Wendeltreppe** hinunter in die Arena, bei den beiden Höhlentempeln (Horolith und Vhoor) ein Gang. Wer in die offene Mitte der Treppe springt, wird vom Licht getragen. Betritt man die Arena, erwacht der Boss und das Tor schließt sich.
 - Diese Bosse sind viel größer als die anderen. Arme, Beine und Körper haben eigene Trefferflächen.
-- In der Arena kann man Blöcke setzen, aber nichts von ihr abbauen, und der Boss zerschlägt, was im Weg steht. Wer hinunterfällt, kommt leicht verletzt an den Rand zurück. Stirbst du, steht dein Grab mit allen Sachen vor der Arena; die Koordinaten stehen im Chat, und der Bergungskompass zeigt dorthin. Im Kampf gegen den Herald bekommst du alles beim Aufwachen zurück. Der Boss ist nach 10 Sekunden weg und das Tor wieder offen. Beim nächsten Betreten kämpft man von vorn.
+- In der Arena kann man Blöcke setzen, aber nichts von ihr abbauen, und der Boss zerschlägt, was im Weg steht. Wer hinunterfällt, kommt leicht verletzt an den Rand zurück. Stirbst du, steht dein Grab mit allen Sachen in der Arena; die Koordinaten stehen im Chat, und der Bergungskompass zeigt dorthin. Im Kampf gegen den Herald bekommst du alles beim Aufwachen zurück. Der Boss ist nach 10 Sekunden weg und das Tor wieder offen. Beim nächsten Betreten kämpft man von vorn.
 - Jeder, der mitgekämpft hat, bekommt einen eigenen **Keystone**. Ein Licht in der Mitte führt zurück in den Tempel. Nach etwa 3 Minecraft-Tagen (1 Stunde Spielzeit) kommt der Boss wieder.
 
 | Boss | Level | Biom | Besonderheit |
@@ -324,7 +324,7 @@ Fünf Größen, jede mit eigenem Aussehen auf dem Rücken. Getragen wird genau e
 
 Wenn du stirbst, steht dort ein Grab mit allem, was du dabeihattest. Die Stelle steht im Chat, und der Bergungskompass zeigt hin. Ein Klick (links oder rechts) legt alles wieder genau dorthin, wo es war: Leiste, Rüstung, Zweithand und Rucksack. Das geht überall, auch in den geschützten Städten und Tempeln. Was du inzwischen eingesammelt hast, rückt zur Seite.
 
-- Stirbst du in einer Boss-Arena, steht das Grab davor. Es steht nie in Lava oder unter Wasser, und wer aus der Welt fällt, findet es auf festem Boden.
+- Stirbst du in einer Boss-Arena, steht das Grab dort, wo du gestorben bist, auf dem Boden der Arena. Der Boss kann es nicht zerstören, und es bleibt, bis du es holst. Außerhalb der Arenen steht es nie in Lava oder unter Wasser, und wer aus der Welt fällt, findet es auf festem Boden.
 - Die Erfahrung von Minecraft fällt wie immer zu Boden. Trägst du einen **Keeping Gravestone** bei dir, bewahrt das Grab sie vollständig auf.
 - Im letzten Kampf gegen den Herald bekommst du alles beim Aufwachen zurück, ohne Grab.
 
@@ -661,7 +661,7 @@ Nach einer Änderung das Skript laufen lassen und neu bauen. Direkt geänderte D
 Braucht Java 25.
 
 ```
-./gradlew build                # fertige Datei: build/libs/crystalbound-1.0.16.jar
+./gradlew build                # fertige Datei: build/libs/crystalbound-1.0.17.jar
 ./gradlew test                 # Formeln und Daten
 ./gradlew runClientGameTest    # spielt die Kernpunkte in einem echten Client durch
 python3 tools/make_textures.py # Texturen neu zeichnen

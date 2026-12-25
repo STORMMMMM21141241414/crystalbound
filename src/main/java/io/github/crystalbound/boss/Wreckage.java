@@ -1,5 +1,6 @@
 package io.github.crystalbound.boss;
 
+import io.github.crystalbound.trophy.Graves;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -163,7 +164,7 @@ public final class Wreckage {
 
 	private boolean breakable(BlockPos pos) {
 		BlockState state = level.getBlockState(pos);
-		return !state.isAir() && state.getDestroySpeed(level, pos) >= 0 && !state.hasBlockEntity() && state.getFluidState().isEmpty();
+		return !state.isAir() && state.getDestroySpeed(level, pos) >= 0 && !Graves.keeps(level, pos) && !state.hasBlockEntity() && state.getFluidState().isEmpty();
 	}
 
 	private void scorch(BlockPos pos, double glowing) {
