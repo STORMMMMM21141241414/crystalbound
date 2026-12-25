@@ -122,14 +122,14 @@ public class CityLifeTest implements FabricClientGameTest {
 			p.removeAllEffects();
 			p.getInventory().clearContent();
 			// Three blocks of street in a row with air above
-			BlockPos found = BlockPos.findClosestMatch(p.blockPosition().below(), 12, 4, pos -> {
+			BlockPos found = BlockPos.findClosestMatch(p.blockPosition().below(), 20, 6, pos -> {
 				for (int i = 0; i < 9; i++) {
 					BlockPos at = pos.offset(i % 3, 0, i / 3);
 					if (!s.overworld().getBlockState(at).isFaceSturdy(s.overworld(), at, net.minecraft.core.Direction.UP) || !s.overworld().isEmptyBlock(at.above()) || !s.overworld().isEmptyBlock(at.above(2)) || !s.overworld().isEmptyBlock(at.above(3))) {
 						return false;
 					}
 				}
-				return true;
+				return s.overworld().getEntitiesOfClass(CityPerson.class, new net.minecraft.world.phys.AABB(pos).inflate(5)).isEmpty();
 			}).orElseThrow();
 			check(Cities.at(s.overworld(), found) != null, "the street belongs to the city");
 			p.teleportTo(s.overworld(), found.getX() + 0.5, found.getY() + 1, found.getZ() + 2.5, Set.of(), 180, 30, true);

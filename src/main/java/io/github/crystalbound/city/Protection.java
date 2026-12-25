@@ -9,6 +9,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -56,7 +57,8 @@ public final class Protection {
 				return stack.getItem() instanceof FlintAndSteelItem || stack.getItem() instanceof FireChargeItem ? InteractionResult.FAIL : InteractionResult.PASS;
 			}
 			boolean builds = !player.isCreative() && stack.getItem() instanceof BlockItem;
-			if (builds && player.isSecondaryUseActive()) {
+			// The ground beside a board counts as a part of it, but who holds a block wants to build on it.
+			if (builds && (player.isSecondaryUseActive() || hit.getDirection() == Direction.UP && !opens(level, hit.getBlockPos()))) {
 				return stack.useOn(new UseOnContext(player, hand, hit));
 			}
 			String place = place(site, hit.getBlockPos());
