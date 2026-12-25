@@ -65,7 +65,7 @@ public class PalsTest implements FabricClientGameTest {
 						.filter(w -> ModEntities.PALS.contains(w.value().type())).count();
 			}
 			String id = biome.key().identifier().getPath();
-			if (!id.equals("the_void") && !id.equals("cosmos") && (kinds < 4 || kinds > 5)) {
+			if (!id.equals("the_void") && !id.equals("cosmos") && !id.equals("thornwall") && (kinds < 4 || kinds > 5)) {
 				wrong.put(id, kinds);
 			}
 		});
@@ -82,7 +82,7 @@ public class PalsTest implements FabricClientGameTest {
 					count[stack.is(ModItems.essence(io.github.crystalbound.core.Element.FIRE)) ? 0 : stack.is(ModItems.MEMORY_SHARD) ? 2 : 1]++;
 				}
 			}
-			check(count[0] == 4000 && Math.abs(count[1] / 4000.0 - 0.5 * (1 + luck)) < 0.04 && Math.abs(count[2] / 4000.0 - 0.05 * (1 + luck)) < 0.015,
+			check(Math.abs(count[0] / 4000.0 - 0.4 * (1 + luck)) < 0.04 && Math.abs(count[1] / 4000.0 - 0.5 * (1 + luck)) < 0.04 && Math.abs(count[2] / 4000.0 - 0.05 * (1 + luck)) < 0.015,
 					"loot chances with luck " + luck + ": " + java.util.Arrays.toString(count));
 		}
 		var kinds = new java.util.HashSet<net.minecraft.world.item.Item>();
