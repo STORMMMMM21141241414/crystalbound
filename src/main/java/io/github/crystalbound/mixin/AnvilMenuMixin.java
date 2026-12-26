@@ -22,13 +22,11 @@ abstract class AnvilMenuMixin extends ItemCombinerMenu {
 		super(null, 0, null, null, null);
 	}
 
-	/** Enchanted books have no use. */
-	@Inject(method = "createResult", at = @At("HEAD"), cancellable = true)
-	private void crystalbound$noBooks(CallbackInfo info) {
+	/** Store-bought enchanted books can be applied without charging Minecraft XP levels. */
+	@Inject(method = "createResult", at = @At("TAIL"))
+	private void crystalbound$freeBooks(CallbackInfo info) {
 		if (inputSlots.getItem(1).has(DataComponents.STORED_ENCHANTMENTS)) {
-			resultSlots.setItem(0, ItemStack.EMPTY);
 			cost.set(0);
-			info.cancel();
 		}
 	}
 }
