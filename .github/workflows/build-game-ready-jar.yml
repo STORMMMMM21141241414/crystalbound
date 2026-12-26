@@ -1,0 +1,57 @@
+name: Build game-ready Crystalbound JAR
+
+on:
+  push:
+    branches:
+      - build/game-ready-1.0.19
+    paths-ignore:
+      - "dist/**"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out build branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - name: Set up Java 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - name: Build and run project checks
+        run: |
+          chmod +x ./gradlew
+          ./gradlew --no-daemon clean build
+
+      - name: Stage distributable mod JAR
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t jars < <(find build/libs -maxdepth 1 -type f -name 'crystalbound-*.jar' ! -name '*-sources.jar' ! -name '*-dev.jar' | sort)
+          if [ "${#jars[@]}" -ne 1 ]; then
+            echo "Expected exactly one distributable Crystalbound JAR; found ${#jars[@]}."
+            printf '%s\n' "${jars[@]}"
+            exit 1
+          fi
+          mkdir -p dist
+          cp "${jars[0]}" dist/Crystalbound-1.0.19.jar
+          ls -lh dist/Crystalbound-1.0.19.jar
+
+      - name: Commit game-ready JAR to this branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dist/Crystalbound-1.0.19.jar
+          if git diff --cached --quiet; then
+            echo "The committed JAR is already up to date."
+          else
+            git commit -m "Add game-ready Crystalbound 1.0.19 JAR"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
