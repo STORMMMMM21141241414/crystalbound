@@ -3259,6 +3259,8 @@
   "screen.crystalbound.shop.general.goods": "Goods",
   "screen.crystalbound.shop.general.boxes": "Shulker Boxes",
   "screen.crystalbound.shop.general.shulkers": "Each holds 27 stacks and keeps them when you take it along.",
+  "screen.crystalbound.shop.general.books": "Books",
+  "screen.crystalbound.shop.general.books.text": "Use an anvil to apply these books without spending XP levels.",
   "screen.crystalbound.shop.bakery": "Bakery",
   "screen.crystalbound.shop.bakery.text": "Fresh from the oven, every morning.",
   "screen.crystalbound.shop.inn": "Inn",

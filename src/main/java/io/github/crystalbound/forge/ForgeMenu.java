@@ -171,10 +171,20 @@ public class ForgeMenu extends AbstractContainerMenu {
 				case REPAIR -> item.setDamageValue(Math.max(0, item.getDamageValue() - (int) Math.ceil(offer.essences() * item.getMaxDamage() * Reinforcing.REPAIR)));
 				case MOUNT -> {
 					Fitting fitting = fitting(container.getItem(PART));
-					ItemEnchantments.Mutable effect = new ItemEnchantments.Mutable(ItemEnchantments.EMPTY);
-					effect.set(level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(fitting.effect), fitting.strength);
+					var enchantmentRegistry = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+					ItemEnchantments.Mutable effect = new ItemEnchantments.Mutable(item.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY));
+					// A fitting replaces only another forge fitting. Keep every other enchantment.
+					for (Fitting previous : Fitting.values()) {
+						effect.set(enchantmentRegistry.getOrThrow(previous.effect), 0);
+					}
+					boolean hasOtherEnchantments = !effect.toImmutable().isEmpty();
+					effect.set(enchantmentRegistry.getOrThrow(fitting.effect), fitting.strength);
 					item.set(DataComponents.ENCHANTMENTS, effect.toImmutable());
-					item.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, false);
+					if (hasOtherEnchantments) {
+						item.remove(DataComponents.ENCHANTMENT_GLINT_OVERRIDE);
+					} else {
+						item.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, false);
+					}
 				}
 			}
 			container.setItem(ITEM, item);

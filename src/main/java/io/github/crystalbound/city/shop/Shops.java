@@ -31,7 +31,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -43,6 +45,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.item.component.DyedItemColor;
 import net.minecraft.world.level.block.BedBlock;
@@ -157,19 +162,38 @@ public final class Shops {
 		return page;
 	}
 
-	/** @param tab 0 for the goods of every day, 1 for shulker boxes: the End, where they come from, opens only after the whole story */
+	/** @param tab 0 for everyday goods, 1 for shulker boxes, 2 for enchanted books */
 	private static Counter.Page general(ServerPlayer player, int tab) {
 		Counter.Page page;
 		if (tab == 0) {
 			page = goods(player);
-		} else {
+		} else if (tab == 1) {
 			page = new Counter.Page(Component.translatable("screen.crystalbound.shop.general"), Component.translatable("screen.crystalbound.shop.general.shulkers"), false);
 			for (Item box : items("shulker_box " + dyed("shulker_box"))) {
 				sell(page, player, new ItemStack(box), SHULKER_PRICE, 0);
 			}
+		} else {
+			page = books(player);
 		}
-		return page.tabs(tab, List.of(Component.translatable("screen.crystalbound.shop.general.goods"), Component.translatable("screen.crystalbound.shop.general.boxes")),
-				List.of(who -> general(who, 0), who -> general(who, 1)));
+		return page.tabs(tab,
+				List.of(Component.translatable("screen.crystalbound.shop.general.goods"), Component.translatable("screen.crystalbound.shop.general.boxes"), Component.translatable("screen.crystalbound.shop.general.books")),
+				List.of(who -> general(who, 0), who -> general(who, 1), who -> general(who, 2)));
+	}
+
+	private static Counter.Page books(ServerPlayer player) {
+		Counter.Page page = new Counter.Page(Component.translatable("screen.crystalbound.shop.general"),
+				Component.translatable("screen.crystalbound.shop.general.books.text"), false);
+		sell(page, player, enchantedBook(player, Enchantments.EFFICIENCY, 5), 24, 0);
+		sell(page, player, enchantedBook(player, Enchantments.UNBREAKING, 3), 16, 0);
+		return page;
+	}
+
+	private static ItemStack enchantedBook(ServerPlayer player, ResourceKey<Enchantment> enchantment, int level) {
+		ItemStack book = new ItemStack(Items.ENCHANTED_BOOK);
+		ItemEnchantments.Mutable stored = new ItemEnchantments.Mutable(ItemEnchantments.EMPTY);
+		stored.set(player.level().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(enchantment), level);
+		book.set(DataComponents.STORED_ENCHANTMENTS, stored.toImmutable());
+		return book;
 	}
 
 	private static Counter.Page goods(ServerPlayer player) {
