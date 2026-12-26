@@ -262,6 +262,7 @@ public class PackTest implements FabricClientGameTest {
 			p.getInventory().clearContent();
 			p.getInventory().setItem(9, pack(Backpack.SATCHEL));
 			p.getInventory().setItem(10, new ItemStack(Items.BLUE_SHULKER_BOX));
+			p.getInventory().setItem(11, new ItemStack(Items.SHULKER_BOX));
 			p.getInventory().setItem(0, pack(Backpack.WANDERERS_PACK));
 			p.getInventory().setItem(1, new ItemStack(Items.TORCH, 32));
 		});
@@ -272,8 +273,13 @@ public class PackTest implements FabricClientGameTest {
 		act(context, 54, 0, ContainerInput.PICKUP);
 		act(context, 21, 0, ContainerInput.PICKUP);
 		act(context, 54, 0, ContainerInput.PICKUP);
-		on(game, p -> p.getInventory().getItem(9).is(ModItems.byName("satchel")) && p.getInventory().getItem(10).is(Items.BLUE_SHULKER_BOX) && p.getInventory().getItem(0).is(ModItems.byName("wanderers_pack")),
-				"no backpack and no shulker box goes into a backpack, by shift, key or hand");
+		act(context, 56, 0, ContainerInput.PICKUP);
+		act(context, 23, 0, ContainerInput.PICKUP);
+		on(game, p -> p.getInventory().getItem(9).is(ModItems.byName("satchel"))
+				&& p.getInventory().getItem(10).isEmpty() && p.getInventory().getItem(11).isEmpty()
+				&& p.getInventory().getItem(0).is(ModItems.byName("wanderers_pack"))
+				&& content(Backpacks.worn(p), Items.BLUE_SHULKER_BOX) == 1 && content(Backpacks.worn(p), Items.SHULKER_BOX) == 1,
+				"shulker boxes go into a backpack by shift and hand, but backpacks do not nest");
 		act(context, 22, 1, ContainerInput.SWAP);
 		on(game, p -> content(Backpacks.worn(p), Items.TORCH) == 32 && p.getInventory().getItem(1).isEmpty(), "a number key puts something in at once");
 		act(context, 2, 0, ContainerInput.QUICK_MOVE);

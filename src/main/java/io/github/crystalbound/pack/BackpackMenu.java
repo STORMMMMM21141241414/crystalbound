@@ -3,6 +3,7 @@ package io.github.crystalbound.pack;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -34,11 +35,15 @@ public final class BackpackMenu extends AbstractContainerMenu {
 			addSlot(new Slot(content, i, 8 + i % 9 * 18, 18 + i / 9 * 18) {
 				@Override
 				public boolean mayPlace(ItemStack stack) {
-					return stack.getItem().canFitInsideContainerItems();
+					return canStore(stack);
 				}
 			});
 		}
 		addStandardInventorySlots(inventory, 8, 18 + kind.rows() * 18 + 13);
+	}
+
+	private static boolean canStore(ItemStack stack) {
+		return stack.getItem().canFitInsideContainerItems() || stack.is(ItemTags.SHULKER_BOXES);
 	}
 
 	public Backpack kind() {
@@ -99,10 +104,10 @@ public final class BackpackMenu extends AbstractContainerMenu {
 			return items.toArray(ItemStack[]::new);
 		}
 
-		/** Like the slots: a backpack does not go into another one. */
+		/** Backpacks stay un-nestable; shulker boxes are an explicit exception. */
 		@Override
 		public boolean canPlaceItem(int slot, ItemStack stack) {
-			return stack.getItem().canFitInsideContainerItems();
+			return canStore(stack);
 		}
 
 		@Override
