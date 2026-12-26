@@ -190,15 +190,20 @@ public class ForgeTest implements FabricClientGameTest {
 				&& better.getHoverName().getString().equals("Netherite Sword +4"), "netherite keeps the steps and gets its own damage: " + better.getHoverName().getString() + " " + value(better, false));
 		CraftingInput two = CraftingInput.of(2, 1, java.util.List.of(sword.copy(), sword.copy()));
 		check(server.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, two, p.level()).isEmpty(), "crafting two reinforced swords together is not possible");
+		p.gameMode.changeGameModeForPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+		p.experienceLevel = 0;
 		AnvilMenu anvil = new AnvilMenu(9, p.getInventory(), ContainerLevelAccess.create(p.level(), p.blockPosition()));
 		ItemStack book = new ItemStack(Items.ENCHANTED_BOOK);
 		ItemEnchantments.Mutable stored = new ItemEnchantments.Mutable(ItemEnchantments.EMPTY);
-		stored.set(server.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SHARPNESS), 5);
+		stored.set(server.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.EFFICIENCY), 5);
 		book.set(DataComponents.STORED_ENCHANTMENTS, stored.toImmutable());
-		anvil.getSlot(0).set(sword.copy());
+		anvil.getSlot(0).set(new ItemStack(Items.DIAMOND_PICKAXE));
 		anvil.getSlot(1).set(book);
-		check(anvil.getSlot(2).getItem().isEmpty(), "enchanted books do nothing on an anvil");
-		p.gameMode.changeGameModeForPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+		ItemStack result = anvil.getSlot(2).getItem();
+		check(result.getEnchantments().getLevel(server.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.EFFICIENCY)) == 5,
+				"an Efficiency V book creates an enchanted pickaxe result");
+		check(anvil.getCost() == 0 && anvil.getSlot(2).mayPickup(p) && p.experienceLevel == 0,
+				"the free enchanted result can be taken with no vanilla XP levels");
 	}
 
 	private static void nothingEnchanted(MinecraftServer server) {
